@@ -83,4 +83,27 @@ Patch List:
        drivers/src/stm32h7rsxx_hal_mdf.c
      ST Internal Reference: HAL1-27843
 
+   *conf: Sync USE_HAL_<ppp>_DMA on USE_HAL_DMA_MODULE
+   -Set value of USE_HAL_<ppp>_DMA macros to the value of USE_HAL_DMA_MODULE
+    to prevent DMA usage from HAL peripheral drivers when DMA support is
+    disabled.
+   -Impacted file:
+       - drivers/templates/common/stm32c5xx_hal_conf.h
+
+   *conf: Prevent USE_HAL_{CRYP|HASH}_SUSPEND_RESUME redefinition
+    -Do not define USE_HAL_CRYP_SUSPEND_RESUME and USE_HAL_HASH_SUSPEND_RESUME
+     macros when already defined, for example by the build environement,
+     to prevent build warnings.
+    -Impacted file:
+       - drivers/include/stm32h7rsxx_hal_conf.h
+
+   *cryp: Prevent use of DMA support if disabled
+   -Condition DMA support in CRYP HAL suspend/resume API function to
+    USE_HAL_DMA_MODULE being enabled.
+    
+    ST Internal Reference: HAL1-28858
+   -Impacted file:
+       - drivers/src/stm32h7rsxx_hal_cryp.c
+
+
    See release_note.html from STM32Cube

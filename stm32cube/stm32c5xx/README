@@ -41,4 +41,16 @@ Patch List:
 
    *stm32c5xx_hal_conf.h: Enable USE_HAL_ETH_REGISTER_CALLBACKS
 
+   *conf: Sync USE_HAL_<ppp>_DMA on USE_HAL_DMA_MODULE
+   -Set value of USE_HAL_<ppp>_DMA macros to the value of USE_HAL_DMA_MODULE
+    to prevent DMA usage from HAL peripheral drivers when DMA support is
+    disabled.
+   -Impacted file:
+       - drivers/templates/common/stm32c5xx_hal_conf.h
+
+   *conf: Enable by default all AES modes in AES HAL driver
+   -Enable ECB/CBC/CTR/GCM/CCM in AES HAL driver
+   -Impacted file:
+       - drivers/templates/common/stm32c5xx_hal_conf.h
+
    See release_note.html from STM32Cube
