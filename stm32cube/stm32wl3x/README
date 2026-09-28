@@ -53,3 +53,11 @@ Patch List:
      ST internal reference: HAL1-28910
     -Impacted files:
         drivers/include/stm32wl3x_ll_dma.h
+
+   *cryp: Fix structure field names in HAL suspend/resume functions
+    -Correct names of GCM/CCM/CMAC CRYP context SoC registers in the HAL
+     suspend/resume API functions.
+     
+     ST internal reference: HAL1-28860
+    - Impacted files:
+         drivers/src/stm32wl3x_hal_cryp.c
