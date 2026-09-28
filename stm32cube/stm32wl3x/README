@@ -46,3 +46,10 @@ Patch List:
       . Guard LL_TIM_CHANNEL_CH2N and LL_TIM_CHANNEL_CH3N with TIM_CCER_CC2NE and
         TIM_CCER_CC3NE, which the STM32WL3x device headers do not define
       . See https://github.com/STMicroelectronics/stm32wl3x-hal-driver/issues/2
+
+   *ll_dma: Fix build warnings in LL DMA functions
+    -Prevent build warnings in LL_DMA_*() functions due to unused arguments.
+     
+     ST internal reference: HAL1-28910
+    -Impacted files:
+        drivers/include/stm32wl3x_ll_dma.h
