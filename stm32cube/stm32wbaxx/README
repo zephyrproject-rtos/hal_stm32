@@ -64,4 +64,11 @@ Patch List:
     Impacted files:
      drivers/include/stm32wbaxx_ll_dma.h
 
+   *conf: Prevent USE_HAL_{CRYP|HASH}_SUSPEND_RESUME redefinition
+    -Do not define USE_HAL_CRYP_SUSPEND_RESUME and USE_HAL_HASH_SUSPEND_RESUME
+     macros when already defined, for example by the build environement,
+     to prevent build warnings.
+    -Impacted file:
+       - drivers/include/stm32wbaxx_hal_conf.h
+
    See release_note.html from STM32Cube

@@ -82,4 +82,12 @@ Patch List:
       stm32cube/stm32mp13xx/drivers/src/stm32mp13xx_hal_eth.c
      Internal reference: HAL1-27631
 
+   *cryp: Prevent use of DMA support if disabled
+   -Condition DMA support in CRYP HAL suspend/resume API function to
+    USE_HAL_DMA_MODULE being enabled.
+    
+    ST Internal Reference: HAL1-28858
+   -Impacted file:
+       - drivers/src/stm32mp13xx_hal_cryp.c
+
    See release_note.html from STM32Cube

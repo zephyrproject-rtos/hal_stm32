@@ -55,4 +55,10 @@ Patch List:
        drivers/src/stm32f7xx_hal_dfsdm.c
      ST Internal Reference: HAL1-27454
 
+   *conf: Prevent USE_HAL_CRYP_SUSPEND_RESUME redefinition
+    -Do not define USE_HAL_CRYP_SUSPEND_RESUME macro when already defined,
+     for example by the build environement, to prevent build warnings.
+    -Impacted file:
+       - drivers/include/stm32l5xx_hal_conf.h
+
    See release_note.html from STM32Cube
