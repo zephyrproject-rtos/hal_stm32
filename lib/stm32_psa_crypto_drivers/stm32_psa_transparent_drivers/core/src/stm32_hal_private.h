@@ -50,12 +50,26 @@ extern "C" {
 #endif /* !NDEBUG */
 #endif /* !ASSERT */
 
+/* Helper macros */
+#define STM32_ROUND_UP(value, align) ((((value) + (align) - 1) / (align)) * (align))
+
 /* Helper typedef stm32_hal_status_t for HAL return values  */
 #if defined(HAL_VERSION_MAIN) && (HAL_VERSION_MAIN == 2)
 typedef hal_status_t      stm32_hal_status_t;
 #else
 typedef HAL_StatusTypeDef stm32_hal_status_t;
 #endif /* HAL_VERSION_MAIN == 2 */
+
+/* Round up size argument with a 32bit granule, return UINT32_MAX if overflow 32bit value range */
+static inline uint32_t stm32_roundup_overflow_32b(size_t size)
+{
+  if (((uint64_t)size + sizeof(uint32_t) - 1) > UINT32_MAX)
+  {
+    return UINT32_MAX;
+  }
+
+  return STM32_ROUND_UP(size, sizeof(uint32_t));
+}
 
 #ifdef __cplusplus
 }
