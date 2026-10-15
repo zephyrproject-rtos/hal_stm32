@@ -180,8 +180,7 @@ static STM32_HalStatusTypeDef prepare_ccm_b1_buffer(stm32_hal_aes_ctx_t *ctx)
   b1_header_size = 2;
 
   /* Round up buffer length to 32bit words */
-  b1_length = ((ad_length + b1_header_size + 3U) / 4U) * 4U;
-
+  b1_length = STM32_ROUND_UP(ad_length + b1_header_size, sizeof(uint32_t));
   b1_padded_addr = calloc(1, b1_length);
   if (b1_padded_addr == NULL)
   {
@@ -779,7 +778,14 @@ STM32_HalStatusTypeDef STM32_HalAeadSetLengths(stm32_hal_aes_ctx_t *ctx,
   case STM32_HAL_ALG_AES_GCM:
     if (ad_length > 0)
     {
-      ctx->aead_config.aad_b1 = calloc(1, ad_length);
+      size_t ad_length_rounded = stm32_roundup_overflow_32b(ad_length);
+
+      if (ad_length_rounded == UINT32_MAX)
+      {
+        return STM32_HAL_ERROR_NOT_SUPPORTED;
+      }
+
+      ctx->aead_config.aad_b1 = calloc(1, ad_length_rounded);
       if (ctx->aead_config.aad_b1 == NULL)
       {
         return STM32_HAL_OUT_OF_MEMORY;
@@ -837,6 +843,7 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdateAd(stm32_hal_aes_ctx_t *ctx,
      */
     if (ctx->aead_config.current_aad_size + input_length > ctx->aead_config.aad_size)
     {
+      size_t aad_alloced_size;
       size_t aad_size;
 
       if (ctx->aead_config.aad_size_set)
@@ -845,11 +852,20 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdateAd(stm32_hal_aes_ctx_t *ctx,
       }
 
       aad_size = ctx->aead_config.current_aad_size + input_length;
-      aad_b1 = realloc(ctx->aead_config.aad_b1, aad_size);
+      aad_alloced_size = stm32_roundup_overflow_32b(aad_size);
+      if (aad_alloced_size == UINT32_MAX)
+      {
+        return STM32_HAL_INVALID_ARGUMENT;
+      }
+
+      aad_b1 = realloc(ctx->aead_config.aad_b1, aad_alloced_size);
       if (aad_b1 == NULL)
       {
         return STM32_HAL_OUT_OF_MEMORY;
       }
+
+      /* Ensure trailing bytes are zero-initialized */
+      memset(aad_b1 + aad_size, 0, aad_alloced_size - aad_size);
 
       /* Update AAD and B1 buffer sizes */
       ctx->aead_config.aad_size = aad_size;
