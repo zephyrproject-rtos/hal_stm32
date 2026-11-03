@@ -2534,66 +2534,82 @@ uint32_t HAL_PKA_GetResultModExpProtect(hal_pka_handle_t *hpka, uint8_t *p_resul
 /**
   * @brief  Retrieve ECDSA signature (protected) operation result.
   * @param  hpka         Pointer to @ref hal_pka_handle_t PKA handle.
-  * @param  p_result     Pointer to @ref hal_pka_ecdsa_signature_protect_result_t result structure.
+  * @param  p_result     Pointer to @ref hal_pka_ecdsa_signature_protect_result_t result structure (optional).
   * @param  p_result_ext Pointer to @ref hal_pka_ecdsa_signature_result_ext_config_t structure (optional).
+  * @param  prime_order_size_byte Prime order of the private key used for the signing operation.
+  *                      This parameters allows to workaround unexpected values in  PKA RAM.
   * @retval size_byte    Size of result in bytes.
   * @note                The retrieved data are in big-endian format and start at the base address of the user buffer.
+  *                      Each data (signtaure r and s, point coordinates x and y) is retrived only if target buffer
+  *                      is provided (i.e. not NULL).
   *                      The returned size corresponds to the maximum effective size of the signature components and
   *                      the coordinates.
   * @retval 0            In case of result error or invalid parameter.
   */
+#include <stdio.h>
+
 uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
                                                  hal_pka_ecdsa_signature_protect_result_t *p_result,
-                                                 hal_pka_ecdsa_signature_result_ext_config_t *p_result_ext)
+                                                 hal_pka_ecdsa_signature_result_ext_config_t *p_result_ext,
+						 uint32_t prime_order_size_byte)
 {
   PKA_TypeDef *pka_instance;
   uint32_t size_byte = 0U;
-  uint32_t size_byte_r = 0U;
-  uint32_t size_byte_s = 0U;
-  uint32_t size_byte_x = 0U;
-  uint32_t size_byte_y = 0U;
+  uint32_t size_byte_tmp = 0U;
 
   ASSERT_DBG_PARAM(hpka != NULL);
   ASSERT_DBG_PARAM(p_result != NULL);
   ASSERT_DBG_PARAM(p_result->p_r_sign != NULL);
-  ASSERT_DBG_PARAM(p_result->p_s_sign != NULL);
+  ASSERT_DBG_PARAM(p_result->p_S_sign != NULL);
   ASSERT_DBG_PARAM((p_result_ext == NULL) || (p_result_ext->p_pt_x != NULL));
   ASSERT_DBG_PARAM((p_result_ext == NULL) || (p_result_ext->p_pt_y != NULL));
+  ASSERT_DBG_PARAM(prime_order_size_byte <= PKA_EOS_RESULT_MAX_SIZE);
 
   ASSERT_DBG_STATE(hpka->global_state, HAL_PKA_STATE_INIT);
 
 #if defined (USE_HAL_SECURE_CHECK_PARAM) && (USE_HAL_SECURE_CHECK_PARAM == 1)
-  if ((hpka == NULL) || (p_result == NULL)  || (p_result->p_r_sign == NULL) || (p_result->p_s_sign == NULL) \
-      || ((p_result_ext != NULL) && ((p_result_ext->p_pt_x == NULL) || (p_result_ext->p_pt_y == NULL))))
+  if ((hpka == NULL) || (p_result == NULL) || (p_result->p_r_sign == NULL) || (p_result->p_s_sign == NULL) ||
+      ((p_result_ext != NULL) && ((p_result_ext->p_pt_x == NULL) || (p_result_ext->p_pt_y == NULL))) ||
+      (prime_order_size_byte > PKA_EOS_RESULT_MAX_SIZE))
   {
     return size_byte;
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
   pka_instance = PKA_GET_INSTANCE(hpka);
-
   if (PKA_CheckRAMError(hpka, PKA_OPERATION_ECDSA_SIGN_PROT_ERROR_OFFSET) == HAL_PKA_ERROR_NONE)
   {
-    size_byte_r = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_SIGNATURE_R * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_s = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_SIGNATURE_S * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_x = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_FINAL_POINT_X * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_y = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte = ((((size_byte_r > size_byte_s) ? size_byte_r : size_byte_s) >
-                  ((size_byte_x > size_byte_y) ? size_byte_x : size_byte_y)) ?
-                 ((size_byte_r > size_byte_s) ? size_byte_r : size_byte_s) :
-                 ((size_byte_x > size_byte_y) ? size_byte_x : size_byte_y));
-    PKA_Memcpy_u8_to_u8(p_result->p_r_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_R * 4UL],
-                        size_byte);
-    PKA_Memcpy_u8_to_u8(p_result->p_s_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_S * 4UL],
-                        size_byte);
+    size_byte = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_SIGNATURE_R * 4U, prime_order_size_byte);
+    size_byte_tmp = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_SIGNATURE_S * 4U, prime_order_size_byte);
+    if (size_byte_tmp > size_byte)
+    {
+      size_byte = size_byte_tmp;
+    }
+
     if (p_result_ext != NULL)
     {
-      PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X * 4UL],
-                          size_byte);
-      PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y * 4UL],
-                          size_byte);
+      size_byte_tmp = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_FINAL_POINT_X * 4U, prime_order_size_byte);
+      if (size_byte_tmp > size_byte)
+      {
+        size_byte = size_byte_tmp;
+      }
+      size_byte_tmp = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y * 4U, prime_order_size_byte);
+      if (size_byte_tmp > size_byte)
+      {
+        size_byte = size_byte_tmp;
+      }
+    }
+
+    PKA_Memcpy_u8_to_u8(p_result->p_r_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_R * 4UL], size_byte);
+    PKA_Memcpy_u8_to_u8(p_result->p_s_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_S * 4UL], size_byte);
+
+    if (p_result_ext != NULL)
+    {
+      PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X * 4UL], size_byte);
+      PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y * 4UL], size_byte);
     }
   }
+
   return size_byte;
 }
 
