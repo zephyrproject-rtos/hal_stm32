@@ -558,8 +558,10 @@ __weak void HAL_PKA_MspDeInit(PKA_HandleTypeDef *hpka)
   hpka->Instance->CR = 0;
   __HAL_RCC_PKA_CLK_DISABLE();
 
+#ifndef __ZEPHYR__
   /* PKA Periph IRQ disable */
   HAL_NVIC_DisableIRQ(PKA_IRQn);
+#endif /* __ZEPHYR__ */
 }
 
 #if (USE_HAL_PKA_REGISTER_CALLBACKS == 1)
