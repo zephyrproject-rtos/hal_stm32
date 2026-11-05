@@ -2557,15 +2557,14 @@ uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
   ASSERT_DBG_PARAM(p_result != NULL);
   ASSERT_DBG_PARAM(p_result->p_r_sign != NULL);
   ASSERT_DBG_PARAM(p_result->p_s_sign != NULL);
-  ASSERT_DBG_PARAM(p_result_ext != NULL);
-  ASSERT_DBG_PARAM(p_result_ext->p_pt_x != NULL);
-  ASSERT_DBG_PARAM(p_result_ext->p_pt_y != NULL);
+  ASSERT_DBG_PARAM((p_result_ext == NULL) || (p_result_ext->p_pt_x != NULL));
+  ASSERT_DBG_PARAM((p_result_ext == NULL) || (p_result_ext->p_pt_y != NULL));
 
   ASSERT_DBG_STATE(hpka->global_state, HAL_PKA_STATE_INIT);
 
 #if defined (USE_HAL_SECURE_CHECK_PARAM) && (USE_HAL_SECURE_CHECK_PARAM == 1)
   if ((hpka == NULL) || (p_result == NULL)  || (p_result->p_r_sign == NULL) || (p_result->p_s_sign == NULL) \
-      || (p_result_ext == NULL) || (p_result_ext->p_pt_x == NULL) || (p_result_ext->p_pt_y == NULL))
+      || ((p_result_ext != NULL) && ((p_result_ext->p_pt_x == NULL) || (p_result_ext->p_pt_y == NULL))))
   {
     return size_byte;
   }
@@ -2587,10 +2586,13 @@ uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
                         size_byte);
     PKA_Memcpy_u8_to_u8(p_result->p_s_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_S * 4UL],
                         size_byte);
-    PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X * 4UL],
-                        size_byte);
-    PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y * 4UL],
-                        size_byte);
+    if (p_result_ext != NULL)
+    {
+      PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X * 4UL],
+                          size_byte);
+      PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y * 4UL],
+                          size_byte);
+    }
   }
   return size_byte;
 }

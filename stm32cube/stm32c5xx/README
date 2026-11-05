@@ -53,4 +53,13 @@ Patch List:
    -Impacted file:
        - drivers/templates/common/stm32c5xx_hal_conf.h
 
+   *hal: HAL_PKA_ECDSA_GetResultSignatureProtect() optional output coordinates
+   -Change HAL_PKA_ECDSA_GetResultSignatureProtect() to be more flexible
+    and not strictly request the curve point coordinates output values
+    as it is mentioned in the API function description.
+    
+    ST Internal Reference: E3HAL-39697
+   -Impacted file:
+       drivers/hal/stm32c5xx_hal_pka.c
+
    See release_note.html from STM32Cube
