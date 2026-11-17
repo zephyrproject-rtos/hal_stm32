@@ -461,13 +461,62 @@ static STM32_HalStatusTypeDef stm32_aead_hal_configure(stm32_hal_aes_ctx_t *ctx)
   return STM32_HAL_SUCCESS;
 }
 
+static stm32_hal_status_t hal_process_buffer(stm32_hal_aes_ctx_t *ctx,
+                                             const uint8_t *input,
+                                             uint8_t *output,
+                                             uint16_t length)
+{
+#ifdef STM32_AES_HAL_V2
+  if (ctx->encrypt)
+  {
+    return HAL_AES_Encrypt(&ctx->hal_handle, (uint8_t *)input, length, output,
+                           ST_HAL_AES_TIMEOUT);
+  }
+  else
+  {
+    return HAL_AES_Decrypt(&ctx->hal_handle, (uint8_t *)input, length, output,
+                           ST_HAL_AES_TIMEOUT);
+  }
+#elif defined(STM32_AES_HAL_V1_L4)
+  if (length != 0)
+  {
+    return HAL_CRYPEx_AES_Auth(&ctx->hal_handle, (uint8_t *)input, length, output,
+                               ST_HAL_AES_TIMEOUT);
+  }
+  else
+  {
+    return HAL_OK;
+  }
+#else
+  if (ctx->encrypt)
+  {
+    return HAL_CRYP_Encrypt(&ctx->hal_handle, (uint32_t *)input, length, (uint32_t *)output,
+                            ST_HAL_AES_TIMEOUT);
+  }
+  else
+  {
+    return HAL_CRYP_Decrypt(&ctx->hal_handle, (uint32_t *)input, length, (uint32_t *)output,
+                            ST_HAL_AES_TIMEOUT);
+  }
+#endif /* STM32_AES_HAL_V2 */
+}
+
 static STM32_HalStatusTypeDef stm32_aead_process_buffer(stm32_hal_aes_ctx_t *ctx,
                                                         const uint8_t *input,
                                                         uint8_t *output,
                                                         size_t length)
 {
-  stm32_hal_status_t hal_status = HAL_OK;
+  /*
+   * The HAL API functions expect a uint16_t size input argument
+   * and processes data by AES block size chunks.
+   */
+  const size_t process_max_size = STM32_ROUND_DOWN(UINT16_MAX, STM32_CIPHER_BLOCK_SIZE);
+  stm32_hal_status_t hal_status;
   STM32_HalStatusTypeDef status;
+  size_t remaining = length;
+  const uint8_t *in = input;
+  uint8_t *out = output;
+  uint16_t chunk_size;
 
   status = stm32_hal_aes_get_hal_hw(ctx, stm32_aead_hal_configure);
   if (status != STM32_HAL_SUCCESS)
@@ -475,48 +524,31 @@ static STM32_HalStatusTypeDef stm32_aead_process_buffer(stm32_hal_aes_ctx_t *ctx
     return status;
   }
 
-#ifdef STM32_AES_HAL_V2
-  if (ctx->encrypt)
+  do
   {
-    hal_status = HAL_AES_Encrypt(&ctx->hal_handle, (uint8_t *)input, length,
-                                 output, ST_HAL_AES_TIMEOUT);
-  }
-  else
-  {
-    hal_status = HAL_AES_Decrypt(&ctx->hal_handle, (uint8_t *)input, length,
-                                 output, ST_HAL_AES_TIMEOUT);
-  }
-#elif defined(STM32_AES_HAL_V1_L4)
-  if (length != 0)
-  {
-    hal_status = HAL_CRYPEx_AES_Auth(&ctx->hal_handle, (uint8_t *)input, length,
-                                     output, ST_HAL_AES_TIMEOUT);
-  }
-#else
-  if (ctx->encrypt)
-  {
-    hal_status = HAL_CRYP_Encrypt(&ctx->hal_handle, (uint32_t *)input, length,
-                                  (uint32_t *)output, ST_HAL_AES_TIMEOUT);
-  }
-  else
-  {
-    hal_status = HAL_CRYP_Decrypt(&ctx->hal_handle, (uint32_t *)input, length,
-                                  (uint32_t *)output, ST_HAL_AES_TIMEOUT);
-  }
-#endif /* STM32_AES_HAL_V2 */
+    chunk_size = STM32_MIN(remaining, process_max_size);
 
-  if (hal_status == HAL_OK)
-  {
-    ctx->aead_config.current_message_size += length;
-  }
-  else
-  {
-    status = STM32_HAL_ERROR;
-  }
+    hal_status = hal_process_buffer(ctx, in, out, chunk_size);
+    if (hal_status != HAL_OK)
+    {
+      break;
+    }
+
+    ctx->aead_config.current_message_size += chunk_size;
+
+    in += chunk_size;
+    out += chunk_size;
+    remaining -= chunk_size;
+  } while (remaining != 0);
 
   stm32_hal_aes_put_hal_hw();
 
-  return status;
+  if (hal_status != HAL_OK)
+  {
+    return STM32_HAL_ERROR;
+  }
+
+  return STM32_HAL_SUCCESS;
 }
 
 static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
