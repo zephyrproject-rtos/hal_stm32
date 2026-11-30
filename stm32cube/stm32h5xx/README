@@ -39,10 +39,6 @@ Patch List:
     -dos2unix applied
     -trailing white spaces removed
 
-   *Provision to enable hal & ll asserts added
-    -Added stm32cube/stm32h5xx/drivers/include/stm32_assert.h
-    -Removed unused stm32cube/stm32h5xx/drivers/include/stm32_assert_template.h
-
    *Fix Ethernet RX timestamp context handling
      Prevents stale or incomplete RX timestamps by clearing the cached timestamp,
      reading only CPU-owned timestamp context descriptors, and advancing the RX
