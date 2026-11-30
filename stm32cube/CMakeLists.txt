@@ -141,6 +141,7 @@ else()
   zephyr_include_directories(
     ${cube_dir}/soc
     ${cube_dir}/drivers/include
+    common_hal1/include
   )
 endif()
 
