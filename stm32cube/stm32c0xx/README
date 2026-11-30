@@ -35,10 +35,6 @@ License Link:
    https://opensource.org/licenses/BSD-3-Clause
 
 Patch List:
-   *Provision to enable hal & ll asserts added
-    -Added stm32cube/stm32c0xx/drivers/include/stm32_assert.h
-    -Removed unused stm32cube/stm32c0xx/drivers/include/stm32_assert_template.h
-
    *Fix to remove PAGESIZE definition which conflicts with POSIX
     Impacted files:
      drivers/include/Legacy/stm32_hal_legacy.h

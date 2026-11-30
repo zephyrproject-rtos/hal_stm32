@@ -39,9 +39,6 @@ Patch List:
     -dos2unix applied
     -trailing white spaces removed
 
-   *Provision to enable hal & ll asserts added
-    -Modified stm32cube/stm32mp1xx/drivers/include/stm32_assert.h
-
    *Wrap define UNUSED with an ifndef
      This will prevent a compiler warning for the case the UNUSED macro
      is already defined elsewhere in the project

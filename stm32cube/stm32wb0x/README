@@ -39,10 +39,6 @@ Patch List:
     -dos2unix applied
     -trailing white spaces removed
 
-   *Added provision to enable HAL & LL asserts
-    -Added stm32cube/stm32wb0x/drivers/include/stm32_assert.h
-    -Removed unused stm32cube/stm32wb0x/drivers/include/stm32_assert_template.h
-
    *Added patches to enable compilation with Zephyr
     -exclude stm32cube/stm32wb0x/soc/system_stm32wb0.c from build
       . Missing definitions moved to 'zephyr/soc/st/stm32/stm32wb0xx/soc.c'

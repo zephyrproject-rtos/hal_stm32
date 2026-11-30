@@ -35,10 +35,6 @@ License Link:
    https://opensource.org/licenses/BSD-3-Clause
 
 Patch List:
-   *Added provision to enable HAL & LL asserts
-    -Added stm32cube/stm32wl3x/drivers/include/stm32_assert.h
-    -Removed unused stm32cube/stm32wl3x/drivers/include/stm32_assert_template.h
-
    *Added patches to enable compilation with Zephyr
     -exclude stm32cube/stm32wl3x/soc/system_stm32wl3x.c from build
       . Missing definitions moved to 'zephyr/soc/st/stm32/stm32wl3x/soc.c'
