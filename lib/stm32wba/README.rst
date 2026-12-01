@@ -184,8 +184,12 @@ Patch List:
          * ll_sys_if.h
          * linklayer_plat.h
 
-  * Brought back CFG_LPM_STDBY_WAKEUP_TIME macro to avoid including multiple files. Impacted file:
+  * Zephyr's system timer handles Standby wake-up for radio events. Zephyr's
+    link-layer deep-sleep entry takes no duration. Impacted files:
          * app_conf.h
+         * ll_sys.h
+         * ll_sys_dp_slp.c
+         * ll_sys_startup.c
 
   * Added #ifndef __ZEPHYR__. Impacted file:
          * app_common.h

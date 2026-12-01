@@ -20,12 +20,15 @@
 #include "ll_sys.h"
 #include "ll_intf_cmn.h"
 
+#ifndef __ZEPHYR__
 /* Link Layer deep sleep timer */
 static os_timer_id radio_dp_slp_tmr_id = NULL;
+#endif
 
 /* Link Layer deep sleep state */
 static ll_sys_dp_slp_state_t linklayer_dp_slp_state = LL_SYS_DP_SLP_DISABLED;
 
+#ifndef __ZEPHYR__
 /**
   * @brief  Initialize resources to handle deep sleep entry/exit
   * @param  None
@@ -48,6 +51,7 @@ ll_sys_status_t ll_sys_dp_slp_init(void)
 
   return return_status;
 }
+#endif
 
 /**
   * @brief  Link Layer deep sleep status getter
@@ -59,6 +63,7 @@ ll_sys_dp_slp_state_t ll_sys_dp_slp_get_state(void)
   return linklayer_dp_slp_state;
 }
 
+#ifndef __ZEPHYR__
 /**
   * @brief  The Link Layer IP enters deep sleep mode
   * @param  dp_slp_duration    deep sleep duration in us
@@ -94,6 +99,22 @@ ll_sys_status_t ll_sys_dp_slp_enter(uint32_t dp_slp_duration){
 
   return return_status;
 }
+#else
+/**
+  * @brief  The Link Layer IP enters deep sleep mode without scheduling a wake-up
+  * @retval LL_SYS status
+  */
+ll_sys_status_t ll_sys_dp_slp_enter(void)
+{
+  if (ll_intf_cmn_le_set_dp_slp_mode(DEEP_SLEEP_ENABLE) == SUCCESS)
+  {
+    linklayer_dp_slp_state = LL_SYS_DP_SLP_ENABLED;
+    return LL_SYS_OK;
+  }
+
+  return LL_SYS_ERROR;
+}
+#endif
 
 /**
   * @brief  The Link Layer IP exits deep sleep mode
@@ -122,11 +143,13 @@ ll_sys_status_t ll_sys_dp_slp_exit(void){
       return_status = LL_SYS_OK;
     }
 
+#ifndef __ZEPHYR__
     /* Stop the deep sleep wake-up timer if running */
     if(os_get_tmr_state(radio_dp_slp_tmr_id) != (os_timer_state)osTimerStopped)
     {
       os_timer_stop(radio_dp_slp_tmr_id);
     }
+#endif
   }
 
   /* Re-enable radio interrupt */
@@ -135,6 +158,7 @@ ll_sys_status_t ll_sys_dp_slp_exit(void){
   return return_status;
 }
 
+#ifndef __ZEPHYR__
 /**
   * @brief  Link Layer deep sleep wake-up timer callback
   * @param  ptr_arg    pointer passed through the callback
@@ -146,3 +170,4 @@ void ll_sys_dp_slp_wakeup_evt_clbk(void const *ptr_arg){
   (void)ll_sys_dp_slp_exit();
 
 }
+#endif
