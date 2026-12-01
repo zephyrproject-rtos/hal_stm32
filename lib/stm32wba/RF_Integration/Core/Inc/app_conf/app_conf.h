@@ -184,6 +184,7 @@
 #define CFG_LPM_STOP2_SUPPORTED     (0U)
 #define CFG_LPM_STANDBY_SUPPORTED   (1U)
 
+#ifndef __ZEPHYR__
 /**
  * Defines to use dynamic low power wakeup time profilling.
  * With this option at boot wake up time is profiled and then is used.
@@ -195,6 +196,7 @@
  * This value will be dynamically updated when using CFG_LPM_WAKEUP_TIME_PROFILING
  */
 #define CFG_LPM_STDBY_WAKEUP_TIME (1500U)
+#endif
 
 /* USER CODE BEGIN Low_Power 0 */
 

@@ -93,11 +93,13 @@ void ll_sys_thread_init(void)
   */
 static void ll_sys_dependencies_init(void)
 {
+#ifndef __ZEPHYR__
   ll_sys_status_t dp_slp_status;
 
   /* Deep sleep feature initialization */
   dp_slp_status = ll_sys_dp_slp_init();
   ll_sys_assert(dp_slp_status == LL_SYS_OK);
+#endif
 
   /* Background task initialization */
   ll_sys_bg_process_init();
