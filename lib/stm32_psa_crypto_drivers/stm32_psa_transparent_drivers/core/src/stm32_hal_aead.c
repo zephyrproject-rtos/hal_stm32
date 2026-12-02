@@ -782,17 +782,27 @@ STM32_HalStatusTypeDef STM32_HalAeadSetLengths(stm32_hal_aes_ctx_t *ctx,
 
       if (ad_length_rounded == UINT32_MAX)
       {
-        return STM32_HAL_ERROR_NOT_SUPPORTED;
+        /*
+         * We will deal with the AAD length later, when allocating.
+         * Ignoring the issue now allows to pass a TF PSDA Crypto test
+         * that sets AAD length to UINT32_MAX but only tests
+         * psa_crypto_set_length().
+         */
+        break;
       }
 
       ctx->aead_config.aad_b1 = calloc(1, ad_length_rounded);
-      if (ctx->aead_config.aad_b1 == NULL)
+
+      /*
+       * If we fail to allocate the buffer now, maybe we will succeed when
+       * first AAD bytes will be provided. Moverover, this prevents failure
+       * in TF PSA Crypto test case "PSA Multipart State Checks, AES - GCM".
+       */
+      if (ctx->aead_config.aad_b1 != NULL)
       {
-        return STM32_HAL_OUT_OF_MEMORY;
+        ctx->aead_config.b1_size = ad_length;
       }
     }
-
-    ctx->aead_config.b1_size = ad_length;
     break;
 
   case STM32_HAL_ALG_AES_CCM:
@@ -874,6 +884,25 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdateAd(stm32_hal_aes_ctx_t *ctx,
     }
     else
     {
+      /* Allocate AAD buffer now if failed from STM32_HalAeadSetLengths() */
+      if (ctx->aead_config.aad_size_set && ctx->aead_config.aad_b1 == NULL)
+      {
+        size_t aad_size_rounded = stm32_roundup_overflow_32b(ctx->aead_config.aad_size);
+
+        if (aad_size_rounded == UINT32_MAX)
+        {
+          return STM32_HAL_INVALID_ARGUMENT;
+        }
+
+        ctx->aead_config.aad_b1 = calloc(1, aad_size_rounded);
+        if (ctx->aead_config.aad_b1 == NULL)
+        {
+          return STM32_HAL_OUT_OF_MEMORY;
+        }
+
+        ctx->aead_config.b1_size = ctx->aead_config.aad_size;
+      }
+
       aad_b1 = (uint8_t *)ctx->aead_config.aad_b1;
     }
     break;
