@@ -131,6 +131,13 @@ License Link:
   * opensource.org/license/mit
 
 Patch List:
+  * Fix STM32WBA FLASH driver and manager infinite loop on error 
+    (will be delivered in next version v1.12.0)
+         * flash_driver.c
+         * flash_driver.h
+         * flash_manager.c
+         * flash_manager.h
+    ST Internal Reference: SWCU1-25789
 
   * Discard "static" implementation of ll_sys_bg_temperature_measurement_init to allow specific zephyr implementation. Impacted files:
          * ll_sys_if.c

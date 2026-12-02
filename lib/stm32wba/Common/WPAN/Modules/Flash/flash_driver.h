@@ -35,8 +35,12 @@ typedef uint32_t  FD_Flash_ctrl_bm_t;
 /* Flash operation status */
 typedef enum
 {
-  FD_FLASHOP_SUCCESS,
-  FD_FLASHOP_FAILURE
+  FD_FLASHOP_SUCCESS,          /* Flash operation succeeded */
+  FD_FLASHOP_ERROR_DRIVER,     /* HAL flash driver reported an error */
+  FD_FLASHOP_ERROR_PARAM,      /* Invalid parameter (address, alignment, sector index) */
+  FD_FLASHOP_ERROR_NO_WINDOW,  /* Flash access refused: no RF timing window granted, retry within a window */
+  /* Legacy generic failure code, kept for backward compatibility */
+  FD_FLASHOP_FAILURE = FD_FLASHOP_ERROR_DRIVER
 } FD_FlashOp_Status_t;
 
 /* Flash Driver commands to enable or disable flash access */
