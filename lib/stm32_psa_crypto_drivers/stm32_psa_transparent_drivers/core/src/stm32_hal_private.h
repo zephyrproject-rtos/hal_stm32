@@ -51,6 +51,8 @@ extern "C" {
 #endif /* !ASSERT */
 
 /* Helper macros */
+#define STM32_MIN(a, b) ((a) > (b) ? (b) : (a))
+#define STM32_ROUND_DOWN(value, align) (((value) / (align)) * (align))
 #define STM32_ROUND_UP(value, align) ((((value) + (align) - 1) / (align)) * (align))
 
 /* Helper typedef stm32_hal_status_t for HAL return values  */
