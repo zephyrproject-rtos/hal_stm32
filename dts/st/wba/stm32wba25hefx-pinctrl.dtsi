@@ -187,7 +187,7 @@
 	/* RCC_MCO */
 	/omit-if-no-ref/ rcc_mco_pa8: rcc_mco_pa8 {
 		pinmux = <STM32_PINMUX('A', 8, AF0)>;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/* SAI */
@@ -231,40 +231,40 @@
 	/omit-if-no-ref/ spi3_miso_pb4: spi3_miso_pb4 {
 		pinmux = <STM32_PINMUX('B', 4, AF4)>;
 		bias-pull-down;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/omit-if-no-ref/ spi3_miso_pb9: spi3_miso_pb9 {
 		pinmux = <STM32_PINMUX('B', 9, AF6)>;
 		bias-pull-down;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/* SPI_MOSI */
 	/omit-if-no-ref/ spi3_mosi_pa6: spi3_mosi_pa6 {
 		pinmux = <STM32_PINMUX('A', 6, AF5)>;
 		bias-pull-down;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/omit-if-no-ref/ spi3_mosi_pb8: spi3_mosi_pb8 {
 		pinmux = <STM32_PINMUX('B', 8, AF6)>;
 		bias-pull-down;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/* SPI_NSS */
 	/omit-if-no-ref/ spi3_nss_pa5: spi3_nss_pa5 {
 		pinmux = <STM32_PINMUX('A', 5, AF6)>;
 		bias-pull-up;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/* SPI_SCK */
 	/omit-if-no-ref/ spi3_sck_pa8: spi3_sck_pa8 {
 		pinmux = <STM32_PINMUX('A', 8, AF5)>;
 		bias-pull-down;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/* TIM_BKIN */
@@ -397,26 +397,26 @@
 	/* XSPI */
 	/omit-if-no-ref/ xspi1_clk_pa15: xspi1_clk_pa15 {
 		pinmux = <STM32_PINMUX('A', 15, AF13)>;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/omit-if-no-ref/ xspi1_io0_pb3: xspi1_io0_pb3 {
 		pinmux = <STM32_PINMUX('B', 3, AF13)>;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/omit-if-no-ref/ xspi1_io1_pb4: xspi1_io1_pb4 {
 		pinmux = <STM32_PINMUX('B', 4, AF11)>;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/omit-if-no-ref/ xspi1_io2_pb8: xspi1_io2_pb8 {
 		pinmux = <STM32_PINMUX('B', 8, AF11)>;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 
 	/omit-if-no-ref/ xspi1_io3_pb9: xspi1_io3_pb9 {
 		pinmux = <STM32_PINMUX('B', 9, AF11)>;
-		slew-rate = "very-high-speed";
+		slew-rate = "high-speed";
 	};
 };
