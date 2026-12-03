@@ -58,4 +58,12 @@ Patch List:
        drivers/src/stm32f7xx_hal_dfsdm.c
      ST Internal Reference: HAL1-27454
 
+   *Allow zero-length input in HASH/HMAC start functions
+    -HASH_Start(), HASH_Start_IT(), HMAC_Start() and HMAC_Start_IT()
+     rejected Size == 0 with HAL_ERROR, preventing the digest of an empty
+     message from being computed. Drop the check to align with other
+     series (e.g. stm32mp13xx, stm32h7xx).
+    -Impacted file:
+       drivers/src/stm32mp1xx_hal_hash.c
+
    See release_note.html from STM32Cube
