@@ -85,6 +85,13 @@ PIN_MODS = [
 ]
 """Allowed pin modifiers"""
 
+SLEW_RATE_REMAP = {
+    # IOSPEED 0b11 (very-high-speed) is reserved on STM32WBA, the fastest
+    # supported speed is high-speed.
+    "STM32WBA": {"very-high-speed": "high-speed"},
+}
+"""Per-family slew-rate remapping applied to the configuration file values"""
+
 
 class FamilyFilter():
     def _prepare(self, filters, excluding: bool):
@@ -677,6 +684,11 @@ def main(data_path, output):
                             else:
                                 signal["mode"] = "analog"
 
+                        slew_rate = af.get("slew-rate")
+                        slew_rate = SLEW_RATE_REMAP.get(family, {}).get(
+                            slew_rate, slew_rate
+                        )
+
                         entries[af["name"]].append(
                             {
                                 "port": pin["port"],
@@ -687,7 +699,7 @@ def main(data_path, output):
                                 "mode": signal["mode"],
                                 "drive": af.get("drive"),
                                 "bias": af.get("bias"),
-                                "slew-rate": af.get("slew-rate"),
+                                "slew-rate": slew_rate,
                                 "variant": af.get("variant"),
                             }
                         )
