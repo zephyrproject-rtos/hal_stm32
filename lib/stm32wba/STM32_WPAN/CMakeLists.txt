@@ -2,11 +2,11 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 if(CONFIG_BT_STM32WBA)
-  zephyr_compile_definitions( -DBLE_LL )
+  zephyr_compile_definitions(BLE_LL)
 endif()
 if(CONFIG_IEEE802154_STM32WBA)
-  zephyr_compile_definitions( -DMAC )
-  zephyr_compile_definitions( -DMAC_LAYER )
+  zephyr_compile_definitions(MAC)
+  zephyr_compile_definitions(MAC_LAYER)
 endif()
 
 if(CONFIG_BT_STM32WBA)
@@ -14,7 +14,6 @@ if(CONFIG_BT_STM32WBA)
   zephyr_include_directories(ble/stack/include/auto)
 endif()
 if(CONFIG_IEEE802154_STM32WBA)
-  zephyr_include_directories(ieee802154)
   zephyr_include_directories(link_layer/ll_cmd_lib/inc/ot_inc)
 endif()
 zephyr_include_directories(inc)
