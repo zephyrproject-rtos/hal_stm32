@@ -285,10 +285,17 @@ static STM32_HalStatusTypeDef stm32_hash_accumulate(stm32_hal_hash_ctx_t *ctx,
                                           const uint8_t *in_buf, size_t in_len)
 {
   stm32_hal_status_t hal_status = HAL_ERROR;
+  uint32_t dummy_data;
 
   if (in_len == 0)
   {
     return STM32_HAL_SUCCESS;
+  }
+
+  /* Some HAL drivers built in debug mode do not like NULL pointers even when length nul */
+  if (in_len == 0)
+  {
+    in_buf = (const uint8_t *)&dummy_data;
   }
 
 #if defined(STM32_HASH_HAL_V2)

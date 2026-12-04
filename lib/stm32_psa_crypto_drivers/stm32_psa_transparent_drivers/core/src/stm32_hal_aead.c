@@ -518,11 +518,19 @@ static STM32_HalStatusTypeDef stm32_aead_process_buffer(stm32_hal_aes_ctx_t *ctx
   const uint8_t *in = input;
   uint8_t *out = output;
   uint16_t chunk_size;
+  uint32_t dummy_data;
 
   status = stm32_hal_aes_get_hal_hw(ctx, stm32_aead_hal_configure);
   if (status != STM32_HAL_SUCCESS)
   {
     return status;
+  }
+
+  /* Some HAL drivers built in debug mode do not like NULL pointers even when length nul */
+  if (length == 0)
+  {
+    in = (const uint8_t *)&dummy_data;
+    out = (uint8_t *)&dummy_data;
   }
 
   do
