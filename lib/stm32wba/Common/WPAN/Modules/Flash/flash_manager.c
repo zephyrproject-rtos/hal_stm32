@@ -116,6 +116,7 @@ static FM_BackGround_States_t FM_CurrentBackGroundState;
 
 static FM_Cmd_Status_t FM_CheckFlashManagerState(FM_CallbackNode_t *CallbackNode);
 static void FM_WindowAllowed_Callback(void);
+static bool FM_IsFlashOpFatal(FD_FlashOp_Status_t Status);
 
 /* Functions Definition ------------------------------------------------------*/
 /**
@@ -155,7 +156,7 @@ FM_Cmd_Status_t FM_Write(uint32_t *Src, uint32_t *Dest, int32_t Size, FM_Callbac
     return FM_ERROR;
   }
 
-#ifdef FLASH_DOUBLEWORD_SUPPORT
+#if defined(STM32WBA25xx) || defined(STM32WBA23xx)
   if (((uint32_t) Src & ALIGNMENT_32) || ((uint32_t) Dest & ALIGNMENT_64))
 #else
   if (((uint32_t) Src & ALIGNMENT_32) || ((uint32_t) Dest & ALIGNMENT_128))
@@ -201,7 +202,7 @@ FM_Cmd_Status_t FM_Erase(uint32_t FirstSect, uint32_t NbrSect, FM_CallbackNode_t
 {
   FM_Cmd_Status_t status;
 
-  if ((FirstSect > FLASH_PAGE_NBR) || ((FirstSect + NbrSect) > FLASH_PAGE_NBR))
+  if ((FirstSect > FLASH_PAGE_NBR) || (NbrSect > (FLASH_PAGE_NBR - FirstSect)))
   {
     LOG_ERROR_SYSTEM("\r\nFM_Erase - Inconsistent request");
 
@@ -248,6 +249,7 @@ void FM_BackgroundProcess (void)
 {
   static uint32_t duration;
   bool flashop_complete = false;
+  bool flashop_failed = false;
   FD_FlashOp_Status_t fdReturnValue = FD_FLASHOP_SUCCESS;
   FM_CallbackNode_t *pCbNode = NULL;
 
@@ -290,6 +292,14 @@ void FM_BackgroundProcess (void)
         {
           flashop_complete = true;
         }
+        else if (FM_IsFlashOpFatal(fdReturnValue) == true)
+        {
+          flashop_failed = true;
+        }
+        else
+        {
+          /* No window allowed: remaining data is written within a requested time window */
+        }
       }
       else
       {
@@ -321,6 +331,14 @@ void FM_BackgroundProcess (void)
         {
           flashop_complete = true;
         }
+        else if (FM_IsFlashOpFatal(fdReturnValue) == true)
+        {
+          flashop_failed = true;
+        }
+        else
+        {
+          /* No window allowed: remaining sectors are erased within requested time windows */
+        }
       }
       break;
     }
@@ -347,10 +365,16 @@ void FM_BackgroundProcess (void)
 
           HAL_FLASH_Unlock();
 
-          while((fm_flashop_parameters.writeSize > 0) &&
-                (FD_WriteData((uint32_t) fm_flashop_parameters.writeDest,
-                              (uint32_t) fm_flashop_parameters.writeSrc) == FD_FLASHOP_SUCCESS))
+          while (fm_flashop_parameters.writeSize > 0)
           {
+            fdReturnValue = FD_WriteData((uint32_t) fm_flashop_parameters.writeDest,
+                                         (uint32_t) fm_flashop_parameters.writeSrc);
+
+            if (fdReturnValue != FD_FLASHOP_SUCCESS)
+            {
+              break;
+            }
+
               fm_flashop_parameters.writeDest += FLASH_WRITE_BLOCK_SIZE;
               fm_flashop_parameters.writeSrc += FLASH_WRITE_BLOCK_SIZE;
               fm_flashop_parameters.writeSize -= FLASH_WRITE_BLOCK_SIZE;
@@ -359,6 +383,14 @@ void FM_BackgroundProcess (void)
           if (fm_flashop_parameters.writeSize <= 0)
           {
             flashop_complete = true;
+          }
+          else if (FM_IsFlashOpFatal(fdReturnValue) == true)
+          {
+            flashop_failed = true;
+          }
+          else
+          {
+            /* Time window elapsed: remaining data is written within a new time window */
           }
 
       HAL_FLASH_Lock();
@@ -372,7 +404,9 @@ void FM_BackgroundProcess (void)
       HAL_FLASH_Unlock();
 
       /* Erase only one sector in a single time window */
-      if (FD_EraseSectors(fm_flashop_parameters.eraseFirstSect) == FD_FLASHOP_SUCCESS)
+      fdReturnValue = FD_EraseSectors(fm_flashop_parameters.eraseFirstSect);
+
+      if (fdReturnValue == FD_FLASHOP_SUCCESS)
       {
         fm_flashop_parameters.eraseNbrSect--;
         fm_flashop_parameters.eraseFirstSect++;
@@ -381,6 +415,14 @@ void FM_BackgroundProcess (void)
       if (fm_flashop_parameters.eraseNbrSect == 0)
       {
         flashop_complete = true;
+      }
+      else if (FM_IsFlashOpFatal(fdReturnValue) == true)
+      {
+        flashop_failed = true;
+      }
+      else
+      {
+        /* Remaining sectors (or a sector refused by RFTS) are erased within a new time window */
       }
 
       HAL_FLASH_Lock();
@@ -403,8 +445,14 @@ void FM_BackgroundProcess (void)
     }
   }
 
-  if (flashop_complete == true)
+  /* Both outcomes are terminal; release ownership and report the exact result. */
+  if ((flashop_complete == true) || (flashop_failed == true))
   {
+    if (flashop_failed == true)
+    {
+      LOG_ERROR_SYSTEM("\r\nFM_BackgroundProcess - Flash operation failed, driver status : %d", fdReturnValue);
+    }
+
     /* Release flash ownership */
     (void)FM_MutexRelease ();
 
@@ -421,14 +469,29 @@ void FM_BackgroundProcess (void)
     /* Invoke the running callback if present */
     if (fm_running_cb != NULL)
     {
-      fm_running_cb(FM_OPERATION_COMPLETE);
+      fm_running_cb(flashop_complete ? FM_OPERATION_COMPLETE : FM_OPERATION_ERROR);
     }
 
     /* notify pending requesters */
-    while((LST_is_empty (&fm_cb_pending_list) == false) &&
-          (busy_flash_sem == false) && (flash_manager_busy == false))
+    /* Dequeue under the same lock used by enqueue and cancellation. */
+    while ((busy_flash_sem == false) && (flash_manager_busy == false))
     {
-      LST_remove_head (&fm_cb_pending_list, (tListNode**)&pCbNode);
+      UTILS_ENTER_CRITICAL_SECTION();
+      if (LST_is_empty(&fm_cb_pending_list) == false)
+      {
+        LST_remove_head(&fm_cb_pending_list, (tListNode**)&pCbNode);
+      }
+      else
+      {
+        pCbNode = NULL;
+      }
+      UTILS_EXIT_CRITICAL_SECTION();
+
+      if (pCbNode == NULL)
+      {
+        break;
+      }
+
       pCbNode->Callback(FM_OPERATION_AVAILABLE);
     }
   }
@@ -452,7 +515,7 @@ static FM_Cmd_Status_t FM_CheckFlashManagerState(FM_CallbackNode_t *CallbackNode
   bool fm_process_cmd = false;
   FM_Cmd_Status_t status = FM_ERROR;
 
-  /* Check if semaphore on flash is available */
+  /* Protect manager state and pending-list updates from completion/cancel paths. */
   UTILS_ENTER_CRITICAL_SECTION();
 
   /* Check if semaphore on flash is available */
@@ -467,23 +530,25 @@ static FM_Cmd_Status_t FM_CheckFlashManagerState(FM_CallbackNode_t *CallbackNode
     else
     {
       fm_process_cmd = false;
+      if ((CallbackNode != NULL) && (CallbackNode->Callback != NULL))
+      {
+        LST_insert_tail(&fm_cb_pending_list, &(CallbackNode->NodeList));
+      }
     }
   }
   else
   {
     fm_process_cmd = false;
-  }
-  UTILS_EXIT_CRITICAL_SECTION();
-
-  if (fm_process_cmd == false)
-  { /* Flash manager busy */
-
-    /* Append callback to the pending list */
     if ((CallbackNode != NULL) && (CallbackNode->Callback != NULL))
     {
       LST_insert_tail(&fm_cb_pending_list, &(CallbackNode->NodeList));
     }
+  }
+  UTILS_EXIT_CRITICAL_SECTION();
 
+  if (fm_process_cmd == false)
+  { 
+    /* Flash manager busy */
     status = FM_BUSY;
   }
   else
@@ -515,7 +580,9 @@ static FM_Cmd_Status_t FM_CheckFlashManagerState(FM_CallbackNode_t *CallbackNode
       /* Append callback to the pending list */
       if ((CallbackNode != NULL) && (CallbackNode->Callback != NULL))
       {
+        UTILS_ENTER_CRITICAL_SECTION();
         LST_insert_tail(&fm_cb_pending_list, &(CallbackNode->NodeList));
+        UTILS_EXIT_CRITICAL_SECTION();
       }
 
       status = FM_BUSY;
@@ -523,6 +590,42 @@ static FM_Cmd_Status_t FM_CheckFlashManagerState(FM_CallbackNode_t *CallbackNode
   }
 
   return status;
+}
+
+/**
+  * @brief Remove a pending availability callback; this does not abort active flash work
+  * @param CallbackNode: Callback node supplied with the busy request
+  * @retval true if the callback was removed, false if it was already dispatched
+  */
+bool FM_CancelPendingRequest(FM_CallbackNode_t *CallbackNode)
+{
+  tListNode *node;
+  bool removed = false;
+
+  if (CallbackNode == NULL)
+  {
+    return false;
+  }
+
+  UTILS_ENTER_CRITICAL_SECTION();
+
+  node = fm_cb_pending_list.next;
+  while (node != &fm_cb_pending_list)
+  {
+    if (node == &CallbackNode->NodeList)
+    {
+      LST_remove_node(node);
+      node->next = NULL;
+      node->prev = NULL;
+      removed = true;
+      break;
+    }
+    node = node->next;
+  }
+
+  UTILS_EXIT_CRITICAL_SECTION();
+
+  return removed;
 }
 
 /**
@@ -538,6 +641,18 @@ static void FM_WindowAllowed_Callback(void)
 
   /* Flash operation to be executed in background */
   FM_ProcessRequest();
+}
+
+/**
+  * @brief  Tell whether a flash driver status ends the current flash operation
+  * @note   Only a refused flash access (no RF timing window) can be recovered
+  *         by requesting a new time window.
+  * @param  Status: Status returned by the flash driver
+  * @retval true if the operation shall be aborted, false otherwise
+  */
+static bool FM_IsFlashOpFatal(FD_FlashOp_Status_t Status)
+{
+  return ((Status != FD_FLASHOP_SUCCESS) && (Status != FD_FLASHOP_ERROR_NO_WINDOW));
 }
 
 /* Weak function Definition --------------------------------------------------*/
