@@ -81,3 +81,19 @@ blobs:
     license-path: zephyr/blobs/stm32wba/lib/license.md
     url: https://github.com/STMicroelectronics/stm32-mw-wpan/raw/v2.10.0/link_layer/ll_cmd_lib/lib/LinkLayer_BLE_Basic_V3_0p.a
     description: "Binary Link Layer library including BLE Basic features for the STM32WBA2 Bluetooth subsystem"
+  - path: stm32mp13/flash_binaries/tf-a-stm32mp135f-dk-optee-programmer-usb.stm32
+    sha256: a50ecf4e8bfea603256b1e2b9e3e53485b10a745852b1d2861161b6966820c93
+    type: img
+    version: '7.0.0'
+    license-path: zephyr/blobs/stm32mp13/BSD-3-Clause.txt
+    url: https://github.com/STMicroelectronics/STM32MPU-prebuilt-binaries/raw/53f2bbabad87039a3876bf89aea0484d2ba1af1a/flash_binaries/tf-a-stm32mp135f-dk-optee-programmer-usb.stm32
+    doc-url: https://github.com/STMicroelectronics/STM32MPU-prebuilt-binaries/blob/53f2bbabad87039a3876bf89aea0484d2ba1af1a/README.md
+    description: "TF-A BL2 programmer (USB DFU) for the STM32MP135F-DK"
+  - path: stm32mp13/flash_binaries/fip-stm32mp135f-dk-optee-programmer-usb.bin
+    sha256: a99d0470fb87fd001db4398bb7f46950c46458f556d43ccf378df917bb9be178
+    type: img
+    version: '7.0.0'
+    license-path: zephyr/blobs/stm32mp13/License.md
+    url: https://github.com/STMicroelectronics/STM32MPU-prebuilt-binaries/raw/53f2bbabad87039a3876bf89aea0484d2ba1af1a/flash_binaries/fip-stm32mp135f-dk-optee-programmer-usb.bin
+    doc-url: https://github.com/STMicroelectronics/STM32MPU-prebuilt-binaries/blob/53f2bbabad87039a3876bf89aea0484d2ba1af1a/README.md
+    description: "FIP programmer (OP-TEE, U-Boot, device trees; USB DFU) for the STM32MP135F-DK"
