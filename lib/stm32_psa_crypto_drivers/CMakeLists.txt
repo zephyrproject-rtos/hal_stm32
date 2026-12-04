@@ -48,3 +48,7 @@ if(CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_RNG)
   zephyr_sources(stm32_psa_transparent_drivers/core/src/stm32_hal_rng.c)
   zephyr_sources(stm32_psa_transparent_drivers/interface/src/stm32_hal_psa_random.c)
 endif()
+
+if(CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_PM)
+  zephyr_compile_definitions(STM32_HAL_PSA_PM_IS_SUPPORTED)
+endif()

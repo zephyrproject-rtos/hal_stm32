@@ -101,7 +101,7 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
                                                 stm32_hal_aes_hal_config_func_t config_fn);
 
 /* Unlock access to the hardware device */
-void stm32_hal_aes_put_hal_hw(void);
+void stm32_hal_aes_put_hal_hw(stm32_hal_aes_ctx_t *ctx);
 
 /*
  * The operation context is being destroyed and will no more request access

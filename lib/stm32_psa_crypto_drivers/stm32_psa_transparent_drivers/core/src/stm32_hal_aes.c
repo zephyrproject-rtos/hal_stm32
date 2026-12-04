@@ -145,6 +145,7 @@ static void stm32_hal_aes_device_unlock(void)
 #endif /* MBEDTLS_THREADING_C */
 }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 /*
  * Increment the number of active operations.
  * Device access mutex must be locked when this function is called.
@@ -184,6 +185,7 @@ static bool stm32_hal_aes_device_decrement_refcount(void)
 
   return stm32_hal_aes_device_state.operation_refcount == 0;
 }
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
 /*
  * Enable STM32 device clock
@@ -358,6 +360,7 @@ static void stm32_hal_aes_device_restore_context(stm32_hal_aes_ctx_t *ctx)
  */
 static void stm32_hal_aes_device_load_context(stm32_hal_aes_ctx_t *ctx)
 {
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   if (ctx != stm32_hal_aes_device_state.active_context)
   {
     if (stm32_hal_aes_device_state.active_context != NULL)
@@ -368,8 +371,13 @@ static void stm32_hal_aes_device_load_context(stm32_hal_aes_ctx_t *ctx)
     stm32_hal_aes_device_restore_context(ctx);
     stm32_hal_aes_device_state.active_context = ctx;
   }
+#else
+  stm32_hal_aes_device_enable_clock();
+  stm32_hal_aes_device_restore_context(ctx);
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 /*
  * Save the device hardware context for the active context.
  * Device access mutex must be locked when this function is called.
@@ -398,6 +406,7 @@ static void stm32_hal_aes_device_context_released(stm32_hal_aes_ctx_t *ctx)
     stm32_hal_aes_device_state.active_context = NULL;
   }
 }
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
 /*
  * Device hardware context managment functions,
@@ -453,6 +462,7 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
     return STM32_HAL_SUCCESS;
   }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   if (stm32_hal_aes_device_increment_refcount())
   {
     stm32_hal_aes_device_enable_clock();
@@ -463,6 +473,9 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
    * The current hardware state need to be saved in the active context.
    */
   stm32_hal_aes_device_save_active_context();
+#else
+  stm32_hal_aes_device_enable_clock();
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
   (void)memset(&ctx->hal_handle, 0, sizeof(ctx->hal_handle));
 
@@ -480,17 +493,24 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
 
   /* From this point, our context is ready and is the active one  */
   ctx->hal_initialized = true;
+
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   stm32_hal_aes_device_set_active_context(ctx);
+#endif
 
 exit:
   if (status != STM32_HAL_SUCCESS)
   {
     stm32_hal_aes_deinit(ctx);
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
     if (stm32_hal_aes_device_decrement_refcount())
     {
       stm32_hal_aes_device_disable_clock();
     }
+#else
+    stm32_hal_aes_device_disable_clock();
+#endif
 
     stm32_hal_aes_device_unlock();
   }
@@ -498,8 +518,13 @@ exit:
   return status;
 }
 
-void stm32_hal_aes_put_hal_hw(void)
+void stm32_hal_aes_put_hal_hw(stm32_hal_aes_ctx_t *ctx)
 {
+#if !defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
+  stm32_hal_aes_device_save_context(ctx);
+  stm32_hal_aes_device_disable_clock();
+#endif
+
   stm32_hal_aes_device_unlock();
 }
 
@@ -513,12 +538,16 @@ void stm32_hal_aes_release_hal_hw(stm32_hal_aes_ctx_t *ctx)
 
     stm32_hal_aes_deinit(ctx);
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
     stm32_hal_aes_device_context_released(ctx);
 
     if (stm32_hal_aes_device_decrement_refcount())
     {
       stm32_hal_aes_device_disable_clock();
     }
+#else
+    stm32_hal_aes_device_disable_clock();
+#endif
 
     stm32_hal_aes_device_unlock();
 
@@ -539,6 +568,7 @@ STM32_HalStatusTypeDef STM32_HalAesDeviceInit(void)
   return STM32_HAL_SUCCESS;
 }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 STM32_HalStatusTypeDef STM32_HalAesDeviceSuspend(void)
 {
   if (stm32_hal_aes_device_state.active_context != NULL)
@@ -565,3 +595,4 @@ STM32_HalStatusTypeDef STM32_HalAesDeviceResume(void)
 
   return STM32_HAL_SUCCESS;
 }
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */

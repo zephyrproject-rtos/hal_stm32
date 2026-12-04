@@ -83,6 +83,17 @@ extern "C" {
 #define STM32_HAL_AES_AEAD_DRIVER_ENABLED
 #endif
 
+/**
+ * STM32_HAL_PM_IS_SUPPORTED is enabled when the environment embedding the STM32
+ * HAL PSA crypto driver calls driver PM suspend/resume handlers when STM32
+ * peripherals hardware state can be lost du to low power transitions.
+ *
+ * Disabled by default.
+ */
+#if defined(USE_STM32_HAL_PSA_PM_IS_SUPPORTED)
+#define STM32_HAL_PSA_PM_IS_SUPPORTED
+#endif
+
 #ifdef __cplusplus
 }
 #endif

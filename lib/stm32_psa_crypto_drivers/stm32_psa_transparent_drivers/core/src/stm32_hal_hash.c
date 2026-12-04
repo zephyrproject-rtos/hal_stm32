@@ -68,6 +68,7 @@ static void unlock_device_mutex()
 #endif /* MBEDTLS_THREADING_C */
 }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 /*
  * Increment the number of active operations.
  * Device access mutex must be locked when this function is called.
@@ -107,6 +108,7 @@ static bool decrement_operation_counter(void)
 
   return hash_device.operation_refcount == 0;
 }
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
 /*
  * Enable STM32 Hash device clock
@@ -265,6 +267,7 @@ static void restore_hw_context(stm32_hal_hash_ctx_t *ctx)
  */
 static void load_hw_context(stm32_hal_hash_ctx_t *ctx)
 {
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   if (ctx != hash_device.active_context)
   {
     if (hash_device.active_context != NULL)
@@ -275,6 +278,10 @@ static void load_hw_context(stm32_hal_hash_ctx_t *ctx)
     restore_hw_context(ctx);
     hash_device.active_context = ctx;
   }
+#else
+  enable_hash_clock();
+  restore_hw_context(ctx);
+#endif /* defined(STM32_HAL_PSA_PM_IS_SUPPORTED) */
 }
 
 /*
@@ -696,6 +703,7 @@ STM32_HalStatusTypeDef STM32_HalHashSetup(stm32_hal_hash_ctx_t *ctx,
 
   lock_device_mutex();
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   if (increment_operation_counter())
   {
     enable_hash_clock();
@@ -706,24 +714,35 @@ STM32_HalStatusTypeDef STM32_HalHashSetup(stm32_hal_hash_ctx_t *ctx,
     save_hw_context(hash_device.active_context);
     hash_device.active_context = NULL;
   }
+#else
+  enable_hash_clock();
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
   status = init_configure_hash_hal(ctx);
 
   if (status == STM32_HAL_SUCCESS)
   {
     ctx->first = STM32_HASH_EXTRA_BYTES;
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
     hash_device.active_context = ctx;
+#endif
 
     ctx->initialized = 1;
   }
   else
   {
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
     if (decrement_operation_counter())
     {
       disable_hash_clock();
     }
+#endif
   }
 
+#if !defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
+  save_hw_context(ctx);
+  disable_hash_clock();
+#endif
   unlock_device_mutex();
 
   return status;
@@ -737,6 +756,7 @@ STM32_HalStatusTypeDef STM32_HalHashClone(const stm32_hal_hash_ctx_t *src_ctx,
     return STM32_HAL_BAD_STATE;
   }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   lock_device_mutex();
 
   (void)increment_operation_counter();
@@ -749,6 +769,7 @@ STM32_HalStatusTypeDef STM32_HalHashClone(const stm32_hal_hash_ctx_t *src_ctx,
   }
 
   unlock_device_mutex();
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
   return STM32_HAL_SUCCESS;
 
@@ -798,6 +819,10 @@ STM32_HalStatusTypeDef STM32_HalHashUpdate(stm32_hal_hash_ctx_t *ctx,
     /* following blocks on 16 words */
     ctx->first = 0;
 
+#if !defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
+    save_hw_context(ctx);
+    disable_hash_clock();
+#endif
     unlock_device_mutex();
 
     if (status != STM32_HAL_SUCCESS)
@@ -837,6 +862,10 @@ STM32_HalStatusTypeDef STM32_HalHashFinish(stm32_hal_hash_ctx_t *ctx,
 
   status = stm32_hash_finish(ctx, hash);
 
+#if !defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
+  save_hw_context(ctx);
+  disable_hash_clock();
+#endif
   unlock_device_mutex();
 
   if (status == STM32_HAL_SUCCESS)
@@ -849,6 +878,7 @@ STM32_HalStatusTypeDef STM32_HalHashFinish(stm32_hal_hash_ctx_t *ctx,
 
 STM32_HalStatusTypeDef STM32_HalHashAbort(stm32_hal_hash_ctx_t *ctx)
 {
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   lock_device_mutex();
 
   if (hash_device.active_context == ctx)
@@ -862,6 +892,7 @@ STM32_HalStatusTypeDef STM32_HalHashAbort(stm32_hal_hash_ctx_t *ctx)
   }
 
   unlock_device_mutex();
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
   memset(ctx, 0, sizeof(*ctx));
 
@@ -877,6 +908,7 @@ STM32_HalStatusTypeDef STM32_HalHashInit(void)
   return STM32_HAL_SUCCESS;
 }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 STM32_HalStatusTypeDef STM32_HalHashSuspend(void)
 {
   if (hash_device.active_context != NULL)
@@ -903,4 +935,6 @@ STM32_HalStatusTypeDef STM32_HalHashResume(void)
 
   return STM32_HAL_SUCCESS;
 }
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
+
 #endif /* STM32_HAL_HASH_DRIVER_ENABLED */

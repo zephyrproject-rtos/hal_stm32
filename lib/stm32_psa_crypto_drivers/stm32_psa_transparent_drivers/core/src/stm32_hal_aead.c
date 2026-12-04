@@ -550,7 +550,7 @@ static STM32_HalStatusTypeDef stm32_aead_process_buffer(stm32_hal_aes_ctx_t *ctx
     remaining -= chunk_size;
   } while (remaining != 0);
 
-  stm32_hal_aes_put_hal_hw();
+  stm32_hal_aes_put_hal_hw(ctx);
 
   if (hal_status != HAL_OK)
   {
@@ -625,7 +625,7 @@ static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
     status = STM32_HAL_ERROR;
   }
 
-  stm32_hal_aes_put_hal_hw();
+  stm32_hal_aes_put_hal_hw(ctx);
 
   if ((status == STM32_HAL_SUCCESS) && ctx->aead_config.gcm_tag_mask_apply)
   {

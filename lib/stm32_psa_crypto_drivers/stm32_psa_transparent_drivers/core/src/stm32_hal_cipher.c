@@ -279,7 +279,7 @@ static STM32_HalStatusTypeDef process_buffer(stm32_hal_aes_ctx_t *ctx,
     remaining -= chunk_size;
   } while (remaining != 0);
 
-  stm32_hal_aes_put_hal_hw();
+  stm32_hal_aes_put_hal_hw(ctx);
 
   if (hal_status != HAL_OK)
   {
