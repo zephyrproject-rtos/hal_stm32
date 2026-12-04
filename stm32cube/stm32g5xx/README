@@ -45,4 +45,9 @@ Patch List:
     Impacted files:
      stm32cube/stm32g5xx/drivers/templates/common/stm32g5xx_hal_conf.h
 
+    *Enable AES ECB/CBC, CTR, GCM/GMAC, and CCM algorithms.
+
+    Impacted files:
+     stm32cube/stm32g5xx/drivers/templates/common/stm32g5xx_hal_conf.h
+
    See release_note.html from STM32Cube
