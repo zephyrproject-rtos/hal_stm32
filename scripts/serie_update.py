@@ -12,7 +12,6 @@ import subprocess
 import re
 from pathlib import Path
 import logging
-from jinja2 import Environment, FileSystemLoader
 import ble_library
 from common_utils import common_utils
 
@@ -30,7 +29,6 @@ REPO_ROOT = SCRIPT_DIR / ".."
 zephyr_file_created = [
     "CMakeLists.txt",
     "README",
-    "drivers/include/stm32_assert.h",
 ]
 
 
@@ -539,36 +537,6 @@ class Stm32SerieUpdate:
 
         self.os_cmd(("dos2unix", str(cmakelists_path)))
 
-    def generate_assert_file(self):
-        """Remove stm32_assert_template.h file and create stm32_assert.h file"""
-        # remove stm32_assert_template.h
-        stm32_assert_template = (
-            self.stm32cube_temp_serie
-            / "drivers"
-            / "include"
-            / "stm32_assert_template.h"
-        )
-        if stm32_assert_template.exists():
-            stm32_assert_template.unlink()
-
-        # create stm32_assert.h from Jinja2 template
-        # Create the jinja2 environment.
-        templates_dir = self.zephyr_hal_stm32_path / "scripts"
-        j2_env = Environment(
-            loader=FileSystemLoader(str(templates_dir)),
-            trim_blocks=True,
-            lstrip_blocks=True,
-        )
-        stm32_assert_j2_template = j2_env.get_template("stm32_assert_template.txt")
-        stm32_assert_h = (
-            self.stm32cube_temp_serie / "drivers" / "include" / "stm32_assert.h"
-        )
-
-        with open(stm32_assert_h, "w") as stm32_assert_file:
-            stm32_assert_file.write(
-                stm32_assert_j2_template.render(stm32serie=self.stm32_serie)
-            )
-
     def build_from_version_update(self):
         """Build a commit in temporary dir with STM32Cube version
         corresponding to zephyr latest hal version
@@ -638,8 +606,15 @@ class Stm32SerieUpdate:
         self.update_readme(self.version_update, self.update_commit)
         self.update_cmakelist()
 
-        # remove stm32_assert_template.h and create stm32_assert.h
-        self.generate_assert_file()
+        # remove stm32_assert_template.h
+        stm32_assert_template = (
+            self.stm32cube_temp_serie
+            / "drivers"
+            / "include"
+            / "stm32_assert_template.h"
+        )
+        if stm32_assert_template.exists():
+            stm32_assert_template.unlink()
 
         # Add files but do not commit
         self.os_cmd(("git", "add", "*"), cwd=self.zephyr_hal_stm32_path)
