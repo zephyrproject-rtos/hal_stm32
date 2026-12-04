@@ -165,6 +165,7 @@ psa_status_t stm32_hal_transparent_hash_init(void)
   return STM32_HalStatusToPsaStatus(hal_status);
 }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 psa_status_t stm32_hal_transparent_hash_suspend(void)
 {
   STM32_HalStatusTypeDef hal_status = STM32_HAL_ERROR;
@@ -182,5 +183,6 @@ psa_status_t stm32_hal_transparent_hash_resume(void)
 
   return STM32_HalStatusToPsaStatus(hal_status);
 }
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
 #endif /* STM32_HAL_PSA_HASH_DRIVER_ENABLED */

@@ -54,6 +54,7 @@ static inline psa_status_t stm32_hal_transparent_aes_init(void)
   return STM32_HalAesDeviceInit();
 }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 static inline psa_status_t stm32_hal_transparent_aes_suspend(void)
 {
   return STM32_HalAesDeviceSuspend();
@@ -63,6 +64,8 @@ static inline psa_status_t stm32_hal_transparent_aes_resume(void)
 {
   return STM32_HalAesDeviceResume();
 }
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
+
 #endif /* STM32_HAL_PSA_AES_CIPHER_DRIVER_ENABLED) ||
         * STM32_HAL_PSA_AES_AEAD_DRIVER_ENABLED
         */

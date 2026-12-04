@@ -125,9 +125,10 @@ typedef struct
 
 STM32_HalStatusTypeDef STM32_HalAesDeviceInit(void);
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 STM32_HalStatusTypeDef STM32_HalAesDeviceSuspend(void);
-
 STM32_HalStatusTypeDef STM32_HalAesDeviceResume(void);
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
 #ifdef __cplusplus
 }
