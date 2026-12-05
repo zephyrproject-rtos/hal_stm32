@@ -105,6 +105,7 @@ typedef struct
   bool encrypt;                 /* true: encryption, false: decryption */
   bool hw_was_used;             /* Debug helper, set when STM32 HW was used */
   bool hal_initialized;
+  bool one_shot;                /* True in processing a single-stage operation */
 
   /* Context buffer to store input data if needed */
   uint8_t sbuf[STM32_CIPHER_BLOCK_SIZE];
