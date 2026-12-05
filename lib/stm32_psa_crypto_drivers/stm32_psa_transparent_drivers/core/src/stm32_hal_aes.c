@@ -453,14 +453,18 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
 {
   STM32_HalStatusTypeDef status;
 
-  stm32_hal_aes_device_lock();
-
   if (ctx->hal_initialized)
   {
-    stm32_hal_aes_device_load_context(ctx);
+    if (!ctx->one_shot)
+    {
+      stm32_hal_aes_device_lock();
+      stm32_hal_aes_device_load_context(ctx);
+    }
 
     return STM32_HAL_SUCCESS;
   }
+
+  stm32_hal_aes_device_lock();
 
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   if (stm32_hal_aes_device_increment_refcount())
@@ -520,21 +524,27 @@ exit:
 
 void stm32_hal_aes_put_hal_hw(stm32_hal_aes_ctx_t *ctx)
 {
+  if (!ctx->one_shot)
+  {
 #if !defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
-  stm32_hal_aes_device_save_context(ctx);
-  stm32_hal_aes_device_disable_clock();
+    stm32_hal_aes_device_save_context(ctx);
+    stm32_hal_aes_device_disable_clock();
 #endif
 
-  stm32_hal_aes_device_unlock();
+    stm32_hal_aes_device_unlock();
+  }
 }
 
 void stm32_hal_aes_release_hal_hw(stm32_hal_aes_ctx_t *ctx)
 {
   if (ctx->hal_initialized)
   {
-    stm32_hal_aes_device_lock();
+    if (!ctx->one_shot)
+    {
+      stm32_hal_aes_device_lock();
 
-    stm32_hal_aes_device_load_context(ctx);
+      stm32_hal_aes_device_load_context(ctx);
+    }
 
     stm32_hal_aes_deinit(ctx);
 

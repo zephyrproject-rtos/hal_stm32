@@ -570,6 +570,8 @@ STM32_HalStatusTypeDef STM32_HalAesEncrypt(STM32_HalAesAlgTypeDef alg,
   STM32_HalStatusTypeDef status;
   size_t out_len;
 
+  ctx.one_shot = true;
+
   status = STM32_HalCipherEncryptSetup(&ctx, p_key_buffer, key_buffer_size, alg);
   if (status != STM32_HAL_SUCCESS)
   {
@@ -638,6 +640,8 @@ STM32_HalStatusTypeDef STM32_HalAesDecrypt(STM32_HalAesAlgTypeDef alg,
   stm32_hal_aes_ctx_t ctx = {0};
   STM32_HalStatusTypeDef status;
   size_t out_len;
+
+  ctx.one_shot = true;
 
   status = STM32_HalCipherDecryptSetup(&ctx, p_key_buffer, key_buffer_size, alg);
   if (status != STM32_HAL_SUCCESS)

@@ -713,6 +713,7 @@ static STM32_HalStatusTypeDef stm32_aead_hal_generate_gcm_iv(stm32_hal_aes_ctx_t
 
   /* Compute GCM tag from key and [0x00, ..., 0x00, 0x02] as nonce, no AAD, no data */
   temp_ctx.encrypt = false;
+  temp_ctx.one_shot = true;
   temp_ctx.algo_id = STM32_HAL_ALG_AES_GCM;
   temp_ctx.key_byte_size = ctx->key_byte_size;
   memcpy(temp_ctx.key, ctx->key, ctx->key_byte_size);
@@ -738,6 +739,7 @@ static STM32_HalStatusTypeDef stm32_aead_hal_generate_gcm_iv(stm32_hal_aes_ctx_t
    * without AAD. The call to stm32_aead_release_context() above zeroed temp_ctx content.
    */
   temp_ctx.encrypt = false;
+  temp_ctx.one_shot = true;
   temp_ctx.algo_id = STM32_HAL_ALG_AES_GCM;
   temp_ctx.key_byte_size = ctx->key_byte_size;
   memcpy(temp_ctx.key, ctx->key, ctx->key_byte_size);
@@ -1506,6 +1508,8 @@ STM32_HalStatusTypeDef STM32_HalAesAeadEncrypt(
     return status;
   }
 
+  ctx.one_shot = true;
+
   /*
    * Passed this point, we must release the context resource (its refcount)
    * before exiting, e.g. with stm32_aead_release_context().
@@ -1595,6 +1599,8 @@ STM32_HalStatusTypeDef STM32_HalAesAeadDecrypt(
   {
     return status;
   }
+
+  ctx.one_shot = true;
 
   /*
    * Passed this point, we must release the context resource (its refcount)
