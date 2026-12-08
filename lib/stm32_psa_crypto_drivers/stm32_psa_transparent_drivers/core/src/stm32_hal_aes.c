@@ -107,6 +107,11 @@
  #endif /* STM32_AES_HAL_V2 */
 #endif /* STM32_USES_SAES_INSTANCE */
 
+#if defined(STM32_USES_SAES_INSTANCE) && defined(STM32U5)
+/* STM32U5xx SHSI clock may take up to 2 HAL ticks (2ms) to enable */
+#define SHSI_TICK_TIMEOUT	2
+#endif
+
 /*
  * struct stm32_aes_device - State of the STM32 AES/CRYP/SAES device
  *
@@ -191,7 +196,7 @@ static bool stm32_hal_aes_device_decrement_refcount(void)
  * Enable STM32 device clock
  * Device access mutex must be locked when this function is called.
  */
-static void stm32_hal_aes_device_enable_clock(void)
+static STM32_HalStatusTypeDef stm32_hal_aes_device_enable_clock(void)
 {
 #if defined(STM32_AES_HAL_V2) && defined(USE_HAL_AES_CLK_ENABLE_MODEL) && \
     (USE_HAL_AES_CLK_ENABLE_MODEL == HAL_CLK_ENABLE_PERIPH_ONLY)
@@ -199,12 +204,30 @@ static void stm32_hal_aes_device_enable_clock(void)
   return;
 #endif
 
-  HAL_AES_ENABLE_CLOCK();
-
 #ifdef STM32_USES_SAES_INSTANCE
+#ifdef STM32U5
+  uint32_t tick_start = HAL_GetTick();
+
+  /* Ensure SHSI is enabled on STM32U5xx */
+  ASSERT(__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) != 0);
+  __HAL_RCC_SHSI_ENABLE();
+
+  while (READ_BIT(RCC->CR, RCC_CR_SHSIRDY) == 0U)
+  {
+    if ((HAL_GetTick() - tick_start) > SHSI_TICK_TIMEOUT)
+    {
+      return STM32_HAL_ERROR;
+    }
+  }
+#endif
+
   /* SAES needs the RNG clock */
   HAL_RNG_ENABLE_CLOCK();
 #endif /* STM32_USES_SAES_INSTANCE */
+
+  HAL_AES_ENABLE_CLOCK();
+
+  return STM32_HAL_SUCCESS;
 }
 
 /*
@@ -624,7 +647,7 @@ static STM32_HalStatusTypeDef stm32_hal_aes_device_restore_context(stm32_hal_aes
  * in that context before. The new operation context becomes the active one.
  * Device access mutex must be locked when this function is called.
  */
-static void stm32_hal_aes_device_load_context(stm32_hal_aes_ctx_t *ctx)
+static STM32_HalStatusTypeDef stm32_hal_aes_device_load_context(stm32_hal_aes_ctx_t *ctx)
 {
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   if (ctx != stm32_hal_aes_device_state.active_context)
@@ -638,9 +661,14 @@ static void stm32_hal_aes_device_load_context(stm32_hal_aes_ctx_t *ctx)
     stm32_hal_aes_device_state.active_context = ctx;
   }
 #else
-  stm32_hal_aes_device_enable_clock();
+  if (stm32_hal_aes_device_enable_clock() != STM32_HAL_SUCCESS)
+  {
+    return STM32_HAL_ERROR;
+  }
   stm32_hal_aes_device_restore_context(ctx);
 #endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
+
+  return STM32_HAL_SUCCESS;
 }
 
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
@@ -751,7 +779,11 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   if (stm32_hal_aes_device_increment_refcount())
   {
-    stm32_hal_aes_device_enable_clock();
+    if (stm32_hal_aes_device_enable_clock() != STM32_HAL_SUCCESS)
+    {
+      status = STM32_HAL_ERROR;
+      goto exit;
+    }
   }
 
   /*
@@ -760,7 +792,11 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
    */
   stm32_hal_aes_device_save_active_context();
 #else
-  stm32_hal_aes_device_enable_clock();
+  if (stm32_hal_aes_device_enable_clock() != STM32_HAL_SUCCESS)
+  {
+    status = STM32_HAL_ERROR;
+    goto exit;
+  }
 #endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
   status = stm32_hal_aes_init(ctx);
@@ -768,15 +804,13 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
   {
     goto exit;
   }
+  ctx->hal_initialized = true;
 
   status = config_fn(ctx);
   if (status != STM32_HAL_SUCCESS)
   {
     goto exit;
   }
-
-  /* From this point, our context is ready and is the active one  */
-  ctx->hal_initialized = true;
 
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   stm32_hal_aes_device_set_active_context(ctx);
@@ -785,7 +819,10 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
 exit:
   if (status != STM32_HAL_SUCCESS)
   {
-    stm32_hal_aes_deinit(ctx);
+    if (ctx->hal_initialized)
+    {
+      stm32_hal_aes_deinit(ctx);
+    }
 
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
     if (stm32_hal_aes_device_decrement_refcount())
@@ -795,6 +832,8 @@ exit:
 #else
     stm32_hal_aes_device_disable_clock();
 #endif
+
+    ctx->hal_initialized = false;
 
     stm32_hal_aes_device_unlock();
   }
@@ -875,7 +914,10 @@ STM32_HalStatusTypeDef STM32_HalAesDeviceResume(void)
 {
   if (stm32_hal_aes_device_state.operation_refcount != 0)
   {
-    stm32_hal_aes_device_enable_clock();
+    if (stm32_hal_aes_device_enable_clock() != STM32_HAL_SUCCESS)
+    {
+      return STM32_HAL_ERROR;
+    }
 
     if (stm32_hal_aes_device_state.active_context != NULL)
     {

@@ -57,7 +57,9 @@ static STM32_HalStatusTypeDef stm32_hal_cipher_set_algo_id(stm32_hal_aes_ctx_t *
   {
   case STM32_HAL_ALG_AES_ECB:
   case STM32_HAL_ALG_AES_CBC:
+#if !(defined(STM32U5) && defined(STM32_USES_SAES_INSTANCE))
   case STM32_HAL_ALG_AES_CTR:
+#endif
     break;
   default:
     return STM32_HAL_ERROR_NOT_SUPPORTED;
