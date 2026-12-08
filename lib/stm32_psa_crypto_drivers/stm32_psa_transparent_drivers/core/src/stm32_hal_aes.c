@@ -226,7 +226,28 @@ static void stm32_hal_aes_device_disable_clock(void)
 #endif /* STM32_HAL_AES_DPA_DRIVER_ENABLED */
 }
 
-#ifdef STM32_AES_LOCAL_SUSPEND_CONTEXT
+/*
+ * Reset the AES engine
+ * Device access mutex must be locked when this function is called.
+ */
+static void reset_aes_instance(void)
+{
+  HAL_AES_RESET_CYCLE();
+
+#if defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+  /* Wait a few clocks, SAES may be slow the leave reset state */
+  volatile int n = 1000;
+
+  while (n--)
+  {
+    /* do nothing */
+  }
+#endif
+}
+
+#if !defined(STM32_AES_HAL_V2) && !defined(STM32_AES_HAL_V1_L4)
+/* Helper functions for hardware context save/restore */
+
 static void save_u32_regs(uint32_t *out, volatile uint32_t *in, size_t count)
 {
   while (count--)
@@ -241,65 +262,57 @@ static void restore_u32_regs(volatile uint32_t *out, uint32_t *in, size_t count)
     *(out++) = *(in++);
   }
 }
+#endif /* !STM32_AES_HAL_V2 && !STM32_AES_HAL_V1_L4 */
 
-/* Local implementation not provided by the related HAL drivers */
-static void stm32_hal_aes_device_save_context_local(stm32_hal_aes_ctx_t *ctx)
-{
-#if defined(STM32F2) || defined(STM32F4) || defined(STM32F7) || defined(STM32H7) || \
-    defined(STM32MP1)
-  ctx->hw_ctx.cr = ctx->hal_handle.Instance->CR;
-
-  save_u32_regs(ctx->hw_ctx.iv, &ctx->hal_handle.Instance->IV0LR, 4);
-
-  if (ctx->algo_id == STM32_HAL_ALG_AES_CCM)
-  {
-    save_u32_regs(ctx->hw_ctx.suspend, &ctx->hal_handle.Instance->CSGCM0R, 8);
-  }
-  if (ctx->algo_id == STM32_HAL_ALG_AES_GCM)
-  {
-    save_u32_regs(ctx->hw_ctx.suspend, &ctx->hal_handle.Instance->CSGCMCCM0R, 8);
-  }
-#else
-  ASSERT(0);
-#endif /* STM32F2 || STM32F4 || STM32F7 || STM32H7 */
-}
-
-static void stm32_hal_aes_device_restore_context_local(stm32_hal_aes_ctx_t *ctx)
-{
-#if defined(STM32F2) || defined(STM32F4) || defined(STM32F7) || defined(STM32H7) || \
-    defined(STM32MP1)
-  ctx->hal_handle.Instance->CR = ctx->hw_ctx.cr;
-
-  restore_u32_regs(&ctx->hal_handle.Instance->IV0LR, ctx->hw_ctx.iv, 4);
-
-  if (ctx->algo_id == STM32_HAL_ALG_AES_CCM)
-  {
-    restore_u32_regs(&ctx->hal_handle.Instance->CSGCM0R, ctx->hw_ctx.suspend, 8);
-  }
-  if (ctx->algo_id == STM32_HAL_ALG_AES_GCM)
-  {
-    restore_u32_regs(&ctx->hal_handle.Instance->CSGCMCCM0R, ctx->hw_ctx.suspend, 8);
-  }
-
-  restore_u32_regs(&ctx->hal_handle.Instance->K0LR, ctx->key,
-                   ctx->key_byte_size / sizeof(uint32_t));
-#else
-  ASSERT(0);
-#endif /* STM32F2 || STM32F4 || STM32F7 || STM32H7 */
-}
-#endif /* STM32_AES_LOCAL_SUSPEND_CONTEXT */
-
-/*
- * Save STM32 device hardware state in its related operation context.
- * Device access mutex must be locked when this function is called.
- */
-static void stm32_hal_aes_device_save_context(stm32_hal_aes_ctx_t *ctx)
-{
 #ifdef STM32_AES_HAL_V2
+
+static void stm32_hal_aes_save_context_hal2(stm32_hal_aes_ctx_t *ctx)
+{
   ctx->hal_handle.global_state = HAL_AES_STATE_SUSPENDED;
   HAL_AES_SaveContext(&ctx->hal_handle, &ctx->hw_ctx);
+}
+
+static void stm32_hal_aes_restore_context_hal2(stm32_hal_aes_ctx_t *ctx)
+{
+  AES_TypeDef *aes_instance = (AES_TypeDef *)(uint32_t)ctx->hal_handle.instance;
+
+#ifdef FORCE_RESET_IN_CONTEXT_RELOAD
+  reset_aes_instance();
+#endif
+
+  HAL_AES_RestoreContext(&ctx->hal_handle, &ctx->hw_ctx);
+
+  /*
+   * HAL save/restore stores CR with AES disabled. Polling tag generation APIs
+   * expect the peripheral to be enabled before waiting on CCF.
+   */
+  aes_instance->CR |= AES_CR_EN;
+
+  /*
+   * HAL_AES_RestoreContext() restores a suspended state intended for
+   * HAL_AES_Resume() flows. In this middleware path, next steps use polling
+   * HAL_AES_Encrypt()/HAL_AES_Decrypt() APIs that require IDLE state.
+   */
+  ctx->hal_handle.global_state = HAL_AES_STATE_IDLE;
+}
+
 #elif defined(STM32_AES_HAL_V1_L4)
+
+static void stm32_hal_aes_save_context_l4(stm32_hal_aes_ctx_t *ctx)
+{
   HAL_CRYPEx_Read_ControlRegister(&ctx->hal_handle, (uint8_t *)&ctx->hw_ctx.cr);
+  /* Keep only context-carrying CR fields and drop transient control/status bits */
+  ctx->hw_ctx.cr &= (AES_CR_DATATYPE | AES_CR_MODE | AES_CR_CHMOD
+#if defined(AES_CR_GCMPH)
+                     | AES_CR_GCMPH
+#endif
+#if defined(AES_CR_KEYSIZE)
+                     | AES_CR_KEYSIZE
+#endif
+#if defined(AES_CR_NPBLB)
+                     | AES_CR_NPBLB
+#endif
+                    );
   if (ctx->algo_id != STM32_HAL_ALG_AES_ECB)
   {
     HAL_CRYPEx_Read_IVRegisters(&ctx->hal_handle, (uint8_t *)ctx->hw_ctx.iv);
@@ -308,28 +321,25 @@ static void stm32_hal_aes_device_save_context(stm32_hal_aes_ctx_t *ctx)
   {
     HAL_CRYPEx_Read_SuspendRegisters(&ctx->hal_handle, (uint8_t *)ctx->hw_ctx.suspend);
   }
-#elif defined(STM32_AES_INTERNAL_SUSPEND_CONTEXT)
-  HAL_CRYP_Suspend(&ctx->hal_handle);
-#elif defined(STM32_AES_LOCAL_SUSPEND_CONTEXT)
-  stm32_hal_aes_device_save_context_local(ctx);
-#else
-  HAL_CRYP_SaveContext(&ctx->hal_handle, &ctx->hw_ctx);
-#endif /* STM32_AES_HAL_V2 */
 }
 
-/*
- * Restore STM32 device hardware state from a hash operation context.
- * Device access mutex must be locked when this function is called.
- */
-static void stm32_hal_aes_device_restore_context(stm32_hal_aes_ctx_t *ctx)
+static void stm32_hal_aes_restore_context_l4(stm32_hal_aes_ctx_t *ctx)
 {
-#ifdef STM32_AES_HAL_V2
-  HAL_AES_RestoreContext(&ctx->hal_handle, &ctx->hw_ctx);
-#elif defined(STM32_AES_HAL_V1_L4)
   uint32_t key_size_id;
+  uint32_t base_cr;
+  uint32_t cr;
   STM32_HalStatusTypeDef status;
 
-  HAL_CRYPEx_Write_ControlRegister(&ctx->hal_handle, (uint8_t *)&ctx->hw_ctx.cr);
+  /* IV/key/suspend registers must be restored while AES is disabled. */
+  __HAL_CRYP_DISABLE(&ctx->hal_handle);
+
+  /*
+   * Restore control context first (without EN) so mode/phase-dependent
+   * registers (notably GCM/CCM suspend registers) are written under the
+   * correct chaining configuration.
+   */
+  base_cr = ctx->hw_ctx.cr & ~AES_CR_EN;
+  HAL_CRYPEx_Write_ControlRegister(&ctx->hal_handle, (uint8_t *)&base_cr);
 
   status = stm32_hal_aes_key_size_id(ctx->key_byte_size, &key_size_id);
   ASSERT(status == STM32_HAL_SUCCESS);
@@ -343,12 +353,197 @@ static void stm32_hal_aes_device_restore_context(stm32_hal_aes_ctx_t *ctx)
   {
     HAL_CRYPEx_Write_SuspendRegisters(&ctx->hal_handle, (uint8_t *)ctx->hw_ctx.suspend);
   }
-#elif defined(STM32_AES_INTERNAL_SUSPEND_CONTEXT)
-  HAL_CRYP_Resume(&ctx->hal_handle);
-#elif defined(STM32_AES_LOCAL_SUSPEND_CONTEXT)
-  stm32_hal_aes_device_restore_context_local(ctx);
+
+  /* Restore persistent CR context and re-enable for next processing step. */
+  cr = base_cr | AES_CR_EN;
+  HAL_CRYPEx_Write_ControlRegister(&ctx->hal_handle, (uint8_t *)&cr);
+}
+
+#elif defined(AES) || defined(AES1) || defined(AES2) || defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+
+static void stm32_hal_aes_save_context_aes_saes(stm32_hal_aes_ctx_t *ctx)
+{
+#if defined(CRYP) || defined(CRYP1) || defined(CRYP2)
+  SAES_TypeDef *instance = (SAES_TypeDef *)ctx->hal_handle.Instance;
 #else
-  HAL_CRYP_RestoreContext(&ctx->hal_handle, &ctx->hw_ctx);
+  AES_TypeDef *instance = ctx->hal_handle.Instance;
+#endif
+
+  ctx->hw_ctx.cr = instance->CR;
+
+  ctx->hw_ctx.iv[0] = instance->IVR3;
+  ctx->hw_ctx.iv[1] = instance->IVR2;
+  ctx->hw_ctx.iv[2] = instance->IVR1;
+  ctx->hw_ctx.iv[3] = instance->IVR0;
+
+  if ((ctx->algo_id == STM32_HAL_ALG_AES_CCM) || (ctx->algo_id == STM32_HAL_ALG_AES_GCM))
+  {
+#ifdef AES_SUSP0_SUSP
+    save_u32_regs(ctx->hw_ctx.suspend, &instance->SUSP0, 8);
+#else
+    save_u32_regs(ctx->hw_ctx.suspend, &instance->SUSP0R, 8);
+#endif
+  }
+}
+
+static void stm32_hal_aes_restore_context_aes_saes(stm32_hal_aes_ctx_t *ctx)
+{
+#if defined(CRYP) || defined(CRYP1) || defined(CRYP2)
+  SAES_TypeDef *instance = (SAES_TypeDef *)ctx->hal_handle.Instance;
+#else
+  AES_TypeDef *instance = ctx->hal_handle.Instance;
+#endif
+
+  if ((ctx->algo_id == STM32_HAL_ALG_AES_CCM) || (ctx->algo_id == STM32_HAL_ALG_AES_GCM))
+  {
+    /* Hardware context to be wiped for GCM/CCM context tranistion */
+    reset_aes_instance();
+
+#ifdef AES_CR_EN
+    instance->CR = ctx->hw_ctx.cr & ~AES_CR_EN;
+#else
+    instance->CR = ctx->hw_ctx.cr & ~SAES_CR_EN;
+#endif
+
+#ifdef AES_SUSP0_SUSP
+    restore_u32_regs(&instance->SUSP0, ctx->hw_ctx.suspend, 8);
+#else
+    restore_u32_regs(&instance->SUSP0R, ctx->hw_ctx.suspend, 8);
+#endif
+
+    if (ctx->key_byte_size == 32)
+    {
+      instance->KEYR7 = ctx->key[0];
+      instance->KEYR6 = ctx->key[1];
+      instance->KEYR5 = ctx->key[2];
+      instance->KEYR4 = ctx->key[3];
+      instance->KEYR3 = ctx->key[4];
+      instance->KEYR2 = ctx->key[5];
+      instance->KEYR1 = ctx->key[6];
+      instance->KEYR0 = ctx->key[7];
+    }
+    else if (ctx->key_byte_size == 24)
+    {
+      instance->KEYR5 = ctx->key[0];
+      instance->KEYR4 = ctx->key[1];
+      instance->KEYR3 = ctx->key[2];
+      instance->KEYR2 = ctx->key[3];
+      instance->KEYR1 = ctx->key[4];
+      instance->KEYR0 = ctx->key[5];
+    }
+    else
+    {
+      instance->KEYR3 = ctx->key[0];
+      instance->KEYR2 = ctx->key[1];
+      instance->KEYR1 = ctx->key[2];
+      instance->KEYR0 = ctx->key[3];
+    }
+
+    instance->IVR3 = ctx->hw_ctx.iv[0];
+    instance->IVR2 = ctx->hw_ctx.iv[1];
+    instance->IVR1 = ctx->hw_ctx.iv[2];
+    instance->IVR0 = ctx->hw_ctx.iv[3];
+
+    instance->CR = ctx->hw_ctx.cr;
+  }
+  else
+  {
+    ctx->hal_handle.Init.pInitVect = ctx->hw_ctx.iv;
+    (void)HAL_CRYP_Init(&ctx->hal_handle);
+  }
+}
+
+#elif defined(CRYP) || defined(CRYP1) || defined(CRYP2)
+
+static void stm32_hal_aes_save_context_cryp(stm32_hal_aes_ctx_t *ctx)
+{
+  CRYP_TypeDef *instance = (CRYP_TypeDef *)ctx->hal_handle.Instance;
+
+  ctx->hw_ctx.cr = instance->CR;
+
+  save_u32_regs(ctx->hw_ctx.iv, &instance->IV0LR, 4);
+
+  if ((ctx->algo_id == STM32_HAL_ALG_AES_GCM) || (ctx->algo_id == STM32_HAL_ALG_AES_CCM))
+  {
+    save_u32_regs(ctx->hw_ctx.suspend, &instance->CSGCMCCM0R, 8);
+    if (ctx->algo_id == STM32_HAL_ALG_AES_GCM)
+    {
+      save_u32_regs(&ctx->hw_ctx.suspend[8], &instance->CSGCM0R, 8);
+    }
+  }
+}
+
+static void stm32_hal_aes_restore_context_cryp(stm32_hal_aes_ctx_t *ctx)
+{
+  CRYP_TypeDef *instance = (CRYP_TypeDef *)ctx->hal_handle.Instance;
+
+  if ((ctx->algo_id == STM32_HAL_ALG_AES_ECB) || (ctx->algo_id == STM32_HAL_ALG_AES_CBC) ||
+      (ctx->algo_id == STM32_HAL_ALG_AES_CTR))
+  {
+    /* Force reload of Key/IV */
+    ctx->hal_handle.KeyIVConfig = 0;
+    ctx->hal_handle.Init.pInitVect = ctx->hw_ctx.iv;
+  }
+  else
+  {
+    if ((ctx->algo_id == STM32_HAL_ALG_AES_GCM) || (ctx->algo_id == STM32_HAL_ALG_AES_CCM))
+    {
+      /* Hardware context to be wiped for GCM/CCM context tranistion */
+      reset_aes_instance();
+
+      instance->CR = ctx->hw_ctx.cr & ~CRYP_CR_CRYPEN;
+
+      restore_u32_regs(&instance->CSGCMCCM0R, ctx->hw_ctx.suspend, 8);
+      if (ctx->algo_id == STM32_HAL_ALG_AES_GCM)
+      {
+        restore_u32_regs(&instance->CSGCM0R, &ctx->hw_ctx.suspend[8], 8);
+      }
+    }
+
+    volatile uint32_t *key_ptr = &instance->K0LR;
+
+    restore_u32_regs(key_ptr + 8 - (ctx->key_byte_size / sizeof(uint32_t)),
+                     ctx->key, ctx->key_byte_size / sizeof(uint32_t));
+
+    restore_u32_regs(&instance->IV0LR, ctx->hw_ctx.iv, 4);
+  }
+
+  instance->CR = ctx->hw_ctx.cr;
+}
+
+#endif /* STM32_AES_HAL_V2 */
+
+/*
+ * Save STM32 device hardware state from an AES operation context.
+ * Device access mutex must be locked when this function is called.
+ */
+static void stm32_hal_aes_device_save_context(stm32_hal_aes_ctx_t *ctx)
+{
+#ifdef STM32_AES_HAL_V2
+  stm32_hal_aes_save_context_hal2(ctx);
+#elif defined(STM32_AES_HAL_V1_L4)
+  stm32_hal_aes_save_context_l4(ctx);
+#elif defined(AES) || defined(AES1) || defined(AES2) || defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+  stm32_hal_aes_save_context_aes_saes(ctx);
+#elif defined(CRYP) || defined(CRYP1) || defined(CRYP2)
+  stm32_hal_aes_save_context_cryp(ctx);
+#endif /* STM32_AES_HAL_V2 */
+}
+
+/*
+ * Restore STM32 device hardware state from a hash operation context.
+ * Device access mutex must be locked when this function is called.
+ */
+static void stm32_hal_aes_device_restore_context(stm32_hal_aes_ctx_t *ctx)
+{
+#ifdef STM32_AES_HAL_V2
+  stm32_hal_aes_restore_context_hal2(ctx);
+#elif defined(STM32_AES_HAL_V1_L4)
+  stm32_hal_aes_restore_context_l4(ctx);
+#elif defined(AES) || defined(AES1) || defined(AES2) || defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+  stm32_hal_aes_restore_context_aes_saes(ctx);
+#elif defined(CRYP) || defined(CRYP1) || defined(CRYP2)
+  stm32_hal_aes_restore_context_cryp(ctx);
 #endif /* STM32_AES_HAL_V2 */
 }
 
@@ -428,6 +623,10 @@ static STM32_HalStatusTypeDef stm32_hal_aes_init(stm32_hal_aes_ctx_t *ctx)
   /* Only set the instance, HAL will be initialized when configured */
   ctx->hal_handle.Instance = HAL_AES_DEVICE;
 #if !defined(STM32_AES_HAL_V1_L4)
+
+  /* Some STM32 series requires hardware context to be wiped for GCM/CCM context tranistion */
+  reset_aes_instance();
+
   if (HAL_CRYP_Init(&ctx->hal_handle) != HAL_OK)
   {
     return STM32_HAL_ERROR;
