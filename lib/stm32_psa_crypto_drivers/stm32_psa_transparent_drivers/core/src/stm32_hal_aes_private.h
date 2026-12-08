@@ -45,7 +45,7 @@ extern "C" {
  #if defined(CRYP_KEYSIZE_128B)
 #define CTX_AES_KEY_128BIT      CRYP_KEYSIZE_128B
  #endif
- #if defined(CRYP_KEYSIZE_192B)
+ #if defined(CRYP_KEYSIZE_192B) && !defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
 #define CTX_AES_KEY_192BIT      CRYP_KEYSIZE_192B
  #endif
  #if defined(CRYP_KEYSIZE_256B)
