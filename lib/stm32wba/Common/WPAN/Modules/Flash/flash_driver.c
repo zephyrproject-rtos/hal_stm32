@@ -27,6 +27,10 @@
 
 #define FD_CTRL_NO_BIT_SET   (0UL) /* value used to reset the Flash Control status */
 
+#define FD_ALIGNMENT_32      (0x00000003UL)
+#define FD_ALIGNMENT_64      (0x00000007UL)
+#define FD_ALIGNMENT_128     (0x0000000FUL)
+
 /* Private macros ------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 
@@ -73,17 +77,30 @@ void FD_SetStatus(FD_Flash_ctrl_bm_t Flags_bm, FD_FLASH_Status_t Status)
   * @brief  Write a block of 128 bits (4 32-bit words) in Flash
   * @param  Dest: Address where to write in Flash (128-bit aligned)
   * @param  Payload: Address of data to be written in Flash (32-bit aligned)
-  * @retval FD_FlashOp_Status_t: Success or failure of Flash write operation
+  * @retval FD_FlashOp_Status_t:
+  *           - FD_FLASHOP_SUCCESS:         Write operation succeeded
+  *           - FD_FLASHOP_ERROR_PARAM:     Destination or payload address not properly aligned
+  *           - FD_FLASHOP_ERROR_NO_WINDOW: Flash access not allowed by RFTS nor bypassed
+  *           - FD_FLASHOP_ERROR_DRIVER:    HAL flash program operation failed
   */
 FD_FlashOp_Status_t FD_WriteData(uint32_t Dest, uint32_t Payload)
 {
-  FD_FlashOp_Status_t status = FD_FLASHOP_FAILURE;
+  FD_FlashOp_Status_t status = FD_FLASHOP_ERROR_DRIVER;
+
+#if defined(STM32WBA25xx) || defined(STM32WBA23xx)
+  if (((Dest & FD_ALIGNMENT_64) != 0u) || ((Payload & FD_ALIGNMENT_32) != 0u))
+#else
+  if (((Dest & FD_ALIGNMENT_128) != 0u) || ((Payload & FD_ALIGNMENT_32) != 0u))
+#endif /* defined(STM32WBA25xx) || defined(STM32WBA23xx)  */
+  {
+    return FD_FLASHOP_ERROR_PARAM;
+  }
 
   /* Check if RFTS OR Application allow flash access */
   if ((FD_Flash_Control_status & (1u << FD_FLASHACCESS_RFTS)) &&
       (FD_Flash_Control_status & (1u << FD_FLASHACCESS_RFTS_BYPASS)))
   { /* Access not allowed */
-    return status;
+    return FD_FLASHOP_ERROR_NO_WINDOW;
   }
 
   /* Wait for system to allow flash access */
@@ -103,28 +120,32 @@ FD_FlashOp_Status_t FD_WriteData(uint32_t Dest, uint32_t Payload)
 /**
   * @brief  Erase one sector of Flash
   * @param  Sect: Identifier of the sector to erase
-  * @retval FD_FlashOp_Status_t: Success or failure of Flash erase operation
+  * @retval FD_FlashOp_Status_t:
+  *           - FD_FLASHOP_SUCCESS:         Erase operation succeeded
+  *           - FD_FLASHOP_ERROR_PARAM:     Sector index out of range
+  *           - FD_FLASHOP_ERROR_NO_WINDOW: Flash access not allowed by RFTS nor bypassed
+  *           - FD_FLASHOP_ERROR_DRIVER:    HAL flash erase operation failed
   */
 FD_FlashOp_Status_t FD_EraseSectors(uint32_t Sect)
 {
-  FD_FlashOp_Status_t status = FD_FLASHOP_FAILURE;
+  FD_FlashOp_Status_t status = FD_FLASHOP_ERROR_DRIVER;
   uint32_t page_error;
   FLASH_EraseInitTypeDef p_erase_init;
 
 #ifndef FLASH_DBANK_SUPPORT
-  if (FLASH_PAGE_NB < Sect)
+  if (FLASH_PAGE_NB <= Sect)
 #else
-  if ((FLASH_PAGE_NB * 2u) < Sect)
+  if ((FLASH_PAGE_NB * 2u) <= Sect)
 #endif
   {
-    return status;
+    return FD_FLASHOP_ERROR_PARAM;
   }
 
   /* Check if LL allows flash access */
   if ((FD_Flash_Control_status & (1u << FD_FLASHACCESS_RFTS)) &&
       (FD_Flash_Control_status & (1u << FD_FLASHACCESS_RFTS_BYPASS)))
   { /* Access not allowed */
-    return status;
+    return FD_FLASHOP_ERROR_NO_WINDOW;
   }
 
   /* Wait for system to allow flash access */
