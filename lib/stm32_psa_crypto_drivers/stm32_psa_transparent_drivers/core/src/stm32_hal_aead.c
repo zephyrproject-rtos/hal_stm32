@@ -888,6 +888,14 @@ STM32_HalStatusTypeDef STM32_HalAeadEncryptSetup(stm32_hal_aes_ctx_t *ctx,
                                                  STM32_HalAesAlgTypeDef alg,
                                                  size_t tag_length)
 {
+#if defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+  /* SAES does not support context save/restoration for GCM operations */
+  if (alg == STM32_HAL_ALG_AES_GCM)
+  {
+    return STM32_HAL_ERROR_NOT_SUPPORTED;
+  }
+#endif
+
   ctx->encrypt = true;
 
   return stm32_aead_hal_setup(ctx, key_buffer, key_buffer_size, alg, tag_length);
@@ -899,6 +907,14 @@ STM32_HalStatusTypeDef STM32_HalAeadDecryptSetup(stm32_hal_aes_ctx_t *ctx,
                                                  STM32_HalAesAlgTypeDef alg,
                                                  size_t tag_length)
 {
+#if defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+  /* SAES does not support context save/restoration for GCM operations */
+  if (alg == STM32_HAL_ALG_AES_GCM)
+  {
+    return STM32_HAL_ERROR_NOT_SUPPORTED;
+  }
+#endif
+
   ctx->encrypt = false;
 
   return stm32_aead_hal_setup(ctx, key_buffer, key_buffer_size, alg, tag_length);
