@@ -567,6 +567,12 @@ static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
   STM32_HalStatusTypeDef status;
   size_t n;
 
+  status = stm32_hal_aes_get_hal_hw(ctx, stm32_aead_hal_configure);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
   /*
    * If no data, ensure the HAL is informed (process 0 bytes).
    * NOTE: stm32_aead_process_buffer() locks HW mutex itself
@@ -574,17 +580,13 @@ static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
    */
   if (ctx->aead_config.current_message_size == 0)
   {
-    status = stm32_aead_process_buffer(ctx, NULL, NULL, 0);
-    if (status != STM32_HAL_SUCCESS)
-    {
-      return status;
-    }
-  }
+    uint8_t dummy_data;
 
-  status = stm32_hal_aes_get_hal_hw(ctx, stm32_aead_hal_configure);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
+    hal_status = hal_process_buffer(ctx, (const uint8_t *)&dummy_data, &dummy_data, 0);
+    if (hal_status != HAL_OK)
+    {
+      goto out;
+    }
   }
 
 #if defined(STM32_AES_HAL_V1) && defined(CRYP_HEADERWIDTHUNIT_BYTE)
@@ -620,6 +622,7 @@ static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
 #endif /* STM32_AES_HAL_V2 */
   }
 
+out:
   if (hal_status != HAL_OK)
   {
     status = STM32_HAL_ERROR;
