@@ -134,7 +134,7 @@ static struct stm32_hal_aes_device stm32_hal_aes_device_state;
  * Helper functions for the STM32 device hardware state management
  */
 
-/* Lock mutex for hash_device access */
+/* Lock mutex for AES device access */
 static void stm32_hal_aes_device_lock(void)
 {
 #ifdef MBEDTLS_THREADING_C
@@ -142,7 +142,7 @@ static void stm32_hal_aes_device_lock(void)
 #endif /* MBEDTLS_THREADING_C */
 }
 
-/* Unlock mutex for hash_device access */
+/* Unlock mutex for AES device access */
 static void stm32_hal_aes_device_unlock(void)
 {
 #ifdef MBEDTLS_THREADING_C
@@ -200,7 +200,7 @@ static STM32_HalStatusTypeDef stm32_hal_aes_device_enable_clock(void)
 {
 #if defined(STM32_AES_HAL_V2) && defined(USE_HAL_AES_CLK_ENABLE_MODEL) && \
     (USE_HAL_AES_CLK_ENABLE_MODEL == HAL_CLK_ENABLE_PERIPH_ONLY)
-  /*  Nothing to do, the HAL function takes care of the AES/SAES clock */
+  /* Nothing to do, the HAL function takes care of the AES/SAES clock */
   return;
 #endif
 
@@ -238,7 +238,7 @@ static void stm32_hal_aes_device_disable_clock(void)
 {
 #if defined(STM32_AES_HAL_V2) && defined(USE_HAL_AES_CLK_ENABLE_MODEL) && \
     (USE_HAL_AES_CLK_ENABLE_MODEL == HAL_CLK_ENABLE_PERIPH_ONLY)
-  /*  Nothing to do, the HAL function takes care of the AES/SAES clock */
+  /* Nothing to do, the HAL function takes care of the AES/SAES clock */
   return;
 #endif
 
@@ -625,7 +625,7 @@ static void stm32_hal_aes_device_save_context(stm32_hal_aes_ctx_t *ctx)
 }
 
 /*
- * Restore STM32 device hardware state from a hash operation context.
+ * Restore STM32 device hardware state from an AES operation context.
  * Device access mutex must be locked when this function is called.
  */
 static STM32_HalStatusTypeDef stm32_hal_aes_device_restore_context(stm32_hal_aes_ctx_t *ctx)
@@ -642,8 +642,8 @@ static STM32_HalStatusTypeDef stm32_hal_aes_device_restore_context(stm32_hal_aes
 }
 
 /*
- * Load STM32 device hardware state from a hash operation context.
- * If there was a active operation, save STM32 HASH device hardware state
+ * Load STM32 device hardware state from an AES operation context.
+ * If there was a active operation, save STM32 AES device hardware state
  * in that context before. The new operation context becomes the active one.
  * Device access mutex must be locked when this function is called.
  */

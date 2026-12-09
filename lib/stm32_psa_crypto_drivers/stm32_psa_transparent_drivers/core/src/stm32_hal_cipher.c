@@ -660,7 +660,7 @@ STM32_HalStatusTypeDef STM32_HalAesDecrypt(STM32_HalAesAlgTypeDef alg,
     return status;
   }
 
-  /* Supported ECB, CBC and CTR expect block aligned intpu data */
+  /* ECB, CBC and CTR expect block aligned input data */
   if ((alg != STM32_HAL_ALG_AES_CTR) && ((ciphertext_length % STM32_CIPHER_BLOCK_SIZE) != 0))
   {
     status = STM32_HAL_INVALID_ARGUMENT;
