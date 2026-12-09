@@ -1307,7 +1307,7 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdate(stm32_hal_aes_ctx_t *ctx,
     ctx->sbuf_len = remaining_input_size;
   }
 
-#if ENFORCE_PSA_CRYPTO_AEAD_UPDATE_OUTPUT_LAST_BYTES != 3
+#if ENFORCE_PSA_CRYPTO_AEAD_UPDATE_OUTPUT_LAST_BYTES != 0
   /* Process now the last bytes if the output buffer is large enough */
   if ((ctx->sbuf_len != 0) &&
       ((output_size - updated_output_size) >= ctx->sbuf_len) &&
