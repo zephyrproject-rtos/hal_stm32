@@ -430,16 +430,17 @@ static STM32_HalStatusTypeDef stm32_aead_hal_configure(stm32_hal_aes_ctx_t *ctx)
 
   /*
    * A few SoC series (H7RS, N6, MP13, MP2) integrate a CRYP and an SAES instances.
-   * They define CRYP_HEADERWIDTHUNIT_BYTE but only the SAES intance supports byte
-   * header unit. When using CRYP, the header width unit must be 32bit words.
-   * For these SoCs, there exists a IS_CRYP_INSTANCE() macro. Note that the buffer allocated
-   * for ctx->aead_config.aad_b1 is 32bit word aligned, as well as ctx->aead_config.b1_size.
+   * They define CRYP_HEADERWIDTHUNIT_BYTE but only the SAES intance driver properly
+   * supports byte header unit. When using CRYP, the header width unit must be 32bit words
+   * when AAD are feeded in the hardware. Initially set here header unit to
+   * CRYP_HEADERWIDTHUNIT_WORD and later update to CRYP_HEADERWIDTHUNIT_BYTE
+   * (and force byte size value) right before tag generation to properly handle the
+   * AAD size in tag computation.
    */
 #ifdef IS_CRYP_INSTANCE
   if (IS_CRYP_INSTANCE(ctx->hal_handle.Instance))
   {
-    ASSERT((conf.HeaderSize % sizeof(uint32_t)) == 0);
-    conf.HeaderSize /= 4U;
+    conf.HeaderSize = STM32_ROUND_UP(conf.HeaderSize, 4U) / 4U;
     conf.HeaderWidthUnit = CRYP_HEADERWIDTHUNIT_WORD;
   }
 #endif /* IS_CRYP_INSTANCE */
@@ -544,6 +545,12 @@ static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
   {
     return status;
   }
+
+#if defined(STM32_AES_HAL_V1) && defined(CRYP_HEADERWIDTHUNIT_BYTE)
+  /* Restore header byte size  */
+  ctx->hal_handle.Init.HeaderWidthUnit = CRYP_HEADERWIDTHUNIT_BYTE;
+  ctx->hal_handle.Init.HeaderSize = ctx->aead_config.b1_size;
+#endif /* STM32_AES_HAL_V1 && CRYP_HEADERWIDTHUNIT_BYTE */
 
   if (ctx->algo_id == STM32_HAL_ALG_AES_GCM)
   {
