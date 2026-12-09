@@ -38,6 +38,10 @@
            (++) Lock and Unlock the FLASH interface using HAL_FLASH_Unlock() and
                 HAL_FLASH_Lock() functions
            (++) Erase function: page Erase and Mass Erase
+         (++) Lock and unlock the non-secure FLASH control registers using
+           HAL_FLASH_Unlock_NS() and HAL_FLASH_Lock_NS() functions in secure context
+         (++) Lock and unlock the secure FLASH control registers using
+           HAL_FLASH_Unlock_S() and HAL_FLASH_Lock_S() functions in secure context
            (++) There are two modes of erase :
              (+++) Polling Mode using HAL_FLASHEx_Erase()
              (+++) Interrupt Mode using HAL_FLASHEx_Erase_IT()

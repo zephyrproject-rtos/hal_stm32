@@ -144,6 +144,9 @@ typedef struct
 #define EXTI_GPIOC                          0x00000002U
 #define EXTI_GPIOD                          0x00000003U
 #define EXTI_GPIOE                          0x00000004U
+#if defined(GPIOF)
+#define EXTI_GPIOF                          0x00000005U
+#endif /* GPIOF */
 #define EXTI_GPIOG                          0x00000006U
 #define EXTI_GPIOH                          0x00000007U
 /**

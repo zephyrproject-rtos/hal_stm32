@@ -31,7 +31,7 @@ extern "C" {
   * @{
   */
 
-#if defined(USART1) || defined(USART3) || defined(UART4) || defined(UART5)
+#if defined(USART1) || defined(USART2) || defined(USART3) || defined(UART4) || defined(UART5)
 
 /** @defgroup USART_LL USART
   * @{
@@ -4478,7 +4478,7 @@ void        LL_USART_ClockStructInit(LL_USART_ClockInitTypeDef *USART_ClockInitS
   * @}
   */
 
-#endif /* USART1 || USART3 || UART4 || UART5 */
+#endif /* USART1 || USART2 || USART3 || UART4 || UART5 */
 
 /**
   * @}

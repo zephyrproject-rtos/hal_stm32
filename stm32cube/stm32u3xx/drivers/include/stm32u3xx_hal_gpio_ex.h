@@ -108,7 +108,6 @@ extern "C" {
 #if !(defined(STM32U356xx) || defined(STM32U366xx) || defined(STM32U335xx) || defined(STM32U345xx))
 #define GPIO_AF3_I3C2             ((uint8_t)0x03)   /*!< I3C2 Alternate Function mapping                  */
 #endif /* !(defined(STM32U356xx) || defined(STM32U366xx) || defined(STM32U335xx) || defined(STM32U345xx)) */
-#define GPIO_AF3_OCTOSPI1         ((uint8_t)0x03)   /*!< OCTOSPI1 Alternate Function mapping              */
 #if !(defined(STM32U356xx) || defined(STM32U366xx) || defined(STM32U335xx) || defined(STM32U345xx))
 #define GPIO_AF3_SAI1             ((uint8_t)0x03)   /*!< SAI1 Alternate Function mapping                  */
 #endif /* !(defined(STM32U356xx) || defined(STM32U366xx) || defined(STM32U335xx) || defined(STM32U345xx)) */
@@ -125,7 +124,11 @@ extern "C" {
 #if defined(STM32U335xx) || defined(STM32U345xx)
 #define GPIO_AF3_USART3           ((uint8_t)0x03)   /*!< USART3 Alternate Function mapping                */
 #endif /* defined(STM32U335xx) || defined(STM32U345xx) */
-
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+#define GPIO_AF3_OCTOSPIM_P1      ((uint8_t)0x03)   /*!< OCTOSPIM_P1 Alternate Function mapping           */
+#else
+#define GPIO_AF3_OCTOSPI1         ((uint8_t)0x03)   /*!< OCTOSPI1 Alternate Function mapping              */
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
 /**
   * @brief   AF 4 selection
   */
@@ -147,9 +150,11 @@ extern "C" {
 #if !(defined(STM32U356xx) || defined(STM32U366xx) || defined(STM32U335xx) || defined(STM32U345xx))
 #define GPIO_AF5_I3C2             ((uint8_t)0x05)   /*!< I3C2 Alternate Function mapping                  */
 #endif /* !(defined(STM32U356xx) || defined(STM32U366xx) || defined(STM32U335xx) || defined(STM32U345xx)) */
-#define GPIO_AF5_OCTOSPI1         ((uint8_t)0x05)   /*!< OCTOSPI1 Alternate Function mapping              */
 #if defined(STM32U396xx) || defined(STM32U3A6xx)
-#define GPIO_AF5_OCTOSPI2         ((uint8_t)0x05)   /*!< OCTOSPI2 Alternate Function mapping              */
+#define GPIO_AF5_OCTOSPIM_P1      ((uint8_t)0x05)    /*!< OCTOSPIM_P1 Alternate Function mapping          */
+#define GPIO_AF5_OCTOSPIM_P2      ((uint8_t)0x05)    /*!< OCTOSPIM_P2 Alternate Function mapping          */
+#else
+#define GPIO_AF5_OCTOSPI1         ((uint8_t)0x05)   /*!< OCTOSPI1 Alternate Function mapping              */
 #endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
 #define GPIO_AF5_SPI1             ((uint8_t)0x05)   /*!< SPI1 Alternate Function mapping                  */
 #define GPIO_AF5_SPI2             ((uint8_t)0x05)   /*!< SPI2 Alternate Function mapping                  */
@@ -160,7 +165,6 @@ extern "C" {
 #define GPIO_AF5_I2C4             ((uint8_t)0x05)   /*!< I2C4 Alternate Function mapping                  */
 #define GPIO_AF5_SPI4             ((uint8_t)0x05)   /*!< SPI4 Alternate Function mapping                  */
 #endif /* defined(STM32U3B5xx) || defined(STM32U3C5xx) */
-
 /**
   * @brief   AF 6 selection
   */
@@ -176,7 +180,7 @@ extern "C" {
 #define GPIO_AF6_SPI4             ((uint8_t)0x06)   /*!< SPI4 Alternate Function mapping      */
 #endif /* defined(STM32U3B5xx) || defined(STM32U3C5xx) */
 #if defined(STM32U396xx) || defined(STM32U3A6xx)
-#define GPIO_AF6_OCTOSPI2         ((uint8_t)0x06)   /*!< OCTOSPI2 Alternate Function mapping              */
+#define GPIO_AF6_OCTOSPIM_P2      ((uint8_t)0x06)    /*!< OCTOSPIM_P2 Alternate Function mapping          */
 #endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
 
 /**
@@ -191,7 +195,7 @@ extern "C" {
 #endif /* !(defined(STM32U375xx) || defined(STM32U385xx) || defined(STM32U356xx) || defined(STM32U366xx)) */
 #define GPIO_AF7_USART3           ((uint8_t)0x07)   /*!< USART3 Alternate Function mapping                */
 #if defined(STM32U396xx) || defined(STM32U3A6xx)
-#define GPIO_AF7_OCTOSPI2         ((uint8_t)0x07)   /*!< OCTOSPI2 Alternate Function mapping              */
+#define GPIO_AF7_OCTOSPIM_P2      ((uint8_t)0x07)   /*!< OCTOSPIM_P2 Alternate Function mapping           */
 #endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
 
 /**
@@ -228,8 +232,13 @@ extern "C" {
 #define GPIO_AF10_USART1          ((uint8_t)0x0A)   /*!< USART1 Alternate Function mapping    */
 #endif /* defined(STM32U356xx) || defined(STM32U366xx) || defined(STM32U396xx) || defined(STM32U3A6xx) */
 #define GPIO_AF10_CRS             ((uint8_t)0x0A)   /*!< CRS Alternate Function mapping       */
-#define GPIO_AF10_OCTOSPI1        ((uint8_t)0x0A)   /*!< OCTOSPI1 Alternate Function mapping  */
 #define GPIO_AF10_USB             ((uint8_t)0x0A)   /*!< USB Alternate Function mapping       */
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+#define GPIO_AF10_OCTOSPIM_P1     ((uint8_t)0x0A)   /*!< OCTOSPIM_P1 Alternate Function mapping        */
+#define GPIO_AF10_OCTOSPIM_P2     ((uint8_t)0x0A)   /*!< OCTOSPIM_P2 Alternate Function mapping        */
+#else
+#define GPIO_AF10_OCTOSPI1        ((uint8_t)0x0A)   /*!< OCTOSPI1 Alternate Function mapping  */
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
 
 /**
   * @brief   AF 11 selection

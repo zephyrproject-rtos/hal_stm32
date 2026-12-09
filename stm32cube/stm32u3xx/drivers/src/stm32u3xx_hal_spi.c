@@ -182,6 +182,8 @@ static void SPI_RxISR_32BIT(SPI_HandleTypeDef *hspi);
 static void SPI_AbortTransfer(SPI_HandleTypeDef *hspi);
 static void SPI_CloseTransfer(SPI_HandleTypeDef *hspi);
 static uint32_t SPI_GetPacketSize(const SPI_HandleTypeDef *hspi);
+static uint32_t SPI_GetSrcDataWidth(const DMA_HandleTypeDef *hdma);
+static uint32_t SPI_GetDestDataWidth(const DMA_HandleTypeDef *hdma);
 
 
 /**
@@ -2026,6 +2028,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive_IT(SPI_HandleTypeDef *hspi, const uint
 }
 
 
+
+
 /**
   * @brief  Transmit an amount of data in non-blocking mode with DMA.
   * @param  hspi : pointer to a SPI_HandleTypeDef structure that contains
@@ -2089,9 +2093,9 @@ HAL_StatusTypeDef HAL_SPI_Transmit_DMA(SPI_HandleTypeDef *hspi, const uint8_t *p
   }
 
   /* Packing mode management is enabled by the DMA settings */
-  if (((hspi->Init.DataSize > SPI_DATASIZE_16BIT) && (hspi->hdmatx->Init.SrcDataWidth !=  DMA_SRC_DATAWIDTH_WORD) && \
+  if (((hspi->Init.DataSize > SPI_DATASIZE_16BIT) && (SPI_GetSrcDataWidth(hspi->hdmatx) !=  DMA_SRC_DATAWIDTH_WORD) && \
        (IS_SPI_FULL_INSTANCE(hspi->Instance))) || \
-      ((hspi->Init.DataSize > SPI_DATASIZE_8BIT)  && (hspi->hdmatx->Init.SrcDataWidth ==  DMA_SRC_DATAWIDTH_BYTE)))
+      ((hspi->Init.DataSize > SPI_DATASIZE_8BIT)  && (SPI_GetSrcDataWidth(hspi->hdmatx) ==  DMA_SRC_DATAWIDTH_BYTE)))
   {
     /* Restriction the DMA data received is not allowed in this mode */
     __HAL_UNLOCK(hspi);
@@ -2101,20 +2105,20 @@ HAL_StatusTypeDef HAL_SPI_Transmit_DMA(SPI_HandleTypeDef *hspi, const uint8_t *p
   /* Adjust XferCount according to DMA alignment / Data size */
   if (hspi->Init.DataSize <= SPI_DATASIZE_8BIT)
   {
-    if (hspi->hdmatx->Init.SrcDataWidth == DMA_SRC_DATAWIDTH_HALFWORD)
+    if (SPI_GetSrcDataWidth(hspi->hdmatx) == DMA_SRC_DATAWIDTH_HALFWORD)
     {
-      hspi->TxXferCount = (hspi->TxXferCount + (uint16_t) 1UL) >> 1UL;
+      hspi->TxXferCount = (uint16_t)(hspi->TxXferCount + (uint16_t) 1UL) >> 1UL;
     }
-    if (hspi->hdmatx->Init.SrcDataWidth == DMA_SRC_DATAWIDTH_WORD)
+    if (SPI_GetSrcDataWidth(hspi->hdmatx) == DMA_SRC_DATAWIDTH_WORD)
     {
-      hspi->TxXferCount = (hspi->TxXferCount + (uint16_t) 3UL) >> 2UL;
+      hspi->TxXferCount = (uint16_t)(hspi->TxXferCount + (uint16_t) 3UL) >> 2UL;
     }
   }
   else if (hspi->Init.DataSize <= SPI_DATASIZE_16BIT)
   {
-    if (hspi->hdmatx->Init.SrcDataWidth == DMA_SRC_DATAWIDTH_WORD)
+    if (SPI_GetSrcDataWidth(hspi->hdmatx) == DMA_SRC_DATAWIDTH_WORD)
     {
-      hspi->TxXferCount = (hspi->TxXferCount + (uint16_t) 1UL) >> 1UL;
+      hspi->TxXferCount = (uint16_t)(hspi->TxXferCount + (uint16_t) 1UL) >> 1UL;
     }
   }
   else
@@ -2286,9 +2290,9 @@ HAL_StatusTypeDef HAL_SPI_Receive_DMA(SPI_HandleTypeDef *hspi, uint8_t *pData, u
   }
 
   /* Packing mode management is enabled by the DMA settings */
-  if (((hspi->Init.DataSize > SPI_DATASIZE_16BIT) && (hspi->hdmarx->Init.DestDataWidth != DMA_DEST_DATAWIDTH_WORD) &&  \
+  if (((hspi->Init.DataSize > SPI_DATASIZE_16BIT) && (SPI_GetDestDataWidth(hspi->hdmarx) != DMA_DEST_DATAWIDTH_WORD) &&  \
        (IS_SPI_FULL_INSTANCE(hspi->Instance))) || \
-      ((hspi->Init.DataSize > SPI_DATASIZE_8BIT)  && (hspi->hdmarx->Init.DestDataWidth == DMA_DEST_DATAWIDTH_BYTE)))
+      ((hspi->Init.DataSize > SPI_DATASIZE_8BIT)  && (SPI_GetDestDataWidth(hspi->hdmarx) == DMA_DEST_DATAWIDTH_BYTE)))
   {
     /* Restriction the DMA data received is not allowed in this mode */
     __HAL_UNLOCK(hspi);
@@ -2301,20 +2305,20 @@ HAL_StatusTypeDef HAL_SPI_Receive_DMA(SPI_HandleTypeDef *hspi, uint8_t *pData, u
   /* Adjust XferCount according to DMA alignment / Data size */
   if (hspi->Init.DataSize <= SPI_DATASIZE_8BIT)
   {
-    if (hspi->hdmarx->Init.DestDataWidth == DMA_DEST_DATAWIDTH_HALFWORD)
+    if (SPI_GetDestDataWidth(hspi->hdmarx) == DMA_DEST_DATAWIDTH_HALFWORD)
     {
-      hspi->RxXferCount = (hspi->RxXferCount + (uint16_t) 1UL) >> 1UL;
+      hspi->RxXferCount = (uint16_t)(hspi->RxXferCount + (uint16_t) 1UL) >> 1UL;
     }
-    if (hspi->hdmarx->Init.DestDataWidth == DMA_DEST_DATAWIDTH_WORD)
+    if (SPI_GetDestDataWidth(hspi->hdmarx) == DMA_DEST_DATAWIDTH_WORD)
     {
-      hspi->RxXferCount = (hspi->RxXferCount + (uint16_t) 3UL) >> 2UL;
+      hspi->RxXferCount = (uint16_t)(hspi->RxXferCount + (uint16_t) 3UL) >> 2UL;
     }
   }
   else if (hspi->Init.DataSize <= SPI_DATASIZE_16BIT)
   {
-    if (hspi->hdmarx->Init.DestDataWidth == DMA_DEST_DATAWIDTH_WORD)
+    if (SPI_GetDestDataWidth(hspi->hdmarx) == DMA_DEST_DATAWIDTH_WORD)
     {
-      hspi->RxXferCount = (hspi->RxXferCount + (uint16_t) 1UL) >> 1UL;
+      hspi->RxXferCount = (uint16_t)(hspi->RxXferCount + (uint16_t) 1UL) >> 1UL;
     }
   }
   else
@@ -2481,12 +2485,12 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive_DMA(SPI_HandleTypeDef *hspi, const uin
 
   /* Packing mode management is enabled by the DMA settings */
   if (((hspi->Init.DataSize > SPI_DATASIZE_16BIT) && \
-       ((hspi->hdmarx->Init.DestDataWidth != DMA_DEST_DATAWIDTH_WORD) || \
-        (hspi->hdmatx->Init.SrcDataWidth != DMA_SRC_DATAWIDTH_WORD)) && \
+       ((SPI_GetDestDataWidth(hspi->hdmarx) != DMA_DEST_DATAWIDTH_WORD) || \
+        (SPI_GetSrcDataWidth(hspi->hdmatx) != DMA_SRC_DATAWIDTH_WORD)) && \
        (IS_SPI_FULL_INSTANCE(hspi->Instance))) || \
       ((hspi->Init.DataSize > SPI_DATASIZE_8BIT) && \
-       ((hspi->hdmarx->Init.DestDataWidth == DMA_DEST_DATAWIDTH_BYTE) || \
-        (hspi->hdmatx->Init.SrcDataWidth == DMA_SRC_DATAWIDTH_BYTE))))
+       ((SPI_GetDestDataWidth(hspi->hdmarx) == DMA_DEST_DATAWIDTH_BYTE) || \
+        (SPI_GetSrcDataWidth(hspi->hdmatx) == DMA_SRC_DATAWIDTH_BYTE))))
   {
     /* Restriction the DMA data received is not allowed in this mode */
     /* Unlock the process */
@@ -2497,32 +2501,32 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive_DMA(SPI_HandleTypeDef *hspi, const uin
   /* Adjust XferCount according to DMA alignment / Data size */
   if (hspi->Init.DataSize <= SPI_DATASIZE_8BIT)
   {
-    if (hspi->hdmatx->Init.SrcDataWidth == DMA_SRC_DATAWIDTH_HALFWORD)
+    if (SPI_GetSrcDataWidth(hspi->hdmatx) == DMA_SRC_DATAWIDTH_HALFWORD)
     {
-      hspi->TxXferCount = (hspi->TxXferCount + (uint16_t) 1UL) >> 1UL;
+      hspi->TxXferCount = (uint16_t)(hspi->TxXferCount + (uint16_t) 1UL) >> 1UL;
     }
-    if (hspi->hdmatx->Init.SrcDataWidth == DMA_SRC_DATAWIDTH_WORD)
+    if (SPI_GetSrcDataWidth(hspi->hdmatx) == DMA_SRC_DATAWIDTH_WORD)
     {
-      hspi->TxXferCount = (hspi->TxXferCount + (uint16_t) 3UL) >> 2UL;
+      hspi->TxXferCount = (uint16_t)(hspi->TxXferCount + (uint16_t) 3UL) >> 2UL;
     }
-    if (hspi->hdmarx->Init.DestDataWidth == DMA_DEST_DATAWIDTH_HALFWORD)
+    if (SPI_GetDestDataWidth(hspi->hdmarx) == DMA_DEST_DATAWIDTH_HALFWORD)
     {
-      hspi->RxXferCount = (hspi->RxXferCount + (uint16_t) 1UL) >> 1UL;
+      hspi->RxXferCount = (uint16_t)(hspi->RxXferCount + (uint16_t) 1UL) >> 1UL;
     }
-    if (hspi->hdmarx->Init.DestDataWidth == DMA_DEST_DATAWIDTH_WORD)
+    if (SPI_GetDestDataWidth(hspi->hdmarx) == DMA_DEST_DATAWIDTH_WORD)
     {
-      hspi->RxXferCount = (hspi->RxXferCount + (uint16_t) 3UL) >> 2UL;
+      hspi->RxXferCount = (uint16_t)(hspi->RxXferCount + (uint16_t) 3UL) >> 2UL;
     }
   }
   else if (hspi->Init.DataSize <= SPI_DATASIZE_16BIT)
   {
-    if (hspi->hdmatx->Init.SrcDataWidth == DMA_SRC_DATAWIDTH_WORD)
+    if (SPI_GetSrcDataWidth(hspi->hdmatx) == DMA_SRC_DATAWIDTH_WORD)
     {
-      hspi->TxXferCount = (hspi->TxXferCount + (uint16_t) 1UL) >> 1UL;
+      hspi->TxXferCount = (uint16_t)(hspi->TxXferCount + (uint16_t) 1UL) >> 1UL;
     }
-    if (hspi->hdmarx->Init.DestDataWidth == DMA_DEST_DATAWIDTH_WORD)
+    if (SPI_GetDestDataWidth(hspi->hdmarx) == DMA_DEST_DATAWIDTH_WORD)
     {
-      hspi->RxXferCount = (hspi->RxXferCount + (uint16_t) 1UL) >> 1UL;
+      hspi->RxXferCount = (uint16_t)(hspi->RxXferCount + (uint16_t) 1UL) >> 1UL;
     }
   }
   else
@@ -3817,13 +3821,15 @@ static void SPI_RxISR_32BIT(SPI_HandleTypeDef *hspi)
 static void SPI_TxISR_8BIT(SPI_HandleTypeDef *hspi)
 {
   /* Transmit data in 8 Bit mode */
-  *(__IO uint8_t *)&hspi->Instance->TXDR = *((const uint8_t *)hspi->pTxBuffPtr);
-  hspi->pTxBuffPtr += sizeof(uint8_t);
-  hspi->TxXferCount--;
-
-  /* Disable IT if no more data excepted */
-  if (hspi->TxXferCount == 0UL)
+  if (hspi->TxXferCount != 0UL)
   {
+    *(__IO uint8_t *)&hspi->Instance->TXDR = *((const uint8_t *)hspi->pTxBuffPtr);
+    hspi->pTxBuffPtr += sizeof(uint8_t);
+    hspi->TxXferCount--;
+  }
+  else
+  {
+    /* Disable IT if no more data expected */
     /* Disable TXP interrupts */
     __HAL_SPI_DISABLE_IT(hspi, SPI_IT_TXP);
   }
@@ -3838,19 +3844,21 @@ static void SPI_TxISR_8BIT(SPI_HandleTypeDef *hspi)
 static void SPI_TxISR_16BIT(SPI_HandleTypeDef *hspi)
 {
   /* Transmit data in 16 Bit mode */
-#if defined (__GNUC__)
-  __IO uint16_t *ptxdr_16bits = (__IO uint16_t *)(&(hspi->Instance->TXDR));
-
-  *ptxdr_16bits = *((const uint16_t *)hspi->pTxBuffPtr);
-#else
-  *((__IO uint16_t *)&hspi->Instance->TXDR) = *((const uint16_t *)hspi->pTxBuffPtr);
-#endif /* __GNUC__ */
-  hspi->pTxBuffPtr += sizeof(uint16_t);
-  hspi->TxXferCount--;
-
-  /* Disable IT if no more data excepted */
-  if (hspi->TxXferCount == 0UL)
+  if (hspi->TxXferCount != 0UL)
   {
+#if defined (__GNUC__)
+    __IO uint16_t *ptxdr_16bits = (__IO uint16_t *)(&(hspi->Instance->TXDR));
+
+    *ptxdr_16bits = *((const uint16_t *)hspi->pTxBuffPtr);
+#else
+    *((__IO uint16_t *)&hspi->Instance->TXDR) = *((const uint16_t *)hspi->pTxBuffPtr);
+#endif /* __GNUC__ */
+    hspi->pTxBuffPtr += sizeof(uint16_t);
+    hspi->TxXferCount--;
+  }
+  else
+  {
+    /* Disable IT if no more data expected */
     /* Disable TXP interrupts */
     __HAL_SPI_DISABLE_IT(hspi, SPI_IT_TXP);
   }
@@ -3865,13 +3873,15 @@ static void SPI_TxISR_16BIT(SPI_HandleTypeDef *hspi)
 static void SPI_TxISR_32BIT(SPI_HandleTypeDef *hspi)
 {
   /* Transmit data in 32 Bit mode */
-  *((__IO uint32_t *)&hspi->Instance->TXDR) = *((const uint32_t *)hspi->pTxBuffPtr);
-  hspi->pTxBuffPtr += sizeof(uint32_t);
-  hspi->TxXferCount--;
-
-  /* Disable IT if no more data excepted */
-  if (hspi->TxXferCount == 0UL)
+  if (hspi->TxXferCount != 0UL)
   {
+    *((__IO uint32_t *)&hspi->Instance->TXDR) = *((const uint32_t *)hspi->pTxBuffPtr);
+    hspi->pTxBuffPtr += sizeof(uint32_t);
+    hspi->TxXferCount--;
+  }
+  else
+  {
+    /* Disable IT if no more data expected */
     /* Disable TXP interrupts */
     __HAL_SPI_DISABLE_IT(hspi, SPI_IT_TXP);
   }
@@ -4029,6 +4039,52 @@ static uint32_t SPI_GetPacketSize(const SPI_HandleTypeDef *hspi)
   data_size = (data_size + 7UL) / 8UL;
 
   return data_size * fifo_threashold;
+}
+
+/**
+    * @brief  Get the effective DMA source data width.
+    * @note   In linked-list mode, read the width from the head node CTR1 register
+    *         because hdma->Init.SrcDataWidth is not updated by HAL_DMAEx_List_Init().
+  * @param  hdma: pointer to a DMA_HandleTypeDef structure.
+  * @retval Source data width (DMA_SRC_DATAWIDTH_xxx).
+  */
+static uint32_t SPI_GetSrcDataWidth(const DMA_HandleTypeDef *hdma)
+{
+  uint32_t src_data_width;
+
+  if (((hdma->Mode & DMA_LINKEDLIST) == DMA_LINKEDLIST) && (hdma->LinkedListQueue != NULL))
+  {
+    src_data_width = hdma->LinkedListQueue->Head->LinkRegisters[NODE_CTR1_DEFAULT_OFFSET] & DMA_CTR1_SDW_LOG2;
+  }
+  else
+  {
+    src_data_width = hdma->Init.SrcDataWidth;
+  }
+
+  return src_data_width;
+}
+
+/**
+  * @brief  Get the effective DMA destination data width.
+  * @note   In linked-list mode, read the width from the head node CTR1 register
+  *         because hdma->Init.DestDataWidth is not updated by HAL_DMAEx_List_Init().
+  * @param  hdma: pointer to a DMA_HandleTypeDef structure.
+  * @retval Destination data width (DMA_DEST_DATAWIDTH_xxx).
+  */
+static uint32_t SPI_GetDestDataWidth(const DMA_HandleTypeDef *hdma)
+{
+  uint32_t dest_data_width;
+
+  if (((hdma->Mode & DMA_LINKEDLIST) == DMA_LINKEDLIST) && (hdma->LinkedListQueue != NULL))
+  {
+    dest_data_width = hdma->LinkedListQueue->Head->LinkRegisters[NODE_CTR1_DEFAULT_OFFSET] & DMA_CTR1_DDW_LOG2;
+  }
+  else
+  {
+    dest_data_width = hdma->Init.DestDataWidth;
+  }
+
+  return dest_data_width;
 }
 
 /**

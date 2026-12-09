@@ -201,7 +201,12 @@ typedef struct
 #define PWR_WAKEUP_FLAG8               (0x80U)                                 /*!< Wakeup flag 8   */
 #define PWR_WAKEUP_FLAG9               (0x90U)                                 /*!< Wakeup flag 9   */
 #define PWR_WAKEUP_FLAG10              (0xA0U)                                 /*!< Wakeup flag 10  */
+#if defined(PWR_WUSR_WUF11)
+#define PWR_WAKEUP_FLAG11              (0xB0U)                                 /*!< Wakeup flag 11  */
+#define PWR_WAKEUP_ALL_FLAG            (0xC0U)                                 /*!< Wakeup flag all */
+#else
 #define PWR_WAKEUP_ALL_FLAG            (0xB0U)                                 /*!< Wakeup flag all */
+#endif /* PWR_WUSR_WUF11 */
 /**
   * @}
   */
@@ -221,6 +226,9 @@ typedef struct
 #define PWR_WAKEUP_LINE8               PWR_WUCR1_WUPEN8                     /*!< reserved                             */
 #define PWR_WAKEUP_LINE9               PWR_WUCR1_WUPEN9                     /*!< I3C1 reset pattern                   */
 #define PWR_WAKEUP_LINE10              PWR_WUCR1_WUPEN10                    /*!< I3C2 reset pattern                   */
+#if defined(PWR_WUCR1_WUPEN11)
+#define PWR_WAKEUP_LINE11              PWR_WUCR1_WUPEN11                    /*!< Wakeup line 11                       */
+#endif /* PWR_WUCR1_WUPEN11 */
 
 /* PWR Wakeup line polarity */
 #define PWR_WAKEUP_POLARITY_HIGH       (0U)                                 /*!< High polarity */
@@ -248,13 +256,22 @@ typedef struct
 #define PWR_WKUP8                      PWR_SECCFGR_WUP8SEC    /*!< WUP8 secure protection                             */
 #define PWR_WKUP9                      PWR_SECCFGR_WUP9SEC    /*!< WUP9 secure protection                             */
 #define PWR_WKUP10                     PWR_SECCFGR_WUP10SEC   /*!< WUP10 secure protection                            */
+#if defined(PWR_SECCFGR_WUP11SEC)
+#define PWR_WKUP11                     PWR_SECCFGR_WUP11SEC   /*!< WUP11 secure protection                            */
+#endif /* PWR_SECCFGR_WUP11SEC */
 #define PWR_LPM                        PWR_SECCFGR_LPMSEC     /*!< Low power modes secure protection                  */
 #define PWR_VDM                        PWR_SECCFGR_VDMSEC     /*!< Voltage detection and monitoring secure protection */
 #define PWR_VB                         PWR_SECCFGR_VBSEC      /*!< Backup domain secure protection                    */
 #define PWR_APC                        PWR_SECCFGR_APCSEC     /*!< Pull-up/pull-down secure protection                */
+#if defined(PWR_SECCFGR_WUP11SEC)
+#define PWR_ALL                        (PWR_WKUP1  | PWR_WKUP2 | PWR_WKUP3 | PWR_WKUP4 | PWR_WKUP5  |\
+                                        PWR_WKUP6  | PWR_WKUP7 | PWR_WKUP8 | PWR_WKUP9 | PWR_WKUP10 |\
+                                        PWR_WKUP11 | PWR_LPM   | PWR_VDM   | PWR_VB    | PWR_APC)
+#else
 #define PWR_ALL                        (PWR_WKUP1 | PWR_WKUP2 | PWR_WKUP3 | PWR_WKUP4 | PWR_WKUP5  |\
                                         PWR_WKUP6 | PWR_WKUP7 | PWR_WKUP8 | PWR_WKUP9 | PWR_WKUP10 |\
                                         PWR_LPM   | PWR_VDM   | PWR_VB    | PWR_APC)
+#endif /* PWR_SECCFGR_WUP11SEC */
 /**
   * @}
   */
@@ -280,8 +297,86 @@ typedef struct
 /** @defgroup PWR_Exported_Macros PWR Exported Macros
   * @{
   */
-
-#if defined(PWR_SVMSR_VDDIO2RDY)
+#if defined(PWR_WUSR_WUF11)
+/** @brief  Check PWR flags are set or not.
+  * @param  __FLAG__ : Specifies the flag to check.
+  *                    This parameter can be one of the following values when available :
+  *                    @arg @ref PWR_FLAG_STOPF     : Stop flag.
+  *                                                   Indicates that the device was resumed from Stop mode.
+  *                    @arg @ref PWR_FLAG_SBF       : Standby flag.
+  *                                                   Indicates that the device was resumed from Standby mode.
+  *                    @arg @ref PWR_FLAG_R1RDY     : Ready bit for VCORE voltage range 1.
+  *                                                   Indicates that Vcore is equal or above VOS range 1 level.
+  *                    @arg @ref PWR_FLAG_R2RDY     : Ready bit for VCORE voltage range 2.
+  *                                                   Indicates that Vcore is equal or above VOS range 2 level.
+  *                    @arg @ref PWR_FLAG_BOOSTRDY  : EPOD booster ready flag.
+  *                                                   Indicates that the Power booster is ready.
+  *                    @arg @ref PWR_FLAG_PVDO      : Voltage detector output flag.
+  *                                                   Indicates that Vdd is equal or above
+  *                                                   the PVD threshold selected by PVDLS.
+  *                    @arg @ref PWR_FLAG_REGS      : Regulator selection flag.
+  *                                                   Indicates the regulator selected.
+  *                    @arg @ref PWR_FLAG_VDDA1RDY  : VDDA ready versus 1.6V voltage monitor flag.
+  *                                                   Indicates VDDA is equal or above the threshold of the
+  *                                                   VDDA voltage monitor 1 (around 1.6V).
+  *                    @arg @ref PWR_FLAG_VDDA2RDY  : VDDA ready versus 1.8V voltage monitor flag.
+  *                                                   Indicates VDDA is equal or above the threshold of the
+  *                                                   VDDA voltage monitor 1 (around 1.8V).
+  *                    @arg @ref PWR_FLAG_VDDIO2RDY  : VDDIO2 ready flag.
+  *                                                   Indicates VDDIO2 is equal or above the threshold of the
+  *                                                   VDDIO2 voltage monitor.
+  *                    @arg @ref PWR_FLAG_VDDUSBRDY  : VDDUSB ready flag.
+  *                                                   Indicates VDDUSB is equal or above the threshold of the
+  *                                                   VDDUSB voltage monitor.
+  *                    @arg @ref PWR_WAKEUP_FLAG1   : Wakeup flag 1.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 1.
+  *                    @arg @ref PWR_WAKEUP_FLAG2   : Wakeup flag 2.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 2.
+  *                    @arg @ref PWR_WAKEUP_FLAG3   : Wakeup flag 3.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 3.
+  *                    @arg @ref PWR_WAKEUP_FLAG4   : Wakeup flag 4.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 4.
+  *                    @arg @ref PWR_WAKEUP_FLAG5   : Wakeup flag 5.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 5.
+  *                    @arg @ref PWR_WAKEUP_FLAG6   : Wakeup flag 6.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 6.
+  *                    @arg @ref PWR_WAKEUP_FLAG7   : Wakeup flag 7.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 7.
+  *                    @arg @ref PWR_WAKEUP_FLAG8   : Wakeup flag 8.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 8.
+  *                    @arg @ref PWR_WAKEUP_FLAG9   : Wakeup flag 9.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 9.
+  *                    @arg @ref PWR_WAKEUP_FLAG10  : Wakeup flag 10.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 10.
+  *                    @arg @ref PWR_WAKEUP_FLAG11  : Wakeup flag 11.
+  *                                                   Indicates that a wakeup event was received from the WKUP line 11.
+  * @retval The state of __FLAG__ (TRUE or FALSE).
+  */
+#define __HAL_PWR_GET_FLAG(__FLAG__)                                                                         \
+  (                                                                                                          \
+      ((__FLAG__) == PWR_FLAG_STOPF)     ? (READ_BIT(PWR->SR, PWR_SR_STOPF)           == PWR_SR_STOPF)       : \
+      ((__FLAG__) == PWR_FLAG_SBF)       ? (READ_BIT(PWR->SR, PWR_SR_SBF)             == PWR_SR_SBF)         : \
+      ((__FLAG__) == PWR_FLAG_R1RDY)     ? (READ_BIT(PWR->VOSR, PWR_VOSR_R1RDY)       == PWR_VOSR_R1RDY)     : \
+      ((__FLAG__) == PWR_FLAG_R2RDY)     ? (READ_BIT(PWR->VOSR, PWR_VOSR_R2RDY)       == PWR_VOSR_R2RDY)     : \
+      ((__FLAG__) == PWR_FLAG_BOOSTRDY)  ? (READ_BIT(PWR->VOSR, PWR_VOSR_BOOSTRDY)    == PWR_VOSR_BOOSTRDY)  : \
+      ((__FLAG__) == PWR_FLAG_PVDO)      ? (READ_BIT(PWR->SVMSR, PWR_SVMSR_PVDO)      == PWR_SVMSR_PVDO)     : \
+      ((__FLAG__) == PWR_FLAG_REGS)      ? (READ_BIT(PWR->SVMSR, PWR_SVMSR_REGS)      == PWR_SVMSR_REGS)     : \
+      ((__FLAG__) == PWR_FLAG_VDDA1RDY)  ? (READ_BIT(PWR->SVMSR, PWR_SVMSR_VDDA1RDY)  == PWR_SVMSR_VDDA1RDY) : \
+      ((__FLAG__) == PWR_FLAG_VDDA2RDY)  ? (READ_BIT(PWR->SVMSR, PWR_SVMSR_VDDA2RDY)  == PWR_SVMSR_VDDA2RDY) : \
+      ((__FLAG__) == PWR_FLAG_VDDIO2RDY) ? (READ_BIT(PWR->SVMSR, PWR_SVMSR_VDDIO2RDY) == PWR_SVMSR_VDDIO2RDY): \
+      ((__FLAG__) == PWR_FLAG_VDDUSBRDY) ? (READ_BIT(PWR->SVMSR, PWR_SVMSR_VDDUSBRDY) == PWR_SVMSR_VDDUSBRDY): \
+      ((__FLAG__) == PWR_WAKEUP_FLAG1)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF1)        == PWR_WUSR_WUF1)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG2)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF2)        == PWR_WUSR_WUF2)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG3)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF3)        == PWR_WUSR_WUF3)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG4)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF4)        == PWR_WUSR_WUF4)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG5)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF5)        == PWR_WUSR_WUF5)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG6)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF6)        == PWR_WUSR_WUF6)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG7)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF7)        == PWR_WUSR_WUF7)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG8)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF8)        == PWR_WUSR_WUF8)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG9)   ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF9)        == PWR_WUSR_WUF9)      : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG10)  ? (READ_BIT(PWR->WUSR, PWR_WUSR_WUF10)       == PWR_WUSR_WUF10)     : \
+      (READ_BIT(PWR->WUSR, PWR_WUSR_WUF11) == PWR_WUSR_WUF11))
+#elif defined(PWR_SVMSR_VDDIO2RDY)
 /** @brief  Check PWR flags are set or not.
   * @param  __FLAG__ : Specifies the flag to check.
   *                    This parameter can be one of the following values when available :
@@ -461,6 +556,27 @@ typedef struct
   *                    @arg @ref PWR_WAKEUP_ALL_FLAG : all Wakeup flags.
   * @retval None.
   */
+#if defined(PWR_WUSR_WUF11)
+#define __HAL_PWR_CLEAR_FLAG(__FLAG__)                                             \
+  (                                                                                  \
+      ((__FLAG__) == PWR_FLAG_STOPF)    ? (SET_BIT(PWR->SR, PWR_SR_CSSF))          : \
+      ((__FLAG__) == PWR_FLAG_SBF)      ? (SET_BIT(PWR->SR, PWR_SR_CSSF))          : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG1)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF1)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG2)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF2)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG3)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF3)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG4)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF4)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG5)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF5)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG6)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF6)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG7)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF7)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG8)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF8)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG9)  ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF9)) : \
+      ((__FLAG__) == PWR_WAKEUP_FLAG10) ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF10)): \
+      ((__FLAG__) == PWR_WAKEUP_FLAG11) ? (WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF11)): \
+      (WRITE_REG(PWR->WUSCR, (PWR_WUSCR_CWUF1 | PWR_WUSCR_CWUF2 | PWR_WUSCR_CWUF3 | \
+                              PWR_WUSCR_CWUF4 | PWR_WUSCR_CWUF5 | PWR_WUSCR_CWUF6 | \
+                              PWR_WUSCR_CWUF7 | PWR_WUSCR_CWUF8 | PWR_WUSCR_CWUF9 | \
+                              PWR_WUSCR_CWUF10 | PWR_WUSCR_CWUF11))))
+#else
 #define __HAL_PWR_CLEAR_FLAG(__FLAG__)                                             \
   (                                                                                  \
       ((__FLAG__) == PWR_FLAG_STOPF)    ? (SET_BIT(PWR->SR, PWR_SR_CSSF))          : \
@@ -478,6 +594,7 @@ typedef struct
       (WRITE_REG(PWR->WUSCR, (PWR_WUSCR_CWUF1 | PWR_WUSCR_CWUF2 | PWR_WUSCR_CWUF3 | \
                               PWR_WUSCR_CWUF4 | PWR_WUSCR_CWUF5 | PWR_WUSCR_CWUF6 | \
                               PWR_WUSCR_CWUF7 | PWR_WUSCR_CWUF8 | PWR_WUSCR_CWUF9 | PWR_WUSCR_CWUF10))))
+#endif /* PWR_WUSR_WUF11 */
 
 /**
   * @brief  Enable the PVD Interrupt Line.
@@ -1020,6 +1137,19 @@ typedef struct
                                     ((__MODE__) == PWR_LOWPOWERMODE_STOP3))
 
 /* Wake up lines check macro */
+#if defined(PWR_WUCR1_WUPEN11)
+#define IS_PWR_WAKEUP_LINE(__LINE__) (((__LINE__) == PWR_WAKEUP_LINE1)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE2)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE3)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE4)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE5)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE6)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE7)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE8)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE9)  ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE10) ||\
+                                      ((__LINE__) == PWR_WAKEUP_LINE11))
+#else
 #define IS_PWR_WAKEUP_LINE(__LINE__) (((__LINE__) == PWR_WAKEUP_LINE1) ||\
                                       ((__LINE__) == PWR_WAKEUP_LINE2) ||\
                                       ((__LINE__) == PWR_WAKEUP_LINE3) ||\
@@ -1030,6 +1160,7 @@ typedef struct
                                       ((__LINE__) == PWR_WAKEUP_LINE8) ||\
                                       ((__LINE__) == PWR_WAKEUP_LINE9) ||\
                                       ((__LINE__) == PWR_WAKEUP_LINE10))
+#endif /* PWR_WUCR1_WUPEN11 */
 
 /* Wake up lines polarity check macro */
 #define IS_PWR_WAKEUP_POLARITY(__POLARITY__) (((__POLARITY__) == PWR_WAKEUP_POLARITY_HIGH) ||\
