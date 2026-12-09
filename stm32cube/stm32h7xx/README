@@ -6,7 +6,7 @@ Origin:
    https://www.st.com/en/embedded-software/stm32cubeh7.html
 
 Status:
-   version 1.13.0
+   version v1.13.1
 
 Purpose:
    STMicroelectronics official MCU package for STM32H7 series.
@@ -23,7 +23,7 @@ URL:
    https://github.com/STMicroelectronics/STM32CubeH7
 
 Commit:
-   5abb9764b32e11a6557b90bf39531528019b5761
+   4a358b8aad71369e1af744ad54e28235c578882f
 
 Maintained-by:
    External
@@ -35,6 +35,7 @@ License Link:
    https://opensource.org/licenses/BSD-3-Clause
 
 Patch List:
+--> please check that the following list is still valid:
    *Changes from official delivery:
     -dos2unix applied
     -trailing white spaces removed
@@ -55,8 +56,8 @@ Patch List:
 
    *Define new LL APIs for VREFBUF that will be part of the HAL next release.
       Modifications applied from stm32h7xx-hal-driver repository:
-      https://github.com/STMicroelectronics/stm32h7xx-hal-driver/commit/13dbe01ff0be6a24e47d0b4d8cf4de3f22c754a
-     - Impacted file: drivers/include/stm32h7xx_ll_system.h
+Commit:
+   4a358b8aad71369e1af744ad54e28235c578882f
      - See also: https://github.com/zephyrproject-rtos/hal_stm32/pull/381
 
    *Fix Flash Latency in VOS0 for STM32H74x/H75x (DEV_ID 0x450)
