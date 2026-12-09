@@ -849,6 +849,35 @@ static STM32_HalStatusTypeDef stm32_aead_hal_generate_gcm_iv(stm32_hal_aes_ctx_t
   return STM32_HAL_SUCCESS;
 }
 
+STM32_HalStatusTypeDef stm32_aead_hal_setup(stm32_hal_aes_ctx_t *ctx,
+                                            const uint8_t *key_buffer,
+                                            size_t key_buffer_size,
+                                            STM32_HalAesAlgTypeDef alg,
+                                            size_t tag_length)
+{
+  STM32_HalStatusTypeDef status;
+
+  status = stm32_hal_aead_set_algo_id(ctx, alg);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  status = stm32_hal_aead_set_tag_size(ctx, tag_length);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  status = stm32_aead_prepare_key(ctx, key_buffer, key_buffer_size);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  return STM32_HAL_SUCCESS;
+}
+
 /*
  * Driver API functions exposed the PSA Crypto Drivers API
  */
@@ -859,29 +888,9 @@ STM32_HalStatusTypeDef STM32_HalAeadEncryptSetup(stm32_hal_aes_ctx_t *ctx,
                                                  STM32_HalAesAlgTypeDef alg,
                                                  size_t tag_length)
 {
-  STM32_HalStatusTypeDef status;
-
-  status = stm32_hal_aead_set_algo_id(ctx, alg);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
-  status = stm32_hal_aead_set_tag_size(ctx, tag_length);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
-  status = stm32_aead_prepare_key(ctx, key_buffer, key_buffer_size);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
   ctx->encrypt = true;
 
-  return STM32_HAL_SUCCESS;
+  return stm32_aead_hal_setup(ctx, key_buffer, key_buffer_size, alg, tag_length);
 }
 
 STM32_HalStatusTypeDef STM32_HalAeadDecryptSetup(stm32_hal_aes_ctx_t *ctx,
@@ -890,29 +899,9 @@ STM32_HalStatusTypeDef STM32_HalAeadDecryptSetup(stm32_hal_aes_ctx_t *ctx,
                                                  STM32_HalAesAlgTypeDef alg,
                                                  size_t tag_length)
 {
-  STM32_HalStatusTypeDef status;
-
-  status = stm32_hal_aead_set_algo_id(ctx, alg);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
-  status = stm32_hal_aead_set_tag_size(ctx, tag_length);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
-  status = stm32_aead_prepare_key(ctx, key_buffer, key_buffer_size);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
   ctx->encrypt = false;
 
-  return STM32_HAL_SUCCESS;
+  return stm32_aead_hal_setup(ctx, key_buffer, key_buffer_size, alg, tag_length);
 }
 
 STM32_HalStatusTypeDef STM32_HalAeadSetNonce(stm32_hal_aes_ctx_t *ctx,
@@ -1505,13 +1494,14 @@ STM32_HalStatusTypeDef STM32_HalAesAeadEncrypt(
   size_t cipher_length2;
   size_t tag_length_out;
 
-  status = STM32_HalAeadEncryptSetup(&ctx, p_key_buffer, key_buffer_size, alg, tag_length);
+  ctx.one_shot = true;
+  ctx.encrypt = true;
+
+  status = stm32_aead_hal_setup(&ctx, p_key_buffer, key_buffer_size, alg, tag_length);
   if (status != STM32_HAL_SUCCESS)
   {
     return status;
   }
-
-  ctx.one_shot = true;
 
   /*
    * Passed this point, we must release the context resource (its refcount)
@@ -1596,14 +1586,14 @@ STM32_HalStatusTypeDef STM32_HalAesAeadDecrypt(
   size_t plaintext_length2;
   size_t cipher_length;
 
+  ctx.one_shot = true;
   ctx.encrypt = false;
-  status = STM32_HalAeadDecryptSetup(&ctx, p_key_buffer, key_buffer_size, alg, tag_length);
+
+  status = stm32_aead_hal_setup(&ctx, p_key_buffer, key_buffer_size, alg, tag_length);
   if (status != STM32_HAL_SUCCESS)
   {
     return status;
   }
-
-  ctx.one_shot = true;
 
   /*
    * Passed this point, we must release the context resource (its refcount)
