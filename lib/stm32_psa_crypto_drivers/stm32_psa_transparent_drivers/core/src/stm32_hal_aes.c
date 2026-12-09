@@ -202,6 +202,12 @@ static void stm32_hal_aes_device_enable_clock(void)
  */
 static void stm32_hal_aes_device_disable_clock(void)
 {
+#if defined(STM32_AES_HAL_V2) && defined(USE_HAL_AES_CLK_ENABLE_MODEL) && \
+    (USE_HAL_AES_CLK_ENABLE_MODEL == HAL_CLK_ENABLE_PERIPH_ONLY)
+  /*  Nothing to do, the HAL function takes care of the AES/SAES clock */
+  return;
+#endif
+
   HAL_AES_DISABLE_CLOCK();
 
 #ifdef STM32_HAL_AES_DPA_DRIVER_ENABLED
