@@ -778,8 +778,7 @@ static STM32_HalStatusTypeDef stm32_aead_hal_generate_gcm_iv(stm32_hal_aes_ctx_t
     nonce_data = nonce;
   }
 
-  status = stm32_aead_process_buffer(&temp_ctx, nonce_data, temp_data,
-				     nonce_size);
+  status = stm32_aead_process_buffer(&temp_ctx, nonce_data, temp_data, nonce_size);
 
   free(temp_data);
 
@@ -812,10 +811,10 @@ static STM32_HalStatusTypeDef stm32_aead_hal_generate_gcm_iv(stm32_hal_aes_ctx_t
 
   /* XOR tag mask is ECB(J0) ^ ECB(J0 value used by HW) */
 #if defined(STM32_AES_HAL_V1_L4)
-    memcpy(temp_ctx.key, ctx->key, ctx->key_byte_size);
+  memcpy(temp_ctx.key, ctx->key, ctx->key_byte_size);
 #else
-    /* Key data in big-endian format */
-    read_u32_swapped(temp_ctx.key, (uint8_t *)ctx->key, ctx->key_byte_size);
+  /* Key data in big-endian format */
+  read_u32_swapped(temp_ctx.key, (uint8_t *)ctx->key, ctx->key_byte_size);
 #endif /* STM32_AES_HAL_V1_L4 */
 
   status = STM32_HalAesEncrypt(STM32_HAL_ALG_AES_ECB, (uint8_t *)temp_ctx.key, ctx->key_byte_size,

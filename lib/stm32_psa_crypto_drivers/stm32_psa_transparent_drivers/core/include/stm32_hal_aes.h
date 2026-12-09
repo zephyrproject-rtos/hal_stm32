@@ -44,7 +44,7 @@ extern "C" {
 #endif
 
 #define STM32_CIPHER_BLOCK_SIZE         16
-#define STM32_CIPHER_BLOCK_U32_SIZE	(STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t))
+#define STM32_CIPHER_BLOCK_U32_SIZE     (STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t))
 #define STM32_CIPHER_KEY_MAX_SIZE       32
 
 /* GCM state in CRYP instances (F4/F7/H7/H7RS/N6) is stored in 16 SoC registers */
