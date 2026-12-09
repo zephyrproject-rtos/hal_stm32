@@ -620,6 +620,8 @@ static void I2C_ConvertOtherXferOptions(hal_i2c_handle_t *hi2c);
 A set of functions to initialize and deinitialize the I2Cx peripheral:
  - HAL_I2C_Init(): initialize the selected device with the I2C instance.
  - HAL_I2C_DeInit(): restore the default configuration of the selected I2Cx peripheral.
+ - HAL_I2C_GetInstance(): retrieve the HAL I2C instance from the handle.
+ - HAL_I2C_GetLLInstance(): retrieve the CMSIS/LL I2C instance from the handle.
   */
 
 /**
@@ -778,6 +780,32 @@ void HAL_I2C_DeInit(hal_i2c_handle_t *hi2c)
 #endif /* USE_HAL_MUTEX */
 
   hi2c->global_state = HAL_I2C_STATE_RESET;
+}
+
+/**
+  * @brief  Return the HAL I2C instance from the handle.
+  * @param  hi2c      Pointer to a @ref hal_i2c_handle_t.
+  * @retval hal_i2c_t HAL I2C instance.
+  */
+hal_i2c_t HAL_I2C_GetInstance(const hal_i2c_handle_t *hi2c)
+{
+  ASSERT_DBG_PARAM(hi2c != NULL);
+  ASSERT_DBG_PARAM(IS_I2C_ALL_INSTANCE(I2C_GET_INSTANCE(hi2c)));
+
+  return hi2c->instance;
+}
+
+/**
+  * @brief  Return the CMSIS/LL I2C instance from the handle.
+  * @param  hi2c         Pointer to a @ref hal_i2c_handle_t.
+  * @retval I2C_TypeDef  CMSIS/LL I2C instance.
+  */
+I2C_TypeDef *HAL_I2C_GetLLInstance(const hal_i2c_handle_t *hi2c)
+{
+  ASSERT_DBG_PARAM(hi2c != NULL);
+  ASSERT_DBG_PARAM(IS_I2C_ALL_INSTANCE((I2C_TypeDef *)((uint32_t)hi2c->instance)));
+
+  return (I2C_TypeDef *)((uint32_t)hi2c->instance);
 }
 /**
   * @}
@@ -4710,7 +4738,8 @@ hal_status_t HAL_I2C_MASTER_Abort_IT(hal_i2c_handle_t *hi2c, uint32_t device_add
                                           | HAL_I2C_STATE_RX        \
                                           | HAL_I2C_STATE_LISTEN    \
                                           | HAL_I2C_STATE_RX_LISTEN \
-                                          | HAL_I2C_STATE_TX_LISTEN));
+                                          | HAL_I2C_STATE_TX_LISTEN \
+                                          | HAL_I2C_STATE_IDLE));
 
     /* Disable interrupts and store previous state */
     if (hi2c->global_state == HAL_I2C_STATE_TX)
@@ -6242,14 +6271,20 @@ static void I2C_ITAddrCplt(hal_i2c_handle_t *hi2c, uint32_t it_flags)
   */
 static void I2C_ITMasterSeqCplt(hal_i2c_handle_t *hi2c)
 {
-  hi2c->mode = HAL_I2C_MODE_NONE;
+  if (LL_I2C_IsEnabledAutoEndMode(I2C_GET_INSTANCE(hi2c)) != 0U)
+  {
+    hi2c->mode = HAL_I2C_MODE_NONE;
+  }
 
   /* No Generate Stop, to permit restart mode */
   /* The stop is done at the end of transfer, when LL_I2C_MODE_AUTOEND enable */
   if (hi2c->global_state == HAL_I2C_STATE_TX)
   {
     hi2c->previous_state = I2C_STATE_MASTER_BUSY_TX;
-    hi2c->xfer_isr = NULL;
+    if (LL_I2C_IsEnabledAutoEndMode(I2C_GET_INSTANCE(hi2c)) != 0U)
+    {
+      hi2c->xfer_isr = NULL;
+    }
     I2C_Disable_IRQ(hi2c, I2C_XFER_TX_IT);
     hi2c->global_state = HAL_I2C_STATE_IDLE;
 
@@ -6264,7 +6299,10 @@ static void I2C_ITMasterSeqCplt(hal_i2c_handle_t *hi2c)
   else
   {
     hi2c->previous_state = I2C_STATE_MASTER_BUSY_RX;
-    hi2c->xfer_isr = NULL;
+    if (LL_I2C_IsEnabledAutoEndMode(I2C_GET_INSTANCE(hi2c)) != 0U)
+    {
+      hi2c->xfer_isr = NULL;
+    }
     I2C_Disable_IRQ(hi2c, I2C_XFER_RX_IT);
     hi2c->global_state = HAL_I2C_STATE_IDLE;
 

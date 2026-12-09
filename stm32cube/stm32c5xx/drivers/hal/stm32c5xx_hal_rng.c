@@ -40,14 +40,12 @@
    microcontrollers.
 
    The RNG is a true random number generator that provides full entropy outputs to the application as 32-bit samples.
-   It is composed of a live entropy source (analog) and an internal conditioning component.
-
+   It is composed of a live entropy source (analog noise source) and an internal conditioning component.
    The RNG is a NIST SP 800-90B compliant entropy source that can be used to construct a non-deterministic random bit
    generator (NDRBG).
 
-  The RNG true random number generator has been pre-certified to NIST SP800-90B. It has also been tested using the
-  German BSI statistical tests of AIS-31 (T0 to T8).
-
+   The RNG true random number generator has been pre-certified to NIST SP800-90B. It has also been tested using the
+   German BSI statistical tests of AIS-31 (T0 to T8).
 
   */
 /**
@@ -593,7 +591,7 @@ void HAL_RNG_GetConfig(const hal_rng_handle_t *hrng, hal_rng_config_t *p_config)
   * @retval HAL_ERROR         configuration fail.
   * @retval HAL_INVALID_PARAM invalid parameter.
   */
-hal_status_t HAL_RNG_EnableClockErrorDetection(hal_rng_handle_t *hrng)
+hal_status_t HAL_RNG_EnableClockErrorDetection(const hal_rng_handle_t *hrng)
 {
   RNG_TypeDef *p_rngx;
 
@@ -627,7 +625,7 @@ hal_status_t HAL_RNG_EnableClockErrorDetection(hal_rng_handle_t *hrng)
   * @retval HAL_ERROR         configuration fail.
   * @retval HAL_INVALID_PARAM invalid parameter.
   */
-hal_status_t HAL_RNG_DisableClockErrorDetection(hal_rng_handle_t *hrng)
+hal_status_t HAL_RNG_DisableClockErrorDetection(const hal_rng_handle_t *hrng)
 {
   RNG_TypeDef *p_rngx;
 
@@ -677,7 +675,7 @@ hal_rng_clock_error_detection_status_t HAL_RNG_IsEnabledClockErrorDetection(cons
   * @retval HAL_ERROR         fail to enable the auto-reset.
   * @retval HAL_INVALID_PARAM invalid parameter.
   */
-hal_status_t HAL_RNG_EnableAutoReset(hal_rng_handle_t *hrng)
+hal_status_t HAL_RNG_EnableAutoReset(const hal_rng_handle_t *hrng)
 {
   RNG_TypeDef *p_rngx;
 
@@ -711,7 +709,7 @@ hal_status_t HAL_RNG_EnableAutoReset(hal_rng_handle_t *hrng)
   * @retval HAL_ERROR         fail to disable the auto-reset.
   * @retval HAL_INVALID_PARAM invalid parameter.
   */
-hal_status_t HAL_RNG_DisableAutoReset(hal_rng_handle_t *hrng)
+hal_status_t HAL_RNG_DisableAutoReset(const hal_rng_handle_t *hrng)
 {
   RNG_TypeDef *p_rngx;
 
@@ -761,7 +759,7 @@ hal_rng_auto_reset_status_t HAL_RNG_IsEnabledAutoReset(const hal_rng_handle_t *h
   * @retval HAL_ERROR         fail to set the clock divider.
   * @retval HAL_INVALID_PARAM invalid parameter.
   */
-hal_status_t HAL_RNG_SetClockDivider(hal_rng_handle_t *hrng, hal_rng_clock_divider_t clk_divider)
+hal_status_t HAL_RNG_SetClockDivider(const hal_rng_handle_t *hrng, hal_rng_clock_divider_t clk_divider)
 {
   RNG_TypeDef *p_rngx;
 

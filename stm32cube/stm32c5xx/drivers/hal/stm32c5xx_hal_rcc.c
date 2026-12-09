@@ -73,7 +73,7 @@ HAL_RCC_Reset() and HAL_RCC_ResetSystemClock() functions.
 
 ## RCC specific features
 
-After exiting from standby or reset, the device is running from High Speed Internal Divided by 3 (HSIDIV3)
+After exiting from standby or reset, the device is running from High Speed Internal Divided by 3 or 4 (HSIDIV3/HSIDIV4)
 oscillator (by default to 48MHz).
 
 - There is no prescaler on High speed (AHBs) and Low speed (APBs) buses:
@@ -111,7 +111,8 @@ USE_HAL_RCC_MODULE        | from hal_conf.h           | 1             | When set
 USE_EXTERNAL_ENV          | from IDE                  | Defined       | When set, ext. oscillators values are defined
 LSE_VALUE                 | From stm32_external_env.h | 32 KHz        | Frequency of LSE oscillator (USE_EXTERNAL_ENV)
 HSE_VALUE                 | From stm32_external_env.h | 24 or 48 MHz  | Frequency of HSE oscillator (USE_EXTERNAL_ENV)
-HSI_VALUE                 | st32c5xxxx.h              | 144 MHz       | Frequency of HSI oscillator
+AUDIO_CLOCK_VALUE         | from stm32_external_env.h | 48 kHz        | Frequency of AUDIO clock (USE_EXTERNAL_ENV)
+HSI_VALUE                 | st32c5xxxx.h              | 144 or 192 MHz| Frequency of HSI oscillator
 HSI48_VALUE               | st32c5xxxx.h              | 48 MHz        | Frequency of HSI48 oscillator
 HSI_RESET_VALUE           | st32c5xxxx.h              | 48 MHz        | Frequency of system core clock after reset
 USE_HAL_RCC_RESET_PERIPH_CLOCK_MANAGEMENT   | from hal_conf.h  | 0    | When set, RCC peripherals configuration reset
@@ -146,7 +147,7 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
 #if defined(LSE_VALUE)
 #define RCC_LSE_TIMEOUT_VALUE         LSE_STARTUP_TIMEOUT /*!< LSE Timeout value                                */
 #endif /* LSE_VALUE */
-#define RCC_LSI_TIMEOUT_VALUE         ((20u * 128u * 1000u) / LSI_VALUE) /*!< 80 ms for LSI at 32KHz            */
+#define RCC_LSI_TIMEOUT_VALUE         ((20U * 128U * 1000U) / LSI_VALUE) /*!< 80 ms for LSI at 32 kHz           */
 #define RCC_HSI_TIMEOUT_VALUE         2UL    /*!< 2 ms (minimum Tick + 1)                                       */
 #define RCC_PSI_TIMEOUT_VALUE         2UL    /*!< 2 ms (minimum Tick + 1)                                       */
 #define RCC_CLOCKSWITCH_TIMEOUT_VALUE 5000UL /*!< 5 s                                                           */
@@ -154,6 +155,16 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
 /**
   * @brief PSI Output values.
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define PSI_LSE_144 144015000U     /*!< PSI output frequency not exactly 144 MHz with LSE as PSI clock source */
+#define PSI_LSE_160 160006000U     /*!< PSI output frequency not exactly 160 MHz with LSE as PSI clock source */
+#define PSI_LSE_192 191988000U     /*!< PSI output frequency not exactly 192 MHz with LSE as PSI clock source */
+#define PSI_LSE_200 200008000U     /*!< PSI output frequency not exactly 200 MHz with LSE as PSI clock source */
+#define PSI_NOT_LSE_144 144000000U /*!< PSI output frequency exactly 144 MHz without LSE as PSI clock source */
+#define PSI_NOT_LSE_160 160000000U /*!< PSI output frequency exactly 160 MHz without LSE as PSI clock source */
+#define PSI_NOT_LSE_192 192000000U /*!< PSI output frequency exactly 192 MHz without LSE as PSI clock source */
+#define PSI_NOT_LSE_200 200000000U /*!< PSI output frequency exactly 200 MHz without LSE as PSI clock source */
+#else
 #define PSI_LSE_100 100016000U     /*!< PSI output frequency not exactly 100 MHz with LSE as PSI clock source */
 #define PSI_LSE_144 144015000U     /*!< PSI output frequency not exactly 144 MHz with LSE as PSI clock source */
 #define PSI_LSE_160 160006000U     /*!< PSI output frequency not exactly 160 MHz with LSE as PSI clock source */
@@ -161,6 +172,26 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
 #define PSI_NOT_LSE_144 144000000U /*!< PSI output frequency exactly 144 MHz without LSE as PSI clock source  */
 #define PSI_NOT_LSE_160 160000000U /*!< PSI output frequency exactly 160 MHz without LSE as PSI clock source  */
 
+#endif /* RCC_CR1_HSIDIV4ON */
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief OTG_HS PHY kernel clock frequency selection.
+  */
+#define OTG_HS_CLK_16   16000000U  /*!< OTG_HS PHY kernel clock frequency is 16 MHz   */
+#define OTG_HS_CLK_19_2 19200000U  /*!< OTG_HS PHY kernel clock frequency is 19.2 MHz */
+#define OTG_HS_CLK_20   20000000U  /*!< OTG_HS PHY kernel clock frequency is 20 MHz   */
+#define OTG_HS_CLK_24   24000000U  /*!< OTG_HS PHY kernel clock frequency is 24 MHz   */
+#define OTG_HS_CLK_26   26000000U  /*!< OTG_HS PHY kernel clock frequency is 26 MHz   */
+#define OTG_HS_CLK_32   32000000U  /*!< OTG_HS PHY kernel clock frequency is 32 MHz   */
+
+#endif /* RCC_CR1_HSIDIV4ON */
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief CK48 kernel clock frequency.
+  */
+#define CK48_CLK_48   48000000U  /*!< CK48 kernel clock frequency is 48 MHz */
+
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */
@@ -189,14 +220,6 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
                                  || ((drive) == HAL_RCC_LSE_DRIVE_HIGH))
 
 #endif /* LSE_VALUE */
-/*! Macro to check HSIS state */
-#define IS_RCC_HSIS(hsi) (((hsi) == HAL_RCC_HSIS_OFF) || ((hsi) == HAL_RCC_HSIS_ON))
-
-/*! Macro to check HSIDIV3 state */
-#define IS_RCC_HSIDIV3(hsi)  (((hsi) == HAL_RCC_HSIDIV3_OFF) || ((hsi) == HAL_RCC_HSIDIV3_ON))
-
-/*! Macro to check HSIK state */
-#define IS_RCC_HSIK(hsi)  (((hsi) == HAL_RCC_HSIK_OFF) || ((hsi) == HAL_RCC_HSIK_ON))
 
 /*! Macro to check HSIK divider */
 #define IS_RCC_HSIKDIV(div) (((div) == HAL_RCC_HSIK_DIV1) || ((div) == HAL_RCC_HSIK_DIV1_5)       \
@@ -207,15 +230,6 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
                              || ((div) == HAL_RCC_HSIK_DIV6) || ((div) == HAL_RCC_HSIK_DIV6_5)    \
                              || ((div) == HAL_RCC_HSIK_DIV7) || ((div) == HAL_RCC_HSIK_DIV7_5)    \
                              || ((div) == HAL_RCC_HSIK_DIV8))
-
-/*! Macro to check PSIS state */
-#define IS_RCC_PSIS(psi)  (((psi) == HAL_RCC_PSIS_OFF) || ((psi) == HAL_RCC_PSIS_ON))
-
-/*! Macro to check PSIDIV3 state */
-#define IS_RCC_PSIDIV3(psi)  (((psi) == HAL_RCC_PSIDIV3_OFF) || ((psi) == HAL_RCC_PSIDIV3_ON))
-
-/*! Macro to check PSIK state */
-#define IS_RCC_PSIK(psi)  (((psi) == HAL_RCC_PSIK_OFF) || ((psi) == HAL_RCC_PSIK_ON))
 
 /*! Macro to check PSIK divider */
 #define IS_RCC_PSIKDIV(div) (((div) == HAL_RCC_PSIK_DIV1) || ((div) == HAL_RCC_PSIK_DIV1_5)       \
@@ -237,25 +251,39 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
                             || ((ref) == HAL_RCC_PSI_REF_25MHZ) || ((ref) == HAL_RCC_PSI_REF_32MHZ) \
                             || ((ref) == HAL_RCC_PSI_REF_48MHZ) || ((ref) == HAL_RCC_PSI_REF_50MHZ))
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/*! Macro to check PSI output frequency */
+#define IS_RCC_PSIOUT(out) (((out) == HAL_RCC_PSI_OUT_200MHZ) || ((out) == HAL_RCC_PSI_OUT_144MHZ)  \
+                            || ((out) == HAL_RCC_PSI_OUT_160MHZ) || ((out) == HAL_RCC_PSI_OUT_192MHZ))
+#else
 /*! Macro to check PSI output frequency */
 #define IS_RCC_PSIOUT(out) (((out) == HAL_RCC_PSI_OUT_100MHZ) || ((out) == HAL_RCC_PSI_OUT_144MHZ)  \
                             || ((out) == HAL_RCC_PSI_OUT_160MHZ))
+#endif /* RCC_CR1_HSIDIV4ON */
 
-/*! Macro to check LSI state */
-#define IS_RCC_LSI(lsi)  (((lsi) == HAL_RCC_LSI_OFF) || ((lsi) == HAL_RCC_LSI_ON))
-
-/*! Macro to check RCC item attributes */
-#define IS_RCC_ITEM_ATTRIBUTES(item) ((0U < (item)) && ((item) <= 0x1FFFU))
-
+#if defined(RCC_CR1_HSIDIV4ON)
+/*! Macro to check RCC stop wakeup clock */
+#define IS_RCC_STOP_WAKEUPCLOCK(source) (((source) == HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV4)        \
+                                         || ((source) == HAL_RCC_STOP_WAKEUPCLOCK_HSIS))
+#else
 /*! Macro to check RCC stop wakeup clock */
 #define IS_RCC_STOP_WAKEUPCLOCK(source) (((source) == HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV3)        \
                                          || ((source) == HAL_RCC_STOP_WAKEUPCLOCK_HSIS))
+#endif /* RCC_CR1_HSIDIV4ON */
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/*! Macro to check RCC system clock */
+#define IS_RCC_SYSCLKSOURCE(source) (((source) == HAL_RCC_SYSCLK_SRC_HSIS)        \
+                                     || ((source) == HAL_RCC_SYSCLK_SRC_HSIDIV4)  \
+                                     || ((source) == HAL_RCC_SYSCLK_SRC_HSE)      \
+                                     || ((source) == HAL_RCC_SYSCLK_SRC_PSIS))
+#else
 /*! Macro to check RCC system clock */
 #define IS_RCC_SYSCLKSOURCE(source) (((source) == HAL_RCC_SYSCLK_SRC_HSIS)        \
                                      || ((source) == HAL_RCC_SYSCLK_SRC_HSIDIV3)  \
                                      || ((source) == HAL_RCC_SYSCLK_SRC_HSE)      \
                                      || ((source) == HAL_RCC_SYSCLK_SRC_PSIS))
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /*! Macro to check HCLK prescaler */
 #define IS_RCC_HCLK(hclk) (((hclk) == HAL_RCC_HCLK_PRESCALER1) || ((hclk) == HAL_RCC_HCLK_PRESCALER2)        \
@@ -269,6 +297,25 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
                            || ((pclk) == HAL_RCC_PCLK_PRESCALER4) || ((pclk) == HAL_RCC_PCLK_PRESCALER8)     \
                            || ((pclk) == HAL_RCC_PCLK_PRESCALER16))
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/*! Macro to check MCO clock source */
+#define IS_RCC_MCOSOURCE(source)  (((source) == HAL_RCC_MCO1_SRC_SYSCLK)      \
+                                   || ((source) == HAL_RCC_MCO1_SRC_HSE)      \
+                                   || ((source) == HAL_RCC_MCO1_SRC_LSE)      \
+                                   || ((source) == HAL_RCC_MCO1_SRC_LSI)      \
+                                   || ((source) == HAL_RCC_MCO1_SRC_PSIK)     \
+                                   || ((source) == HAL_RCC_MCO1_SRC_HSIK)     \
+                                   || ((source) == HAL_RCC_MCO1_SRC_PSIS)     \
+                                   || ((source) == HAL_RCC_MCO1_SRC_HSIS)     \
+                                   || ((source) == HAL_RCC_MCO2_SRC_SYSCLK)   \
+                                   || ((source) == HAL_RCC_MCO2_SRC_HSE)      \
+                                   || ((source) == HAL_RCC_MCO2_SRC_LSE)      \
+                                   || ((source) == HAL_RCC_MCO2_SRC_LSI)      \
+                                   || ((source) == HAL_RCC_MCO2_SRC_PSIK)     \
+                                   || ((source) == HAL_RCC_MCO2_SRC_HSIK)     \
+                                   || ((source) == HAL_RCC_MCO2_SRC_PSIDIV4)  \
+                                   || ((source) == HAL_RCC_MCO2_SRC_HSIDIV4))
+#else
 /*! Macro to check MCO clock source */
 #define IS_RCC_MCOSOURCE(source)  (((source) == HAL_RCC_MCO1_SRC_SYSCLK)      \
                                    || ((source) == HAL_RCC_MCO1_SRC_HSE)      \
@@ -286,6 +333,7 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
                                    || ((source) == HAL_RCC_MCO2_SRC_HSIK)     \
                                    || ((source) == HAL_RCC_MCO2_SRC_PSIDIV3)  \
                                    || ((source) == HAL_RCC_MCO2_SRC_HSIDIV3))
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /*! Macro to check MCO divider */
 #define IS_RCC_MCOPRE(div) (((div) == HAL_RCC_MCO1_NO_CLK) || ((div) == HAL_RCC_MCO1_PRESCALER1)     \
@@ -309,6 +357,11 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
 #define IS_RCC_LSCOSOURCE(source) (((source) == HAL_RCC_LSCO_SRC_LSI)     \
                                    || ((source) == HAL_RCC_LSCO_SRC_LSE))
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/*! Macro to check LSCO pin */
+#define IS_RCC_LSCOPIN(pin) (((pin) == HAL_RCC_LSCO_OUT_PB0)     \
+                             || ((pin) == HAL_RCC_LSCO_OUT_PB2))
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /*! Macro to check the privileged attribute selection */
 #define IS_RCC_PRIV_ATTR(attribute) ((attribute == HAL_RCC_PRIV  )    \
@@ -443,7 +496,17 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
 #define IS_RCC_DAC1_SH_CLK(source) \
   (((source) == HAL_RCC_DAC1_SH_CLK_SRC_LSE)         \
    || ((source) == HAL_RCC_DAC1_SH_CLK_SRC_LSI))
+#if defined(DAC2)
+/*! Macro to check DACSH clock source */
+#define IS_RCC_DAC12_SH_CLK(source) \
+  (((source) == HAL_RCC_DAC12_SH_CLK_SRC_LSE)         \
+   || ((source) == HAL_RCC_DAC12_SH_CLK_SRC_LSI))
+#endif /* DAC2 */
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/*! Macro to check ADCDAC prescaler */
+#define IS_RCC_ADCDAC_PRESCALER(prescaler)    ((1U <= (prescaler)) && ((prescaler) <= 256U))
+#else
 /*! Macro to check ADCDAC prescaler */
 #define IS_RCC_ADCDAC_PRESCALER(prescaler)          \
   (((prescaler) == HAL_RCC_ADCDAC_PRESCALER1)       \
@@ -454,6 +517,7 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
    || ((prescaler) == HAL_RCC_ADCDAC_PRESCALER32)   \
    || ((prescaler) == HAL_RCC_ADCDAC_PRESCALER64)   \
    || ((prescaler) == HAL_RCC_ADCDAC_PRESCALER128))
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(LPTIM1)
 /*! Macro to check LPTIM1 clock source */
@@ -474,19 +538,27 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
 /*! Macro to check the HSE division value */
 #define IS_RCC_RTC_HSEDIV(div)      ((div) <= 511U)
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/*! Macro to check CK48 clock source */
+#define IS_RCC_CK48_CLK(source)                   \
+  (((source) == HAL_RCC_CK48_CLK_SRC_PSIDIV4)     \
+   || ((source) == HAL_RCC_CK48_CLK_SRC_HSIDIV4)  \
+   || ((source) == HAL_RCC_CK48_CLK_SRC_HSE))
+#else
 /*! Macro to check CK48 clock source */
 #define IS_RCC_CK48_CLK(source)                   \
   (((source) == HAL_RCC_CK48_CLK_SRC_PSIDIV3)     \
    || ((source) == HAL_RCC_CK48_CLK_SRC_HSIDIV3)  \
    || ((source) == HAL_RCC_CK48_CLK_SRC_HSE))
-#if defined(XSPI1)
+#endif /* RCC_CR1_HSIDIV4ON */
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 
 /*! Macro to check XSPI1 clock source */
 #define IS_RCC_XSPI1_CLK(source)                  \
   (((source) == HAL_RCC_XSPI1_CLK_SRC_HCLK)       \
    || ((source) == HAL_RCC_XSPI1_CLK_SRC_PSIK)    \
    || ((source) == HAL_RCC_XSPI1_CLK_SRC_HSIK))
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 
 /*! Macro to check ETH1REF clock source */
@@ -518,12 +590,44 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
 #define IS_RCC_ETH1PTP_PRESCALER(prescaler)      ((0U < (prescaler)) && ((prescaler) <= 16U))
 
 #endif /* ETH1 */
+#if defined(PLAY1)
+/*! Macro to check PLAY1 clock source */
+#define IS_RCC_PLAY1_CLK(source)                    \
+  (((source) == HAL_RCC_PLAY1_CLK_SRC_LSE)          \
+   || ((source) == HAL_RCC_PLAY1_CLK_SRC_LSI)       \
+   || ((source) == HAL_RCC_PLAY1_CLK_SRC_PCLK2)     \
+   || ((source) == HAL_RCC_PLAY1_CLK_SRC_HSE)       \
+   || ((source) == HAL_RCC_PLAY1_CLK_SRC_HSIK)      \
+   || ((source) == HAL_RCC_PLAY1_CLK_SRC_HSIDIV4)   \
+   || ((source) == HAL_RCC_PLAY1_CLK_SRC_PSIK))
+
+/*! Macro to check PLAY1 divider */
+#define IS_RCC_PLAY1_DIVIDER(divider)           \
+  (((divider) == HAL_RCC_PLAY1_DIV1)          \
+   || ((divider) == HAL_RCC_PLAY1_DIV2)       \
+   || ((divider) == HAL_RCC_PLAY1_DIV4)       \
+   || ((divider) == HAL_RCC_PLAY1_DIV8)       \
+   || ((divider) == HAL_RCC_PLAY1_DIV16)      \
+   || ((divider) == HAL_RCC_PLAY1_DIV32)      \
+   || ((divider) == HAL_RCC_PLAY1_DIV64)      \
+   || ((divider) == HAL_RCC_PLAY1_DIV128)     \
+   || ((divider) == HAL_RCC_PLAY1_DIV256)     \
+   || ((divider) == HAL_RCC_PLAY1_DIV512)     \
+   || ((divider) == HAL_RCC_PLAY1_DIV1024)    \
+   || ((divider) == HAL_RCC_PLAY1_DIV2048)    \
+   || ((divider) == HAL_RCC_PLAY1_DIV4096)    \
+   || ((divider) == HAL_RCC_PLAY1_DIV8192)    \
+   || ((divider) == HAL_RCC_PLAY1_DIV16384)   \
+   || ((divider) == HAL_RCC_PLAY1_DIV32768))
+
+#endif /* PLAY1 */
 
 /*! Macro to check SysTick clock source */
 #define IS_RCC_SYSTICK_CLK(source) (((source) == HAL_RCC_SYSTICK_CLK_SRC_HCLKDIV8)       \
                                     || ((source) == HAL_RCC_SYSTICK_CLK_SRC_LSE)         \
                                     || ((source) == HAL_RCC_SYSTICK_CLK_SRC_LSI))
 
+#if !defined(RCC_CR1_HSIDIV4ON)
 /**
   * @brief Get the ADC kernel clock prescaler.
   */
@@ -537,6 +641,7 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
                                  ((RCC_ADCPRESC_BIT_VALUE) == 0x5U) ? 32U :  \
                                  ((RCC_ADCPRESC_BIT_VALUE) == 0x6U) ? 64U :  \
                                  ((RCC_ADCPRESC_BIT_VALUE) == 0x7U) ? 128U : 1U)
+#endif /* !RCC_CR1_HSIDIV4ON */
 #if defined(ETH1)
 /**
   * @brief Get the ETH1 kernel clock prescaler.
@@ -570,6 +675,13 @@ typedef  uint32_t (*rcc_cb_timeout_t)(void); /*!< RCC internal Callback pointer 
                                      ((RCC_ETH1PTPPRESC_BIT_VALUE) == 0x10U) ? 16U : 1U)
 #endif /* ETH1 */
 
+#if defined(PLAY1)
+/**
+  * @brief Get the PLAY1 kernel clock divider.
+  */
+#define RCC_GET_PLAY_DIVIDER()  ((uint32_t)1U << (LL_RCC_GetPLAY1Divider() >> RCC_CCIPR3_PLAY1DIV_Pos))
+
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -610,9 +722,15 @@ void HAL_RCC_Reset(void)
   uint32_t tickstart;
   uint32_t read_value;
 
+#if defined(RCC_CR1_HSIDIV4ON)
+  /* Disable RCC interrupts */
+  LL_RCC_DisableIT(LL_RCC_IT_LSIRDY | LL_RCC_IT_LSERDY | LL_RCC_IT_HSIRDY | LL_RCC_IT_HSIDIV4RDY | \
+                   LL_RCC_IT_HSIKRDY | LL_RCC_IT_PSIRDY | LL_RCC_IT_PSIDIV4RDY | LL_RCC_IT_PSIKRDY | LL_RCC_IT_HSERDY);
+#else
   /* Disable RCC interrupts */
   LL_RCC_DisableIT(LL_RCC_IT_LSIRDY | LL_RCC_IT_LSERDY | LL_RCC_IT_HSIRDY | LL_RCC_IT_HSIDIV3RDY | \
                    LL_RCC_IT_HSIKRDY | LL_RCC_IT_PSIRDY | LL_RCC_IT_PSIDIV3RDY | LL_RCC_IT_PSIKRDY | LL_RCC_IT_HSERDY);
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(USE_HAL_RCC_RESET_PERIPH_CLOCK_MANAGEMENT) && (USE_HAL_RCC_RESET_PERIPH_CLOCK_MANAGEMENT == 1U)
   /* Reset peripheral clock enable */
@@ -629,7 +747,7 @@ void HAL_RCC_Reset(void)
   LL_APB2_GRP1_DisableClock(LL_APB2_GRP1_PERIPH_ALL);
   LL_APB3_GRP1_DisableClock(LL_APB3_GRP1_PERIPH_ALL);
 
-  LL_AHB1_GRP1_EnableClockLowPower(LL_AHB2_GRP1_PERIPH_ALL);
+  LL_AHB1_GRP1_EnableClockLowPower(LL_AHB1_GRP1_PERIPH_ALL);
   LL_AHB2_GRP1_EnableClockLowPower(LL_AHB2_GRP1_PERIPH_ALL);
 #if defined(AHB4PERIPH_BASE)
   LL_AHB4_GRP1_EnableClockLowPower(LL_AHB4_GRP1_PERIPH_ALL);
@@ -649,6 +767,24 @@ void HAL_RCC_Reset(void)
 #endif /* USE_HAL_RCC_RESET_PERIPH_CLOCK_MANAGEMENT */
 
   /* Reset System clock */
+#if defined(RCC_CR1_HSIDIV4ON)
+  LL_RCC_HSIDIV4_Enable();
+  (void)RCC_WaitForTimeout(LL_RCC_HSIDIV4_IsReady, RCC_HSI_TIMEOUT_VALUE, 1U);
+
+  tickstart = HAL_GetTick();
+
+  /* HSIDIV4 is selected as system clock source */
+  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_HSIDIV4);
+
+  /* Wait till clock switch is ready */
+  while (LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV4)
+  {
+    if ((HAL_GetTick() - tickstart) > RCC_CLOCKSWITCH_TIMEOUT_VALUE)
+    {
+      break;
+    }
+  }
+#else
   LL_RCC_HSIDIV3_Enable();
   (void)RCC_WaitForTimeout(LL_RCC_HSIDIV3_IsReady, RCC_HSI_TIMEOUT_VALUE, 1U);
 
@@ -665,6 +801,7 @@ void HAL_RCC_Reset(void)
       break;
     }
   }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 
   /* Reset all bus dividers */
@@ -704,14 +841,30 @@ void HAL_RCC_Reset(void)
 #endif /* USE_HAL_RCC_RESET_PERIPH_CLOCK_MANAGEMENT */
 
   /* Clear RCC flags */
+#if defined(RCC_CR1_HSIDIV4ON)
+  LL_RCC_ClearFlag(LL_RCC_IT_LSIRDY | LL_RCC_IT_LSERDY | LL_RCC_IT_HSIRDY | LL_RCC_IT_HSIDIV4RDY | \
+                   LL_RCC_IT_HSIKRDY | LL_RCC_IT_PSIRDY | LL_RCC_IT_PSIDIV4RDY | LL_RCC_IT_PSIKRDY | \
+                   LL_RCC_IT_HSERDY | LL_RCC_IT_HSECSS | LL_RCC_IT_LSECSS);
+#else
   LL_RCC_ClearFlag(LL_RCC_IT_LSIRDY | LL_RCC_IT_LSERDY | LL_RCC_IT_HSIRDY | LL_RCC_IT_HSIDIV3RDY | \
                    LL_RCC_IT_HSIKRDY | LL_RCC_IT_PSIRDY | LL_RCC_IT_PSIDIV3RDY | LL_RCC_IT_PSIKRDY | \
                    LL_RCC_IT_HSERDY | LL_RCC_IT_HSECSS | LL_RCC_IT_LSECSS);
+#endif /* RCC_CR1_HSIDIV4ON */
 
   LL_RCC_ForceClearResetFlags();
   LL_RCC_ReleaseClearResetFlags();
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Reset the RCC clock configuration to the default system clock (HSIDIV4 at 48 MHz).
+  * @note   SystemCoreClock and Systick are updated in this function.
+  * @retval HAL_OK    System clock switched to HSIDIV4 (48MHz)
+  * @retval HAL_ERROR Timeout issue to enable the HSIDIV4 clock\n
+  *                   Switch to HSIDIV4 as source clock failed\n
+  *                   Issue to reconfigure the System tick
+  */
+#else
 /**
   * @brief  Reset the RCC clock configuration to the default system clock (HSIDIV3 at 48 MHz).
   * @note   SystemCoreClock and Systick are updated in this function.
@@ -720,10 +873,37 @@ void HAL_RCC_Reset(void)
   *                   Switch to HSIDIV3 as source clock failed\n
   *                   Issue to reconfigure the System tick
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 hal_status_t HAL_RCC_ResetSystemClock(void)
 {
   uint32_t tickstart;
 
+#if defined(RCC_CR1_HSIDIV4ON)
+  LL_RCC_HSIDIV4_Enable();
+
+  if (RCC_WaitForTimeout(LL_RCC_HSIDIV4_IsReady, RCC_HSI_TIMEOUT_VALUE, 1U) != HAL_OK)
+  {
+    return HAL_ERROR;
+  }
+
+  tickstart = HAL_GetTick();
+
+  /* HSIDIV4 is selected as system clock source */
+  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_HSIDIV4);
+
+  /* Wait till clock switch is ready */
+  while (LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV4)
+  {
+    if ((HAL_GetTick() - tickstart) > RCC_CLOCKSWITCH_TIMEOUT_VALUE)
+    {
+      /* New check to avoid false timeout detection in case of preemption */
+      if (LL_RCC_GetSysClkSource() != LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV4)
+      {
+        return HAL_ERROR;
+      }
+    }
+  }
+#else
   LL_RCC_HSIDIV3_Enable();
 
   if (RCC_WaitForTimeout(LL_RCC_HSIDIV3_IsReady, RCC_HSI_TIMEOUT_VALUE, 1U) != HAL_OK)
@@ -748,7 +928,9 @@ hal_status_t HAL_RCC_ResetSystemClock(void)
       }
     }
   }
+#endif /* RCC_CR1_HSIDIV4ON */
 
+  LL_RCC_SetAHBPrescaler(LL_RCC_HCLK_PRESCALER_1);
   SystemCoreClock = HSI_RESET_VALUE;
 
   /* Adapt Systick interrupt period */
@@ -806,6 +988,30 @@ hal_status_t HAL_RCC_HSIS_Enable(void)
 }
 
 /**
+  * @brief  Enable the HSIS clock in interrupt mode for system.
+  * @note   This function only enables the HSIS and the corresponding ready interrupt.
+  *         When HSIS is ready, the callback HAL_RCC_HSIS_ReadyCallback() is invoked.
+  * @retval HAL_OK      HSIS clock enable sequence has been started
+  */
+hal_status_t HAL_RCC_HSIS_Enable_IT(void)
+{
+  LL_RCC_EnableIT(LL_RCC_IT_HSIRDY);
+  LL_RCC_HSIS_Enable();
+
+  return HAL_OK;
+}
+
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Disable the HSIS clock for system.
+  * @retval HAL_OK      HSIS clock has been successfully deactivated
+  * @retval HAL_ERROR   HSIS clock is used as system clock\n
+  *                     HSIDIV24 clock is used as source clock of the PSI oscillator and PSI is used as system clock\n
+  *                     Timeout linked to HSIS ready flag not reset
+  * @note If all other clocks of the HSI oscillator are disabled (HSIDIV4 and HSIK), disable the HSI oscillator.
+  */
+#else
+/**
   * @brief  Disable the HSIS clock for system.
   * @retval HAL_OK      HSIS clock has been successfully deactivated
   * @retval HAL_ERROR   HSIS clock is used as system clock\n
@@ -813,6 +1019,7 @@ hal_status_t HAL_RCC_HSIS_Enable(void)
   *                     Timeout linked to HSIS ready flag not reset
   * @note If all other clocks of the HSI oscillator are disabled (HSIDIV3 and HSIK), disable the HSI oscillator.
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 hal_status_t HAL_RCC_HSIS_Disable(void)
 {
   uint32_t psiclk_source;
@@ -823,14 +1030,20 @@ hal_status_t HAL_RCC_HSIS_Disable(void)
   psiclk_source = LL_RCC_GetPSIClkSource();
 
   /* Check that HSIS is not used as system clock */
+#if defined(RCC_CR1_HSIDIV4ON)
+  if ((sysclk_source == LL_RCC_SYS_CLKSOURCE_STATUS_HSIS)
+      || ((sysclk_source == LL_RCC_SYS_CLKSOURCE_STATUS_PSIS) && (psiclk_source == LL_RCC_PSISOURCE_HSIDIV24)))
+#else
   if ((sysclk_source == LL_RCC_SYS_CLKSOURCE_STATUS_HSIS)
       || ((sysclk_source == LL_RCC_SYS_CLKSOURCE_STATUS_PSIS) && (psiclk_source == LL_RCC_PSISOURCE_HSIDIV18)))
+#endif /* RCC_CR1_HSIDIV4ON */
   {
     status = HAL_ERROR;
   }
   else
   {
     LL_RCC_HSIS_Disable();
+    LL_RCC_DisableIT(LL_RCC_IT_HSIRDY);
     status = RCC_WaitForTimeout(LL_RCC_HSIS_IsReady, RCC_HSI_TIMEOUT_VALUE, 0U);
   }
 
@@ -860,6 +1073,108 @@ hal_rcc_osc_ready_status_t HAL_RCC_HSIS_IsReady(void)
 }
 
 /**
+  * @brief  RCC HSIS ready interrupt callback.
+  */
+__WEAK void HAL_RCC_HSIS_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_HSIS_ReadyCallback must be implemented in the user file
+   */
+}
+
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Enable the HSIDIV4 clock for system or for peripheral clock source.
+  * @retval HAL_OK      HSIDIV4 clock has been activated successfully
+  * @retval HAL_ERROR   Timeout linked to HSIDIV4 ready flag not set
+  * @note               If HSI oscillator is disabled, enable it.
+  */
+hal_status_t HAL_RCC_HSIDIV4_Enable(void)
+{
+  LL_RCC_HSIDIV4_Enable();
+
+  return RCC_WaitForTimeout(LL_RCC_HSIDIV4_IsReady, RCC_HSI_TIMEOUT_VALUE, 1U);
+}
+
+/**
+  * @brief  Enable the HSIDIV4 clock in interrupt mode for system or for peripheral clock source.
+  * @note   This function only enables the HSIDIV4 and the corresponding ready interrupt.
+  *         When HSIDIV4 is ready, the callback HAL_RCC_HSIDIV4_ReadyCallback() is invoked.
+  * @retval HAL_OK      HSIDIV4 clock enable sequence has been started
+  */
+hal_status_t HAL_RCC_HSIDIV4_Enable_IT(void)
+{
+  LL_RCC_EnableIT(LL_RCC_IT_HSIDIV4RDY);
+  LL_RCC_HSIDIV4_Enable();
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Disable the HSIDIV4 clock.
+  * @warning This HSIDIV4 clock might be used as peripheral clock source
+  *         and this function will stop any peripherals using it.
+  * @retval HAL_OK      HSIDIV4 clock has been successfully deactivated
+  * @retval HAL_ERROR   HSIDIV4 clock is used as system clock\n
+  *                     Timeout linked to HSIDIV4 ready flag not reset
+  * @note If all other clocks of the HSI oscillator are disabled (HSIS and HSIK), disable the HSI oscillator.
+  */
+hal_status_t HAL_RCC_HSIDIV4_Disable(void)
+{
+  uint32_t sysclk_source;
+  hal_status_t status;
+
+  sysclk_source = LL_RCC_GetSysClkSource();
+
+  /* Check that HSIDIV4 is not used as system clock */
+  if (sysclk_source == LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV4)
+  {
+    status = HAL_ERROR;
+  }
+  else
+  {
+    LL_RCC_HSIDIV4_Disable();
+    LL_RCC_DisableIT(LL_RCC_IT_HSIDIV4RDY);
+    status = RCC_WaitForTimeout(LL_RCC_HSIDIV4_IsReady, RCC_HSI_TIMEOUT_VALUE, 0U);
+  }
+
+  return status;
+}
+
+/**
+  * @brief  Check if HSIDIV4 is enabled.
+  * @retval status based on @ref hal_rcc_osc_enable_status_t
+  * @retval HAL_RCC_OSC_DISABLED  HSIDIV4 clock is disabled
+  * @retval HAL_RCC_OSC_ENABLED   HSIDIV4 clock is enabled
+  */
+hal_rcc_osc_enable_status_t HAL_RCC_HSIDIV4_IsEnabled(void)
+{
+  return (hal_rcc_osc_enable_status_t)LL_RCC_HSIDIV4_IsEnabled();
+}
+
+/**
+  * @brief  Check if HSIDIV4 is ready.
+  * @retval status based on @ref hal_rcc_osc_ready_status_t
+  * @retval HAL_RCC_OSC_READY       HSIDIV4 is enabled and ready
+  * @retval HAL_RCC_OSC_NOT_READY   HSIDIV4 can be enabled but not ready
+  */
+hal_rcc_osc_ready_status_t HAL_RCC_HSIDIV4_IsReady(void)
+{
+  return (hal_rcc_osc_ready_status_t)LL_RCC_HSIDIV4_IsReady();
+}
+
+/**
+  * @brief  RCC HSIDIV4 ready interrupt callback.
+  */
+__WEAK void HAL_RCC_HSIDIV4_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_HSIDIV4_ReadyCallback must be implemented in the user file
+   */
+}
+
+#else
+/**
   * @brief  Enable the HSIDIV3 clock for system or for peripheral clock source.
   * @retval HAL_OK      HSIDIV3 clock has been successfully activated
   * @retval HAL_ERROR   Timeout linked to HSIDIV3 ready flag not set
@@ -870,6 +1185,20 @@ hal_status_t HAL_RCC_HSIDIV3_Enable(void)
   LL_RCC_HSIDIV3_Enable();
 
   return RCC_WaitForTimeout(LL_RCC_HSIDIV3_IsReady, RCC_HSI_TIMEOUT_VALUE, 1U);
+}
+
+/**
+  * @brief  Enable the HSIDIV3 clock in interrupt mode for system or for peripheral clock source.
+  * @note   This function only enables the HSIDIV3 and the corresponding ready interrupt.
+  *         When HSIDIV3 is ready, the callback HAL_RCC_HSIDIV3_ReadyCallback() is invoked.
+  * @retval HAL_OK      HSIDIV3 clock enable sequence has been started
+  */
+hal_status_t HAL_RCC_HSIDIV3_Enable_IT(void)
+{
+  LL_RCC_EnableIT(LL_RCC_IT_HSIDIV3RDY);
+  LL_RCC_HSIDIV3_Enable();
+
+  return HAL_OK;
 }
 
 /**
@@ -896,6 +1225,7 @@ hal_status_t HAL_RCC_HSIDIV3_Disable(void)
   else
   {
     LL_RCC_HSIDIV3_Disable();
+    LL_RCC_DisableIT(LL_RCC_IT_HSIDIV3RDY);
     status = RCC_WaitForTimeout(LL_RCC_HSIDIV3_IsReady, RCC_HSI_TIMEOUT_VALUE, 0U);
   }
 
@@ -925,6 +1255,17 @@ hal_rcc_osc_ready_status_t HAL_RCC_HSIDIV3_IsReady(void)
 }
 
 /**
+  * @brief  RCC HSIDIV3 ready interrupt callback.
+  */
+__WEAK void HAL_RCC_HSIDIV3_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_HSIDIV3_ReadyCallback must be implemented in the user file
+   */
+}
+#endif /* RCC_CR1_HSIDIV4ON */
+
+/**
   * @brief  Enable the HSIK clock.
   * @param  divider     Prescaler value
   * @retval HAL_OK      HSIK clock has been activated successfully
@@ -943,18 +1284,49 @@ hal_status_t HAL_RCC_HSIK_Enable(hal_rcc_hsik_div_t divider)
 }
 
 /**
+  * @brief  Enable the HSIK clock in interrupt mode.
+  * @param  divider     Prescaler value
+  * @note   This function only enables the HSIK and the corresponding ready interrupt.
+  *         When HSIK is ready, the callback HAL_RCC_HSIK_ReadyCallback() is invoked.
+  * @retval HAL_OK      HSIK clock start sequence has been started
+  */
+hal_status_t HAL_RCC_HSIK_Enable_IT(hal_rcc_hsik_div_t divider)
+{
+  ASSERT_DBG_PARAM(IS_RCC_HSIKDIV(divider));
+
+  LL_RCC_HSIK_SetDivider((uint32_t)divider);
+
+  LL_RCC_EnableIT(LL_RCC_IT_HSIKRDY);
+  LL_RCC_HSIK_Enable();
+
+  return HAL_OK;
+}
+
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
   * @brief  Disable the HSIK clock.
   * @warning This HSIK clock might be used as peripheral clock source
   *         and this function will stop any peripherals using it.
   * @retval HAL_OK      HSIK clock has been successfully deactivated
-  *         HAL_ERROR   Timeout linked to HSIK ready flag not reset
+  * @retval HAL_ERROR   Timeout linked to HSIK ready flag not reset
+  * @note If all other clocks of the HSI oscillator are disabled (HSIS and HSIDIV4), disable the HSI oscillator.
+  */
+#else
+/**
+  * @brief  Disable the HSIK clock.
+  * @warning This HSIK clock might be used as peripheral clock source
+  *         and this function will stop any peripherals using it.
+  * @retval HAL_OK      HSIK clock has been successfully deactivated
+  * @retval HAL_ERROR   Timeout linked to HSIK ready flag not reset
   * @note If all other clocks of the HSI oscillator are disabled (HSIS and HSIDIV3), disable the HSI oscillator.
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 hal_status_t HAL_RCC_HSIK_Disable(void)
 {
   hal_status_t status;
 
   LL_RCC_HSIK_Disable();
+  LL_RCC_DisableIT(LL_RCC_IT_HSIKRDY);
   status = RCC_WaitForTimeout(LL_RCC_HSIK_IsReady, RCC_HSI_TIMEOUT_VALUE, 0U);
 
   return status;
@@ -983,6 +1355,16 @@ hal_rcc_osc_ready_status_t HAL_RCC_HSIK_IsReady(void)
 }
 
 /**
+  * @brief  RCC HSIK ready interrupt callback.
+  */
+__WEAK void HAL_RCC_HSIK_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_HSIK_ReadyCallback must be implemented in the user file
+   */
+}
+
+/**
   * @brief  Get HSIK prescaler value.
   * @retval value based on @ref hal_rcc_hsik_div_t
   */
@@ -1004,6 +1386,19 @@ hal_status_t HAL_RCC_LSI_Enable(void)
 }
 
 /**
+  * @brief  Enable the Internal Low Speed oscillator (LSI) in interrupt mode.
+  * @note   This function only enables the LSI and the corresponding ready interrupt.
+  *         When LSI is ready, the callback HAL_RCC_LSI_ReadyCallback() is invoked.
+  * @retval HAL_OK      LSI oscillator start sequence has been started
+  */
+hal_status_t HAL_RCC_LSI_Enable_IT(void)
+{
+  LL_RCC_EnableIT(LL_RCC_IT_LSIRDY);
+  LL_RCC_LSI_Enable();
+
+  return HAL_OK;
+}
+/**
   * @brief  Disable the LSI oscillator.
   * @warning This oscillator might be used as peripheral clock source
   *         and this function will stop any peripherals using it.
@@ -1013,6 +1408,7 @@ hal_status_t HAL_RCC_LSI_Enable(void)
 hal_status_t HAL_RCC_LSI_Disable(void)
 {
   LL_RCC_LSI_Disable();
+  LL_RCC_DisableIT(LL_RCC_IT_LSIRDY);
 
   return RCC_WaitForTimeout(LL_RCC_LSI_IsReady, RCC_LSI_TIMEOUT_VALUE, 0U);
 }
@@ -1039,6 +1435,16 @@ hal_rcc_osc_ready_status_t HAL_RCC_LSI_IsReady(void)
   return (hal_rcc_osc_ready_status_t)LL_RCC_LSI_IsReady();
 }
 
+/**
+  * @brief  RCC LSI ready interrupt callback.
+  */
+__WEAK void HAL_RCC_LSI_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_LSI_ReadyCallback must be implemented in the user file
+   */
+}
+
 #if defined(HSE_VALUE)
 /**
   * @brief  Enable the HSE oscillator in the selected mode.
@@ -1046,8 +1452,7 @@ hal_rcc_osc_ready_status_t HAL_RCC_LSI_IsReady(void)
   *         @arg @ref HAL_RCC_HSE_ON
   *         @arg @ref HAL_RCC_HSE_BYPASS
   *         @arg @ref HAL_RCC_HSE_BYPASS_DIGITAL
-  * @note   Transitions HSE Bypass to HSE On and HSE On to HSE Bypass are not
-  *         supported by this function.
+  * @note   Transitions HSE Bypass to HSE On and HSE On to HSE Bypass are not supported by this function.
   * @retval HAL_OK      HSE oscillator has been activated and configured
   * @retval HAL_ERROR   Timeout linked to HSE ready flag not set
   */
@@ -1064,6 +1469,33 @@ hal_status_t HAL_RCC_HSE_Enable(hal_rcc_hse_t mode)
   LL_RCC_HSE_Enable();
 
   return RCC_WaitForTimeout(LL_RCC_HSE_IsReady, RCC_HSE_TIMEOUT_VALUE, 1U);
+}
+
+/**
+  * @brief  Enable the HSE oscillator in interrupt mode in the selected mode.
+  * @param  mode        HSE mode.\n This parameter can be one of the following values:
+  *         @arg @ref HAL_RCC_HSE_ON
+  *         @arg @ref HAL_RCC_HSE_BYPASS
+  *         @arg @ref HAL_RCC_HSE_BYPASS_DIGITAL
+  * @note   Transitions HSE Bypass to HSE On and HSE On to HSE Bypass are not supported by this function.
+  * @note   This function only enables the HSE and the corresponding ready interrupt.
+  *         When HSE is ready, the callback HAL_RCC_HSE_ReadyCallback() is invoked.
+  * @retval HAL_OK      HSE oscillator enable sequence has been started
+  */
+hal_status_t HAL_RCC_HSE_Enable_IT(hal_rcc_hse_t mode)
+{
+  ASSERT_DBG_PARAM(IS_RCC_HSE_MODE_ENABLE(mode));
+
+  /* Set the new HSE configuration */
+  if (((uint32_t)mode & RCC_CR1_HSEBYP) == RCC_CR1_HSEBYP)
+  {
+    LL_RCC_HSE_ConfigBypass((uint32_t)mode & RCC_CR1_HSEEXT);
+  }
+
+  LL_RCC_EnableIT(LL_RCC_IT_HSERDY);
+  LL_RCC_HSE_Enable();
+
+  return HAL_OK;
 }
 
 /**
@@ -1093,6 +1525,7 @@ hal_status_t HAL_RCC_HSE_Disable(void)
   else
   {
     LL_RCC_HSE_Disable();
+    LL_RCC_DisableIT(LL_RCC_IT_HSERDY);
     LL_RCC_HSE_DisableBypass();
     LL_RCC_HSE_SetClockMode(LL_RCC_HSE_ANALOG_MODE);
     status = RCC_WaitForTimeout(LL_RCC_HSE_IsReady, RCC_HSE_TIMEOUT_VALUE, 0U);
@@ -1124,6 +1557,16 @@ hal_rcc_osc_ready_status_t HAL_RCC_HSE_IsReady(void)
   return (hal_rcc_osc_ready_status_t)LL_RCC_HSE_IsReady();
 }
 
+/**
+  * @brief  RCC HSE ready interrupt callback.
+  */
+__WEAK void HAL_RCC_HSE_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_HSE_ReadyCallback must be implemented in the user file
+   */
+}
+
 #endif /* HSE_VALUE */
 #if defined(LSE_VALUE)
 /**
@@ -1134,8 +1577,8 @@ hal_rcc_osc_ready_status_t HAL_RCC_HSE_IsReady(void)
   *         @arg @ref HAL_RCC_LSE_BYPASS_DIGITAL
   * @param  drive         LSE drive capability
   * @warning Access to backup domain must be enabled.
-  * @note   Transitions LSE Bypass to LSE On and LSE On to LSE Bypass are not
-  *         supported by this function. Transitions between drive capability not supported.
+  * @note   Transitions LSE Bypass to LSE On and LSE On to LSE Bypass are not supported by this function.
+  *         Transitions between drive capability are not supported.
   * @note   Drive capability is relevant only in Xtal mode (means not in bypass mode)
   * @retval HAL_OK      LSE oscillator has been configured successfully
   * @retval HAL_ERROR   Backup domain is not enabled\n
@@ -1161,12 +1604,56 @@ hal_status_t HAL_RCC_LSE_Enable(hal_rcc_lse_t mode, hal_rcc_lse_drive_t drive)
   {
     LL_RCC_LSE_SetDriveCapability((uint32_t)drive);
   }
-  /* Enable LSE and wait for activation */
+
   LL_RCC_LSE_Enable();
   if (RCC_WaitForTimeout(LL_RCC_LSE_IsReady, RCC_LSE_TIMEOUT_VALUE, 1U) != HAL_OK)
   {
     return HAL_ERROR;
   }
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Enable the LSE oscillator in interrupt mode in the selected mode with an oscillator drive capability.
+  * @param  mode        LSE mode.\n This parameter can be one of the following values:
+  *         @arg @ref HAL_RCC_LSE_ON
+  *         @arg @ref HAL_RCC_LSE_BYPASS
+  *         @arg @ref HAL_RCC_LSE_BYPASS_DIGITAL
+  * @param  drive         LSE drive capability
+  * @warning Access to backup domain must be enabled.
+  * @note   Transitions LSE Bypass to LSE On and LSE On to LSE Bypass are not supported by this function.
+  *         Transitions between drive capability are not supported.
+  * @note   Drive capability is relevant only in Xtal mode (means not in bypass mode)
+  * @note   This function only enables the LSE and the corresponding ready interrupt.
+  *         When LSE is ready, the callback HAL_RCC_LSE_ReadyCallback() is invoked.
+  * @retval HAL_OK      LSE oscillator has been configured successfully
+  * @retval HAL_ERROR   Backup domain is not enabled\n
+  *                     Timeout linked to LSE ready flag not set\n
+  */
+hal_status_t HAL_RCC_LSE_Enable_IT(hal_rcc_lse_t mode, hal_rcc_lse_drive_t drive)
+{
+
+  ASSERT_DBG_PARAM(IS_RCC_LSE_MODE_ENABLE(mode));
+  ASSERT_DBG_PARAM(IS_RCC_LSE_DRIVE(drive));
+
+  if (LL_PWR_IsEnabledRTCDomainWriteProtection() != 0U)
+  {
+    return HAL_ERROR;
+  }
+
+  /* Set the new LSE configuration ---------------------------------------*/
+  if (((uint32_t)mode & RCC_RTCCR_LSEBYP) == RCC_RTCCR_LSEBYP)
+  {
+    LL_RCC_LSE_ConfigBypass((uint32_t)mode & RCC_RTCCR_LSEEXT);
+  }
+  else
+  {
+    LL_RCC_LSE_SetDriveCapability((uint32_t)drive);
+  }
+
+  LL_RCC_EnableIT(LL_RCC_IT_LSERDY);
+  LL_RCC_LSE_Enable();
 
   return HAL_OK;
 }
@@ -1199,6 +1686,7 @@ hal_status_t HAL_RCC_LSE_Disable(void)
   }
 
   LL_RCC_LSE_Disable();
+  LL_RCC_DisableIT(LL_RCC_IT_LSERDY);
   LL_RCC_LSE_DisableBypass();
   LL_RCC_LSE_SetClockMode(LL_RCC_LSE_ANALOG_MODE);
   if (RCC_WaitForTimeout(LL_RCC_LSE_IsReady, RCC_LSE_TIMEOUT_VALUE, 0U) != HAL_OK)
@@ -1232,6 +1720,16 @@ hal_rcc_osc_enable_status_t HAL_RCC_LSE_IsEnabled(void)
 hal_rcc_osc_ready_status_t HAL_RCC_LSE_IsReady(void)
 {
   return (hal_rcc_osc_ready_status_t)LL_RCC_LSE_IsReady();
+}
+
+/**
+  * @brief  LSE ready callback.
+  * @note   This function is called when the LSE ready interrupt occurs.
+  */
+__WEAK void HAL_RCC_LSE_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_LSE_ReadyCallback could be implemented in the user file */
 }
 
 #endif /* LSE_VALUE */
@@ -1280,12 +1778,37 @@ hal_status_t HAL_RCC_PSIS_Enable(void)
 }
 
 /**
+  * @brief  Enable the PSIS clock in interrupt mode for system.
+  * @note               If PSI oscillator is disabled, enable it.
+  * @note   This function enables the PSIS clock and the corresponding ready interrupt.
+  *         When the PSIS ready interrupt occurs, the callback HAL_RCC_PSIS_ReadyCallback() is invoked.
+  * @retval HAL_OK      PSIS clock has been activated successfully
+  */
+hal_status_t HAL_RCC_PSIS_Enable_IT(void)
+{
+  LL_RCC_EnableIT(LL_RCC_IT_PSIRDY);
+  LL_RCC_PSIS_Enable();
+
+  return HAL_OK;
+}
+
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Disable the PSIS clock for system.
+  * @retval HAL_OK      PSIS clock has been deactivated successfully
+  * @retval HAL_ERROR   PSIS clock is used as system clock\n
+  *                     Timeout linked to PSIS ready flag not reset
+  * @note If all other clocks of the PSI oscillator are disabled (PSIK and PSIDIV4), disable the PSI oscillator.
+  */
+#else
+/**
   * @brief  Disable the PSIS clock for system.
   * @retval HAL_OK      PSIS clock has been deactivated successfully
   * @retval HAL_ERROR   PSIS clock is used as system clock\n
   *                     Timeout linked to PSIS ready flag not reset
   * @note If all other clocks of the PSI oscillator are disabled (PSIK and PSIDIV3), disable the PSI oscillator.
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 
 hal_status_t HAL_RCC_PSIS_Disable(void)
 {
@@ -1302,6 +1825,7 @@ hal_status_t HAL_RCC_PSIS_Disable(void)
   else
   {
     LL_RCC_PSIS_Disable();
+    LL_RCC_DisableIT(LL_RCC_IT_PSIRDY);
     status = RCC_WaitForTimeout(LL_RCC_PSIS_IsReady, RCC_PSI_TIMEOUT_VALUE, 0U);
   }
 
@@ -1331,6 +1855,98 @@ hal_rcc_osc_ready_status_t HAL_RCC_PSIS_IsReady(void)
 }
 
 /**
+  * @brief  RCC PSIS ready interrupt callback.
+  */
+__WEAK void HAL_RCC_PSIS_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_PSIS_ReadyCallback must be implemented in the user file
+   */
+}
+
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Enable the PSIDIV4 clock.
+  * @retval HAL_OK      PSIDIV4 clock has been activated successfully
+  * @retval HAL_ERROR   Timeout linked to PSIDIV4 ready flag not set
+  * @note               If PSI oscillator is disabled, enable it.
+  */
+hal_status_t HAL_RCC_PSIDIV4_Enable(void)
+{
+  LL_RCC_PSIDIV4_Enable();
+
+  return RCC_WaitForTimeout(LL_RCC_PSIDIV4_IsReady, RCC_PSI_TIMEOUT_VALUE, 1U);
+}
+
+/**
+  * @brief  Enable the PSIDIV4 clock in interrupt mode.
+  * @note   If PSI oscillator is disabled, enable it.
+  * @note   This function only enables the PSI and the corresponding ready interrupt.
+  *         When PSI is ready, the callback HAL_RCC_PSIS_ReadyCallback() is invoked.
+  * @retval HAL_OK      PSIDIV4 clock enable sequence has been started
+  */
+hal_status_t HAL_RCC_PSIDIV4_Enable_IT(void)
+{
+  LL_RCC_EnableIT(LL_RCC_IT_PSIDIV4RDY);
+  LL_RCC_PSIDIV4_Enable();
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Disable the PSIDIV4 clock.
+  * @warning This PSIDIV4 clock might be used as peripheral clock source
+  *         and this function will stop any peripherals using it.
+  * @retval HAL_OK      PSIDIV4 clock has been successfully deactivated
+  * @retval HAL_ERROR   Timeout linked to PSIDIV4 ready flag not reset
+  * @note If all other clocks of the PSI oscillator are disabled (PSIK and PSIS), disable the PSI oscillator.
+  */
+hal_status_t HAL_RCC_PSIDIV4_Disable(void)
+{
+  hal_status_t status;
+
+
+  LL_RCC_PSIDIV4_Disable();
+  LL_RCC_DisableIT(LL_RCC_IT_PSIDIV4RDY);
+  status = RCC_WaitForTimeout(LL_RCC_PSIDIV4_IsReady, RCC_PSI_TIMEOUT_VALUE, 0U);
+
+  return status;
+}
+
+/**
+  * @brief  Check if PSIDIV4 is enabled.
+  * @retval status based on @ref hal_rcc_osc_enable_status_t
+  * @retval HAL_RCC_OSC_DISABLED  PSIDIV4 clock is disabled
+  * @retval HAL_RCC_OSC_ENABLED   PSIDIV4 clock is enabled
+  */
+hal_rcc_osc_enable_status_t HAL_RCC_PSIDIV4_IsEnabled(void)
+{
+  return (hal_rcc_osc_enable_status_t)LL_RCC_PSIDIV4_IsEnabled();
+}
+
+/**
+  * @brief  Check if PSIDIV4 is ready.
+  * @retval status based on @ref hal_rcc_osc_ready_status_t
+  * @retval HAL_RCC_OSC_READY       PSIDIV4 is enabled and ready
+  * @retval HAL_RCC_OSC_NOT_READY   PSIDIV4 can be enabled but not ready
+  */
+hal_rcc_osc_ready_status_t HAL_RCC_PSIDIV4_IsReady(void)
+{
+  return (hal_rcc_osc_ready_status_t)LL_RCC_PSIDIV4_IsReady();
+}
+
+/**
+  * @brief  RCC PSIDIV4 ready interrupt callback.
+  */
+__WEAK void HAL_RCC_PSIDIV4_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_PSIDIV4_ReadyCallback must be implemented in the user file
+   */
+}
+
+#else
+/**
   * @brief  Enable the PSIDIV3 clock for system or for peripheral clock source.
   * @retval HAL_OK      PSIDIV3 clock has been activated successfully
   * @retval HAL_ERROR   Timeout linked to PSIDIV3 ready flag not set
@@ -1344,11 +1960,26 @@ hal_status_t HAL_RCC_PSIDIV3_Enable(void)
 }
 
 /**
+  * @brief  Enable the PSIDIV3 clock in interrupt mode for system or for peripheral clock source.
+  * @note   If PSI oscillator is disabled, enable it.
+  * @note   This function only enables the PSIDIV3 and the corresponding ready interrupt.
+  *         When PSIDIV3 is ready, the callback HAL_RCC_PSIDIV3_ReadyCallback() is invoked.
+  * @retval HAL_OK      PSIDIV3 clock has been activated successfully
+  */
+hal_status_t HAL_RCC_PSIDIV3_Enable_IT(void)
+{
+  LL_RCC_EnableIT(LL_RCC_IT_PSIDIV3RDY);
+  LL_RCC_PSIDIV3_Enable();
+
+  return HAL_OK;
+}
+
+/**
   * @brief  Disable the PSIDIV3 clock for system or for peripheral clock source.
   * @warning This PSIDIV3 clock might be used as peripheral clock source
   *         and this function will stop any peripheral functions.
   * @retval HAL_OK      PSIDIV3 clock has been deactivated successfully
-  *         HAL_ERROR   Timeout linked to PSIDIV3 ready flag not reset
+  * @retval HAL_ERROR   Timeout linked to PSIDIV3 ready flag not reset
   * @note If all other clocks of the PSI oscillator are disabled (PSIK and PSIS), disable the PSI oscillator.
   */
 hal_status_t HAL_RCC_PSIDIV3_Disable(void)
@@ -1357,6 +1988,7 @@ hal_status_t HAL_RCC_PSIDIV3_Disable(void)
 
 
   LL_RCC_PSIDIV3_Disable();
+  LL_RCC_DisableIT(LL_RCC_IT_PSIDIV3RDY);
   status = RCC_WaitForTimeout(LL_RCC_PSIDIV3_IsReady, RCC_PSI_TIMEOUT_VALUE, 0U);
 
   return status;
@@ -1385,6 +2017,18 @@ hal_rcc_osc_ready_status_t HAL_RCC_PSIDIV3_IsReady(void)
 }
 
 /**
+  * @brief  RCC PSIDIV3 ready interrupt callback.
+  */
+__WEAK void HAL_RCC_PSIDIV3_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_PSIDIV3_ReadyCallback must be implemented in the user file
+   */
+}
+
+#endif /* RCC_CR1_HSIDIV4ON */
+
+/**
   * @brief  Enable the PSIK clock for peripheral clock source.
   * @param  divider     Prescaler value
   * @retval HAL_OK      PSIK clock has been activated successfully
@@ -1403,18 +2047,49 @@ hal_status_t HAL_RCC_PSIK_Enable(hal_rcc_psik_div_t divider)
 }
 
 /**
+  * @brief  Enable the PSIK clock in interrupt mode for peripheral clock source.
+  * @param  divider     Prescaler value
+  * @note   If PSI oscillator is disabled, enable it.
+  * @note   This function only enables the PSIK and the corresponding ready interrupt.
+  *         When PSIK is ready, the callback HAL_RCC_PSIK_ReadyCallback() is invoked.
+  * @retval HAL_OK      PSIK clock enable sequence has been started
+  */
+hal_status_t HAL_RCC_PSIK_Enable_IT(hal_rcc_psik_div_t divider)
+{
+  ASSERT_DBG_PARAM(IS_RCC_PSIKDIV(divider));
+
+  LL_RCC_PSIK_SetDivider((uint32_t)divider);
+  LL_RCC_EnableIT(LL_RCC_IT_PSIKRDY);
+  LL_RCC_PSIK_Enable();
+
+  return HAL_OK;
+}
+
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
   * @brief  Disable the PSIK clock for peripheral clock source.
   * @warning This PSIK clock might be used as peripheral clock source
   *         and this function will stop any peripheral functions.
   * @retval HAL_OK      PSIK clock has been deactivated successfully
-  *         HAL_ERROR   Timeout linked to PSIK ready flag not reset
+  * @retval HAL_ERROR   Timeout linked to PSIK ready flag not reset
+  * @note If all other clocks of the PSI oscillator are disabled (PSIS and PSIDIV4), disable the PSI oscillator.
+  */
+#else
+/**
+  * @brief  Disable the PSIK clock for peripheral clock source.
+  * @warning This PSIK clock might be used as peripheral clock source
+  *         and this function will stop any peripheral functions.
+  * @retval HAL_OK      PSIK clock has been deactivated successfully
+  * @retval HAL_ERROR   Timeout linked to PSIK ready flag not reset
   * @note If all other clocks of the PSI oscillator are disabled (PSIS and PSIDIV3), disable the PSI oscillator.
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 hal_status_t HAL_RCC_PSIK_Disable(void)
 {
   hal_status_t status;
 
   LL_RCC_PSIK_Disable();
+  LL_RCC_DisableIT(LL_RCC_IT_PSIKRDY);
   status = RCC_WaitForTimeout(LL_RCC_PSIK_IsReady, RCC_PSI_TIMEOUT_VALUE, 0U);
 
   return status;
@@ -1443,6 +2118,16 @@ hal_rcc_osc_ready_status_t HAL_RCC_PSIK_IsReady(void)
 }
 
 /**
+  * @brief  RCC PSIK ready interrupt callback.
+  */
+__WEAK void HAL_RCC_PSIK_ReadyCallback(void)
+{
+  /* NOTE : This function must not be modified, when the callback is needed,
+            the HAL_RCC_PSIK_ReadyCallback must be implemented in the user file
+   */
+}
+
+/**
   * @brief  Get PSIK prescaler value.
   * @retval value based on @ref hal_rcc_psik_div_t
   */
@@ -1466,7 +2151,11 @@ hal_rcc_psik_div_t HAL_RCC_PSIK_GetDivider(void)
 hal_status_t HAL_RCC_PSI_SetConfig(const hal_rcc_psi_config_t *p_config)
 {
   uint32_t is_psis_ready;
+#if defined(RCC_CR1_HSIDIV4ON)
+  uint32_t is_psidiv4_ready;
+#else
   uint32_t is_psidiv3_ready;
+#endif /* RCC_CR1_HSIDIV4ON */
   uint32_t is_psik_ready;
 
   ASSERT_DBG_PARAM(p_config != (void *)NULL);
@@ -1481,11 +2170,19 @@ hal_status_t HAL_RCC_PSI_SetConfig(const hal_rcc_psi_config_t *p_config)
   ASSERT_DBG_PARAM(IS_RCC_PSIOUT(p_config->psi_out));
 
   is_psis_ready = LL_RCC_PSIS_IsReady();
+#if defined(RCC_CR1_HSIDIV4ON)
+  is_psidiv4_ready = LL_RCC_PSIDIV4_IsReady();
+#else
   is_psidiv3_ready = LL_RCC_PSIDIV3_IsReady();
+#endif /* RCC_CR1_HSIDIV4ON */
   is_psik_ready = LL_RCC_PSIK_IsReady();
 
   /* Check if PSI is disabled */
+#if defined(RCC_CR1_HSIDIV4ON)
+  if ((is_psis_ready == 0U) && (is_psidiv4_ready == 0U) && (is_psik_ready == 0U))
+#else
   if ((is_psis_ready == 0U) && (is_psidiv3_ready == 0U) && (is_psik_ready == 0U))
+#endif /* RCC_CR1_HSIDIV4ON */
   {
     LL_RCC_ConfigPSI((uint32_t)(p_config->psi_out), (uint32_t)(p_config->psi_ref), (uint32_t)(p_config->psi_source));
     return HAL_OK;
@@ -1516,6 +2213,94 @@ void HAL_RCC_PSI_GetConfig(hal_rcc_psi_config_t *p_config)
   p_config->psi_ref  = (hal_rcc_psi_ref_t)psi_ref;
   p_config->psi_out  = (hal_rcc_psi_out_t)psi_out;
 }
+
+/**
+  * @brief  Handle the RCC general interrupt request.
+  * @note   This API handles the ready interrupts generated by RCC Enable_IT services.
+  * @warning This API must be called under the RCC_IRQHandler().
+  */
+void HAL_RCC_IRQHandler(void)
+{
+  uint32_t it_flags_sources;
+
+  /* Get current IT flags values */
+  it_flags_sources = LL_RCC_READ_REG(CIFR);
+  it_flags_sources &= LL_RCC_READ_REG(CIER);
+
+#if defined(HSE_VALUE)
+  if ((it_flags_sources & LL_RCC_IT_HSERDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_HSERDY);
+    HAL_RCC_HSE_ReadyCallback();
+  }
+#endif /* HSE_VALUE */
+
+  if ((it_flags_sources & LL_RCC_IT_HSIRDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_HSIRDY);
+    HAL_RCC_HSIS_ReadyCallback();
+  }
+
+  if ((it_flags_sources & LL_RCC_IT_PSIRDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_PSIRDY);
+    HAL_RCC_PSIS_ReadyCallback();
+  }
+
+  if ((it_flags_sources & LL_RCC_IT_HSIKRDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_HSIKRDY);
+    HAL_RCC_HSIK_ReadyCallback();
+  }
+  if ((it_flags_sources & LL_RCC_IT_PSIKRDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_PSIKRDY);
+    HAL_RCC_PSIK_ReadyCallback();
+  }
+
+#if defined(RCC_CR1_HSIDIV4ON)
+  if ((it_flags_sources & LL_RCC_IT_HSIDIV4RDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_HSIDIV4RDY);
+    HAL_RCC_HSIDIV4_ReadyCallback();
+  }
+
+  if ((it_flags_sources & LL_RCC_IT_PSIDIV4RDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_PSIDIV4RDY);
+    HAL_RCC_PSIDIV4_ReadyCallback();
+  }
+
+#else
+  if ((it_flags_sources & LL_RCC_IT_HSIDIV3RDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_HSIDIV3RDY);
+    HAL_RCC_HSIDIV3_ReadyCallback();
+  }
+
+  if ((it_flags_sources & LL_RCC_IT_PSIDIV3RDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_PSIDIV3RDY);
+    HAL_RCC_PSIDIV3_ReadyCallback();
+  }
+
+#endif /* RCC_CR1_HSIDIV4ON */
+
+#if defined(LSE_VALUE)
+  if ((it_flags_sources & LL_RCC_IT_LSERDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_LSERDY);
+    HAL_RCC_LSE_ReadyCallback();
+  }
+#endif /* LSE_VALUE */
+
+  if ((it_flags_sources & LL_RCC_IT_LSIRDY) != 0U)
+  {
+    LL_RCC_ClearFlag(LL_RCC_IT_LSIRDY);
+    HAL_RCC_LSI_ReadyCallback();
+  }
+}
+
 /**
   * @}
   */
@@ -1523,6 +2308,18 @@ void HAL_RCC_PSI_GetConfig(hal_rcc_psi_config_t *p_config)
 /** @addtogroup RCC_Exported_Functions_Group1_2
   * @{
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Set the CPU bus clock source (SYSCLK).
+  * @param  source  System clock source based on @ref hal_rcc_sysclk_src_t
+  * @note   SystemCoreClock and Systick are updated in this function.
+  * @retval HAL_OK    Success\n
+  * @retval HAL_ERROR System clock source has not been applied\n
+  *                   HSIS not enabled to switch to HSIS as system clock\n
+  *                   HSIDIV4 not enabled to switch to HSIDIV4 as system clock\n
+  *                   PSIS not enabled to switch to PSIS as system clock\n
+  */
+#else
 /**
   * @brief  Set the CPU bus clock source (SYSCLK).
   * @param  source  System clock source based on @ref hal_rcc_sysclk_src_t
@@ -1536,6 +2333,7 @@ void HAL_RCC_PSI_GetConfig(hal_rcc_psi_config_t *p_config)
   *                   HSE not enabled to switch to HSE as system clock\n
   *                   PSIS not enabled to switch to PSIS as system clock\n
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 hal_status_t HAL_RCC_SetSYSCLKSource(hal_rcc_sysclk_src_t source)
 {
   uint32_t tickstart;
@@ -1551,7 +2349,10 @@ hal_status_t HAL_RCC_SetSYSCLKSource(hal_rcc_sysclk_src_t source)
   {
     if ((HAL_GetTick() - tickstart) > RCC_CLOCKSWITCH_TIMEOUT_VALUE)
     {
-      status = HAL_ERROR;
+      if (HAL_RCC_GetSYSCLKSource() != source)
+      {
+        status = HAL_ERROR;
+      }
       break;
     }
   }
@@ -1642,7 +2443,7 @@ hal_rcc_hclk_prescaler_t HAL_RCC_GetHCLKPrescaler(void)
 }
 
 /**
-  * @brief  Set the APB1 bus clock prescaler (PCLK1).
+  * @brief  Get the APB1 bus clock prescaler (PCLK1).
   * @retval hal_rcc_pclk_prescaler_t Prescaler value
   */
 hal_rcc_pclk_prescaler_t HAL_RCC_GetPCLK1Prescaler(void)
@@ -1651,7 +2452,7 @@ hal_rcc_pclk_prescaler_t HAL_RCC_GetPCLK1Prescaler(void)
 }
 
 /**
-  * @brief  Set the APB2 bus clock prescaler (PCLK2).
+  * @brief  Get the APB2 bus clock prescaler (PCLK2).
   * @retval hal_rcc_pclk_prescaler_t Prescaler value
   */
 hal_rcc_pclk_prescaler_t HAL_RCC_GetPCLK2Prescaler(void)
@@ -1660,7 +2461,7 @@ hal_rcc_pclk_prescaler_t HAL_RCC_GetPCLK2Prescaler(void)
 }
 
 /**
-  * @brief  Set the APB3 bus clock prescaler (PCLK3).
+  * @brief  Get the APB3 bus clock prescaler (PCLK3).
   * @retval hal_rcc_pclk_prescaler_t Prescaler value
   */
 hal_rcc_pclk_prescaler_t HAL_RCC_GetPCLK3Prescaler(void)
@@ -1716,6 +2517,18 @@ void HAL_RCC_GetBusClockConfig(hal_rcc_bus_clk_config_t *p_config)
                                                                    >> (RCC_CFGR2_PPRE3_Pos - RCC_CFGR2_PPRE1_Pos));
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Return the PSI output frequency.
+  * @note   The PSI frequency computed by this function is not the real
+  *         frequency in the chip. It is calculated based on the predefined
+  *         constant and the selected clock source.
+  * @note   If PSI source is HSIDIV4, function returns values based on HSI_VALUE.
+  * @note   If PSI source is HSE, function returns values based on HSE_VALUE.
+  * @note   If PSI source is LSE, function returns values based on LSE.
+  * @retval uint32_t PSICLK frequency in Hz
+  */
+#else
 /**
   * @brief  Return the PSI output frequency.
   * @note   The PSI frequency computed by this function is not the real
@@ -1726,6 +2539,7 @@ void HAL_RCC_GetBusClockConfig(hal_rcc_bus_clk_config_t *p_config)
   * @note   If PSI source is LSE, function returns values based on LSE.
   * @retval uint32_t PSICLK frequency in Hz
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 uint32_t HAL_RCC_GetPSIClockFreq(void)
 {
 
@@ -1740,9 +2554,15 @@ uint32_t HAL_RCC_GetPSIClockFreq(void)
   {
     switch (psi_config.psi_out)
     {
+#if defined(RCC_CR1_HSIDIV4ON)
+      case HAL_RCC_PSI_OUT_200MHZ:
+        psiclockfreq = PSI_LSE_200; /* 200.008 MHz */
+        break;
+#else
       case HAL_RCC_PSI_OUT_100MHZ:
         psiclockfreq = PSI_LSE_100; /* 100.016 MHz */
         break;
+#endif /* RCC_CR1_HSIDIV4ON */
 
       case HAL_RCC_PSI_OUT_144MHZ:
         psiclockfreq = PSI_LSE_144; /* 144.015 MHz */
@@ -1752,8 +2572,18 @@ uint32_t HAL_RCC_GetPSIClockFreq(void)
         psiclockfreq = PSI_LSE_160; /* 160.006 MHz */
         break;
 
+#if defined(RCC_CR1_HSIDIV4ON)
+      case HAL_RCC_PSI_OUT_192MHZ:
+        psiclockfreq = PSI_LSE_192; /* 191.988 MHz */
+        break;
+
+#endif /* RCC_CR1_HSIDIV4ON */
       default:
+#if defined(RCC_CR1_HSIDIV4ON)
+        psiclockfreq = PSI_LSE_200; /* 200.008 MHz */
+#else
         psiclockfreq = PSI_LSE_160; /* 160.006 MHz */
+#endif /* RCC_CR1_HSIDIV4ON */
         break;
     }
   }
@@ -1762,9 +2592,15 @@ uint32_t HAL_RCC_GetPSIClockFreq(void)
   {
     switch (psi_config.psi_out)
     {
+#if defined(RCC_CR1_HSIDIV4ON)
+      case HAL_RCC_PSI_OUT_200MHZ:
+        psiclockfreq = PSI_NOT_LSE_200;  /* 200 MHz */
+        break;
+#else
       case HAL_RCC_PSI_OUT_100MHZ:
         psiclockfreq = PSI_NOT_LSE_100;  /* 100 MHz */
         break;
+#endif /* RCC_CR1_HSIDIV4ON */
 
       case HAL_RCC_PSI_OUT_144MHZ:
         psiclockfreq = PSI_NOT_LSE_144;  /* 144 MHz */
@@ -1774,8 +2610,18 @@ uint32_t HAL_RCC_GetPSIClockFreq(void)
         psiclockfreq = PSI_NOT_LSE_160;  /* 160 MHz */
         break;
 
+#if defined(RCC_CR1_HSIDIV4ON)
+      case HAL_RCC_PSI_OUT_192MHZ:
+        psiclockfreq = PSI_NOT_LSE_192;  /* 192 MHz */
+        break;
+
+#endif /* RCC_CR1_HSIDIV4ON */
       default:
+#if defined(RCC_CR1_HSIDIV4ON)
+        psiclockfreq = PSI_NOT_LSE_200;  /* 200 MHz */
+#else
         psiclockfreq = PSI_NOT_LSE_160;  /* 160 MHz */
+#endif /* RCC_CR1_HSIDIV4ON */
         break;
     }
   }
@@ -1783,6 +2629,22 @@ uint32_t HAL_RCC_GetPSIClockFreq(void)
   return psiclockfreq;
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Return the SYSCLK frequency.
+  * @note   The system frequency computed by this function is not the real
+  *         frequency in the chip. It is calculated based on the predefined
+  *         constant and the selected clock source.
+  * @note   If SYSCLK source is HSIS or HSIDIV4, function returns values based on HSI_VALUE.
+  * @note   If SYSCLK source is HSE, function returns values based on HSE_VALUE.
+  * @note   If SYSCLK source is PSI, function returns values based on HSE_VALUE, LSE_VALUE or HSI_VALUE
+  * @note   This function can be used by the user application to compute the
+  *         baudrate for the communication peripherals or configure other parameters.
+  * @warning Each time SYSCLK changes, this function must be called to update the
+  *          right SYSCLK value. Otherwise, any configuration based on this function will be incorrect.
+  * @retval uint32_t SYSCLK frequency in Hz
+  */
+#else
 /**
   * @brief  Return the SYSCLK frequency.
   * @note   The system frequency computed by this function is not the real
@@ -1797,6 +2659,7 @@ uint32_t HAL_RCC_GetPSIClockFreq(void)
   *          right SYSCLK value. Otherwise, any configuration based on this function will be incorrect.
   * @retval uint32_t SYSCLK frequency in Hz
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 uint32_t HAL_RCC_GetSYSCLKFreq(void)
 {
   uint32_t sysclockfreq;
@@ -1809,11 +2672,19 @@ uint32_t HAL_RCC_GetSYSCLKFreq(void)
     /* HSIS used as system clock source */
     sysclockfreq = HSI_VALUE;
   }
+#if defined(RCC_CR1_HSIDIV4ON)
+  else if (sysclk_source == LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV4)
+  {
+    /* HSIS used as system clock source */
+    sysclockfreq = HSI_VALUE / 4U;
+  }
+#else
   else if (sysclk_source == LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV3)
   {
     /* HSIS used as system clock source */
     sysclockfreq = HSI_VALUE / 3U;
   }
+#endif /* RCC_CR1_HSIDIV4ON */
 #if defined(HSE_VALUE)
   else if (sysclk_source == LL_RCC_SYS_CLKSOURCE_STATUS_HSE)
   {
@@ -1871,7 +2742,7 @@ uint32_t HAL_RCC_GetPCLK2Freq(void)
   */
 uint32_t HAL_RCC_GetPCLK3Freq(void)
 {
-  /* Get HCLK source and Compute PCLK2 frequency */
+  /* Get HCLK source and Compute PCLK3 frequency */
   return (HAL_RCC_GetHCLKFreq() >> APBPrescTable[LL_RCC_GetAPB3Prescaler() >> RCC_CFGR2_PPRE3_Pos]);
 }
 
@@ -2009,6 +2880,17 @@ uint32_t HAL_RCC_RTC_GetHSEPrescaler(void)
 }
 
 #endif /* HSE_VALUE */
+#if defined(RCC_CFGR1_STOPWUCK)
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief   Configure the oscillator clock source for wakeup from Stop and CSS backup clock.
+  * @param   wakeup_clk  Wakeup clock
+  *          This parameter can be one of the following values:
+  *            @arg @ref HAL_RCC_STOP_WAKEUPCLOCK_HSIS  HSI clock selection
+  *            @arg @ref HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV4  HSI/4 clock selection
+  * @warning Do not call this function after the Clock Security System on HSE has been enabled.
+  */
+#else
 /**
   * @brief   Configure the oscillator clock source for wakeup from Stop and CSS backup clock.
   * @param   wakeup_clk  Wakeup clock
@@ -2017,6 +2899,8 @@ uint32_t HAL_RCC_RTC_GetHSEPrescaler(void)
   *            @arg @ref HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV3  HSI/3 clock selection
   * @warning Do not call this function after the Clock Security System on HSE has been enabled.
   */
+#endif /* RCC_CR1_HSIDIV4ON */
+
 void HAL_RCC_SetClockAfterWakeFromStop(hal_rcc_stop_wakeup_clk_t wakeup_clk)
 {
   ASSERT_DBG_PARAM(IS_RCC_STOP_WAKEUPCLOCK(wakeup_clk));
@@ -2028,12 +2912,14 @@ void HAL_RCC_SetClockAfterWakeFromStop(hal_rcc_stop_wakeup_clk_t wakeup_clk)
   * @brief   Get the oscillator clock source for wakeup from Stop and CSS backup clock.
   * @retval  HAL_RCC_STOP_WAKEUPCLOCK_HSIS  HSI clock selection.
   * @retval  HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV3  HSI/3 clock selection.
+  * @retval  HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV4  HSI/4 clock selection.
   */
 hal_rcc_stop_wakeup_clk_t HAL_RCC_GetClockAfterWakeFromStop(void)
 {
   return (hal_rcc_stop_wakeup_clk_t)LL_RCC_GetClkAfterWakeFromStop();
 }
 
+#endif /* RCC_CFGR1_STOPWUCK */
 #if defined(LSE_VALUE)
 /**
   * @brief  Enable the LSE Clock Security System.
@@ -2056,6 +2942,16 @@ void HAL_RCC_LSE_DisableCSS(void)
 }
 
 /**
+  * @brief  Check if an LSE CSS failure is detected.
+  * @retval hal_rcc_lse_css_failure_detection_status_t LSE CSS failure detection status
+  */
+hal_rcc_lse_css_failure_detection_status_t HAL_RCC_LSE_IsCSSDetected(void)
+{
+  return (hal_rcc_lse_css_failure_detection_status_t)LL_RCC_LSE_IsCSSDetected();
+}
+
+
+/**
   * @brief  RCC LSE Clock Security System interrupt callback.
   * @retval HAL_OK    CSS error has been managed.
   * @retval HAL_ERROR CSS error has not been managed.
@@ -2070,6 +2966,32 @@ __WEAK hal_status_t HAL_RCC_LSE_CSSCallback(void)
 }
 
 #endif /* LSE_VALUE */
+#if defined(RCC_RTCCR_LSCOSEL2)
+/**
+  * @brief   Select source clock to use on the Low Speed Clock Output (LSCO).
+  * @param   source  specifies the Low Speed clock source to output.
+  * @param   pin     specifies the output pin for LSCO. Only available on some package.
+  * @note    PWR and backup domain are to be enabled before calling this function.
+  * @retval  HAL_OK      LSCO activated
+  * @retval  HAL_ERROR   Backup domain is not enabled
+  */
+hal_status_t HAL_RCC_EnableLSCO(hal_rcc_lsco_src_t source, hal_rcc_lsco_out_pin_t pin)
+{
+  ASSERT_DBG_PARAM(IS_RCC_LSCOSOURCE(source));
+  ASSERT_DBG_PARAM(IS_RCC_LSCOPIN(pin));
+
+  if (LL_PWR_IsEnabledRTCDomainWriteProtection() != 0U)
+  {
+    return HAL_ERROR;
+  }
+
+  LL_RCC_ConfigLSCO((uint32_t)source, (uint32_t)pin);
+
+  LL_RCC_LSCO_Enable();
+
+  return HAL_OK;
+}
+#else
 /**
   * @brief   Select source clock to use on the Low Speed Clock Output (LSCO).
   * @param   source  specifies the Low Speed clock source to output.
@@ -2092,6 +3014,7 @@ hal_status_t HAL_RCC_EnableLSCO(hal_rcc_lsco_src_t source)
 
   return HAL_OK;
 }
+#endif /* RCC_RTCCR_LSCOSEL2 */
 
 /**
   * @brief  Disable the Low Speed Clock Output (LSCO).
@@ -2153,6 +3076,38 @@ hal_status_t HAL_RCC_RTC_DisableKernelClock(void)
 /** @addtogroup RCC_Exported_Functions_Group4
   * @{
   */
+
+/**
+  * @brief  Disable all kernel clocks.
+  * @note   This function is used to disable all kernel clocks to reduce power consumption.
+  * @note   UART, USART, SPI, LPUART, FDCAN, ADC, DAC, LPTIM, ETH1REF and USBOTG kernel clocks can not be disabled.
+  * @retval HAL_OK    All kernel clocks have been disabled
+  */
+hal_status_t HAL_RCC_DisableAllKernelClocks(void)
+{
+  LL_RCC_SetI2CClockSource(LL_RCC_I2C1_CLKSOURCE_NONE);
+#if defined(I2C2)
+  LL_RCC_SetI2CClockSource(LL_RCC_I2C2_CLKSOURCE_NONE);
+#endif /* I2C2 */
+  LL_RCC_SetI3CClockSource(LL_RCC_I3C1_CLKSOURCE_NONE);
+  LL_RCC_SetCK48ClockSource(LL_RCC_CK48_NONE);
+
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
+  LL_RCC_SetXSPIClockSource(LL_RCC_XSPI1_CLKSOURCE_NONE);
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
+
+#if defined(PLAY1)
+  LL_RCC_SetPLAYClockSource(LL_RCC_PLAY1_CLKSOURCE_NONE);
+#endif /* PLAY1 */
+
+#if defined (ETH1)
+  LL_RCC_SetETH1ClockSource(LL_RCC_ETH1_CLKSOURCE_NONE);
+  LL_RCC_SetETH1ClockSource(LL_RCC_ETH1PTP_CLKSOURCE_NONE);
+#endif /* ETH1 */
+
+  return HAL_OK;
+}
+
 /**
   * @brief  Set the USART1 clock source.
   * @param  clk_src Clock source selection based on @ref hal_rcc_usart1_clk_src_t
@@ -2375,7 +3330,6 @@ hal_status_t HAL_RCC_ADCDAC_SetKernelClkSource(hal_rcc_adcdac_clk_src_t clk_src)
   LL_RCC_SetADCDACClockSource((uint32_t)clk_src);
   return HAL_OK;
 }
-
 /**
   * @brief  Set the DAC1 sample and hold clock source.
   * @param  clk_src Clock source selection based on @ref hal_rcc_dac1_sh_clk_src_t
@@ -2389,6 +3343,21 @@ hal_status_t HAL_RCC_DAC1_SetSampleHoldClkSource(hal_rcc_dac1_sh_clk_src_t clk_s
   return HAL_OK;
 }
 
+#if defined(DAC2)
+/**
+  * @brief  Set the DAC sample and hold clock source.
+  * @param  clk_src Clock source selection based on @ref hal_rcc_dac12_sh_clk_src_t
+  * @retval HAL_OK    Source clock has been selected
+  */
+hal_status_t HAL_RCC_DAC12_SetSampleHoldClkSource(hal_rcc_dac12_sh_clk_src_t clk_src)
+{
+  ASSERT_DBG_PARAM(IS_RCC_DAC12_SH_CLK(clk_src));
+
+  LL_RCC_SetDACSHClockSource((uint32_t)clk_src);
+  return HAL_OK;
+}
+
+#endif /* DAC2 */
 #if defined(LPTIM1)
 /**
   * @brief  Set the LPTIM1 clock source.
@@ -2417,7 +3386,7 @@ hal_status_t HAL_RCC_CK48_SetKernelClkSource(hal_rcc_ck48_clk_src_t clk_src)
   return HAL_OK;
 }
 
-#if defined(XSPI1)
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 /**
   * @brief  Set the XSPI1 clock source.
   * @param  clk_src Clock source selection based on @ref hal_rcc_xspi1_clk_src_t
@@ -2431,7 +3400,7 @@ hal_status_t HAL_RCC_XSPI1_SetKernelClkSource(hal_rcc_xspi1_clk_src_t clk_src)
   return HAL_OK;
 }
 
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 /**
   * @brief  Set the ETH1REF clock source.
@@ -2473,6 +3442,21 @@ hal_status_t HAL_RCC_ETH1_SetKernelClkSource(hal_rcc_eth1_clk_src_t clk_src)
 }
 
 #endif /* ETH1 */
+#if defined(PLAY1)
+/**
+  * @brief  Set the PLAY1 clock source.
+  * @param  clk_src Clock source selection based on @ref hal_rcc_play1_clk_src_t
+  * @retval HAL_OK    Source clock has been selected
+  */
+hal_status_t HAL_RCC_PLAY1_SetKernelClkSource(hal_rcc_play1_clk_src_t clk_src)
+{
+  ASSERT_DBG_PARAM(IS_RCC_PLAY1_CLK(clk_src));
+
+  LL_RCC_SetPLAYClockSource((uint32_t)clk_src);
+  return HAL_OK;
+}
+
+#endif /* PLAY1 */
 /**
   * @brief  Set the RTC clock source.
   * @param  clk_src Clock source selection based on @ref hal_rcc_rtc_clk_src_t
@@ -2667,6 +3651,17 @@ hal_rcc_dac1_sh_clk_src_t HAL_RCC_DAC1_GetSampleHoldClkSource(void)
 {
   return (hal_rcc_dac1_sh_clk_src_t)LL_RCC_GetDACSHClockSource(LL_RCC_DAC1SH_CLKSOURCE);
 }
+#if defined(DAC2)
+/**
+  * @brief  Get the DAC sample and hold clock source.
+  * @retval clk_src Clock source based on @ref hal_rcc_dac12_sh_clk_src_t
+  */
+hal_rcc_dac12_sh_clk_src_t HAL_RCC_DAC12_GetSampleHoldClkSource(void)
+{
+  return (hal_rcc_dac12_sh_clk_src_t)LL_RCC_GetDACSHClockSource(LL_RCC_DAC12SH_CLKSOURCE);
+}
+
+#endif /* DAC2 */
 
 #if defined(LPTIM1)
 /**
@@ -2688,7 +3683,7 @@ hal_rcc_ck48_clk_src_t HAL_RCC_CK48_GetKernelClkSource(void)
   return (hal_rcc_ck48_clk_src_t)LL_RCC_GetCKClockSource(LL_RCC_CK48_CLKSOURCE);
 }
 
-#if defined(XSPI1)
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 /**
   * @brief  Get the XSPI1 clock source.
   * @retval clk_src Clock source based on @ref hal_rcc_xspi1_clk_src_t
@@ -2698,7 +3693,7 @@ hal_rcc_xspi1_clk_src_t HAL_RCC_XSPI1_GetKernelClkSource(void)
   return (hal_rcc_xspi1_clk_src_t)LL_RCC_GetXSPIClockSource(LL_RCC_XSPI1_CLKSOURCE);
 }
 
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 /**
   * @brief  Get the ETH1 REF clock source.
@@ -2728,6 +3723,17 @@ hal_rcc_eth1_clk_src_t HAL_RCC_ETH1_GetKernelClkSource(void)
 }
 
 #endif /* ETH1 */
+#if defined(PLAY1)
+/**
+  * @brief  Get the PLAY1 clock source.
+  * @retval clk_src Clock source based on @ref hal_rcc_play1_clk_src_t
+  */
+hal_rcc_play1_clk_src_t HAL_RCC_PLAY1_GetKernelClkSource(void)
+{
+  return (hal_rcc_play1_clk_src_t)LL_RCC_GetPLAYClockSource(LL_RCC_PLAY1_CLKSOURCE);
+}
+
+#endif /* PLAY1 */
 /**
   * @brief  Get the RTC clock source.
   * @retval clk_src Clock source based on @ref hal_rcc_rtc_clk_src_t
@@ -2757,7 +3763,6 @@ hal_status_t HAL_RCC_ADCDAC_SetKernelClkPrescaler(hal_rcc_adcdac_prescaler_t pre
   */
 hal_rcc_adcdac_prescaler_t HAL_RCC_ADCDAC_GetKernelClkPrescaler(void)
 {
-
   return (hal_rcc_adcdac_prescaler_t)LL_RCC_GetADCDACPrescaler(ADC1_BASE);
 }
 
@@ -2767,26 +3772,24 @@ hal_rcc_adcdac_prescaler_t HAL_RCC_ADCDAC_GetKernelClkPrescaler(void)
   * @param  prescaler Prescaler selection based on @ref hal_rcc_adcdac_prescaler_t
   * @note   Clock source and prescaler can be updated only if ADCDAC is disabled
   * @retval HAL_OK     Clock source and prescaler has been selected
-  *         HAL_ERROR  ADCDAC is enabled
+  * @retval HAL_ERROR  ADCDAC is enabled
   */
 hal_status_t HAL_RCC_ADCDAC_SetConfigKernelClk(hal_rcc_adcdac_clk_src_t clk_src, hal_rcc_adcdac_prescaler_t prescaler)
 {
   ASSERT_DBG_PARAM(IS_RCC_ADCDAC_CLK(clk_src));
   ASSERT_DBG_PARAM(IS_RCC_ADCDAC_PRESCALER(prescaler));
 
-#if defined(ADC3)
-  if ((LL_AHB2_GRP1_IsEnabledClock(LL_AHB2_GRP1_PERIPH_ADC12) == 1U)
-      || (LL_AHB2_GRP1_IsEnabledClock(LL_AHB2_GRP1_PERIPH_ADC3) == 1U))
-#else
   if (LL_AHB2_GRP1_IsEnabledClock(LL_AHB2_GRP1_PERIPH_ADC12) == 1U)
-#endif /* ADC3 */
   {
     return HAL_ERROR;
   }
-  else
+#if defined(ADC3)
+  if (LL_AHB2_GRP1_IsEnabledClock(LL_AHB2_GRP1_PERIPH_ADC3) == 1U)
   {
-    LL_RCC_ConfigADCDAC((uint32_t)clk_src, (uint32_t)prescaler);
+    return HAL_ERROR;
   }
+#endif /* ADC3 */
+  LL_RCC_ConfigADCDAC((uint32_t)clk_src, (uint32_t)prescaler);
   return HAL_OK;
 }
 
@@ -2930,6 +3933,67 @@ void HAL_RCC_ETH1PTP_GetConfigKernelClk(hal_rcc_eth1ptp_clk_src_t *p_clk_src, ui
 }
 
 #endif /* ETH1 */
+#if defined(PLAY1)
+/**
+  * @brief  Set the PLAY1 divider.
+  * @param  divider Divider selection based on @ref hal_rcc_play1_div_t
+  * @retval HAL_OK  Divider has been selected
+  */
+hal_status_t HAL_RCC_PLAY1_SetKernelClkDivider(hal_rcc_play1_div_t divider)
+{
+  ASSERT_DBG_PARAM(IS_RCC_PLAY1_DIVIDER(divider));
+
+  LL_RCC_SetPLAY1Divider((uint32_t)divider);
+  return HAL_OK;
+}
+
+/**
+  * @brief  Get the PLAY1 divider.
+  * @retval value based on @ref hal_rcc_play1_div_t
+  */
+hal_rcc_play1_div_t HAL_RCC_PLAY1_GetKernelClkDivider(void)
+{
+
+  return (hal_rcc_play1_div_t)LL_RCC_GetPLAY1Divider();
+}
+
+/**
+  * @brief  Set the PLAY1 Clock source and divider.
+  * @param  clk_src Clock source selection based on @ref hal_rcc_play1_clk_src_t
+  * @param  divider Divider selection based on @ref hal_rcc_play1_div_t
+  * @note   Clock source and divider can be updated only if PLAY1 is disabled
+  * @retval HAL_OK     Clock source and divider has been selected
+  */
+hal_status_t HAL_RCC_PLAY1_SetConfigKernelClk(hal_rcc_play1_clk_src_t clk_src, hal_rcc_play1_div_t divider)
+{
+  ASSERT_DBG_PARAM(IS_RCC_PLAY1_CLK(clk_src));
+  ASSERT_DBG_PARAM(IS_RCC_PLAY1_DIVIDER(divider));
+
+  LL_RCC_ConfigPLAY((uint32_t)clk_src, (uint32_t)divider);
+  return HAL_OK;
+}
+
+/**
+  * @brief  Get the PLAY1 Clock source and divider.
+  * @param  p_clk_src Pointer on @ref hal_rcc_play1_clk_src_t
+  * @param  p_divider Pointer on @ref hal_rcc_play1_div_t
+  */
+void HAL_RCC_PLAY1_GetConfigKernelClk(hal_rcc_play1_clk_src_t *p_clk_src, hal_rcc_play1_div_t *p_divider)
+{
+  ASSERT_DBG_PARAM(p_clk_src != (void *)NULL);
+  ASSERT_DBG_PARAM(p_divider != (void *)NULL);
+
+  uint32_t clk_src;
+  uint32_t divider;
+
+  /* Get PLAY1 clock source and divider */
+  LL_RCC_GetConfigPLAY(&clk_src, &divider);
+
+  *p_clk_src = (hal_rcc_play1_clk_src_t)clk_src;
+  *p_divider = (hal_rcc_play1_div_t)divider;
+}
+
+#endif /* PLAY1 */
 /**
   * @brief  Return the peripheral clock frequency for UART/USART/LPUART.
   * @param  uartx UART instance
@@ -3873,7 +4937,11 @@ uint32_t HAL_RCC_ADCDAC_GetKernelClkFreq(void)
       break;
   }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+  frequency = frequency / LL_RCC_GetADCDACPrescaler(ADC1_BASE);
+#else
   frequency = frequency / RCC_GET_ADC_PRESCALER();
+#endif /* RCC_CR1_HSIDIV4ON */
 
   return frequency;
 }
@@ -3903,7 +4971,6 @@ uint32_t HAL_RCC_ADC_GetKernelClkFreq(const ADC_TypeDef *adcx)
 
   return HAL_RCC_ADCDAC_GetKernelClkFreq();
 }
-
 /**
   * @brief  Return the peripheral clock frequency for DAC1 sample and hold.
   * @retval uint32_t Frequency in Hz
@@ -3938,6 +5005,42 @@ uint32_t HAL_RCC_DAC1_GetSampleHoldClkFreq(void)
 
   return frequency;
 }
+#if defined(DAC2)
+/**
+  * @brief  Return the peripheral clock frequency for DAC sample and hold.
+  * @retval uint32_t Frequency in Hz
+  * @retval 0        Frequency not calculated (Oscillator not ready)
+  */
+uint32_t HAL_RCC_DAC12_GetSampleHoldClkFreq(void)
+{
+  uint32_t frequency = 0U;
+  uint32_t srcclk = LL_RCC_GetDACSHClockSource(LL_RCC_DAC12SH_CLKSOURCE);
+
+  switch (srcclk)
+  {
+    case LL_RCC_DAC12SH_CLKSOURCE_LSI:
+      if (LL_RCC_LSI_IsReady() != 0U)
+      {
+        frequency = LSI_VALUE;
+      }
+      break;
+
+#if defined(LSE_VALUE)
+    case LL_RCC_DAC12SH_CLKSOURCE_LSE:
+      if (LL_RCC_LSE_IsReady() != 0U)
+      {
+        frequency = LSE_VALUE;
+      }
+      break;
+#endif /* LSE_VALUE */
+
+    default:
+      break;
+  }
+
+  return frequency;
+}
+#endif /* DAC2 */
 #if defined(LPTIM1)
 /**
   * @brief  Return the peripheral clock frequency for LPTIM1.
@@ -3986,6 +5089,7 @@ uint32_t HAL_RCC_LPTIM1_GetKernelClkFreq(void)
 }
 
 #endif /* LPTIM1 */
+
 #if defined(XSPI1)
 /**
   * @brief  Return the peripheral clock frequency for XSPI.
@@ -4018,6 +5122,7 @@ uint32_t HAL_RCC_XSPI_GetKernelClkFreq(const XSPI_TypeDef *xspix)
 uint32_t HAL_RCC_XSPI1_GetKernelClkFreq(void)
 {
   uint32_t frequency = 0U;
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
   uint32_t srcclk = LL_RCC_GetXSPIClockSource(LL_RCC_XSPI1_CLKSOURCE);
 
   switch (srcclk)
@@ -4043,6 +5148,10 @@ uint32_t HAL_RCC_XSPI1_GetKernelClkFreq(void)
     default:
       break;
   }
+#else
+  /* XSPI1 source only available on HCLK for some product */
+  frequency = HAL_RCC_GetHCLKFreq();
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 
   return frequency;
 }
@@ -4132,6 +5241,102 @@ uint32_t HAL_RCC_ETH1_GetKernelClkFreq(void)
   return frequency;
 }
 #endif /* ETH1 */
+#if defined(PLAY1)
+/**
+  * @brief  Return the peripheral clock frequency for PLAY.
+  * @param  playx PLAY instance
+  * @retval uint32_t Frequency in Hz
+  * @retval 0        Frequency not calculated (Oscillator not ready)
+  */
+uint32_t HAL_RCC_PLAY_GetKernelClkFreq(const PLAY_TypeDef *playx)
+{
+  uint32_t frequency = 0;
+
+  switch ((uint32_t)playx)
+  {
+    case (uint32_t)PLAY1:
+      frequency = HAL_RCC_PLAY1_GetKernelClkFreq();
+      break;
+
+    default:
+      break;
+  }
+
+  return frequency;
+}
+
+/**
+  * @brief  Return the peripheral clock frequency for PLAY1.
+  * @retval uint32_t Frequency in Hz
+  * @retval 0        Frequency not calculated (Oscillator not ready)
+  */
+uint32_t HAL_RCC_PLAY1_GetKernelClkFreq(void)
+{
+  uint32_t frequency = 0U;
+  uint32_t srcclk = LL_RCC_GetPLAYClockSource(LL_RCC_PLAY1_CLKSOURCE);
+
+  switch (srcclk)
+  {
+#if defined(LSE_VALUE)
+    case LL_RCC_PLAY1_CLKSOURCE_LSE:
+      if (LL_RCC_LSE_IsReady() != 0U)
+      {
+        frequency = LSE_VALUE;
+      }
+      break;
+#endif /* LSE_VALUE */
+
+    case LL_RCC_PLAY1_CLKSOURCE_LSI:
+      if (LL_RCC_LSI_IsReady() != 0U)
+      {
+        frequency = LSI_VALUE;
+      }
+      break;
+
+    case LL_RCC_PLAY1_CLKSOURCE_PCLK2:
+      frequency = HAL_RCC_GetPCLK2Freq();
+      break;
+
+#if defined(HSE_VALUE)
+    case LL_RCC_PLAY1_CLKSOURCE_HSE:
+      if (LL_RCC_HSE_IsReady() != 0U)
+      {
+        frequency = HSE_VALUE;
+      }
+      break;
+#endif /* HSE_VALUE */
+
+    case LL_RCC_PLAY1_CLKSOURCE_HSIK:
+      if (LL_RCC_HSIK_IsReady() != 0U)
+      {
+        frequency = (HSI_VALUE * 10UL) / RCC_GetDividerValue(LL_RCC_HSIK_GetDivider());
+      }
+      break;
+
+    case LL_RCC_PLAY1_CLKSOURCE_HSIDIV4:
+      if (LL_RCC_HSIDIV4_IsReady() != 0U)
+      {
+        frequency = HSI_VALUE / 4U;
+      }
+      break;
+
+    case LL_RCC_PLAY1_CLKSOURCE_PSIK:
+      if (LL_RCC_PSIK_IsReady() != 0U)
+      {
+        frequency = (HAL_RCC_GetPSIClockFreq() * 10UL) / RCC_GetDividerValue(LL_RCC_PSIK_GetDivider());
+      }
+      break;
+
+    default:
+      break;
+  }
+
+  frequency = frequency / RCC_GET_PLAY_DIVIDER();
+
+  return frequency;
+}
+
+#endif /* PLAY1 */
 
 
 /**
@@ -4143,12 +5348,11 @@ uint32_t HAL_RCC_RTC_GetKernelClkFreq(void)
 {
   uint32_t frequency = 0U;
   uint32_t srcclk = LL_RCC_GetRTCClockSource();
-  uint32_t rtccr_temp = LL_RCC_READ_REG(RTCCR);
 
   switch (srcclk)
   {
     case LL_RCC_RTC_CLKSOURCE_LSI:
-      if (STM32_IS_BIT_SET(rtccr_temp, RCC_RTCCR_LSIRDY))
+      if (LL_RCC_LSI_IsReady() != 0U)
       {
         frequency = LSI_VALUE;
       }
@@ -4156,7 +5360,7 @@ uint32_t HAL_RCC_RTC_GetKernelClkFreq(void)
 
 #if defined(LSE_VALUE)
     case LL_RCC_RTC_CLKSOURCE_LSE:
-      if (STM32_IS_BIT_SET(rtccr_temp, RCC_RTCCR_LSERDY))
+      if (LL_RCC_LSE_IsReady() != 0U)
       {
         frequency = LSE_VALUE;
       }
@@ -4222,8 +5426,7 @@ uint32_t HAL_RCC_GetSysTickExternalClkFreq(void)
   * @}
   */ /* RCC_Exported_Functions_Group4 */
 
-/** @addtogroup RCC_Exported_Functions_Group5 RCC privileged access levels attributes management
-  * This subsection provides a set of functions:
+/** @addtogroup RCC_Exported_Functions_Group5
   * @{
   */
 /**

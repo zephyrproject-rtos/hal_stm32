@@ -120,22 +120,22 @@ extern "C" {
 /** @defgroup FLASH_Latency FLASH Latency
   * @{
   */
-#define LL_FLASH_LATENCY_0WS  0x00000000U          /*!< Zero wait state      */
-#define LL_FLASH_LATENCY_1WS  FLASH_ACR_LATENCY_0  /*!< One wait state       */
-#define LL_FLASH_LATENCY_2WS  FLASH_ACR_LATENCY_1  /*!< Two wait states      */
-#define LL_FLASH_LATENCY_3WS  FLASH_ACR_LATENCY_2  /*!< Three wait states    */
-#define LL_FLASH_LATENCY_4WS  FLASH_ACR_LATENCY_3  /*!< Four wait states     */
-#define LL_FLASH_LATENCY_5WS  FLASH_ACR_LATENCY_4  /*!< Five wait states     */
-#define LL_FLASH_LATENCY_6WS  FLASH_ACR_LATENCY_5  /*!< Six wait states      */
-#define LL_FLASH_LATENCY_7WS  FLASH_ACR_LATENCY_6  /*!< Seven wait states    */
-#define LL_FLASH_LATENCY_8WS  FLASH_ACR_LATENCY_7  /*!< Eight wait states    */
-#define LL_FLASH_LATENCY_9WS  FLASH_ACR_LATENCY_8  /*!< Nine wait states     */
-#define LL_FLASH_LATENCY_10WS FLASH_ACR_LATENCY_9  /*!< Ten wait states      */
-#define LL_FLASH_LATENCY_11WS FLASH_ACR_LATENCY_10 /*!< Eleven wait states   */
-#define LL_FLASH_LATENCY_12WS FLASH_ACR_LATENCY_11 /*!< Twelve wait states   */
-#define LL_FLASH_LATENCY_13WS FLASH_ACR_LATENCY_12 /*!< Thirteen wait states */
-#define LL_FLASH_LATENCY_14WS FLASH_ACR_LATENCY_13 /*!< Fourteen wait states */
-#define LL_FLASH_LATENCY_15WS FLASH_ACR_LATENCY_14 /*!< Fifteen wait states  */
+#define LL_FLASH_LATENCY_0WS  0x00000000U                                                       /*!< Zero wait state      */
+#define LL_FLASH_LATENCY_1WS  FLASH_ACR_LATENCY_0                                               /*!< One wait state       */
+#define LL_FLASH_LATENCY_2WS  FLASH_ACR_LATENCY_1                                               /*!< Two wait states      */
+#define LL_FLASH_LATENCY_3WS  (FLASH_ACR_LATENCY_1 | FLASH_ACR_LATENCY_0)                       /*!< Three wait states    */
+#define LL_FLASH_LATENCY_4WS  FLASH_ACR_LATENCY_2                                               /*!< Four wait states     */
+#define LL_FLASH_LATENCY_5WS  (FLASH_ACR_LATENCY_2 | FLASH_ACR_LATENCY_0)                       /*!< Five wait states     */
+#define LL_FLASH_LATENCY_6WS  (FLASH_ACR_LATENCY_2 | FLASH_ACR_LATENCY_1)                       /*!< Six wait states      */
+#define LL_FLASH_LATENCY_7WS  (FLASH_ACR_LATENCY_2 | FLASH_ACR_LATENCY_1 | FLASH_ACR_LATENCY_0) /*!< Seven wait states    */
+#define LL_FLASH_LATENCY_8WS  FLASH_ACR_LATENCY_3                                               /*!< Eight wait states    */
+#define LL_FLASH_LATENCY_9WS  (FLASH_ACR_LATENCY_3 | FLASH_ACR_LATENCY_0)                       /*!< Nine wait states     */
+#define LL_FLASH_LATENCY_10WS (FLASH_ACR_LATENCY_3 | FLASH_ACR_LATENCY_1)                       /*!< Ten wait states      */
+#define LL_FLASH_LATENCY_11WS (FLASH_ACR_LATENCY_3 | FLASH_ACR_LATENCY_1 | FLASH_ACR_LATENCY_0) /*!< Eleven wait states   */
+#define LL_FLASH_LATENCY_12WS (FLASH_ACR_LATENCY_3 | FLASH_ACR_LATENCY_2)                       /*!< Twelve wait states   */
+#define LL_FLASH_LATENCY_13WS (FLASH_ACR_LATENCY_3 | FLASH_ACR_LATENCY_2 | FLASH_ACR_LATENCY_0) /*!< Thirteen wait states */
+#define LL_FLASH_LATENCY_14WS (FLASH_ACR_LATENCY_3 | FLASH_ACR_LATENCY_2 | FLASH_ACR_LATENCY_1) /*!< Fourteen wait states */
+#define LL_FLASH_LATENCY_15WS FLASH_ACR_LATENCY                                                 /*!< Fifteen wait states  */
 /**
   * @}
   */
@@ -1722,7 +1722,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetIWDGSelection(FLASH_TypeDef *flashx, uint32_
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetIWDGSelection(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_IWDG_SW));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_IWDG_SW));
 }
 
 /**
@@ -1751,7 +1751,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetWWDGSelection(FLASH_TypeDef *flashx, uint32_
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetWWDGSelection(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_WWDG_SW));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_WWDG_SW));
 }
 
 /**
@@ -1780,7 +1780,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetNRSTStopMode(FLASH_TypeDef *flashx, uint32_t
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetNRSTStopMode(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_NRST_STOP));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_NRST_STOP));
 }
 
 /**
@@ -1809,7 +1809,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetNRSTStandbyMode(FLASH_TypeDef *flashx, uint3
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetNRSTStandbyMode(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_NRST_STDBY));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_NRST_STDBY));
 }
 
 /**
@@ -1831,7 +1831,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetRDPLevel(FLASH_TypeDef *flashx, uint32_t rdp
 /**
   * @brief  Get the flash RDP level.
   * @rmtoll
-  *  OPTSR_PGR           RDP_LEVEL           LL_FLASH_OB_GetRDPLevel
+  *  OPTSR_CUR           RDP_LEVEL           LL_FLASH_OB_GetRDPLevel
   * @param  flashx FLASH instance.
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_FLASH_OB_RDP_LEVEL_0
@@ -1840,7 +1840,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetRDPLevel(FLASH_TypeDef *flashx, uint32_t rdp
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetRDPLevel(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_RDP_LEVEL) >> FLASH_OPTSR_PRG_RDP_LEVEL_Pos);
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_RDP_LEVEL) >> FLASH_OPTSR_CUR_RDP_LEVEL_Pos);
 }
 
 /**
@@ -1874,7 +1874,7 @@ __STATIC_INLINE void LL_FLASH_OB_UnfreezeIWDGStopMode(FLASH_TypeDef *flashx)
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_IsFrozenIWDGStopMode(const FLASH_TypeDef *flashx)
 {
-  return ((STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_IWDG_STOP) == (FLASH_OPTSR_PRG_IWDG_STOP)) ? 0UL : 1UL);
+  return ((STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_IWDG_STOP) == (FLASH_OPTSR_CUR_IWDG_STOP)) ? 0UL : 1UL);
 }
 
 /**
@@ -1908,7 +1908,7 @@ __STATIC_INLINE void LL_FLASH_OB_UnfreezeIWDGStandbyMode(FLASH_TypeDef *flashx)
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_IsFrozenIWDGStandbyMode(const FLASH_TypeDef *flashx)
 {
-  return ((STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_IWDG_STDBY) == (FLASH_OPTSR_PRG_IWDG_STDBY)) ? 0UL : 1UL);
+  return ((STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_IWDG_STDBY) == (FLASH_OPTSR_CUR_IWDG_STDBY)) ? 0UL : 1UL);
 }
 
 /**
@@ -1937,7 +1937,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetBoot0SourceSelection(FLASH_TypeDef *flashx, 
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetBoot0SourceSelection(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_BOOT_SEL));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_BOOT_SEL));
 }
 
 /**
@@ -1966,7 +1966,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetBoot0(FLASH_TypeDef *flashx, uint32_t boot0)
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetBoot0(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_BOOT0));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_BOOT0));
 }
 
 /**
@@ -1997,7 +1997,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetBoot0Config(FLASH_TypeDef *flashx, uint32_t 
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetBoot0Config(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, (FLASH_OPTSR_PRG_BOOT_SEL | FLASH_OPTSR_PRG_BOOT0)));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, (FLASH_OPTSR_CUR_BOOT_SEL | FLASH_OPTSR_CUR_BOOT0)));
 }
 
 /**
@@ -2031,7 +2031,7 @@ __STATIC_INLINE void LL_FLASH_OB_DisableEDATAArea(FLASH_TypeDef *flashx)
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_IsEnabledEDATAArea(const FLASH_TypeDef *flashx)
 {
-  return ((STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_EDATA_EN) == (FLASH_OPTSR_PRG_EDATA_EN)) ? 1UL : 0UL);
+  return ((STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_EDATA_EN) == (FLASH_OPTSR_CUR_EDATA_EN)) ? 1UL : 0UL);
 }
 
 /**
@@ -2060,7 +2060,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetBank(FLASH_TypeDef *flashx, uint32_t single_
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetBank(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_SINGLE_BANK));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_SINGLE_BANK));
 }
 
 /**
@@ -2089,7 +2089,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetSwapBank(FLASH_TypeDef *flashx, uint32_t swa
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetSwapBank(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_PRG_SWAP_BANK));
+  return (STM32_READ_BIT(flashx->OPTSR_CUR, FLASH_OPTSR_CUR_SWAP_BANK));
 }
 
 
@@ -2119,7 +2119,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetSystemResetSRAM1Erase(FLASH_TypeDef *flashx,
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetSystemResetSRAM1Erase(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR2_CUR, FLASH_OPTSR2_PRG_SRAM1_RST));
+  return (STM32_READ_BIT(flashx->OPTSR2_CUR, FLASH_OPTSR2_CUR_SRAM1_RST));
 }
 
 /**
@@ -2153,7 +2153,7 @@ __STATIC_INLINE void LL_FLASH_OB_DisableECCSRAM2(FLASH_TypeDef *flashx)
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_IsEnabledECCSRAM2(const FLASH_TypeDef *flashx)
 {
-  return ((STM32_READ_BIT(flashx->OPTSR2_CUR, FLASH_OPTSR2_PRG_SRAM2_ECC) == (FLASH_OPTSR2_PRG_SRAM2_ECC)) ? 0UL : 1UL);
+  return ((STM32_READ_BIT(flashx->OPTSR2_CUR, FLASH_OPTSR2_CUR_SRAM2_ECC) == (FLASH_OPTSR2_CUR_SRAM2_ECC)) ? 0UL : 1UL);
 }
 
 /**
@@ -2182,7 +2182,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetSystemResetSRAM2Erase(FLASH_TypeDef *flashx,
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetSystemResetSRAM2Erase(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->OPTSR2_CUR, FLASH_OPTSR2_PRG_SRAM2_RST));
+  return (STM32_READ_BIT(flashx->OPTSR2_CUR, FLASH_OPTSR2_CUR_SRAM2_RST));
 }
 
 /**
@@ -2216,7 +2216,7 @@ __STATIC_INLINE void LL_FLASH_OB_UnlockBootConfig(FLASH_TypeDef *flashx)
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_IsLockedBootConfig(const FLASH_TypeDef *flashx)
 {
-  return ((STM32_READ_BIT(flashx->BOOTR_CUR, FLASH_BOOTR_PRG_BOOT_LOCK) == LL_FLASH_OB_BOOT_LOCKED) ? 1UL : 0UL);
+  return ((STM32_READ_BIT(flashx->BOOTR_CUR, FLASH_BOOTR_CUR_BOOT_LOCK) == LL_FLASH_OB_BOOT_LOCKED) ? 1UL : 0UL);
 }
 /**
   * @brief  Set the flash boot base address.
@@ -2240,7 +2240,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetBootAddr(FLASH_TypeDef *flashx, uint32_t boo
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetBootAddr(const FLASH_TypeDef *flashx)
 {
-  return (STM32_READ_BIT(flashx->BOOTR_CUR, FLASH_BOOTR_PRG_BOOTADD));
+  return (STM32_READ_BIT(flashx->BOOTR_CUR, FLASH_BOOTR_CUR_BOOTADD));
 }
 
 /**
@@ -2267,8 +2267,8 @@ __STATIC_INLINE void LL_FLASH_OB_LockOTPBlock(FLASH_TypeDef *flashx, uint32_t bl
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_IsLockedOTPBlock(const FLASH_TypeDef *flashx, const uint32_t block)
 {
-  const uint32_t masked_block = block & FLASH_OTPBLR_PRG_LOCKBL;
-  return (((STM32_READ_BIT(flashx->OTPBLR_CUR, FLASH_OTPBLR_PRG_LOCKBL) & masked_block) == masked_block) ? 1UL : 0UL);
+  const uint32_t masked_block = block & FLASH_OTPBLR_CUR_LOCKBL;
+  return (((STM32_READ_BIT(flashx->OTPBLR_CUR, FLASH_OTPBLR_CUR_LOCKBL) & masked_block) == masked_block) ? 1UL : 0UL);
 }
 
 /**
@@ -2293,7 +2293,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetBootloaderInterfaceConfig(FLASH_TypeDef *fla
   */
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetBootloaderInterfaceConfig(const FLASH_TypeDef *flashx)
 {
-  return STM32_READ_BIT(flashx->BL_COM_CFG_CUR, FLASH_BL_COM_CFG_PRG_BL_COM_CFG);
+  return STM32_READ_BIT(flashx->BL_COM_CFG_CUR, FLASH_BL_COM_CFG_CUR_BL_COM_CFG);
 }
 
 /**
@@ -2411,7 +2411,7 @@ __STATIC_INLINE uint32_t LL_FLASH_OB_IsEnabledPageWRP(const FLASH_TypeDef *flash
                                                       uint32_t page)
 {
   const __IO uint32_t *reg_addr = (bank == LL_FLASH_BANK_1) ? &flashx->WRP1R_CUR : &flashx->WRP2R_CUR;
-  return ((((~(STM32_READ_BIT(*reg_addr, FLASH_WRP1R_PRG_WRPSG1))) & page) == page) ? 1UL : 0UL);
+  return ((((~(STM32_READ_BIT(*reg_addr, FLASH_WRP1R_CUR_WRPSG1))) & page) == page) ? 1UL : 0UL);
 }
 
 /**
@@ -2446,7 +2446,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetHDPAreaStartPage(FLASH_TypeDef *flashx, uint
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetHDPAreaStartPage(const FLASH_TypeDef *flashx, const uint32_t bank)
 {
   const __IO uint32_t *reg_addr = (bank == LL_FLASH_BANK_1) ? &flashx->HDP1R_CUR : &flashx->HDP2R_CUR;
-  return (STM32_READ_BIT(*reg_addr, FLASH_HDP1R_PRG_HDP1_STRT) >> FLASH_HDP1R_PRG_HDP1_STRT_Pos);
+  return (STM32_READ_BIT(*reg_addr, FLASH_HDP1R_CUR_HDP1_STRT) >> FLASH_HDP1R_CUR_HDP1_STRT_Pos);
 }
 
 /**
@@ -2481,7 +2481,7 @@ __STATIC_INLINE void LL_FLASH_OB_SetHDPAreaEndPage(FLASH_TypeDef *flashx, uint32
 __STATIC_INLINE uint32_t LL_FLASH_OB_GetHDPAreaEndPage(const FLASH_TypeDef *flashx, const uint32_t bank)
 {
   const __IO uint32_t *reg_addr = (bank == LL_FLASH_BANK_1) ? &flashx->HDP1R_CUR : &flashx->HDP2R_CUR;
-  return (STM32_READ_BIT(*reg_addr, FLASH_HDP1R_PRG_HDP1_END) >> FLASH_HDP1R_PRG_HDP1_END_Pos);
+  return (STM32_READ_BIT(*reg_addr, FLASH_HDP1R_CUR_HDP1_END) >> FLASH_HDP1R_CUR_HDP1_END_Pos);
 }
 
 /**

@@ -64,6 +64,42 @@ extern "C" {
   * @{
   */
 #define LL_AHB1_GRP1_PERIPH_ALL           0xFFFFFFFFU
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(LPDMA2)
+#define LL_AHB1_GRP1_PERIPH_ALL_EN_MASK   (RCC_AHB1ENR_LPDMA1EN | RCC_AHB1ENR_LPDMA2EN | RCC_AHB1ENR_FLASHEN  | \
+                                           RCC_AHB1ENR_CRCEN    | RCC_AHB1ENR_CORDICEN | RCC_AHB1ENR_RAMCFGEN | \
+                                           RCC_AHB1ENR_SRAM2EN  | RCC_AHB1ENR_SRAM1EN)
+#define LL_AHB1_GRP1_PERIPH_ALL_LPEN_MASK (RCC_AHB1LPENR_LPDMA1LPEN | RCC_AHB1LPENR_LPDMA2LPEN | \
+                                           RCC_AHB1LPENR_FLASHLPEN  | RCC_AHB1LPENR_CRCLPEN    | \
+                                           RCC_AHB1LPENR_CORDICLPEN | RCC_AHB1LPENR_RAMCFGLPEN | \
+                                           RCC_AHB1LPENR_ICACHELPEN | RCC_AHB1LPENR_SRAM2LPEN  | \
+                                           RCC_AHB1LPENR_SRAM1LPEN)
+#define LL_AHB1_GRP1_PERIPH_ALL_RST_MASK  (RCC_AHB1RSTR_LPDMA1RST | RCC_AHB1RSTR_LPDMA2RST | RCC_AHB1RSTR_CRCRST | \
+                                           RCC_AHB1RSTR_CORDICRST | RCC_AHB1RSTR_RAMCFGRST)
+#else /* LPDMA2 */
+#define LL_AHB1_GRP1_PERIPH_ALL_EN_MASK   (RCC_AHB1ENR_LPDMA1EN | RCC_AHB1ENR_FLASHEN  | \
+                                           RCC_AHB1ENR_CRCEN    | RCC_AHB1ENR_CORDICEN | RCC_AHB1ENR_RAMCFGEN | \
+                                           RCC_AHB1ENR_SRAM2EN  | RCC_AHB1ENR_SRAM1EN)
+#define LL_AHB1_GRP1_PERIPH_ALL_LPEN_MASK (RCC_AHB1LPENR_LPDMA1LPEN | \
+                                           RCC_AHB1LPENR_FLASHLPEN  | RCC_AHB1LPENR_CRCLPEN    | \
+                                           RCC_AHB1LPENR_CORDICLPEN | RCC_AHB1LPENR_RAMCFGLPEN | \
+                                           RCC_AHB1LPENR_ICACHELPEN | RCC_AHB1LPENR_SRAM2LPEN  | \
+                                           RCC_AHB1LPENR_SRAM1LPEN)
+#define LL_AHB1_GRP1_PERIPH_ALL_RST_MASK  (RCC_AHB1RSTR_LPDMA1RST | RCC_AHB1RSTR_CRCRST | \
+                                           RCC_AHB1RSTR_CORDICRST | RCC_AHB1RSTR_RAMCFGRST)
+#endif /* LPDMA2 */
+#define LL_AHB1_GRP1_PERIPH_LPDMA1        RCC_AHB1ENR_LPDMA1EN
+#if defined(LPDMA2)
+#define LL_AHB1_GRP1_PERIPH_LPDMA2        RCC_AHB1ENR_LPDMA2EN
+#endif /* LPDMA2 */
+#define LL_AHB1_GRP1_PERIPH_FLASH         RCC_AHB1ENR_FLASHEN
+#define LL_AHB1_GRP1_PERIPH_CRC           RCC_AHB1ENR_CRCEN
+#define LL_AHB1_GRP1_PERIPH_CORDIC        RCC_AHB1ENR_CORDICEN
+#define LL_AHB1_GRP1_PERIPH_RAMCFG        RCC_AHB1ENR_RAMCFGEN
+#define LL_AHB1_GRP1_PERIPH_ICACHE1       RCC_AHB1LPENR_ICACHELPEN
+#define LL_AHB1_GRP1_PERIPH_SRAM2         RCC_AHB1ENR_SRAM2EN
+#define LL_AHB1_GRP1_PERIPH_SRAM1         RCC_AHB1ENR_SRAM1EN
+#else /* RCC_CR1_HSIDIV4ON*/
 #if defined(ETH1)
 #define LL_AHB1_GRP1_PERIPH_ALL_EN_MASK   (RCC_AHB1ENR_LPDMA1EN | RCC_AHB1ENR_LPDMA2EN | RCC_AHB1ENR_FLASHEN  | \
                                            RCC_AHB1ENR_CRCEN    | RCC_AHB1ENR_CORDICEN | RCC_AHB1ENR_RAMCFGEN | \
@@ -105,6 +141,7 @@ extern "C" {
 #endif /* ETH1 */
 #define LL_AHB1_GRP1_PERIPH_SRAM2         RCC_AHB1ENR_SRAM2EN
 #define LL_AHB1_GRP1_PERIPH_SRAM1         RCC_AHB1ENR_SRAM1EN
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */ /* End of BUS_LL_EC_AHB1_GRP1_PERIPH */
@@ -113,6 +150,109 @@ extern "C" {
   * @{
   */
 #define LL_AHB2_GRP1_PERIPH_ALL           0xFFFFFFFFU
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(GPIOF)
+#if defined(AES)
+#define LL_AHB2_GRP1_PERIPH_ALL_EN_MASK    (RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN | \
+                                            RCC_AHB2ENR_GPIODEN | RCC_AHB2ENR_GPIOEEN | RCC_AHB2ENR_GPIOFEN | \
+                                            RCC_AHB2ENR_GPIOGEN | RCC_AHB2ENR_GPIOHEN | RCC_AHB2ENR_ADC12EN | \
+                                            RCC_AHB2ENR_DAC1EN  | RCC_AHB2ENR_DAC2EN  | RCC_AHB2ENR_AESEN   | \
+                                            RCC_AHB2ENR_HASHEN  | RCC_AHB2ENR_RNGEN   | RCC_AHB2ENR_ADC3EN)
+#define LL_AHB2_GRP1_PERIPH_ALL_LPEN_MASK  (RCC_AHB2LPENR_GPIOALPEN | RCC_AHB2LPENR_GPIOBLPEN | \
+                                            RCC_AHB2LPENR_GPIOCLPEN | RCC_AHB2LPENR_GPIODLPEN | \
+                                            RCC_AHB2LPENR_GPIOELPEN | RCC_AHB2LPENR_GPIOFLPEN | \
+                                            RCC_AHB2LPENR_GPIOGLPEN | RCC_AHB2LPENR_GPIOHLPEN | \
+                                            RCC_AHB2LPENR_ADC12LPEN | RCC_AHB2LPENR_DAC1LPEN  | \
+                                            RCC_AHB2LPENR_DAC2LPEN  | RCC_AHB2LPENR_AESLPEN   | \
+                                            RCC_AHB2LPENR_HASHLPEN  | RCC_AHB2LPENR_RNGLPEN | RCC_AHB2LPENR_ADC3LPEN)
+#define LL_AHB2_GRP1_PERIPH_ALL_RST_MASK   (RCC_AHB2RSTR_GPIOARST | RCC_AHB2RSTR_GPIOBRST | RCC_AHB2RSTR_GPIOCRST | \
+                                            RCC_AHB2RSTR_GPIODRST | RCC_AHB2RSTR_GPIOERST | RCC_AHB2RSTR_GPIOFRST | \
+                                            RCC_AHB2RSTR_GPIOGRST | RCC_AHB2RSTR_GPIOHRST | RCC_AHB2RSTR_ADC12RST | \
+                                            RCC_AHB2RSTR_DAC1RST  | RCC_AHB2RSTR_DAC2RST  | RCC_AHB2RSTR_AESRST | \
+                                            RCC_AHB2RSTR_HASHRST  | RCC_AHB2RSTR_RNGRST   | RCC_AHB2RSTR_ADC3RST)
+#else
+#define LL_AHB2_GRP1_PERIPH_ALL_EN_MASK    (RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN | \
+                                            RCC_AHB2ENR_GPIODEN | RCC_AHB2ENR_GPIOEEN | RCC_AHB2ENR_GPIOFEN | \
+                                            RCC_AHB2ENR_GPIOGEN | RCC_AHB2ENR_GPIOHEN | RCC_AHB2ENR_ADC12EN | \
+                                            RCC_AHB2ENR_DAC1EN  | RCC_AHB2ENR_DAC2EN  | RCC_AHB2ENR_HASHEN  | \
+                                            RCC_AHB2ENR_RNGEN   | RCC_AHB2ENR_ADC3EN)
+#define LL_AHB2_GRP1_PERIPH_ALL_LPEN_MASK  (RCC_AHB2LPENR_GPIOALPEN | RCC_AHB2LPENR_GPIOBLPEN | \
+                                            RCC_AHB2LPENR_GPIOCLPEN | RCC_AHB2LPENR_GPIODLPEN | \
+                                            RCC_AHB2LPENR_GPIOELPEN | RCC_AHB2LPENR_GPIOFLPEN | \
+                                            RCC_AHB2LPENR_GPIOGLPEN | RCC_AHB2LPENR_GPIOHLPEN | \
+                                            RCC_AHB2LPENR_ADC12LPEN | RCC_AHB2LPENR_DAC1LPEN  | \
+                                            RCC_AHB2LPENR_DAC2LPEN  | RCC_AHB2LPENR_HASHLPEN  | \
+                                            RCC_AHB2LPENR_RNGLPEN   | RCC_AHB2LPENR_ADC3LPEN)
+#define LL_AHB2_GRP1_PERIPH_ALL_RST_MASK   (RCC_AHB2RSTR_GPIOARST | RCC_AHB2RSTR_GPIOBRST | RCC_AHB2RSTR_GPIOCRST | \
+                                            RCC_AHB2RSTR_GPIODRST | RCC_AHB2RSTR_GPIOERST | RCC_AHB2RSTR_GPIOFRST | \
+                                            RCC_AHB2RSTR_GPIOGRST | RCC_AHB2RSTR_GPIOHRST | RCC_AHB2RSTR_ADC12RST | \
+                                            RCC_AHB2RSTR_DAC1RST  | RCC_AHB2RSTR_DAC2RST  | RCC_AHB2RSTR_HASHRST  | \
+                                            RCC_AHB2RSTR_RNGRST   | RCC_AHB2RSTR_ADC3RST)
+#endif /* AES */
+#else /* GPIOF */
+#if defined(AES)
+#define LL_AHB2_GRP1_PERIPH_ALL_EN_MASK    (RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN | \
+                                            RCC_AHB2ENR_GPIODEN | RCC_AHB2ENR_GPIOEEN | RCC_AHB2ENR_GPIOHEN | \
+                                            RCC_AHB2ENR_ADC12EN | RCC_AHB2ENR_DAC1EN  | RCC_AHB2ENR_DAC2EN | \
+                                            RCC_AHB2ENR_AESEN   | RCC_AHB2ENR_HASHEN  | RCC_AHB2ENR_RNGEN | \
+                                            RCC_AHB2ENR_ADC3EN)
+#define LL_AHB2_GRP1_PERIPH_ALL_LPEN_MASK  (RCC_AHB2LPENR_GPIOALPEN | RCC_AHB2LPENR_GPIOBLPEN | \
+                                            RCC_AHB2LPENR_GPIOCLPEN | RCC_AHB2LPENR_GPIODLPEN | \
+                                            RCC_AHB2LPENR_GPIOELPEN | RCC_AHB2LPENR_GPIOHLPEN | \
+                                            RCC_AHB2LPENR_ADC12LPEN | RCC_AHB2LPENR_DAC1LPEN  | \
+                                            RCC_AHB2LPENR_DAC2LPEN  | RCC_AHB2LPENR_AESLPEN   | \
+                                            RCC_AHB2LPENR_HASHLPEN  | RCC_AHB2LPENR_RNGLPEN  | RCC_AHB2LPENR_ADC3LPEN)
+#define LL_AHB2_GRP1_PERIPH_ALL_RST_MASK   (RCC_AHB2RSTR_GPIOARST | RCC_AHB2RSTR_GPIOBRST | RCC_AHB2RSTR_GPIOCRST | \
+                                            RCC_AHB2RSTR_GPIODRST | RCC_AHB2RSTR_GPIOERST | RCC_AHB2RSTR_GPIOHRST | \
+                                            RCC_AHB2RSTR_ADC12RST | RCC_AHB2RSTR_DAC1RST  | RCC_AHB2RSTR_DAC2RST  | \
+                                            RCC_AHB2RSTR_AESRST   | RCC_AHB2RSTR_HASHRST  | RCC_AHB2RSTR_RNGRST   | \
+                                            RCC_AHB2RSTR_ADC3RST)
+#else
+#define LL_AHB2_GRP1_PERIPH_ALL_EN_MASK    (RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN | \
+                                            RCC_AHB2ENR_GPIODEN | RCC_AHB2ENR_GPIOEEN | RCC_AHB2ENR_GPIOHEN | \
+                                            RCC_AHB2ENR_ADC12EN | RCC_AHB2ENR_DAC1EN  | RCC_AHB2ENR_DAC2EN  | \
+                                            RCC_AHB2ENR_HASHEN  | RCC_AHB2ENR_RNGEN   | RCC_AHB2ENR_ADC3EN)
+#define LL_AHB2_GRP1_PERIPH_ALL_LPEN_MASK  (RCC_AHB2LPENR_GPIOALPEN | RCC_AHB2LPENR_GPIOBLPEN | \
+                                            RCC_AHB2LPENR_GPIOCLPEN | RCC_AHB2LPENR_GPIODLPEN | \
+                                            RCC_AHB2LPENR_GPIOELPEN | RCC_AHB2LPENR_GPIOHLPEN | \
+                                            RCC_AHB2LPENR_ADC12LPEN | RCC_AHB2LPENR_DAC1LPEN  | \
+                                            RCC_AHB2LPENR_DAC2LPEN  | RCC_AHB2LPENR_HASHLPEN  | \
+                                            RCC_AHB2LPENR_RNGLPEN | RCC_AHB2LPENR_ADC3LPEN)
+#define LL_AHB2_GRP1_PERIPH_ALL_RST_MASK   (RCC_AHB2RSTR_GPIOARST | RCC_AHB2RSTR_GPIOBRST | RCC_AHB2RSTR_GPIOCRST | \
+                                            RCC_AHB2RSTR_GPIODRST | RCC_AHB2RSTR_GPIOERST | RCC_AHB2RSTR_GPIOHRST | \
+                                            RCC_AHB2RSTR_ADC12RST | RCC_AHB2RSTR_DAC1RST  | RCC_AHB2RSTR_DAC2RST  | \
+                                            RCC_AHB2RSTR_HASHRST  | RCC_AHB2RSTR_RNGRST   | RCC_AHB2RSTR_ADC3RST)
+#endif /* AES */
+#endif /* GPIOF */
+#define LL_AHB2_GRP1_PERIPH_GPIOA         RCC_AHB2ENR_GPIOAEN
+#define LL_AHB2_GRP1_PERIPH_GPIOB         RCC_AHB2ENR_GPIOBEN
+#define LL_AHB2_GRP1_PERIPH_GPIOC         RCC_AHB2ENR_GPIOCEN
+#define LL_AHB2_GRP1_PERIPH_GPIOD         RCC_AHB2ENR_GPIODEN
+#define LL_AHB2_GRP1_PERIPH_GPIOE         RCC_AHB2ENR_GPIOEEN
+#if defined(GPIOF)
+#define LL_AHB2_GRP1_PERIPH_GPIOF         RCC_AHB2ENR_GPIOFEN
+#endif /* GPIOF */
+#if defined(GPIOG)
+#define LL_AHB2_GRP1_PERIPH_GPIOG         RCC_AHB2ENR_GPIOGEN
+#endif /* GPIOG */
+#define LL_AHB2_GRP1_PERIPH_GPIOH         RCC_AHB2ENR_GPIOHEN
+#define LL_AHB2_GRP1_PERIPH_ADC12         RCC_AHB2ENR_ADC12EN
+#define LL_AHB2_GRP1_PERIPH_DAC1          RCC_AHB2ENR_DAC1EN
+#if defined(DAC2)
+#if defined(GPIOF)
+#define LL_AHB2_GRP1_PERIPH_DAC2          RCC_AHB2ENR_DAC2EN
+#else
+#define LL_AHB2_GRP1_PERIPH_DAC2          RCC_AHB2LPENR_DAC2LPEN
+#define LL_AHB2_GRP1_PERIPH_DAC12         RCC_AHB2ENR_DAC1EN
+#endif /* GPIOF */
+#endif /* DAC2 */
+#if defined(AES)
+#define LL_AHB2_GRP1_PERIPH_AES           RCC_AHB2ENR_AESEN
+#endif /* AES */
+#define LL_AHB2_GRP1_PERIPH_HASH          RCC_AHB2ENR_HASHEN
+#define LL_AHB2_GRP1_PERIPH_RNG           RCC_AHB2ENR_RNGEN
+#define LL_AHB2_GRP1_PERIPH_ADC3          RCC_AHB2ENR_ADC3EN
+#else /* RCC_CR1_HSIDIV4ON */
 #if defined(GPIOF)
 #if defined(AES)
 #define LL_AHB2_GRP1_PERIPH_ALL_EN_MASK    (RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN | \
@@ -224,6 +364,7 @@ extern "C" {
 #if defined(ADC3)
 #define LL_AHB2_GRP1_PERIPH_ADC3          RCC_AHB2ENR_ADC3EN
 #endif /* ADC3 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */ /* End of BUS_LL_EC_AHB2_GRP1_PERIPH */
@@ -246,6 +387,139 @@ extern "C" {
   * @{
   */
 #define LL_APB1_GRP1_PERIPH_ALL           0xFFFFFFFFU
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(UART7)
+#define LL_APB1_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB1LENR_TIM2EN   | RCC_APB1LENR_TIM3EN   | RCC_APB1LENR_TIM4EN   | \
+                                           RCC_APB1LENR_TIM5EN   | RCC_APB1LENR_TIM6EN   | RCC_APB1LENR_TIM7EN   | \
+                                           RCC_APB1LENR_TIM12EN  | RCC_APB1LENR_WWDGEN   | RCC_APB1LENR_OPAMP1EN | \
+                                           RCC_APB1LENR_SPI2EN   | RCC_APB1LENR_SPI3EN   | RCC_APB1LENR_USART2EN | \
+                                           RCC_APB1LENR_USART3EN | RCC_APB1LENR_UART4EN  | RCC_APB1LENR_UART5EN  | \
+                                           RCC_APB1LENR_I2C1EN   | RCC_APB1LENR_I2C2EN   | RCC_APB1LENR_I3C1EN   | \
+                                           RCC_APB1LENR_CRSEN    | RCC_APB1LENR_USART6EN | RCC_APB1LENR_UART7EN)
+#define LL_APB1_GRP1_PERIPH_ALL_LPEN_MASK (RCC_APB1LLPENR_TIM2LPEN   | RCC_APB1LLPENR_TIM3LPEN   | \
+                                           RCC_APB1LLPENR_TIM4LPEN   | RCC_APB1LLPENR_TIM5LPEN   | \
+                                           RCC_APB1LLPENR_TIM6LPEN   | RCC_APB1LLPENR_TIM7LPEN   | \
+                                           RCC_APB1LLPENR_TIM12LPEN  | RCC_APB1LLPENR_WWDGLPEN   | \
+                                           RCC_APB1LLPENR_OPAMP1LPEN | RCC_APB1LLPENR_SPI2LPEN   | \
+                                           RCC_APB1LLPENR_SPI3LPEN   | RCC_APB1LLPENR_USART2LPEN | \
+                                           RCC_APB1LLPENR_USART3LPEN | RCC_APB1LLPENR_UART4LPEN  | \
+                                           RCC_APB1LLPENR_UART5LPEN  | RCC_APB1LLPENR_I2C1LPEN   | \
+                                           RCC_APB1LLPENR_I2C2LPEN   | RCC_APB1LLPENR_I3C1LPEN   | \
+                                           RCC_APB1LLPENR_CRSLPEN    | RCC_APB1LLPENR_USART6LPEN | \
+                                           RCC_APB1LLPENR_UART7LPEN)
+#define LL_APB1_GRP1_PERIPH_ALL_RST_MASK  (RCC_APB1LRSTR_TIM2RST   | RCC_APB1LRSTR_TIM3RST   | \
+                                           RCC_APB1LRSTR_TIM4RST   | RCC_APB1LRSTR_TIM5RST   | \
+                                           RCC_APB1LRSTR_TIM6RST   | RCC_APB1LRSTR_TIM7RST   | \
+                                           RCC_APB1LRSTR_TIM12RST  | RCC_APB1LRSTR_OPAMP1RST | \
+                                           RCC_APB1LRSTR_SPI2RST   | RCC_APB1LRSTR_SPI3RST   | \
+                                           RCC_APB1LRSTR_USART2RST | RCC_APB1LRSTR_USART3RST | \
+                                           RCC_APB1LRSTR_UART4RST  | RCC_APB1LRSTR_UART5RST  | \
+                                           RCC_APB1LRSTR_I2C1RST   | RCC_APB1LRSTR_I2C2RST   | \
+                                           RCC_APB1LRSTR_I3C1RST   | RCC_APB1LRSTR_CRSRST    | \
+                                           RCC_APB1LRSTR_USART6RST | RCC_APB1LRSTR_UART7RST)
+#define LL_APB1_GRP1_PERIPH_TIM2          RCC_APB1LENR_TIM2EN
+#define LL_APB1_GRP1_PERIPH_TIM3          RCC_APB1LENR_TIM3EN
+#define LL_APB1_GRP1_PERIPH_TIM4          RCC_APB1LENR_TIM4EN
+#define LL_APB1_GRP1_PERIPH_TIM5          RCC_APB1LENR_TIM5EN
+#define LL_APB1_GRP1_PERIPH_TIM6          RCC_APB1LENR_TIM6EN
+#define LL_APB1_GRP1_PERIPH_TIM7          RCC_APB1LENR_TIM7EN
+#define LL_APB1_GRP1_PERIPH_TIM12         RCC_APB1LENR_TIM12EN
+#define LL_APB1_GRP1_PERIPH_WWDG          RCC_APB1LENR_WWDGEN
+#define LL_APB1_GRP1_PERIPH_OPAMP1        RCC_APB1LENR_OPAMP1EN
+#define LL_APB1_GRP1_PERIPH_SPI2          RCC_APB1LENR_SPI2EN
+#define LL_APB1_GRP1_PERIPH_SPI3          RCC_APB1LENR_SPI3EN
+#define LL_APB1_GRP1_PERIPH_USART2        RCC_APB1LENR_USART2EN
+#define LL_APB1_GRP1_PERIPH_USART3        RCC_APB1LENR_USART3EN
+#define LL_APB1_GRP1_PERIPH_UART4         RCC_APB1LENR_UART4EN
+#define LL_APB1_GRP1_PERIPH_UART5         RCC_APB1LENR_UART5EN
+#define LL_APB1_GRP1_PERIPH_I2C1          RCC_APB1LENR_I2C1EN
+#define LL_APB1_GRP1_PERIPH_I2C2          RCC_APB1LENR_I2C2EN
+#define LL_APB1_GRP1_PERIPH_I3C1          RCC_APB1LENR_I3C1EN
+#define LL_APB1_GRP1_PERIPH_CRS           RCC_APB1LENR_CRSEN
+#define LL_APB1_GRP1_PERIPH_USART6        RCC_APB1LENR_USART6EN
+#define LL_APB1_GRP1_PERIPH_UART7         RCC_APB1LENR_UART7EN
+#elif defined(USART3)
+#define LL_APB1_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB1LENR_TIM2EN   | RCC_APB1LENR_TIM3EN   | \
+                                           RCC_APB1LENR_TIM5EN   | RCC_APB1LENR_TIM6EN   | RCC_APB1LENR_TIM7EN   | \
+                                           RCC_APB1LENR_TIM12EN  | RCC_APB1LENR_WWDGEN   |  RCC_APB1LENR_SPI2EN   | \
+                                           RCC_APB1LENR_SPI3EN   | RCC_APB1LENR_USART2EN | RCC_APB1LENR_USART3EN | \
+                                           RCC_APB1LENR_UART4EN  | RCC_APB1LENR_UART5EN  | RCC_APB1LENR_I2C1EN   | \
+                                           RCC_APB1LENR_I2C2EN   | RCC_APB1LENR_I3C1EN   | RCC_APB1LENR_CRSEN    | \
+                                           RCC_APB1LENR_OPAMP1EN | RCC_APB1LENR_OPAMP2EN | RCC_APB1LENR_OPAMP3EN )
+#define LL_APB1_GRP1_PERIPH_ALL_LPEN_MASK (RCC_APB1LLPENR_TIM2LPEN   | RCC_APB1LLPENR_TIM3LPEN   | \
+                                           RCC_APB1LLPENR_TIM5LPEN   | RCC_APB1LLPENR_OPAMP3LPEN | \
+                                           RCC_APB1LLPENR_TIM6LPEN   | RCC_APB1LLPENR_TIM7LPEN   | \
+                                           RCC_APB1LLPENR_TIM12LPEN  | RCC_APB1LLPENR_WWDGLPEN   | \
+                                           RCC_APB1LLPENR_SPI2LPEN   | RCC_APB1LLPENR_SPI3LPEN   | \
+                                           RCC_APB1LLPENR_USART2LPEN | RCC_APB1LLPENR_USART3LPEN | \
+                                           RCC_APB1LLPENR_UART4LPEN  | RCC_APB1LLPENR_UART5LPEN  | \
+                                           RCC_APB1LLPENR_I2C1LPEN   | RCC_APB1LLPENR_I2C2LPEN   | \
+                                           RCC_APB1LLPENR_I3C1LPEN   | RCC_APB1LLPENR_CRSLPEN    | \
+                                           RCC_APB1LLPENR_OPAMP1LPEN | RCC_APB1LLPENR_OPAMP2LPEN)
+#define LL_APB1_GRP1_PERIPH_ALL_RST_MASK  (RCC_APB1LRSTR_TIM2RST   | RCC_APB1LRSTR_TIM3RST   | \
+                                           RCC_APB1LRSTR_TIM5RST   | \
+                                           RCC_APB1LRSTR_TIM6RST   | RCC_APB1LRSTR_TIM7RST   | \
+                                           RCC_APB1LRSTR_TIM12RST  | RCC_APB1LRSTR_SPI2RST   | \
+                                           RCC_APB1LRSTR_SPI3RST   | RCC_APB1LRSTR_USART2RST | \
+                                           RCC_APB1LRSTR_USART3RST | RCC_APB1LRSTR_UART4RST  | \
+                                           RCC_APB1LRSTR_UART5RST  | RCC_APB1LRSTR_I2C1RST   | \
+                                           RCC_APB1LRSTR_I2C2RST   | RCC_APB1LRSTR_I3C1RST   | \
+                                           RCC_APB1LRSTR_CRSRST    | RCC_APB1LRSTR_OPAMP1RST | \
+                                           RCC_APB1LRSTR_OPAMP2RST | RCC_APB1LRSTR_OPAMP3RST)
+#else /* USART3 */
+#define LL_APB1_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB1LENR_TIM2EN   | RCC_APB1LENR_TIM3EN   | \
+                                           RCC_APB1LENR_TIM5EN   | RCC_APB1LENR_TIM6EN   | RCC_APB1LENR_TIM7EN   | \
+                                           RCC_APB1LENR_TIM12EN  | RCC_APB1LENR_WWDGEN   |  RCC_APB1LENR_SPI2EN   | \
+                                           RCC_APB1LENR_USART2EN | \
+                                           RCC_APB1LENR_UART4EN  | RCC_APB1LENR_UART5EN  | RCC_APB1LENR_I2C1EN   | \
+                                           RCC_APB1LENR_I2C2EN   | RCC_APB1LENR_I3C1EN   | RCC_APB1LENR_CRSEN    | \
+                                           RCC_APB1LENR_OPAMP1EN | RCC_APB1LENR_OPAMP2EN | RCC_APB1LENR_OPAMP3EN )
+#define LL_APB1_GRP1_PERIPH_ALL_LPEN_MASK (RCC_APB1LLPENR_TIM2LPEN   | RCC_APB1LLPENR_TIM3LPEN   | \
+                                           RCC_APB1LLPENR_TIM5LPEN   | RCC_APB1LLPENR_OPAMP3LPEN | \
+                                           RCC_APB1LLPENR_TIM6LPEN   | RCC_APB1LLPENR_TIM7LPEN   | \
+                                           RCC_APB1LLPENR_TIM12LPEN  | RCC_APB1LLPENR_WWDGLPEN   | \
+                                           RCC_APB1LLPENR_SPI2LPEN   | \
+                                           RCC_APB1LLPENR_USART2LPEN | \
+                                           RCC_APB1LLPENR_UART4LPEN  | RCC_APB1LLPENR_UART5LPEN  | \
+                                           RCC_APB1LLPENR_I2C1LPEN   | RCC_APB1LLPENR_I2C2LPEN   | \
+                                           RCC_APB1LLPENR_I3C1LPEN   | RCC_APB1LLPENR_CRSLPEN    | \
+                                           RCC_APB1LLPENR_OPAMP1LPEN | RCC_APB1LLPENR_OPAMP2LPEN)
+#define LL_APB1_GRP1_PERIPH_ALL_RST_MASK  (RCC_APB1LRSTR_TIM2RST   | RCC_APB1LRSTR_TIM3RST   | \
+                                           RCC_APB1LRSTR_TIM5RST   | \
+                                           RCC_APB1LRSTR_TIM6RST   | RCC_APB1LRSTR_TIM7RST   | \
+                                           RCC_APB1LRSTR_TIM12RST  | RCC_APB1LRSTR_SPI2RST   | \
+                                           RCC_APB1LRSTR_USART2RST | \
+                                           RCC_APB1LRSTR_UART4RST  | \
+                                           RCC_APB1LRSTR_UART5RST  | RCC_APB1LRSTR_I2C1RST   | \
+                                           RCC_APB1LRSTR_I2C2RST   | RCC_APB1LRSTR_I3C1RST   | \
+                                           RCC_APB1LRSTR_CRSRST    | RCC_APB1LRSTR_OPAMP1RST | \
+                                           RCC_APB1LRSTR_OPAMP2RST | RCC_APB1LRSTR_OPAMP3RST)
+#endif /* USART3 */
+#define LL_APB1_GRP1_PERIPH_TIM2          RCC_APB1LENR_TIM2EN
+#define LL_APB1_GRP1_PERIPH_TIM3          RCC_APB1LENR_TIM3EN
+#define LL_APB1_GRP1_PERIPH_TIM5          RCC_APB1LENR_TIM5EN
+#define LL_APB1_GRP1_PERIPH_TIM6          RCC_APB1LENR_TIM6EN
+#define LL_APB1_GRP1_PERIPH_TIM7          RCC_APB1LENR_TIM7EN
+#define LL_APB1_GRP1_PERIPH_TIM12         RCC_APB1LENR_TIM12EN
+#define LL_APB1_GRP1_PERIPH_WWDG          RCC_APB1LENR_WWDGEN
+#define LL_APB1_GRP1_PERIPH_OPAMP1        RCC_APB1LENR_OPAMP1EN
+#define LL_APB1_GRP1_PERIPH_OPAMP2        RCC_APB1LENR_OPAMP2EN
+#define LL_APB1_GRP1_PERIPH_OPAMP3        RCC_APB1LENR_OPAMP3EN
+#define LL_APB1_GRP1_PERIPH_SPI2          RCC_APB1LENR_SPI2EN
+#if defined(SPI3)
+#define LL_APB1_GRP1_PERIPH_SPI3          RCC_APB1LENR_SPI3EN
+#endif /* SPI3 */
+#define LL_APB1_GRP1_PERIPH_USART2        RCC_APB1LENR_USART2EN
+#if defined(USART3)
+#define LL_APB1_GRP1_PERIPH_USART3        RCC_APB1LENR_USART3EN
+#endif /* USART3 */
+#define LL_APB1_GRP1_PERIPH_UART4         RCC_APB1LENR_UART4EN
+#define LL_APB1_GRP1_PERIPH_UART5         RCC_APB1LENR_UART5EN
+#define LL_APB1_GRP1_PERIPH_I2C1          RCC_APB1LENR_I2C1EN
+#define LL_APB1_GRP1_PERIPH_I2C2          RCC_APB1LENR_I2C2EN
+#define LL_APB1_GRP1_PERIPH_I3C1          RCC_APB1LENR_I3C1EN
+#define LL_APB1_GRP1_PERIPH_CRS           RCC_APB1LENR_CRSEN
+#else /* RCC_CR1_HSIDIV4ON */
 #if defined(TIM3)
 #define LL_APB1_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB1LENR_TIM2EN   | RCC_APB1LENR_TIM3EN   | RCC_APB1LENR_TIM4EN   | \
                                            RCC_APB1LENR_TIM5EN   | RCC_APB1LENR_TIM6EN   | RCC_APB1LENR_TIM7EN   | \
@@ -351,6 +625,7 @@ extern "C" {
 #if defined(UART7)
 #define LL_APB1_GRP1_PERIPH_UART7         RCC_APB1LENR_UART7EN
 #endif /* UART7 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */ /* End of BUS_LL_EC_APB1_GRP1_PERIPH */
@@ -359,6 +634,32 @@ extern "C" {
   * @{
   */
 #define LL_APB1_GRP2_PERIPH_ALL           0xFFFFFFFFU
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(COMP3)
+#define LL_APB1_GRP2_PERIPH_ALL_EN_MASK   (RCC_APB1HENR_COMP12EN | RCC_APB1HENR_COMP34EN | RCC_APB1HENR_FDCANEN)
+#define LL_APB1_GRP2_PERIPH_ALL_LPEN_MASK (RCC_APB1HLPENR_COMP12LPEN | RCC_APB1HLPENR_COMP34LPEN | \
+                                           RCC_APB1HLPENR_FDCANLPEN)
+#define LL_APB1_GRP2_PERIPH_ALL_RST_MASK  (RCC_APB1HRSTR_COMP12RST | RCC_APB1HRSTR_COMP34RST | RCC_APB1HRSTR_FDCANRST)
+
+#define LL_APB1_GRP2_PERIPH_COMP12        RCC_APB1HENR_COMP12EN
+#define LL_APB1_GRP2_PERIPH_COMP34        RCC_APB1HENR_COMP34EN
+#define LL_APB1_GRP2_PERIPH_FDCAN         RCC_APB1HENR_FDCANEN
+#else
+#if defined(FDCAN1)
+#define LL_APB1_GRP2_PERIPH_ALL_EN_MASK   (RCC_APB1HENR_COMP12EN | RCC_APB1HENR_FDCANEN)
+#define LL_APB1_GRP2_PERIPH_ALL_LPEN_MASK (RCC_APB1HLPENR_COMP12LPEN | RCC_APB1HLPENR_FDCANLPEN)
+#define LL_APB1_GRP2_PERIPH_ALL_RST_MASK  (RCC_APB1HRSTR_COMP12RST | RCC_APB1HRSTR_FDCANRST)
+#else
+#define LL_APB1_GRP2_PERIPH_ALL_EN_MASK   (RCC_APB1HENR_COMP12EN)
+#define LL_APB1_GRP2_PERIPH_ALL_LPEN_MASK (RCC_APB1HLPENR_COMP12LPEN)
+#define LL_APB1_GRP2_PERIPH_ALL_RST_MASK  (RCC_APB1HRSTR_COMP12RST)
+#endif /* FDCAN1 */
+#define LL_APB1_GRP2_PERIPH_COMP12         RCC_APB1HENR_COMP12EN
+#if defined(FDCAN1)
+#define LL_APB1_GRP2_PERIPH_FDCAN         RCC_APB1HENR_FDCANEN
+#endif /* FDCAN1 */
+#endif /* COMP3 */
+#else /* RCC_CR1_HSIDIV4ON */
 #if defined(FDCAN1)
 #define LL_APB1_GRP2_PERIPH_ALL_EN_MASK   (RCC_APB1HENR_COMP12EN | RCC_APB1HENR_FDCANEN)
 #define LL_APB1_GRP2_PERIPH_ALL_LPEN_MASK (RCC_APB1HLPENR_COMP12LPEN | RCC_APB1HLPENR_FDCANLPEN)
@@ -373,6 +674,7 @@ extern "C" {
 #if defined(FDCAN1)
 #define LL_APB1_GRP2_PERIPH_FDCAN         RCC_APB1HENR_FDCANEN
 #endif /* FDCAN1 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */ /* End of BUS_LL_EC_APB1_GRP2_PERIPH */
@@ -381,6 +683,51 @@ extern "C" {
   * @{
   */
 #define LL_APB2_GRP1_PERIPH_ALL           0xFFFFFFFFU
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(TIM20)
+#define LL_APB2_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB2ENR_TIM1EN   | RCC_APB2ENR_SPI1EN     | RCC_APB2ENR_TIM8EN |  \
+                                           RCC_APB2ENR_USART1EN | RCC_APB2ENR_TIM15EN    | RCC_APB2ENR_TIM16EN | \
+                                           RCC_APB2ENR_TIM17EN  | RCC_APB2ENR_PLAY1APBEN | RCC_APB2ENR_PLAY1EN | \
+                                           RCC_APB2ENR_TIM20EN)
+#define LL_APB2_GRP1_PERIPH_ALL_LPEN_MASK (RCC_APB2LPENR_TIM1LPEN  | RCC_APB2LPENR_SPI1LPEN   | \
+                                           RCC_APB2LPENR_TIM8LPEN  | RCC_APB2LPENR_USART1LPEN | \
+                                           RCC_APB2LPENR_TIM15LPEN | RCC_APB2LPENR_TIM16LPEN  | \
+                                           RCC_APB2LPENR_TIM17LPEN | RCC_APB2LPENR_PLAY1LPEN  | \
+                                           RCC_APB2LPENR_TIM20LPEN)
+#define LL_APB2_GRP1_PERIPH_ALL_RST_MASK  (RCC_APB2RSTR_TIM1RST   | RCC_APB2RSTR_SPI1RST  | RCC_APB2RSTR_TIM8RST   | \
+                                           RCC_APB2RSTR_USART1RST | RCC_APB2RSTR_TIM15RST | RCC_APB2RSTR_TIM16RST  | \
+                                           RCC_APB2RSTR_TIM17RST | RCC_APB2RSTR_PLAY1RST | RCC_APB2RSTR_PLAY1APPRST | \
+                                           RCC_APB2RSTR_TIM20RST)
+#else /* TIM20 */
+#define LL_APB2_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB2ENR_TIM1EN   | RCC_APB2ENR_SPI1EN  | RCC_APB2ENR_TIM8EN  | \
+                                           RCC_APB2ENR_USART1EN | RCC_APB2ENR_TIM15EN | RCC_APB2ENR_TIM16EN | \
+                                           RCC_APB2ENR_TIM17EN)
+#define LL_APB2_GRP1_PERIPH_ALL_LPEN_MASK (RCC_APB2LPENR_TIM1LPEN  | RCC_APB2LPENR_SPI1LPEN   |  \
+                                           RCC_APB2LPENR_TIM8LPEN  | RCC_APB2LPENR_USART1LPEN |  \
+                                           RCC_APB2LPENR_TIM15LPEN |RCC_APB2LPENR_TIM16LPEN   |  \
+                                           RCC_APB2LPENR_TIM17LPEN)
+#define LL_APB2_GRP1_PERIPH_ALL_RST_MASK  (RCC_APB2RSTR_TIM1RST   | RCC_APB2RSTR_SPI1RST  | RCC_APB2RSTR_TIM8RST  | \
+                                           RCC_APB2RSTR_USART1RST | RCC_APB2RSTR_TIM15RST | RCC_APB2RSTR_TIM16RST | \
+                                           RCC_APB2RSTR_TIM17RST)
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_APB2_GRP1_PERIPH_PLAY1APB      RCC_APB2ENR_PLAY1APBEN
+#define LL_APB2_GRP1_PERIPH_PLAY1         RCC_APB2ENR_PLAY1EN
+#define LL_APB2_GRP1_PERIPH_PLAY1APP      RCC_APB2RSTR_PLAY1APPRST
+#define LL_APB2_GRP1_PERIPH_PLAY1GLOBAL   RCC_APB2RSTR_PLAY1RST
+
+#endif /* PLAY1 */
+#define LL_APB2_GRP1_PERIPH_TIM1          RCC_APB2ENR_TIM1EN
+#define LL_APB2_GRP1_PERIPH_SPI1          RCC_APB2ENR_SPI1EN
+#define LL_APB2_GRP1_PERIPH_TIM8          RCC_APB2ENR_TIM8EN
+#define LL_APB2_GRP1_PERIPH_USART1        RCC_APB2ENR_USART1EN
+#define LL_APB2_GRP1_PERIPH_TIM15         RCC_APB2ENR_TIM15EN
+#define LL_APB2_GRP1_PERIPH_TIM16         RCC_APB2ENR_TIM16EN
+#define LL_APB2_GRP1_PERIPH_TIM17         RCC_APB2ENR_TIM17EN
+#if defined(TIM20)
+#define LL_APB2_GRP1_PERIPH_TIM20         RCC_APB2ENR_TIM20EN
+#endif /* TIM20 */
+#else /* RCC_CR1_HSIDIV4ON */
 #if defined(TIM16)
 #define LL_APB2_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB2ENR_TIM1EN   | RCC_APB2ENR_SPI1EN  | RCC_APB2ENR_TIM8EN  | \
                                            RCC_APB2ENR_USART1EN | RCC_APB2ENR_TIM15EN | RCC_APB2ENR_TIM16EN | \
@@ -413,6 +760,7 @@ extern "C" {
 #define LL_APB2_GRP1_PERIPH_TIM17         RCC_APB2ENR_TIM17EN
 #endif /* TIM17 */
 #define LL_APB2_GRP1_PERIPH_USB           RCC_APB2ENR_USBEN
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */ /* End of BUS_LL_EC_APB2_GRP1_PERIPH */
@@ -420,6 +768,16 @@ extern "C" {
 /** @defgroup BUS_LL_EC_APB3_GRP1_PERIPH  APB3 GRP1 PERIPH
   * @{
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_APB3_GRP1_PERIPH_ALL           0xFFFFFFFFU
+#define LL_APB3_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB3ENR_SBSEN | RCC_APB3ENR_LPUART1EN | RCC_APB3ENR_RTCAPBEN)
+#define LL_APB3_GRP1_PERIPH_ALL_LPEN_MASK (RCC_APB3LPENR_SBSLPEN | RCC_APB3LPENR_LPUART1LPEN | \
+                                           RCC_APB3LPENR_RTCAPBLPEN)
+#define LL_APB3_GRP1_PERIPH_ALL_RST_MASK  (RCC_APB3RSTR_SBSRST | RCC_APB3RSTR_LPUART1RST)
+#define LL_APB3_GRP1_PERIPH_SBS           RCC_APB3ENR_SBSEN
+#define LL_APB3_GRP1_PERIPH_LPUART1       RCC_APB3ENR_LPUART1EN
+#define LL_APB3_GRP1_PERIPH_RTCAPB        RCC_APB3ENR_RTCAPBEN
+#else
 #define LL_APB3_GRP1_PERIPH_ALL           0xFFFFFFFFU
 #define LL_APB3_GRP1_PERIPH_ALL_EN_MASK   (RCC_APB3ENR_SBSEN | RCC_APB3ENR_LPUART1EN | RCC_APB3ENR_LPTIM1EN | \
                                            RCC_APB3ENR_RTCAPBEN)
@@ -430,6 +788,7 @@ extern "C" {
 #define LL_APB3_GRP1_PERIPH_LPUART1       RCC_APB3ENR_LPUART1EN
 #define LL_APB3_GRP1_PERIPH_LPTIM1        RCC_APB3ENR_LPTIM1EN
 #define LL_APB3_GRP1_PERIPH_RTCAPB        RCC_APB3ENR_RTCAPBEN
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @}
@@ -489,7 +848,9 @@ __STATIC_INLINE uint32_t LL_AHB1_IsEnabledBusClock(void)
   * @param  periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB1_GRP1_PERIPH_ALL
   *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA1
-  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2
+  * @if LPDMA2
+  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2 (*)
+  * @endif
   *         @arg @ref LL_AHB1_GRP1_PERIPH_FLASH
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CRC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CORDIC
@@ -532,7 +893,9 @@ __STATIC_INLINE void LL_AHB1_GRP1_EnableClock(uint32_t periphs)
   * @param  periphs This parameter can be a one of the following values:
   *         @arg @ref LL_AHB1_GRP1_PERIPH_ALL
   *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA1
-  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2
+  * @if LPDMA2
+  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2 (*)
+  * @endif
   *         @arg @ref LL_AHB1_GRP1_PERIPH_FLASH
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CRC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CORDIC
@@ -585,7 +948,9 @@ __STATIC_INLINE void LL_AHB1_DisableBusClock(void)
   * @param  periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB1_GRP1_PERIPH_ALL
   *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA1
-  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2
+  * @if LPDMA2
+  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2 (*)
+  * @endif
   *         @arg @ref LL_AHB1_GRP1_PERIPH_FLASH
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CRC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CORDIC
@@ -618,7 +983,9 @@ __STATIC_INLINE void LL_AHB1_GRP1_DisableClock(uint32_t periphs)
   * @param  periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB1_GRP1_PERIPH_ALL
   *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA1
-  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2
+  * @if LPDMA2
+  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2 (*)
+  * @endif
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CRC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CORDIC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_RAMCFG
@@ -630,7 +997,7 @@ __STATIC_INLINE void LL_AHB1_GRP1_DisableClock(uint32_t periphs)
   */
 __STATIC_INLINE void LL_AHB1_GRP1_ForceReset(uint32_t periphs)
 {
-  STM32_SET_BIT(RCC->AHB1RSTR, periphs & LL_AHB1_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_SET_BIT_32(RCC->AHB1RSTR, periphs & LL_AHB1_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -645,7 +1012,9 @@ __STATIC_INLINE void LL_AHB1_GRP1_ForceReset(uint32_t periphs)
   * @param  periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB1_GRP1_PERIPH_ALL
   *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA1
-  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2
+  * @if LPDMA2
+  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2 (*)
+  * @endif
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CRC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CORDIC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_RAMCFG
@@ -657,7 +1026,7 @@ __STATIC_INLINE void LL_AHB1_GRP1_ForceReset(uint32_t periphs)
   */
 __STATIC_INLINE void LL_AHB1_GRP1_ReleaseReset(uint32_t periphs)
 {
-  STM32_CLEAR_BIT(RCC->AHB1RSTR, periphs & LL_AHB1_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_CLEAR_BIT_32(RCC->AHB1RSTR, periphs & LL_AHB1_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -679,7 +1048,9 @@ __STATIC_INLINE void LL_AHB1_GRP1_ReleaseReset(uint32_t periphs)
   * @param  periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB1_GRP1_PERIPH_ALL
   *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA1
-  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2
+  * @if LPDMA2
+  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2 (*)
+  * @endif
   *         @arg @ref LL_AHB1_GRP1_PERIPH_FLASH
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CRC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CORDIC
@@ -724,7 +1095,9 @@ __STATIC_INLINE void LL_AHB1_GRP1_EnableClockLowPower(uint32_t periphs)
   * @param  periphs This parameter can be a one of the following values:
   *         @arg @ref LL_AHB1_GRP1_PERIPH_ALL
   *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA1
-  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2
+  * @if LPDMA2
+  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2 (*)
+  * @endif
   *         @arg @ref LL_AHB1_GRP1_PERIPH_FLASH
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CRC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CORDIC
@@ -767,7 +1140,9 @@ __STATIC_INLINE uint32_t LL_AHB1_GRP1_IsEnabledClockLowPower(uint32_t periphs)
   * @param  periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB1_GRP1_PERIPH_ALL
   *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA1
-  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2
+  * @if LPDMA2
+  *         @arg @ref LL_AHB1_GRP1_PERIPH_LPDMA2 (*)
+  * @endif
   *         @arg @ref LL_AHB1_GRP1_PERIPH_FLASH
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CRC
   *         @arg @ref LL_AHB1_GRP1_PERIPH_CORDIC
@@ -832,6 +1207,7 @@ __STATIC_INLINE uint32_t LL_AHB2_IsEnabledBusClock(void)
   *  AHB2ENR         GPIOHEN         LL_AHB2_GRP1_EnableClock \n
   *  AHB2ENR         ADC12EN         LL_AHB2_GRP1_EnableClock \n
   *  AHB2ENR         DAC1EN          LL_AHB2_GRP1_EnableClock \n
+  *  AHB2ENR         DAC2EN          LL_AHB2_GRP1_EnableClock \n
   *  AHB2ENR         AESEN           LL_AHB2_GRP1_EnableClock \n
   *  AHB2ENR         HASHEN          LL_AHB2_GRP1_EnableClock \n
   *  AHB2ENR         RNGEN           LL_AHB2_GRP1_EnableClock \n
@@ -854,7 +1230,16 @@ __STATIC_INLINE uint32_t LL_AHB2_IsEnabledBusClock(void)
   * @endif
   *         @arg @ref LL_AHB2_GRP1_PERIPH_GPIOH
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC12
+  * @if DAC2
+  * @if GPIOF
   *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC2 (*)
+  * @else
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC12 (*)
+  * @endif
+  * @else
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  * @endif
   * @if AES
   *         @arg @ref LL_AHB2_GRP1_PERIPH_AES   (*)
   * @endif
@@ -874,6 +1259,10 @@ __STATIC_INLINE uint32_t LL_AHB2_IsEnabledBusClock(void)
   * @endif
   *
   *        (*) value not defined in all devices.
+  * @if (DAC2 && !GPIOF)
+  * @warning The bus clock enable of DAC2 is controlled by the DAC1EN bit of the RCC_AHB2ENR register.
+  *          Both DAC1 and DAC2 are enabled together.
+  * @endif
   */
 __STATIC_INLINE void LL_AHB2_GRP1_EnableClock(uint32_t periphs)
 {
@@ -897,6 +1286,7 @@ __STATIC_INLINE void LL_AHB2_GRP1_EnableClock(uint32_t periphs)
   *  AHB2ENR         GPIOHEN         LL_AHB2_GRP1_IsEnabledClock \n
   *  AHB2ENR         ADC12EN         LL_AHB2_GRP1_IsEnabledClock \n
   *  AHB2ENR         DAC1EN          LL_AHB2_GRP1_IsEnabledClock \n
+  *  AHB2ENR         DAC2EN          LL_AHB2_GRP1_IsEnabledClock \n
   *  AHB2ENR         AESEN           LL_AHB2_GRP1_IsEnabledClock \n
   *  AHB2ENR         HASHEN          LL_AHB2_GRP1_IsEnabledClock \n
   *  AHB2ENR         RNGEN           LL_AHB2_GRP1_IsEnabledClock \n
@@ -919,7 +1309,14 @@ __STATIC_INLINE void LL_AHB2_GRP1_EnableClock(uint32_t periphs)
   * @endif
   *         @arg @ref LL_AHB2_GRP1_PERIPH_GPIOH
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC12
+  * @if DAC2
+  * @if GPIOF
   *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC2 (*)
+  * @else
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC12 (*)
+  * @endif
+  * @endif
   * @if AES
   *         @arg @ref LL_AHB2_GRP1_PERIPH_AES   (*)
   * @endif
@@ -970,6 +1367,7 @@ __STATIC_INLINE void LL_AHB2_DisableBusClock(void)
   *  AHB2ENR         GPIOHEN         LL_AHB2_GRP1_DisableClock \n
   *  AHB2ENR         ADC12EN         LL_AHB2_GRP1_DisableClock \n
   *  AHB2ENR         DAC1EN          LL_AHB2_GRP1_DisableClock \n
+  *  AHB2ENR         DAC2EN          LL_AHB2_GRP1_DisableClock \n
   *  AHB2ENR         AESEN           LL_AHB2_GRP1_DisableClock \n
   *  AHB2ENR         HASHEN          LL_AHB2_GRP1_DisableClock \n
   *  AHB2ENR         RNGEN           LL_AHB2_GRP1_DisableClock \n
@@ -992,7 +1390,14 @@ __STATIC_INLINE void LL_AHB2_DisableBusClock(void)
   * @endif
   *         @arg @ref LL_AHB2_GRP1_PERIPH_GPIOH
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC12
+  * @if DAC2
+  * @if GPIOF
   *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC2 (*)
+  * @else
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC12 (*)
+  * @endif
+  * @endif
   * @if AES
   *         @arg @ref LL_AHB2_GRP1_PERIPH_AES   (*)
   * @endif
@@ -1012,6 +1417,10 @@ __STATIC_INLINE void LL_AHB2_DisableBusClock(void)
   * @endif
   *
   *        (*) value not defined in all devices.
+  * @if (DAC2 && !GPIOF)
+  * @warning The bus clock enable of DAC2 is controlled by the DAC1EN bit of the RCC_AHB2ENR register.
+  *          Both DAC1 and DAC2 are disabled together.
+  * @endif
   */
 __STATIC_INLINE void LL_AHB2_GRP1_DisableClock(uint32_t periphs)
 {
@@ -1054,6 +1463,9 @@ __STATIC_INLINE void LL_AHB2_GRP1_DisableClock(uint32_t periphs)
   *         @arg @ref LL_AHB2_GRP1_PERIPH_GPIOH
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC12
   *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  * @if DAC2
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC2   (*)
+  * @endif
   * @if AES
   *         @arg @ref LL_AHB2_GRP1_PERIPH_AES   (*)
   * @endif
@@ -1072,10 +1484,17 @@ __STATIC_INLINE void LL_AHB2_GRP1_DisableClock(uint32_t periphs)
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC3  (*)
   * @endif
   *        (*) value not defined in all devices.
+  * @if (DAC2 && GPIOF)
+  * @warning DAC2 reset state is released by this function with any argument other than LL_AHB2_GRP1_PERIPH_DAC2.
+  * @endif
   */
 __STATIC_INLINE void LL_AHB2_GRP1_ForceReset(uint32_t periphs)
 {
-  STM32_SET_BIT(RCC->AHB2RSTR, periphs & LL_AHB2_GRP1_PERIPH_ALL_RST_MASK);
+#if defined(DAC2) && defined(GPIOF)
+  RCC->AHB2RSTR = ((RCC->AHB2RSTR & ~RCC_AHB2RSTR_DAC2RST) | (periphs & LL_AHB2_GRP1_PERIPH_ALL_RST_MASK));
+#else
+  STM32_ATOMIC_SET_BIT_32(RCC->AHB2RSTR, periphs & LL_AHB2_GRP1_PERIPH_ALL_RST_MASK);
+#endif /* DAC2 && GPIOF */
 }
 
 /**
@@ -1114,6 +1533,9 @@ __STATIC_INLINE void LL_AHB2_GRP1_ForceReset(uint32_t periphs)
   *         @arg @ref LL_AHB2_GRP1_PERIPH_GPIOH
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC12
   *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  * @if DAC2
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC2   (*)
+  * @endif
   * @if AES
   *         @arg @ref LL_AHB2_GRP1_PERIPH_AES   (*)
   * @endif
@@ -1133,10 +1555,17 @@ __STATIC_INLINE void LL_AHB2_GRP1_ForceReset(uint32_t periphs)
   * @endif
   *
   *        (*) value not defined in all devices.
+  * @if (DAC2 && GPIOF)
+  * @warning DAC2 reset state is always released by this function.
+  * @endif
   */
 __STATIC_INLINE void LL_AHB2_GRP1_ReleaseReset(uint32_t periphs)
 {
-  STM32_CLEAR_BIT(RCC->AHB2RSTR, periphs & LL_AHB2_GRP1_PERIPH_ALL_RST_MASK);
+#if defined(DAC2) && defined(GPIOF)
+  RCC->AHB2RSTR = ((RCC->AHB2RSTR & ~RCC_AHB2RSTR_DAC2RST) & ~(periphs & LL_AHB2_GRP1_PERIPH_ALL_RST_MASK));
+#else
+  STM32_ATOMIC_CLEAR_BIT_32(RCC->AHB2RSTR, periphs & LL_AHB2_GRP1_PERIPH_ALL_RST_MASK);
+#endif /* DAC2 && GPIOF */
 }
 
 /**
@@ -1152,6 +1581,7 @@ __STATIC_INLINE void LL_AHB2_GRP1_ReleaseReset(uint32_t periphs)
   *  AHB2LPENR         GPIOHLPEN         LL_AHB2_GRP1_EnableClockLowPower \n
   *  AHB2LPENR         ADC12LPEN         LL_AHB2_GRP1_EnableClockLowPower \n
   *  AHB2LPENR         DAC1LPEN          LL_AHB2_GRP1_EnableClockLowPower \n
+  *  AHB2LPENR         DAC2LPEN          LL_AHB2_GRP1_EnableClockLowPower \n
   *  AHB2LPENR         AESLPEN           LL_AHB2_GRP1_EnableClockLowPower \n
   *  AHB2LPENR         HASHLPEN          LL_AHB2_GRP1_EnableClockLowPower \n
   *  AHB2LPENR         RNGLPEN           LL_AHB2_GRP1_EnableClockLowPower \n
@@ -1175,6 +1605,9 @@ __STATIC_INLINE void LL_AHB2_GRP1_ReleaseReset(uint32_t periphs)
   *         @arg @ref LL_AHB2_GRP1_PERIPH_GPIOH
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC12
   *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  * @if DAC2
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC2 (*)
+  * @endif
   * @if AES
   *         @arg @ref LL_AHB2_GRP1_PERIPH_AES   (*)
   * @endif
@@ -1217,6 +1650,7 @@ __STATIC_INLINE void LL_AHB2_GRP1_EnableClockLowPower(uint32_t periphs)
   *  AHB2LPENR         GPIOHLPEN         LL_AHB2_GRP1_IsEnabledClockLowPower \n
   *  AHB2LPENR         ADC12LPEN         LL_AHB2_GRP1_IsEnabledClockLowPower \n
   *  AHB2LPENR         DAC1LPEN          LL_AHB2_GRP1_IsEnabledClockLowPower \n
+  *  AHB2LPENR         DAC2LPEN          LL_AHB2_GRP1_IsEnabledClockLowPower \n
   *  AHB2LPENR         AESLPEN           LL_AHB2_GRP1_IsEnabledClockLowPower \n
   *  AHB2LPENR         HASHLPEN          LL_AHB2_GRP1_IsEnabledClockLowPower \n
   *  AHB2LPENR         RNGLPEN           LL_AHB2_GRP1_IsEnabledClockLowPower \n
@@ -1240,6 +1674,9 @@ __STATIC_INLINE void LL_AHB2_GRP1_EnableClockLowPower(uint32_t periphs)
   *         @arg @ref LL_AHB2_GRP1_PERIPH_GPIOH
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC12
   *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  * @if DAC2
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC2 (*)
+  * @endif
   * @if AES
   *         @arg @ref LL_AHB2_GRP1_PERIPH_AES   (*)
   * @endif
@@ -1280,6 +1717,7 @@ __STATIC_INLINE uint32_t LL_AHB2_GRP1_IsEnabledClockLowPower(uint32_t periphs)
   *  AHB2LPENR         GPIOHLPEN         LL_AHB2_GRP1_DisableClockLowPower \n
   *  AHB2LPENR         ADC12LPEN         LL_AHB2_GRP1_DisableClockLowPower \n
   *  AHB2LPENR         DAC1LPEN          LL_AHB2_GRP1_DisableClockLowPower \n
+  *  AHB2LPENR         DAC2LPEN          LL_AHB2_GRP1_DisableClockLowPower \n
   *  AHB2LPENR         AESLPEN           LL_AHB2_GRP1_DisableClockLowPower \n
   *  AHB2LPENR         HASHLPEN          LL_AHB2_GRP1_DisableClockLowPower \n
   *  AHB2LPENR         RNGLPEN           LL_AHB2_GRP1_DisableClockLowPower \n
@@ -1303,6 +1741,9 @@ __STATIC_INLINE uint32_t LL_AHB2_GRP1_IsEnabledClockLowPower(uint32_t periphs)
   *         @arg @ref LL_AHB2_GRP1_PERIPH_GPIOH
   *         @arg @ref LL_AHB2_GRP1_PERIPH_ADC12
   *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC1
+  * @if DAC2
+  *         @arg @ref LL_AHB2_GRP1_PERIPH_DAC2 (*)
+  * @endif
   * @if AES
   *         @arg @ref LL_AHB2_GRP1_PERIPH_AES   (*)
   * @endif
@@ -1425,7 +1866,7 @@ __STATIC_INLINE void LL_AHB4_GRP1_DisableClock(uint32_t periphs)
   */
 __STATIC_INLINE void LL_AHB4_GRP1_ForceReset(uint32_t periphs)
 {
-  STM32_SET_BIT(RCC->AHB4RSTR, periphs & LL_AHB4_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_SET_BIT_32(RCC->AHB4RSTR, periphs & LL_AHB4_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -1438,7 +1879,7 @@ __STATIC_INLINE void LL_AHB4_GRP1_ForceReset(uint32_t periphs)
   */
 __STATIC_INLINE void LL_AHB4_GRP1_ReleaseReset(uint32_t periphs)
 {
-  STM32_CLEAR_BIT(RCC->AHB4RSTR, periphs & LL_AHB4_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_CLEAR_BIT_32(RCC->AHB4RSTR, periphs & LL_AHB4_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -1813,7 +2254,7 @@ __STATIC_INLINE void LL_APB1_GRP1_DisableClock(uint32_t periphs)
   */
 __STATIC_INLINE void LL_APB1_GRP1_ForceReset(uint32_t periphs)
 {
-  STM32_SET_BIT(RCC->APB1LRSTR, periphs & LL_APB1_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_SET_BIT_32(RCC->APB1LRSTR, periphs & LL_APB1_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -1882,7 +2323,7 @@ __STATIC_INLINE void LL_APB1_GRP1_ForceReset(uint32_t periphs)
   */
 __STATIC_INLINE void LL_APB1_GRP1_ReleaseReset(uint32_t periphs)
 {
-  STM32_CLEAR_BIT(RCC->APB1LRSTR, periphs & LL_APB1_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_CLEAR_BIT_32(RCC->APB1LRSTR, periphs & LL_APB1_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -2184,7 +2625,7 @@ __STATIC_INLINE void LL_APB1_GRP2_DisableClock(uint32_t periphs)
   */
 __STATIC_INLINE void LL_APB1_GRP2_ForceReset(uint32_t periphs)
 {
-  STM32_SET_BIT(RCC->APB1HRSTR, periphs & LL_APB1_GRP2_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_SET_BIT_32(RCC->APB1HRSTR, periphs & LL_APB1_GRP2_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -2203,7 +2644,7 @@ __STATIC_INLINE void LL_APB1_GRP2_ForceReset(uint32_t periphs)
   */
 __STATIC_INLINE void LL_APB1_GRP2_ReleaseReset(uint32_t periphs)
 {
-  STM32_CLEAR_BIT(RCC->APB1HRSTR, periphs & LL_APB1_GRP2_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_CLEAR_BIT_32(RCC->APB1HRSTR, periphs & LL_APB1_GRP2_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -2325,7 +2766,11 @@ __STATIC_INLINE uint32_t LL_APB2_IsEnabledBusClock(void)
   * @if TIM17
   *         @arg @ref LL_APB2_GRP1_PERIPH_TIM17 (*)
   * @endif
-  *         @arg @ref LL_APB2_GRP1_PERIPH_USB
+  * @if USB
+  *         @arg @ref LL_APB2_GRP1_PERIPH_USB (*)
+  * @endif
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB2_GRP1_EnableClock(uint32_t periphs)
 {
@@ -2364,8 +2809,11 @@ __STATIC_INLINE void LL_APB2_GRP1_EnableClock(uint32_t periphs)
   * @if TIM17
   *         @arg @ref LL_APB2_GRP1_PERIPH_TIM17 (*)
   * @endif
-  *         @arg @ref LL_APB2_GRP1_PERIPH_USB
+  * @if USB
+  *         @arg @ref LL_APB2_GRP1_PERIPH_USB (*)
+  * @endif
   *
+  *        (*) value not defined in all devices.
   * @retval State of periphs (1 or 0).
   */
 __STATIC_INLINE uint32_t LL_APB2_GRP1_IsEnabledClock(uint32_t periphs)
@@ -2411,7 +2859,11 @@ __STATIC_INLINE void LL_APB2_DisableBusClock(void)
   * @if TIM17
   *         @arg @ref LL_APB2_GRP1_PERIPH_TIM17 (*)
   * @endif
-  *         @arg @ref LL_APB2_GRP1_PERIPH_USB
+  * @if USB
+  *         @arg @ref LL_APB2_GRP1_PERIPH_USB (*)
+  * @endif
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB2_GRP1_DisableClock(uint32_t periphs)
 {
@@ -2446,11 +2898,15 @@ __STATIC_INLINE void LL_APB2_GRP1_DisableClock(uint32_t periphs)
   * @if TIM17
   *         @arg @ref LL_APB2_GRP1_PERIPH_TIM17 (*)
   * @endif
-  *         @arg @ref LL_APB2_GRP1_PERIPH_USB
+  * @if USB
+  *         @arg @ref LL_APB2_GRP1_PERIPH_USB (*)
+  * @endif
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB2_GRP1_ForceReset(uint32_t periphs)
 {
-  STM32_SET_BIT(RCC->APB2RSTR, periphs & LL_APB2_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_SET_BIT_32(RCC->APB2RSTR, periphs & LL_APB2_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -2481,11 +2937,15 @@ __STATIC_INLINE void LL_APB2_GRP1_ForceReset(uint32_t periphs)
   * @if TIM17
   *         @arg @ref LL_APB2_GRP1_PERIPH_TIM17 (*)
   * @endif
-  *         @arg @ref LL_APB2_GRP1_PERIPH_USB
+  * @if USB
+  *         @arg @ref LL_APB2_GRP1_PERIPH_USB (*)
+  * @endif
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB2_GRP1_ReleaseReset(uint32_t periphs)
 {
-  STM32_CLEAR_BIT(RCC->APB2RSTR, periphs & LL_APB2_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_CLEAR_BIT_32(RCC->APB2RSTR, periphs & LL_APB2_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -2515,7 +2975,11 @@ __STATIC_INLINE void LL_APB2_GRP1_ReleaseReset(uint32_t periphs)
   * @if TIM17
   *         @arg @ref LL_APB2_GRP1_PERIPH_TIM17 (*)
   * @endif
-  *         @arg @ref LL_APB2_GRP1_PERIPH_USB
+  * @if USB
+  *         @arg @ref LL_APB2_GRP1_PERIPH_USB (*)
+  * @endif
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB2_GRP1_EnableClockLowPower(uint32_t periphs)
 {
@@ -2553,8 +3017,11 @@ __STATIC_INLINE void LL_APB2_GRP1_EnableClockLowPower(uint32_t periphs)
   * @if TIM17
   *         @arg @ref LL_APB2_GRP1_PERIPH_TIM17 (*)
   * @endif
-  *         @arg @ref LL_APB2_GRP1_PERIPH_USB
+  * @if USB
+  *         @arg @ref LL_APB2_GRP1_PERIPH_USB (*)
+  * @endif
   *
+  *        (*) value not defined in all devices.
   * @retval State of periphs (1 or 0).
   */
 __STATIC_INLINE uint32_t LL_APB2_GRP1_IsEnabledClockLowPower(uint32_t periphs)
@@ -2590,7 +3057,11 @@ __STATIC_INLINE uint32_t LL_APB2_GRP1_IsEnabledClockLowPower(uint32_t periphs)
   * @if TIM17
   *         @arg @ref LL_APB2_GRP1_PERIPH_TIM17 (*)
   * @endif
-  *         @arg @ref LL_APB2_GRP1_PERIPH_USB
+  * @if USB
+  *         @arg @ref LL_APB2_GRP1_PERIPH_USB (*)
+  * @endif
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB2_GRP1_DisableClockLowPower(uint32_t periphs)
 {
@@ -2638,8 +3109,12 @@ __STATIC_INLINE uint32_t LL_APB3_IsEnabledBusClock(void)
   *         @arg @ref LL_APB3_GRP1_PERIPH_ALL
   *         @arg @ref LL_APB3_GRP1_PERIPH_SBS
   *         @arg @ref LL_APB3_GRP1_PERIPH_LPUART1
-  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1
+  * @if LPTIM1
+  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1 (*)
+  * @endif
   *         @arg @ref LL_APB3_GRP1_PERIPH_RTCAPB
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB3_GRP1_EnableClock(uint32_t periphs)
 {
@@ -2661,8 +3136,12 @@ __STATIC_INLINE void LL_APB3_GRP1_EnableClock(uint32_t periphs)
   *         @arg @ref LL_APB3_GRP1_PERIPH_ALL
   *         @arg @ref LL_APB3_GRP1_PERIPH_SBS
   *         @arg @ref LL_APB3_GRP1_PERIPH_LPUART1
-  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1
+  * @if LPTIM1
+  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1 (*)
+  * @endif
   *         @arg @ref LL_APB3_GRP1_PERIPH_RTCAPB
+  *
+  *        (*) value not defined in all devices.
   *
   * @retval State of periphs (1 or 0).
   */
@@ -2693,8 +3172,12 @@ __STATIC_INLINE void LL_APB3_DisableBusClock(void)
   *         @arg @ref LL_APB3_GRP1_PERIPH_ALL
   *         @arg @ref LL_APB3_GRP1_PERIPH_SBS
   *         @arg @ref LL_APB3_GRP1_PERIPH_LPUART1
-  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1
+  * @if LPTIM1
+  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1 (*)
+  * @endif
   *         @arg @ref LL_APB3_GRP1_PERIPH_RTCAPB
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB3_GRP1_DisableClock(uint32_t periphs)
 {
@@ -2711,11 +3194,15 @@ __STATIC_INLINE void LL_APB3_GRP1_DisableClock(uint32_t periphs)
   *         @arg @ref LL_APB3_GRP1_PERIPH_ALL
   *         @arg @ref LL_APB3_GRP1_PERIPH_SBS
   *         @arg @ref LL_APB3_GRP1_PERIPH_LPUART1
-  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1
+  * @if LPTIM1
+  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1 (*)
+  * @endif
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB3_GRP1_ForceReset(uint32_t periphs)
 {
-  STM32_SET_BIT(RCC->APB3RSTR, periphs & LL_APB3_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_SET_BIT_32(RCC->APB3RSTR, periphs & LL_APB3_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -2728,11 +3215,15 @@ __STATIC_INLINE void LL_APB3_GRP1_ForceReset(uint32_t periphs)
   *         @arg @ref LL_APB3_GRP1_PERIPH_ALL
   *         @arg @ref LL_APB3_GRP1_PERIPH_SBS
   *         @arg @ref LL_APB3_GRP1_PERIPH_LPUART1
-  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1
+  * @if LPTIM1
+  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1 (*)
+  * @endif
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB3_GRP1_ReleaseReset(uint32_t periphs)
 {
-  STM32_CLEAR_BIT(RCC->APB3RSTR, periphs & LL_APB3_GRP1_PERIPH_ALL_RST_MASK);
+  STM32_ATOMIC_CLEAR_BIT_32(RCC->APB3RSTR, periphs & LL_APB3_GRP1_PERIPH_ALL_RST_MASK);
 }
 
 /**
@@ -2746,8 +3237,12 @@ __STATIC_INLINE void LL_APB3_GRP1_ReleaseReset(uint32_t periphs)
   *         @arg @ref LL_APB3_GRP1_PERIPH_ALL
   *         @arg @ref LL_APB3_GRP1_PERIPH_SBS
   *         @arg @ref LL_APB3_GRP1_PERIPH_LPUART1
-  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1
+  * @if LPTIM1
+  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1 (*)
+  * @endif
   *         @arg @ref LL_APB3_GRP1_PERIPH_RTCAPB
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB3_GRP1_EnableClockLowPower(uint32_t periphs)
 {
@@ -2769,9 +3264,12 @@ __STATIC_INLINE void LL_APB3_GRP1_EnableClockLowPower(uint32_t periphs)
   *         @arg @ref LL_APB3_GRP1_PERIPH_ALL
   *         @arg @ref LL_APB3_GRP1_PERIPH_SBS
   *         @arg @ref LL_APB3_GRP1_PERIPH_LPUART1
-  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1
+  * @if LPTIM1
+  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1 (*)
+  * @endif
   *         @arg @ref LL_APB3_GRP1_PERIPH_RTCAPB
   *
+  *        (*) value not defined in all devices.
   * @retval State of periphs (1 or 0).
   */
 __STATIC_INLINE uint32_t LL_APB3_GRP1_IsEnabledClockLowPower(uint32_t periphs)
@@ -2791,8 +3289,12 @@ __STATIC_INLINE uint32_t LL_APB3_GRP1_IsEnabledClockLowPower(uint32_t periphs)
   *         @arg @ref LL_APB3_GRP1_PERIPH_ALL
   *         @arg @ref LL_APB3_GRP1_PERIPH_SBS
   *         @arg @ref LL_APB3_GRP1_PERIPH_LPUART1
-  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1
+  * @if LPTIM1
+  *         @arg @ref LL_APB3_GRP1_PERIPH_LPTIM1 (*)
+  * @endif
   *         @arg @ref LL_APB3_GRP1_PERIPH_RTCAPB
+  *
+  *        (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_APB3_GRP1_DisableClockLowPower(uint32_t periphs)
 {

@@ -76,6 +76,15 @@ extern const uint8_t  APBPrescTable[8];     /*!< APB prescalers table values */
   * @{
   */
 
+#ifdef USE_EARLY_SYSTEM_INIT
+/**
+  * @brief Perform early system initialization.
+  *
+  * Called by SystemInit when USE_EARLY_SYSTEM_INIT is defined.
+  */
+void EarlySystemInit(void);
+#endif /* USE_EARLY_SYSTEM_INIT */
+
 /**
   * @brief Setup the microcontroller system.
   *

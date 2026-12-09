@@ -598,6 +598,8 @@ typedef enum
   */
 hal_status_t HAL_SPI_Init(hal_spi_handle_t *hspi, hal_spi_t instance);
 void HAL_SPI_DeInit(hal_spi_handle_t *hspi);
+hal_spi_t HAL_SPI_GetInstance(const hal_spi_handle_t *hspi);
+SPI_TypeDef *HAL_SPI_GetLLInstance(const hal_spi_handle_t *hspi);
 
 /**
   * @}

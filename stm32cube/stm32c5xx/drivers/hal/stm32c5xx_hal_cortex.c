@@ -128,6 +128,9 @@ This driver provides HAL_CORTEX driver functions to configure the NVIC, SYSTICK,
   - Configure the SYSTICK notification frequency and its source clock using HAL_CORTEX_SYSTICK_SetFreq()
     and HAL_CORTEX_SYSTICK_SetClkSource() functions.
 
+  - To launch the SysTick, use HAL_CORTEX_SYSTICK_Enable(), to launch in interrupt mode, use
+    HAL_CORTEX_SYSTICK_Enable_IT().
+
   - To suspend the SYSTICK, use the HAL_CORTEX_SYSTICK_Suspend() function. When suspending, use
     HAL_CORTEX_SYSTICK_Resume() to resume the SYSTICK.
 
@@ -208,7 +211,11 @@ USE_HAL_CORTEX_MODULE             | from hal_conf.h  |     1         | Allows to
   * @{
   */
 /*! Macro to identify irq number (maximum value depends on the irq numbers on the device) */
-#if defined(ADC3)
+#if defined(PLAY1)
+#define IS_IRQ_NUMBER(irq_number) ((irq_number) <= PLAY1_IRQn)
+#elif defined(DAC2)
+#define IS_IRQ_NUMBER(irq_number) ((irq_number) <= DAC2_IRQn)
+#elif defined(ADC3)
 #define IS_IRQ_NUMBER(irq_number) ((irq_number) <= ADC3_IRQn)
 #elif defined(COMP2)
 #define IS_IRQ_NUMBER(irq_number) ((irq_number) <= COMP2_IRQn)
@@ -534,6 +541,9 @@ __NO_RETURN void HAL_CORTEX_NVIC_SystemReset(void)
 - This subsection provides a set of functions to configure CORTEX SYSTICK block features.
   - Use HAL_CORTEX_SYSTICK_SetFreq() to configure SYSTICK block frequency.
   - Use HAL_CORTEX_SYSTICK_SetClkSource() to configure clock source.
+  - Use HAL_CORTEX_SYSTICK_Enable() to enable the SYSTICK.
+  - Use HAL_CORTEX_SYSTICK_Enable_IT() to enable the SYSTICK in interrupt mode.
+  - Use HAL_CORTEX_SYSTICK_Disable() to disable the SYSTICK.
   - Use HAL_CORTEX_SYSTICK_Suspend() to suspend the core ticks.
   - Use HAL_CORTEX_SYSTICK_Resume() to resume the core ticks.
   */
@@ -583,9 +593,6 @@ hal_status_t HAL_CORTEX_SYSTICK_SetFreq(uint32_t ticks_freq)
   /* Load the SysTick counter value */
   SysTick_SetCounter(0UL);
 
-  SysTick_Enable();
-  SysTick_EnableIT();
-
   return HAL_OK;
 }
 
@@ -601,6 +608,32 @@ void HAL_CORTEX_SYSTICK_SetClkSource(hal_cortex_systick_clk_src_t clk_src)
 
   /* Configure the SysTick CPU clock source */
   SysTick_SetClkSource((uint32_t)clk_src);
+}
+
+/**
+  * @brief Enable SysTick.
+  */
+void HAL_CORTEX_SYSTICK_Enable(void)
+{
+  SysTick_Enable();
+}
+
+/**
+  * @brief Enable SysTick in interrupt mode.
+  */
+void HAL_CORTEX_SYSTICK_Enable_IT(void)
+{
+  SysTick_Enable();
+  SysTick_EnableIT();
+}
+
+/**
+  * @brief Disable SysTick.
+  */
+void HAL_CORTEX_SYSTICK_Disable(void)
+{
+  SysTick_DisableIT();
+  SysTick_Disable();
 }
 
 /**
@@ -647,6 +680,8 @@ __WEAK void HAL_CORTEX_SYSTICK_Callback(void)
   - Use HAL_CORTEX_MPU_Enable() to enable the MPU.
   - Use HAL_CORTEX_MPU_Disable() to disable the MPU.
   - Use HAL_CORTEX_MPU_IsEnabled() to check whether the MPU is enabled or disabled.
+  - Use HAL_CORTEX_MPU_GetConfig() to get the MPU configuration.
+  - Use HAL_CORTEX_MPU_GetRegionCount() to get the number of MPU regions.
   - Use HAL_CORTEX_MPU_GetDeviceMemAttr() to get device memory attributes.
   - Use HAL_CORTEX_MPU_SetDeviceMemAttr() to set device memory attributes.
   - Use HAL_CORTEX_MPU_GetCacheMemAttr() to get normal memory (cache) attributes.
@@ -691,6 +726,30 @@ hal_cortex_mpu_status_t HAL_CORTEX_MPU_IsEnabled(void)
 {
   return ((STM32_READ_BIT(MPU->CTRL, MPU_CTRL_ENABLE_Msk) == MPU_CTRL_ENABLE_Msk)
           ? HAL_CORTEX_MPU_ENABLED : HAL_CORTEX_MPU_DISABLED);
+}
+
+/**
+  * @brief  Get the MPU configuration.
+  * @param  p_fault_state: Pointer to a variable to store the MPU fault state.
+  * @param  p_priv_default_state: Pointer to a variable to store the MPU privileged default state.
+  */
+void HAL_CORTEX_MPU_GetConfig(hal_cortex_mpu_hardfault_nmi_state_t *p_fault_state,
+                              hal_cortex_mpu_unmapped_addr_fault_t *p_priv_default_state)
+{
+  ASSERT_DBG_PARAM(p_fault_state != NULL);
+  ASSERT_DBG_PARAM(p_priv_default_state != NULL);
+
+  *p_fault_state        = (hal_cortex_mpu_hardfault_nmi_state_t)(STM32_READ_BIT(MPU->CTRL, MPU_CTRL_HFNMIENA_Msk));
+  *p_priv_default_state = (hal_cortex_mpu_unmapped_addr_fault_t)(STM32_READ_BIT(MPU->CTRL, MPU_CTRL_PRIVDEFENA_Msk));
+}
+
+/**
+  * @brief  Get the number of MPU regions.
+  * @retval uint32_t Number of MPU regions.
+  */
+uint32_t  HAL_CORTEX_MPU_GetRegionCount(void)
+{
+  return ((uint32_t)(STM32_READ_BIT(MPU->TYPE, MPU_TYPE_DREGION_Msk) >> MPU_TYPE_DREGION_Pos));
 }
 
 /**
@@ -803,6 +862,9 @@ hal_status_t HAL_CORTEX_MPU_SetConfigRegion(hal_cortex_mpu_region_idx_t region_i
 
   ASSERT_DBG_PARAM(p_config != NULL);
   ASSERT_DBG_PARAM(IS_MEM_ATTR_IDX(p_config->attr_idx));
+  ASSERT_DBG_PARAM(((uint32_t)p_config->base_addr & (uint32_t)(~CORTEX_REGION_ADDR_MASK)) == 0U);
+  ASSERT_DBG_PARAM((((uint32_t)p_config->limit_addr & (uint32_t)(~CORTEX_REGION_ADDR_MASK))
+                    == (~CORTEX_REGION_ADDR_MASK)));
   ASSERT_DBG_PARAM(IS_ACCESS_ATTR(p_config->access_attr));
   ASSERT_DBG_PARAM(IS_EXEC_ATTR(p_config->exec_attr));
 
@@ -944,6 +1006,32 @@ void HAL_CORTEX_SCB_DisableHardFaultEscalation(uint32_t faults)
   SCB_EnableFault(faults);
 }
 
+/**
+  * @}
+  */
+
+/** @addtogroup CORTEX_Exported_Functions_Group5
+  *  @{
+- This subsection provides a set of functions to configure CORTEX DCB block features.
+  - Use HAL_CORTEX_DCB_EnableDebugMonitor() to enable the debug monitor.
+  - Use HAL_CORTEX_DCB_DisableDebugMonitor() to disable the debug monitor
+ */
+
+/**
+  * @brief  Enable the debug monitor.
+  */
+void HAL_CORTEX_DCB_EnableDebugMonitor(void)
+{
+  STM32_SET_BIT(DCB->DEMCR, DCB_DEMCR_MON_EN_Msk);
+}
+
+/**
+  * @brief  Disable the debug monitor.
+  */
+void HAL_CORTEX_DCB_DisableDebugMonitor(void)
+{
+  STM32_CLEAR_BIT(DCB->DEMCR, DCB_DEMCR_MON_EN_Msk);
+}
 /**
   * @}
   */

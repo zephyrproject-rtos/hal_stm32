@@ -219,21 +219,13 @@ hal_status_t HAL_HCD_Init(hal_hcd_handle_t *hhcd, hal_hcd_t instance)
 
   hhcd->instance = instance;
 
-  switch (instance)
-  {
-    case HAL_HCD_DRD_FS:
+  /* Register USB core instance operational functions */
+  (void)USB_DRD_HCD_InitDriver(&hhcd->driver);
 
-      /* Register USB core instance operational functions */
-      (void)USB_DRD_HCD_InitDriver(&hhcd->driver);
+  hhcd->p_irq_handler = HAL_HCD_DRD_IRQHandler;
 
-      hhcd->p_irq_handler = HAL_HCD_DRD_IRQHandler;
-
-      hhcd->host_channels_nbr = (uint8_t)(USB_DRD_FS_CH_NBR);
-      break;
-
-    default:
-      break;
-  }
+  /* Get the host channels number */
+  hhcd->host_channels_nbr = (uint8_t)(USB_DRD_FS_CH_NBR);
 
 #if defined (USE_HAL_HCD_GET_LAST_ERRORS) && (USE_HAL_HCD_GET_LAST_ERRORS == 1)
   hhcd->last_error_codes = HAL_HCD_ERROR_NONE;
@@ -340,22 +332,13 @@ hal_status_t HAL_HCD_SetConfig(hal_hcd_handle_t *hhcd, const hal_hcd_config_t *p
 
   ASSERT_DBG_STATE(hhcd->global_state, HAL_HCD_STATE_INIT);
 
-  switch (hhcd->instance)
-  {
-    case HAL_HCD_DRD_FS:
-
-      usb_core_config.phy_interface = (usb_core_phy_module_t)p_config->phy_interface;
-      usb_core_config.channels_nbr = hhcd->host_channels_nbr;
-      usb_core_config.core_speed = (usb_core_speed_t)p_config->hcd_speed;
-      usb_core_config.bulk_db_state = (usb_core_config_status_t)p_config->bulk_doublebuffer_enable;
+  usb_core_config.phy_interface = (usb_core_phy_module_t)p_config->phy_interface;
+  usb_core_config.channels_nbr = hhcd->host_channels_nbr;
+  usb_core_config.core_speed = (usb_core_speed_t)p_config->hcd_speed;
+  usb_core_config.bulk_db_state = (usb_core_config_status_t)p_config->bulk_doublebuffer_enable;
 #if defined (USE_HAL_HCD_USB_EP_TYPE_ISOC) && (USE_HAL_HCD_USB_EP_TYPE_ISOC == 1)
-      usb_core_config.iso_db_state = (usb_core_config_status_t)p_config->iso_doublebuffer_enable;
+  usb_core_config.iso_db_state = (usb_core_config_status_t)p_config->iso_doublebuffer_enable;
 #endif /* defined (USE_HAL_HCD_USB_EP_TYPE_ISOC) && (USE_HAL_HCD_USB_EP_TYPE_ISOC == 1) */
-      break;
-
-    default:
-      break;
-  }
 
   /* Prevent interrupts during host core configuration */
   (void)hhcd->driver.core_disable_interrupts((uint32_t)hhcd->instance);
@@ -1931,7 +1914,6 @@ static void HCD_DRD_CHANNEL_IN_IsocDb(hal_hcd_handle_t *hhcd, usb_core_channel_t
   const usb_drd_global_t *p_usb;
 
   ASSERT_DBG_PARAM((hhcd != NULL));
-
   ASSERT_DBG_PARAM(((uint8_t)ch_num < USE_HAL_HCD_MAX_CHANNEL_NB));
 
   p_usb = USB_DRD_GET_INSTANCE((uint32_t)hhcd->instance);
@@ -2126,6 +2108,15 @@ static void HCD_DRD_CHANNEL_IN_IRQHandler(hal_hcd_handle_t *hhcd, usb_core_phy_c
     else
     {
       HCD_DRD_CHANNEL_IN_IsocDb(hhcd, ch_num, phy_ch_num, ch_reg);
+
+      if (hhcd->channel[ch_num].urb_state == HAL_HCD_CHANNEL_URB_STATE_DONE)
+      {
+#if defined (USE_HAL_HCD_REGISTER_CALLBACKS) && (USE_HAL_HCD_REGISTER_CALLBACKS == 1U)
+        hhcd->p_ch_notify_urb_change_cb(hhcd, (hal_hcd_channel_t)ch_num, hhcd->channel[ch_num].urb_state);
+#else
+        HAL_HCD_ChannelNotifyURBChangeCallback(hhcd, (hal_hcd_channel_t)ch_num, hhcd->channel[ch_num].urb_state);
+#endif /* USE_HAL_HCD_REGISTER_CALLBACKS */
+      }
     }
 #endif /* defined (USE_HAL_HCD_USB_EP_TYPE_ISOC) && (USE_HAL_HCD_USB_EP_TYPE_ISOC == 1) */
   }

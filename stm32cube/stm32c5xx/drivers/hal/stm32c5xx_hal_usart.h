@@ -643,11 +643,13 @@ typedef struct
   * @{
   */
 
-/** @defgroup USART_Exported_Functions_Group1 Initialization and deinitialization functions
+/** @defgroup USART_Exported_Functions_Group1 Initialization, de-initialization and get instance functions
   * @{
   */
 hal_status_t HAL_USART_Init(hal_usart_handle_t *husart, hal_usart_t instance);
 void HAL_USART_DeInit(hal_usart_handle_t *husart);
+hal_usart_t HAL_USART_GetInstance(const hal_usart_handle_t *husart);
+USART_TypeDef *HAL_USART_GetLLInstance(const hal_usart_handle_t *husart);
 /**
   * @}
   */

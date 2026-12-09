@@ -219,23 +219,13 @@ hal_status_t HAL_PCD_Init(hal_pcd_handle_t *hpcd, hal_pcd_t instance)
 
   hpcd->instance = instance;
 
-  switch (instance)
-  {
-    case HAL_PCD_DRD_FS:
+  /* Register USB core instance operational functions */
+  (void)USB_DRD_PCD_InitDriver(&hpcd->driver);
 
-      /* Register USB core instance operational functions */
-      (void)USB_DRD_PCD_InitDriver(&hpcd->driver);
+  hpcd->p_irq_handler = HAL_PCD_DRD_IRQHandler;
 
-      hpcd->p_irq_handler = HAL_PCD_DRD_IRQHandler;
-
-      /* Get the device endpoints number */
-      hpcd->endpoints_nbr = (uint8_t)(USB_DRD_FS_EP_NBR);
-
-      break;
-
-    default:
-      break;
-  }
+  /* Get the device endpoints number */
+  hpcd->endpoints_nbr = (uint8_t)(USB_DRD_FS_EP_NBR);
 
 #if defined (USE_HAL_PCD_GET_LAST_ERRORS) && (USE_HAL_PCD_GET_LAST_ERRORS == 1)
   hpcd->last_error_codes = HAL_PCD_ERROR_NONE;
@@ -336,20 +326,10 @@ hal_status_t HAL_PCD_SetConfig(hal_pcd_handle_t *hpcd, const hal_pcd_config_t *p
 
   ASSERT_DBG_STATE(hpcd->global_state, HAL_PCD_STATE_INIT);
 
-  switch (hpcd->instance)
-  {
-    case HAL_PCD_DRD_FS:
-
-      usb_core_config.phy_interface = (usb_core_phy_module_t)p_config->phy_interface;
-      usb_core_config.endpoints_nbr = hpcd->endpoints_nbr;
-      usb_core_config.core_speed = (usb_core_speed_t)p_config->pcd_speed;
-      usb_core_config.bcd_state = (usb_core_config_status_t)p_config->battery_charging_enable;
-
-      break;
-
-    default:
-      break;
-  }
+  usb_core_config.phy_interface = (usb_core_phy_module_t)p_config->phy_interface;
+  usb_core_config.endpoints_nbr = hpcd->endpoints_nbr;
+  usb_core_config.core_speed = (usb_core_speed_t)p_config->pcd_speed;
+  usb_core_config.bcd_state = (usb_core_config_status_t)p_config->battery_charging_enable;
 
   /* Prevent interrupts during USB device configuration */
   (void)hpcd->driver.core_disable_interrupts((uint32_t)hpcd->instance);
@@ -664,16 +644,6 @@ hal_status_t HAL_PCD_BCD_PortTypeDetection(hal_pcd_handle_t *hpcd)
   /* Wait for Min DCD Timeout (T_DCD_TIMEOUT >= 300ms per USB BCD spec 1.2) */
   wait_start = HAL_GetTick();
   while ((HAL_GetTick() - wait_start) < 350U)
-  {
-    /* Busy-wait */
-  }
-
-  /* Start BCD Primary detection */
-  hpcd->driver.bcd_set_mode((uint32_t)hpcd->instance, USB_CORE_BCD_CONFIG_DCD, USB_CORE_BCD_CONFIG_STS_CLEAR);
-
-  /* Wait for T_VDP_SRC_ON >= 40ms */
-  wait_start = HAL_GetTick();
-  while ((HAL_GetTick() - wait_start) < 50U)
   {
     /* Busy-wait */
   }
@@ -1021,6 +991,25 @@ uint32_t HAL_PCD_EP_GetRxCount(const hal_pcd_handle_t *hpcd, uint8_t ep_addr)
   ASSERT_DBG_STATE(hpcd->global_state, HAL_PCD_STATE_ACTIVE);
 
   return hpcd->out_ep[ep_num].xfer_count;
+}
+
+/**
+  * @brief  Get the current frame number cached on the last SOF interrupt.
+  * @param  hpcd PCD handle
+  * @retval Current frame number
+  */
+uint32_t HAL_PCD_GetCurrentFrame(const hal_pcd_handle_t *hpcd)
+{
+  ASSERT_DBG_PARAM((hpcd != NULL));
+
+#if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1U)
+  if (hpcd == NULL)
+  {
+    return 0U;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  return hpcd->frame_number;
 }
 
 /**
@@ -1544,6 +1533,9 @@ void HAL_PCD_DRD_IRQHandler(hal_pcd_handle_t *hpcd)
   if ((istr_reg & USB_ISTR_SOF) == USB_ISTR_SOF)
   {
     USB_DRD_ClearInterrupts((uint32_t)p_usb, USB_ISTR_SOF);
+
+    /* Store current frame number */
+    hpcd->frame_number = USB_DRD_GetCurrentFrame((uint32_t)hpcd->instance);
 
 #if defined (USE_HAL_PCD_REGISTER_CALLBACKS) && (USE_HAL_PCD_REGISTER_CALLBACKS == 1U)
     hpcd->p_sof_cb(hpcd);

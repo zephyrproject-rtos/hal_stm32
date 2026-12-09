@@ -75,7 +75,24 @@ Use these three API sets to:
    - Check whether the debug module is enabled during Sleep, Stop and Standby modes:
      - Use HAL_DBGMCU_IsEnabledDebugLowPowerMode() to check the debug module status.
 
-3. Freeze and unfreeze clock peripherals:
+3. Manage trace functionality:
+  Use this feature to activate and check the trace pin.
+   - Set the trace pin mode or disable the trace pin:
+     - Use HAL_DBGMCU_EnableTracePin() to enable the trace pin mode and HAL_DBGMCU_DisableTracePin()
+       to disable it.
+   - Check whether the trace pin is enabled:
+     - Use HAL_DBGMCU_IsEnabledTracePin() to check the trace pin status.
+   Use this feature to manage the trace functionality.
+   - Enable or disable the trace port and clock:
+     - Use HAL_DBGMCU_EnableTrace() to enable the trace port and clock, and HAL_DBGMCU_DisableTrace() to disable it.
+   - Check whether the trace port and clock is enabled:
+     - Use HAL_DBGMCU_IsEnabledTrace() to check the trace status.
+   - Configure the trace pin mode:
+     - Use HAL_DBGMCU_SetConfigTrace() to configure all trace feature parameters.
+   - Check the current trace pin mode:
+     - Use HAL_DBGMCU_GetTracePinMode() to get the current trace pin mode.
+
+4. Freeze and unfreeze clock peripherals:
    The DBGMCU peripheral allows certain peripherals to be suspended in debug mode when the CPU is halted.
    - Freeze and unfreeze PPPi peripherals:
      - Use HAL_DBGMCU_PPPi_Freeze() to freeze PPPi peripherals and HAL_DBGMCU_PPPi_UnFreeze() to unfreeze them.
@@ -115,6 +132,23 @@ USE_ASSERT_DBG_PARAM  | from IDE           | None          | When defined, enabl
   (((mode) == HAL_DBGMCU_STOP_MODE_DEBUG)        \
    || ((mode) == HAL_DBGMCU_STANDBY_MODE_DEBUG)  \
    || ((mode) == HAL_DBGMCU_SLEEP_MODE_DEBUG))
+
+/*! Enable the trace check macro */
+#define IS_DBGMCU_TRACE_STATE(mode)       \
+  (((mode) == HAL_DBGMCU_TRACE_DISABLE)   \
+   || ((mode) == HAL_DBGMCU_TRACE_ENABLE))
+
+/*! Enable the trace pin check macro */
+#define IS_DBGMCU_TRACE_PIN_STATE(mode)       \
+  (((mode) == HAL_DBGMCU_TRACE_PIN_DISABLE)   \
+   || ((mode) == HAL_DBGMCU_TRACE_PIN_ENABLE))
+
+/*! Set the trace pin assignment mode check macro */
+#define IS_DBGMCU_TRACE_PIN_MODE(mode)  \
+  (((mode) == HAL_DBGMCU_TRACE_ASYNCH)         \
+   || ((mode) == HAL_DBGMCU_TRACE_SYNCH_SIZE1) \
+   || ((mode) == HAL_DBGMCU_TRACE_SYNCH_SIZE2) \
+   || ((mode) == HAL_DBGMCU_TRACE_SYNCH_SIZE4))
 /**
   * @}
   */
@@ -147,6 +181,12 @@ USE_ASSERT_DBG_PARAM  | from IDE           | None          | When defined, enabl
   *         - For STM32C59x/5Ax:
   *             - 0x1000: revision A
   *             - 0x1001: revision Z
+  *         - For STM32C5J1/5K1:
+  *             - 0x1000: revision A
+  *             - 0x1001: revision Z
+  *         - For STM32C5P1/5Q1:
+  *             - 0x1000: revision A
+  *             - 0x1001: revision Z
   * @retval uint32_t Value of device revision ID.
   */
 uint32_t HAL_DBGMCU_GetRevisionID(void)
@@ -159,6 +199,8 @@ uint32_t HAL_DBGMCU_GetRevisionID(void)
   * @retval HAL_DBGMCU_DEV_ID_C53X_C542 device ID for STM32C53x/542.
   * @retval HAL_DBGMCU_DEV_ID_C55X_C562 device ID for STM32C55x/562.
   * @retval HAL_DBGMCU_DEV_ID_C59X_C5A3 device ID for STM32C59x/5A3.
+  * @retval HAL_DBGMCU_DEV_ID_C5J1_C5K1 device ID for STM32C5J1/5K1.
+  * @retval HAL_DBGMCU_DEV_ID_C5P1_C5Q1 device ID for STM32C5P1/5Q1.
   */
 hal_dbgmcu_device_id_t HAL_DBGMCU_GetDeviceID(void)
 {
@@ -224,6 +266,103 @@ hal_dbgmcu_dbg_low_power_mode_status_t HAL_DBGMCU_IsEnabledDebugLowPowerMode(uin
   ASSERT_DBG_PARAM(IS_DBGMCU_GET_DEBUG_LP_MODE(mode));
 
   return ((hal_dbgmcu_dbg_low_power_mode_status_t)LL_DBGMCU_IsEnabledDebugLowPowerMode(mode));
+}
+
+/**
+  * @}
+  */
+
+/** @addtogroup DBGMCU_Exported_Functions_Group3
+  * @{
+  This section provides functions allowing to activate and check the trace pin.
+  - Call HAL_DBGMCU_EnableTracePin() function to set the trace pin and mode.
+  - Call HAL_DBGMCU_DisableTracePin() function to disable the trace pin.
+  - Call HAL_DBGMCU_IsEnabledTracePin() function to check the trace pin status.
+  This section provides functions allowing to manage the trace functionality of the DBGMCU Module.
+   - Call HAL_DBGMCU_EnableTrace() function to enable the trace port and clock.
+   - Call HAL_DBGMCU_DisableTrace() function to disable the trace port and clock.
+   - Call HAL_DBGMCU_IsEnabledTrace() function to check the trace port and clock status.
+   - Call HAL_DBGMCU_SetConfigTrace() function to configure all trace feature parameters.
+   - Call HAL_DBGMCU_GetTraceMode() function to get the trace pin mode.
+  */
+
+/**
+  * @brief Enable trace pin.
+  * @param mode Trace pin mode.
+  */
+void HAL_DBGMCU_EnableTracePin(hal_dbgmcu_trace_pin_mode_t mode)
+{
+  ASSERT_DBG_PARAM(IS_DBGMCU_TRACE_PIN_MODE(mode));
+
+  LL_DBGMCU_EnableTracePin((uint32_t) mode);
+}
+
+/**
+  * @brief Disable the trace pin.
+  */
+void HAL_DBGMCU_DisableTracePin(void)
+{
+  LL_DBGMCU_DisableTracePin();
+}
+
+/**
+  * @brief Check if the trace pin is enabled.
+  * @retval hal_dbgmcu_trace_pin_status_t Trace pin status.
+  */
+hal_dbgmcu_trace_pin_status_t HAL_DBGMCU_IsEnabledTracePin(void)
+{
+  return ((hal_dbgmcu_trace_pin_status_t)LL_DBGMCU_IsEnabledTracePin());
+}
+
+/**
+  * @brief Enable the trace port and clock.
+  */
+void HAL_DBGMCU_EnableTrace(void)
+{
+  LL_DBGMCU_EnableTrace();
+}
+
+/**
+  * @brief Disable the trace port and clock.
+  */
+void HAL_DBGMCU_DisableTrace(void)
+{
+  LL_DBGMCU_DisableTrace();
+}
+
+/**
+  * @brief Check if the trace port and clock are enabled.
+  * @retval hal_dbgmcu_trace_status_t Trace clock status.
+  */
+hal_dbgmcu_trace_status_t HAL_DBGMCU_IsEnabledTrace(void)
+{
+  return ((hal_dbgmcu_trace_status_t)LL_DBGMCU_IsEnabledTrace());
+}
+
+/**
+  * @brief Configure the trace feature.
+  * @param trace_en     This parameter is an element of @ref hal_dbgmcu_trace_state_t enumeration.
+  * @param trace_pin_en This parameter is an element of @ref hal_dbgmcu_trace_pin_state_t enumeration.
+  * @param mode         This parameter is an element of @ref hal_dbgmcu_trace_pin_mode_t enumeration.
+  */
+void HAL_DBGMCU_SetConfigTrace(hal_dbgmcu_trace_state_t trace_en, hal_dbgmcu_trace_pin_state_t trace_pin_en,
+                               hal_dbgmcu_trace_pin_mode_t trace_mode)
+{
+
+  ASSERT_DBG_PARAM(IS_DBGMCU_TRACE_STATE(trace_en));
+  ASSERT_DBG_PARAM(IS_DBGMCU_TRACE_PIN_STATE(trace_pin_en));
+  ASSERT_DBG_PARAM(IS_DBGMCU_TRACE_PIN_MODE(trace_mode));
+
+  LL_DBGMCU_ConfigTrace((uint32_t)trace_en, (uint32_t)trace_pin_en, (uint32_t)trace_mode);
+}
+
+/**
+  * @brief Get trace pin mode.
+  * @retval hal_dbgmcu_trace_pin_mode_t Trace pin mode.
+  */
+hal_dbgmcu_trace_pin_mode_t HAL_DBGMCU_GetTracePinMode(void)
+{
+  return ((hal_dbgmcu_trace_pin_mode_t)LL_DBGMCU_GetTracePinMode());
 }
 
 /**

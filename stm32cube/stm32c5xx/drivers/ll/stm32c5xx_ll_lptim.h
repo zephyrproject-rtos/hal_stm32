@@ -1028,6 +1028,7 @@ __STATIC_INLINE void LL_LPTIM_SetInput1Source(LPTIM_TypeDef *lptimx, uint32_t sr
   * @rmtoll
   *  CFGR2      IN1SEL       LL_LPTIM_GetInput1Source
   * @param  lptimx Low-Power Timer instance
+  * @retval Returned value can be one of the following values:
   *         @arg @ref LL_LPTIM_INPUT1_SRC_GPIO
   *         @arg @ref LL_LPTIM_INPUT1_SRC_COMP1_OUT
   */
@@ -1509,7 +1510,6 @@ __STATIC_INLINE void LL_LPTIM_ConfigTrigger(LPTIM_TypeDef *lptimx, uint32_t sour
                    LPTIM_CFGR_TRIGSEL | LPTIM_CFGR_TRGFLT | LPTIM_CFGR_TRIGEN, \
                    source | filter | polarity);
 }
-
 
 /**
   * @brief  Set external trigger source.
@@ -2770,8 +2770,8 @@ __STATIC_INLINE uint32_t LL_LPTIM_IsEnabledDMAReq(LPTIM_TypeDef *lptimx, uint32_
   * @param  dma_mask specifies the DMA request source(s) to disable.
   *         This parameter can be any combination of the following values:
   *         @arg @ref LL_LPTIM_DIER_UEDE
-  *         @arg @ref LL_TIM_DIER_CC1DE
-  *         @arg @ref LL_TIM_DIER_CC2DE
+  *         @arg @ref LL_LPTIM_DIER_CC1DE
+  *         @arg @ref LL_LPTIM_DIER_CC2DE
   */
 __STATIC_INLINE void LL_LPTIM_DisableDMAReq(LPTIM_TypeDef *lptimx, uint32_t dma_mask)
 {
@@ -2878,6 +2878,46 @@ __STATIC_INLINE void LL_LPTIM_DisableDMAReq_CC2(LPTIM_TypeDef *lptimx)
 __STATIC_INLINE uint32_t LL_LPTIM_IsEnabledDMAReq_CC2(const LPTIM_TypeDef *lptimx)
 {
   return ((STM32_READ_BIT(lptimx->DIER, LPTIM_DIER_CC2DE) == (LPTIM_DIER_CC2DE)) ? 1UL : 0UL);
+}
+
+/**
+  * @brief  Get capture/compare register address used for DMA transfer.
+  * @rmtoll
+  *  CCR1         CCR1           LL_LPTIM_DMA_GetCCRxRegAddr \n
+  *  CCR2         CCR2           LL_LPTIM_DMA_GetCCRxRegAddr
+  * @param  lptimx Low-Power Timer instance
+  * @param  channel This parameter can be one of the following values:
+  *         @arg @ref LL_LPTIM_CHANNEL_CH1
+  *         @arg @ref LL_LPTIM_CHANNEL_CH2
+  * @retval Address of the selected LPTIMx_CCRy register
+  */
+__STATIC_INLINE uint32_t LL_LPTIM_DMA_GetCCRxRegAddr(const LPTIM_TypeDef *lptimx, uint32_t channel)
+{
+  return (uint32_t)((uint32_t)(&lptimx->CCR1) + LL_LPTIM_SHIFT_TAB_CCRx[channel]);
+}
+
+/**
+  * @brief  Get auto-reload register address used for DMA transfer.
+  * @rmtoll
+  *  ARR          ARR            LL_LPTIM_DMA_GetARRRegAddr
+  * @param  lptimx Low-Power Timer instance
+  * @retval Address of the selected LPTIMx_ARR register
+  */
+__STATIC_INLINE uint32_t LL_LPTIM_DMA_GetARRRegAddr(const LPTIM_TypeDef *lptimx)
+{
+  return (uint32_t)(&lptimx->ARR);
+}
+
+/**
+  * @brief  Get repetition counter register address used for DMA transfer.
+  * @rmtoll
+  *  RCR          RCR            LL_LPTIM_DMA_GetRCRRegAddr
+  * @param  lptimx Low-Power Timer instance
+  * @retval Address of the selected LPTIMx_RCR register
+  */
+__STATIC_INLINE uint32_t LL_LPTIM_DMA_GetRCRRegAddr(const LPTIM_TypeDef *lptimx)
+{
+  return (uint32_t)(&lptimx->RCR);
 }
 
 /**

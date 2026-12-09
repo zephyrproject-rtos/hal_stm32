@@ -351,6 +351,7 @@ It is mandatory to reinitialize it for the next transfer.
 
 /** @defgroup DMA_Configuration_Table DMA Configuration Table
   * @{
+
 # Configuration inside the DMA driver
 
 Config defines              | Description     | Default value   | Note                                                 |
@@ -376,19 +377,32 @@ USE_HAL_DMA_LINKEDLIST      | from hal_conf.h |        0        | Allows to use 
   */
 
 /**
+  * @brief  Check DMA linked list node address offset.
+  * @param  value Node address to check.
+  * @retval 1U if address offset relative to DMA_CxLBAR is valid, 0U otherwise.
+  */
+#define IS_DMA_NODE_ADDRESS(value) ((((uint32_t)(value)) & DMA_CLLR_LA) <= 0xFFC0U)
+
+/**
   * @brief  Check DMA hardware request selection.
   * @param  value DMA hardware request to check.
   * @retval 1U if value is a valid DMA hardware request, 0U otherwise.
   */
-#if defined (XSPI1)
-#define IS_DMA_REQUEST(value)                                                 \
-  (((value) == HAL_DMA_REQUEST_SW) || ((value) <= HAL_LPDMA1_REQUEST_XSPI1))
+#if defined (DAC2) && defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#define IS_DMA_REQUEST(value) (((value) == HAL_DMA_REQUEST_SW) \
+                               || (((value) >= HAL_LPDMA1_REQUEST_ADC1) && ((value) <= HAL_LPDMA1_REQUEST_DAC2_CH2)))
+#elif defined (DAC2) && defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 1)
+#define IS_DMA_REQUEST(value) (((value) == HAL_DMA_REQUEST_SW) \
+                               || (((value) >= HAL_LPDMA1_REQUEST_ADC1) && ((value) <= HAL_LPDMA1_REQUEST_DAC2_CH1)))
+#elif defined (XSPI1)
+#define IS_DMA_REQUEST(value) (((value) == HAL_DMA_REQUEST_SW) \
+                               || (((value) >= HAL_LPDMA1_REQUEST_ADC1) && ((value) <= HAL_LPDMA1_REQUEST_XSPI1)))
 #elif defined (DAC1) && defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
-#define IS_DMA_REQUEST(value)                                                 \
-  (((value) == HAL_DMA_REQUEST_SW) || ((value) <= HAL_LPDMA1_REQUEST_DAC1_CH2))
+#define IS_DMA_REQUEST(value) (((value) == HAL_DMA_REQUEST_SW) \
+                               || (((value) >= HAL_LPDMA1_REQUEST_ADC1) && ((value) <= HAL_LPDMA1_REQUEST_DAC1_CH2)))
 #else
-#define IS_DMA_REQUEST(value)                                                 \
-  (((value) == HAL_DMA_REQUEST_SW) || ((value) <= HAL_LPDMA1_REQUEST_DAC1_CH1))
+#define IS_DMA_REQUEST(value) (((value) == HAL_DMA_REQUEST_SW) \
+                               || (((value) >= HAL_LPDMA1_REQUEST_ADC1) && ((value) <= HAL_LPDMA1_REQUEST_DAC1_CH1)))
 #endif /* XSPI1 */
 
 /**
@@ -396,91 +410,84 @@ USE_HAL_DMA_LINKEDLIST      | from hal_conf.h |        0        | Allows to use 
   * @param  value DMA hardware request mode to check.
   * @retval 1U if value is a valid DMA hardware request mode, 0U otherwise.
   */
-#define IS_DMA_HARDWARE_REQUEST_MODE(value)               \
-  (((value) == (uint32_t)HAL_DMA_HARDWARE_REQUEST_BURST ) \
-   || ((value) == (uint32_t)HAL_DMA_HARDWARE_REQUEST_BLOCK))
+#define IS_DMA_HARDWARE_REQUEST_MODE(value) (((value) == HAL_DMA_HARDWARE_REQUEST_BURST ) \
+                                             || ((value) == HAL_DMA_HARDWARE_REQUEST_BLOCK))
 
 /**
   * @brief  Check DMA flow control mode.
   * @param  value DMA flow control mode to check.
   * @retval 1U if value is a valid DMA flow control mode, 0U otherwise.
   */
-#define IS_DMA_FLOW_CONTROL_MODE(value)                 \
-  (((value) == (uint32_t)HAL_DMA_FLOW_CONTROL_DMA)      \
-   || ((value) == (uint32_t)HAL_DMA_FLOW_CONTROL_PERIPH))
+#define IS_DMA_FLOW_CONTROL_MODE(value) (((value) == HAL_DMA_FLOW_CONTROL_DMA)      \
+                                         || ((value) == HAL_DMA_FLOW_CONTROL_PERIPH))
 /**
   * @brief  Check DMA transfer direction.
   * @param  value DMA transfer direction to check.
   * @retval 1U if value is a valid DMA transfer direction, 0U otherwise.
   */
-#define IS_DMA_DIRECTION(value)                                 \
-  (((value) == (uint32_t)HAL_DMA_DIRECTION_MEMORY_TO_MEMORY)    \
-   || ((value) == (uint32_t)HAL_DMA_DIRECTION_PERIPH_TO_MEMORY) \
-   || ((value) == (uint32_t)HAL_DMA_DIRECTION_MEMORY_TO_PERIPH))
+#define IS_DMA_DIRECTION(value) (((value) == HAL_DMA_DIRECTION_MEMORY_TO_MEMORY)    \
+                                 || ((value) == HAL_DMA_DIRECTION_PERIPH_TO_MEMORY) \
+                                 || ((value) == HAL_DMA_DIRECTION_MEMORY_TO_PERIPH))
 
 /**
   * @brief  Check DMA source address increment mode.
   * @param  value DMA source address increment mode to check.
   * @retval 1U if value is a valid DMA source increment mode, 0U otherwise.
   */
-#define IS_DMA_SRC_INC(value)                            \
-  (((value) == (uint32_t)HAL_DMA_SRC_ADDR_FIXED)         \
-   || ((value) == (uint32_t)HAL_DMA_SRC_ADDR_INCREMENTED))
+#define IS_DMA_SRC_INC(value) (((value) == HAL_DMA_SRC_ADDR_FIXED)         \
+                               || ((value) == HAL_DMA_SRC_ADDR_INCREMENTED))
 
 /**
   * @brief  Check DMA destination address increment mode.
   * @param  value DMA destination address increment mode to check.
   * @retval 1U if value is a valid DMA destination increment mode, 0U otherwise.
   */
-#define IS_DMA_DEST_INC(value)                            \
-  (((value) == (uint32_t)HAL_DMA_DEST_ADDR_FIXED)         \
-   || ((value) == (uint32_t)HAL_DMA_DEST_ADDR_INCREMENTED))
+#define IS_DMA_DEST_INC(value) (((value) == HAL_DMA_DEST_ADDR_FIXED)         \
+                                || ((value) == HAL_DMA_DEST_ADDR_INCREMENTED))
 
 /**
   * @brief  Check DMA source data width.
   * @param  value DMA source data width to check.
   * @retval 1U if value is a valid DMA source data width, 0U otherwise.
   */
-#define IS_DMA_SRC_DATA_WIDTH(value)                         \
-  (((value) == (uint32_t)HAL_DMA_SRC_DATA_WIDTH_BYTE)        \
-   || ((value) == (uint32_t)HAL_DMA_SRC_DATA_WIDTH_HALFWORD) \
-   || ((value) == (uint32_t)HAL_DMA_SRC_DATA_WIDTH_WORD))
+#define IS_DMA_SRC_DATA_WIDTH(value) (((value) == HAL_DMA_SRC_DATA_WIDTH_BYTE)        \
+                                      || ((value) == HAL_DMA_SRC_DATA_WIDTH_HALFWORD) \
+                                      || ((value) == HAL_DMA_SRC_DATA_WIDTH_WORD))
 
 /**
   * @brief  Check DMA destination data width.
   * @param  value DMA destination data width to check.
   * @retval 1U if value is a valid DMA destination data width, 0U otherwise.
   */
-#define IS_DMA_DEST_DATA_WIDTH(value)                         \
-  (((value) == (uint32_t)HAL_DMA_DEST_DATA_WIDTH_BYTE)        \
-   || ((value) == (uint32_t)HAL_DMA_DEST_DATA_WIDTH_HALFWORD) \
-   || ((value) == (uint32_t)HAL_DMA_DEST_DATA_WIDTH_WORD))
+#define IS_DMA_DEST_DATA_WIDTH(value) (((value) == HAL_DMA_DEST_DATA_WIDTH_BYTE)        \
+                                       || ((value) == HAL_DMA_DEST_DATA_WIDTH_HALFWORD) \
+                                       || ((value) == HAL_DMA_DEST_DATA_WIDTH_WORD))
 
 /**
   * @brief  Check DMA priority.
   * @param  value DMA priority to check.
   * @retval 1U if value is a valid DMA priority, 0U otherwise.
   */
-#define IS_DMA_PRIORITY(value)                                \
-  (((value) == (uint32_t)HAL_DMA_PRIORITY_LOW_WEIGHT_LOW)     \
-   || ((value) == (uint32_t)HAL_DMA_PRIORITY_LOW_WEIGHT_MID)  \
-   || ((value) == (uint32_t)HAL_DMA_PRIORITY_LOW_WEIGHT_HIGH) \
-   || ((value) == (uint32_t)HAL_DMA_PRIORITY_HIGH))
+#define IS_DMA_PRIORITY(value) (((value) == HAL_DMA_PRIORITY_LOW_WEIGHT_LOW)     \
+                                || ((value) == HAL_DMA_PRIORITY_LOW_WEIGHT_MID)  \
+                                || ((value) == HAL_DMA_PRIORITY_LOW_WEIGHT_HIGH) \
+                                || ((value) == HAL_DMA_PRIORITY_HIGH))
 
 /**
   * @brief  Check DMA trigger source.
   * @param  value DMA trigger source to check.
   * @retval 1U if value is a valid DMA trigger source, 0U otherwise.
   */
-#if defined (COMP2)
-#define IS_DMA_TRIGGER_SOURCE(value)                \
-  ((value) <= (uint32_t)HAL_LPDMA1_TRIGGER_COMP2_OUT)
+#if defined (PLAY1)
+#define IS_DMA_TRIGGER_SOURCE(value) ((value) <= HAL_LPDMA1_TRIGGER_PLAY_OUT3)
+#elif defined (COMP4)
+#define IS_DMA_TRIGGER_SOURCE(value) ((value) <= HAL_LPDMA1_TRIGGER_COMP4_OUT)
+#elif defined (COMP2)
+#define IS_DMA_TRIGGER_SOURCE(value) ((value) <= HAL_LPDMA1_TRIGGER_COMP2_OUT)
 #elif defined (LPDMA2_CH7)
-#define IS_DMA_TRIGGER_SOURCE(value)                    \
-  ((value) <= (uint32_t)HAL_LPDMA1_TRIGGER_LPDMA2_CH7_TC)
+#define IS_DMA_TRIGGER_SOURCE(value) ((value) <= HAL_LPDMA1_TRIGGER_LPDMA2_CH7_TC)
 #else
-#define IS_DMA_TRIGGER_SOURCE(value)                    \
-  ((value) <= (uint32_t)HAL_LPDMA1_TRIGGER_LPDMA2_CH3_TC)
+#define IS_DMA_TRIGGER_SOURCE(value) ((value) <= HAL_LPDMA1_TRIGGER_LPDMA2_CH3_TC)
 #endif /* COMP2 */
 
 /**
@@ -488,48 +495,43 @@ USE_HAL_DMA_LINKEDLIST      | from hal_conf.h |        0        | Allows to use 
   * @param  value DMA trigger polarity to check.
   * @retval 1U if value is a valid DMA trigger polarity, 0U otherwise.
   */
-#define IS_DMA_TRIGGER_POLARITY(value)                       \
-  (((value) == (uint32_t)HAL_DMA_TRIGGER_POLARITY_MASKED)    \
-   || ((value) == (uint32_t)HAL_DMA_TRIGGER_POLARITY_RISING) \
-   || ((value) == (uint32_t)HAL_DMA_TRIGGER_POLARITY_FALLING))
+#define IS_DMA_TRIGGER_POLARITY(value) (((value) == HAL_DMA_TRIGGER_POLARITY_MASKED)    \
+                                        || ((value) == HAL_DMA_TRIGGER_POLARITY_RISING) \
+                                        || ((value) == HAL_DMA_TRIGGER_POLARITY_FALLING))
 
 /**
   * @brief  Check DMA trigger mode.
   * @param  value DMA trigger mode to check.
   * @retval 1U if value is a valid DMA trigger mode, 0U otherwise.
   */
-#define IS_DMA_TRIGGER_MODE(value)                                \
-  (((value) == (uint32_t)HAL_DMA_TRIGGER_BLOCK_TRANSFER)          \
-   || ((value) == (uint32_t)HAL_DMA_TRIGGER_NODE_TRANSFER)        \
-   || ((value) == (uint32_t)HAL_DMA_TRIGGER_SINGLE_BURST_TRANSFER))
+#define IS_DMA_TRIGGER_MODE(value) (((value) == HAL_DMA_TRIGGER_BLOCK_TRANSFER)          \
+                                    || ((value) == HAL_DMA_TRIGGER_NODE_TRANSFER)        \
+                                    || ((value) == HAL_DMA_TRIGGER_SINGLE_BURST_TRANSFER))
 
 /**
   * @brief  Check DMA destination data truncation and padding mode.
   * @param  value DMA destination data truncation and padding mode to check.
   * @retval 1U if value is a valid DMA destination truncation and padding mode, 0U otherwise.
   */
-#define IS_DMA_DEST_DATA_TRUNC_PADD(value)                          \
-  (((value) == (uint32_t)HAL_DMA_DEST_DATA_TRUNC_LEFT_PADD_ZERO)    \
-   || ((value) == (uint32_t)HAL_DMA_DEST_DATA_TRUNC_RIGHT_PADD_SIGN))
+#define IS_DMA_DEST_DATA_TRUNC_PADD(value) (((value) == HAL_DMA_DEST_DATA_TRUNC_LEFT_PADD_ZERO)    \
+                                            || ((value) == HAL_DMA_DEST_DATA_TRUNC_RIGHT_PADD_SIGN))
 
 /**
   * @brief  Check DMA linked list transfer event mode.
   * @param  value DMA linked list transfer event mode to check.
   * @retval 1U if value is a valid DMA linked list transfer event mode, 0U otherwise.
   */
-#define IS_DMA_LINKEDLIST_XFER_EVENT_MODE(value)                \
-  (((value) == (uint32_t)HAL_DMA_LINKEDLIST_XFER_EVENT_BLOCK)   \
-   || ((value) == (uint32_t)HAL_DMA_LINKEDLIST_XFER_EVENT_NODE) \
-   || ((value) == (uint32_t)HAL_DMA_LINKEDLIST_XFER_EVENT_Q))
+#define IS_DMA_LINKEDLIST_XFER_EVENT_MODE(value) (((value) == HAL_DMA_LINKEDLIST_XFER_EVENT_BLOCK)   \
+                                                  || ((value) == HAL_DMA_LINKEDLIST_XFER_EVENT_NODE) \
+                                                  || ((value) == HAL_DMA_LINKEDLIST_XFER_EVENT_Q))
 
 /**
   * @brief  Check DMA linked list execution mode.
   * @param  value DMA linked list execution mode to check.
   * @retval 1U if value is a valid DMA linked list execution mode, 0U otherwise.
   */
-#define IS_DMA_LINKEDLIST_EXEC_MODE(value)                    \
-  (((value) == (uint32_t)HAL_DMA_LINKEDLIST_EXECUTION_Q)      \
-   || ((value) == (uint32_t)HAL_DMA_LINKEDLIST_EXECUTION_NODE))
+#define IS_DMA_LINKEDLIST_EXEC_MODE(value) (((value) == HAL_DMA_LINKEDLIST_EXECUTION_Q)      \
+                                            || ((value) == HAL_DMA_LINKEDLIST_EXECUTION_NODE))
 
 
 /**
@@ -537,30 +539,27 @@ USE_HAL_DMA_LINKEDLIST      | from hal_conf.h |        0        | Allows to use 
   * @param  value DMA privilege attribute to check.
   * @retval 1U if value is a valid DMA privilege attribute, 0U otherwise.
   */
-#define IS_DMA_PRIV_ATTR(value)   \
-  (((value) == HAL_DMA_NPRIV)     \
-   || ((value) == HAL_DMA_PRIV))
+#define IS_DMA_PRIV_ATTR(value) (((value) == HAL_DMA_NPRIV)     \
+                                 || ((value) == HAL_DMA_PRIV))
 
 /**
   * @brief  Check DMA optional interrupt selection.
   * @param  value DMA optional interrupt selection to check.
   * @retval 1U if value is a valid optional interrupt selection, 0U otherwise.
   */
-#define IS_DMA_OPT_IT(value)              \
-  (((value) == HAL_DMA_OPT_IT_NONE)       \
-   || ((value) == HAL_DMA_OPT_IT_HT)      \
-   || ((value) == HAL_DMA_OPT_IT_TO)      \
-   || ((value) == HAL_DMA_OPT_IT_DEFAULT) \
-   || ((value) == HAL_DMA_OPT_IT_SILENT))
+#define IS_DMA_OPT_IT(value) (((value) == HAL_DMA_OPT_IT_NONE)       \
+                              || ((value) == HAL_DMA_OPT_IT_HT)      \
+                              || ((value) == HAL_DMA_OPT_IT_TO)      \
+                              || ((value) == HAL_DMA_OPT_IT_DEFAULT) \
+                              || ((value) == HAL_DMA_OPT_IT_SILENT))
 
 /**
   * @brief  Check DMA transfer level.
   * @param  value DMA transfer level to check.
   * @retval 1U if value is a valid DMA transfer level, 0U otherwise.
   */
-#define IS_DMA_XFER_LEVEL(value)                       \
-  (((value) == (uint32_t)HAL_DMA_XFER_FULL_COMPLETE)   \
-   || ((value) == (uint32_t)HAL_DMA_XFER_HALF_COMPLETE))
+#define IS_DMA_XFER_LEVEL(value) (((value) == HAL_DMA_XFER_FULL_COMPLETE)   \
+                                  || ((value) == HAL_DMA_XFER_HALF_COMPLETE))
 
 #if defined(USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
 /**
@@ -650,9 +649,9 @@ static void DMA_FillNodeDirectXfer(hal_dma_node_t *p_node, const hal_dma_direct_
 
 static void DMA_UpdateDataNode(hal_dma_node_t *p_node, uint32_t src_addr, uint32_t dest_addr, uint32_t size_byte);
 
-static void DMA_ConvertQNodesToDynamic(hal_q_t *p_q);
+static hal_status_t  DMA_ConvertQNodesToDynamic(hal_q_t *p_q);
 
-static void DMA_ConvertQNodesToStatic(hal_q_t *p_q);
+static hal_status_t  DMA_ConvertQNodesToStatic(hal_q_t *p_q);
 
 static void DMA_List_ConvertNodeToDynamic(uint32_t context_node_addr, uint32_t current_node_addr, uint32_t reg_nbr);
 
@@ -928,14 +927,14 @@ hal_status_t HAL_DMA_SetConfigDirectXfer(hal_dma_handle_t *hdma, const hal_dma_d
 {
   ASSERT_DBG_PARAM(hdma     != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_REQUEST((uint32_t)p_config->request));
-  ASSERT_DBG_PARAM(IS_DMA_DIRECTION((uint32_t)p_config->direction));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_INC((uint32_t)p_config->src_inc));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_INC((uint32_t)p_config->dest_inc));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH((uint32_t)p_config->src_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH((uint32_t)p_config->dest_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_PRIORITY((uint32_t)p_config->priority));
-  ASSERT_DBG_STATE(hdma->global_state, (uint32_t)HAL_DMA_STATE_INIT | (uint32_t)HAL_DMA_STATE_IDLE);
+  ASSERT_DBG_PARAM(IS_DMA_REQUEST(p_config->request));
+  ASSERT_DBG_PARAM(IS_DMA_DIRECTION(p_config->direction));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_INC(p_config->src_inc));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_INC(p_config->dest_inc));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH(p_config->src_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH(p_config->dest_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_PRIORITY(p_config->priority));
+  ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_INIT | HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_config == NULL)
@@ -980,7 +979,7 @@ hal_status_t HAL_DMA_SetConfigDirectXferHardwareRequestMode(hal_dma_handle_t *hd
                                                             hal_dma_hardware_request_mode_t  hw_request_mode)
 {
   ASSERT_DBG_PARAM(hdma     != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_HARDWARE_REQUEST_MODE((uint32_t)hw_request_mode));
+  ASSERT_DBG_PARAM(IS_DMA_HARDWARE_REQUEST_MODE(hw_request_mode));
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
@@ -1048,7 +1047,7 @@ hal_status_t HAL_DMA_SetConfigDirectXferFlowControlMode(hal_dma_handle_t *hdma,
 {
   ASSERT_DBG_PARAM(hdma != NULL);
   ASSERT_DBG_PARAM(IS_DMA_PFREQ_INSTANCE((DMA_Channel_TypeDef *)((uint32_t)hdma->instance)));
-  ASSERT_DBG_PARAM(IS_DMA_FLOW_CONTROL_MODE((uint32_t)flow_control_mode));
+  ASSERT_DBG_PARAM(IS_DMA_FLOW_CONTROL_MODE(flow_control_mode));
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE);
 
   LL_DMA_SetFlowControlMode(DMA_CHANNEL_GET_INSTANCE(hdma), (uint32_t)flow_control_mode);
@@ -1100,9 +1099,9 @@ hal_status_t HAL_DMA_SetConfigDirectXferTrigger(hal_dma_handle_t *hdma, const ha
 {
   ASSERT_DBG_PARAM(hdma != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_SOURCE((uint32_t)p_config->source));
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_POLARITY((uint32_t)p_config->polarity));
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_MODE((uint32_t)p_config->mode));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_SOURCE(p_config->source));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_POLARITY(p_config->polarity));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_MODE(p_config->mode));
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -1180,7 +1179,7 @@ hal_status_t HAL_DMA_SetConfigDirectXferDataHandling(hal_dma_handle_t *hdma,
 {
   ASSERT_DBG_PARAM(hdma != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_TRUNC_PADD((uint32_t)p_config->trunc_padd));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_TRUNC_PADD(p_config->trunc_padd));
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -1327,14 +1326,14 @@ hal_status_t HAL_DMA_SetConfigPeriphDirectXfer(hal_dma_handle_t *hdma, const hal
 {
   ASSERT_DBG_PARAM(hdma     != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_REQUEST((uint32_t)p_config->request));
-  ASSERT_DBG_PARAM(IS_DMA_DIRECTION((uint32_t)p_config->direction));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_INC((uint32_t)p_config->src_inc));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_INC((uint32_t)p_config->dest_inc));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH((uint32_t)p_config->src_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH((uint32_t)p_config->dest_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_PRIORITY((uint32_t)p_config->priority));
-  ASSERT_DBG_STATE(hdma->global_state, (uint32_t)HAL_DMA_STATE_INIT | (uint32_t)HAL_DMA_STATE_IDLE);
+  ASSERT_DBG_PARAM(IS_DMA_REQUEST(p_config->request));
+  ASSERT_DBG_PARAM(IS_DMA_DIRECTION(p_config->direction));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_INC(p_config->src_inc));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_INC(p_config->dest_inc));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH(p_config->src_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH(p_config->dest_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_PRIORITY(p_config->priority));
+  ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_INIT | HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_config == NULL)
@@ -1381,9 +1380,9 @@ hal_status_t HAL_DMA_SetConfigLinkedListXfer(hal_dma_handle_t *hdma,
 {
   ASSERT_DBG_PARAM(hdma     != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_PRIORITY((uint32_t)p_config->priority));
-  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_XFER_EVENT_MODE((uint32_t)p_config->xfer_event_mode));
-  ASSERT_DBG_STATE(hdma->global_state, (uint32_t)HAL_DMA_STATE_INIT | (uint32_t)HAL_DMA_STATE_IDLE);
+  ASSERT_DBG_PARAM(IS_DMA_PRIORITY(p_config->priority));
+  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_XFER_EVENT_MODE(p_config->xfer_event_mode));
+  ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_INIT | HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1U)
   if (p_config == NULL)
@@ -1426,7 +1425,7 @@ hal_status_t HAL_DMA_SetLinkedListXferEventMode(hal_dma_handle_t *hdma,
                                                 hal_dma_linkedlist_xfer_event_mode_t xfer_event_mode)
 {
   ASSERT_DBG_PARAM(hdma != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_XFER_EVENT_MODE((uint32_t)xfer_event_mode));
+  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_XFER_EVENT_MODE(xfer_event_mode));
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -1490,7 +1489,7 @@ hal_dma_linkedlist_xfer_event_mode_t HAL_DMA_GetLinkedListXferEventMode(hal_dma_
 hal_status_t HAL_DMA_SetLinkedListXferPriority(hal_dma_handle_t *hdma, hal_dma_priority_t priority)
 {
   ASSERT_DBG_PARAM(hdma != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_PRIORITY((uint32_t)priority));
+  ASSERT_DBG_PARAM(IS_DMA_PRIORITY(priority));
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -1555,7 +1554,7 @@ hal_status_t HAL_DMA_SetLinkedListXferExecutionMode(hal_dma_handle_t *hdma,
                                                     hal_dma_linkedlist_execution_mode_t exec_mode)
 {
   ASSERT_DBG_PARAM(hdma != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_EXEC_MODE((uint32_t)exec_mode));
+  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_EXEC_MODE(exec_mode));
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -1624,14 +1623,14 @@ hal_status_t HAL_DMA_SetConfigPeriphLinkedListCircularXfer(hal_dma_handle_t *hdm
   ASSERT_DBG_PARAM(hdma != NULL);
   ASSERT_DBG_PARAM(p_node != NULL);
   ASSERT_DBG_PARAM(p_node_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_REQUEST((uint32_t)p_node_config->request));
-  ASSERT_DBG_PARAM(IS_DMA_DIRECTION((uint32_t)p_node_config->direction));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_INC((uint32_t)p_node_config->src_inc));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_INC((uint32_t)p_node_config->dest_inc));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH((uint32_t)p_node_config->src_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH((uint32_t)p_node_config->dest_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_PRIORITY((uint32_t)p_node_config->priority));
-  ASSERT_DBG_STATE(hdma->global_state, (uint32_t)HAL_DMA_STATE_INIT | (uint32_t)HAL_DMA_STATE_IDLE);
+  ASSERT_DBG_PARAM(IS_DMA_REQUEST(p_node_config->request));
+  ASSERT_DBG_PARAM(IS_DMA_DIRECTION(p_node_config->direction));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_INC(p_node_config->src_inc));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_INC(p_node_config->dest_inc));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH(p_node_config->src_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH(p_node_config->dest_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_PRIORITY(p_node_config->priority));
+  ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_INIT | HAL_DMA_STATE_IDLE);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_node == NULL) || (p_node_config == NULL))
@@ -1776,19 +1775,20 @@ hal_status_t HAL_DMA_FillNodeConfig(hal_dma_node_t *p_node, const hal_dma_node_c
 {
   ASSERT_DBG_PARAM(p_node != NULL);
   ASSERT_DBG_PARAM(p_conf != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_REQUEST((uint32_t)p_conf->xfer.request));
-  ASSERT_DBG_PARAM(IS_DMA_DIRECTION((uint32_t)p_conf->xfer.direction));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_INC((uint32_t)p_conf->xfer.src_inc));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_INC((uint32_t)p_conf->xfer.dest_inc));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH((uint32_t)p_conf->xfer.src_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH((uint32_t)p_conf->xfer.dest_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_HARDWARE_REQUEST_MODE((uint32_t)p_conf->hw_request_mode));
-  ASSERT_DBG_PARAM(IS_DMA_FLOW_CONTROL_MODE((uint32_t)p_conf->flow_ctrl_mode));
-  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_XFER_EVENT_MODE((uint32_t)p_conf->xfer_event_mode));
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_SOURCE((uint32_t)p_conf->trigger.source));
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_POLARITY((uint32_t)p_conf->trigger.polarity));
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_MODE((uint32_t)p_conf->trigger.mode));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_TRUNC_PADD((uint32_t)p_conf->data_handling.trunc_padd));
+  ASSERT_DBG_PARAM(IS_DMA_NODE_ADDRESS(p_node));
+  ASSERT_DBG_PARAM(IS_DMA_REQUEST(p_conf->xfer.request));
+  ASSERT_DBG_PARAM(IS_DMA_DIRECTION(p_conf->xfer.direction));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_INC(p_conf->xfer.src_inc));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_INC(p_conf->xfer.dest_inc));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH(p_conf->xfer.src_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH(p_conf->xfer.dest_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_HARDWARE_REQUEST_MODE(p_conf->hw_request_mode));
+  ASSERT_DBG_PARAM(IS_DMA_FLOW_CONTROL_MODE(p_conf->flow_ctrl_mode));
+  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_XFER_EVENT_MODE(p_conf->xfer_event_mode));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_SOURCE(p_conf->trigger.source));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_POLARITY(p_conf->trigger.polarity));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_MODE(p_conf->trigger.mode));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_TRUNC_PADD(p_conf->data_handling.trunc_padd));
   ASSERT_DBG_PARAM(p_conf->size_byte <= 0xFFFFU);
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -1831,13 +1831,13 @@ hal_status_t HAL_DMA_FillNodeDirectXfer(hal_dma_node_t *p_node, const hal_dma_di
 {
   ASSERT_DBG_PARAM(p_node != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_REQUEST((uint32_t)p_config->request));
-  ASSERT_DBG_PARAM(IS_DMA_DIRECTION((uint32_t)p_config->direction));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_INC((uint32_t)p_config->src_inc));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_INC((uint32_t)p_config->dest_inc));
-  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH((uint32_t)p_config->src_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH((uint32_t)p_config->dest_data_width));
-  ASSERT_DBG_PARAM(IS_DMA_PRIORITY((uint32_t)p_config->priority));
+  ASSERT_DBG_PARAM(IS_DMA_REQUEST(p_config->request));
+  ASSERT_DBG_PARAM(IS_DMA_DIRECTION(p_config->direction));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_INC(p_config->src_inc));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_INC(p_config->dest_inc));
+  ASSERT_DBG_PARAM(IS_DMA_SRC_DATA_WIDTH(p_config->src_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_WIDTH(p_config->dest_data_width));
+  ASSERT_DBG_PARAM(IS_DMA_PRIORITY(p_config->priority));
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_node == NULL) || (p_config == NULL))
@@ -1886,7 +1886,7 @@ hal_status_t HAL_DMA_FillNodeHardwareRequestMode(hal_dma_node_t *p_node,
                                                  hal_dma_hardware_request_mode_t hw_request_mode)
 {
   ASSERT_DBG_PARAM(p_node != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_HARDWARE_REQUEST_MODE((uint32_t)hw_request_mode));
+  ASSERT_DBG_PARAM(IS_DMA_HARDWARE_REQUEST_MODE(hw_request_mode));
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_node == NULL)
@@ -1922,7 +1922,7 @@ hal_dma_hardware_request_mode_t HAL_DMA_GetNodeHardwareRequestMode(const hal_dma
 hal_status_t HAL_DMA_FillNodeFlowControlMode(hal_dma_node_t *p_node, hal_dma_flow_control_mode_t flow_control_mode)
 {
   ASSERT_DBG_PARAM(p_node != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_FLOW_CONTROL_MODE((uint32_t)flow_control_mode));
+  ASSERT_DBG_PARAM(IS_DMA_FLOW_CONTROL_MODE(flow_control_mode));
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_node == NULL)
@@ -1959,7 +1959,7 @@ hal_dma_flow_control_mode_t HAL_DMA_GetNodeFlowControlMode(const hal_dma_node_t 
 hal_status_t HAL_DMA_FillNodeXferEventMode(hal_dma_node_t *p_node, hal_dma_linkedlist_xfer_event_mode_t xfer_event_mode)
 {
   ASSERT_DBG_PARAM(p_node != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_XFER_EVENT_MODE((uint32_t)xfer_event_mode));
+  ASSERT_DBG_PARAM(IS_DMA_LINKEDLIST_XFER_EVENT_MODE(xfer_event_mode));
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_node == NULL)
@@ -1998,9 +1998,9 @@ hal_status_t HAL_DMA_FillNodeTrigger(hal_dma_node_t *p_node, const hal_dma_trigg
 {
   ASSERT_DBG_PARAM(p_node != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_SOURCE((uint32_t)p_config->source));
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_POLARITY((uint32_t)p_config->polarity));
-  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_MODE((uint32_t)p_config->mode));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_SOURCE(p_config->source));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_POLARITY(p_config->polarity));
+  ASSERT_DBG_PARAM(IS_DMA_TRIGGER_MODE(p_config->mode));
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_node == NULL) || (p_config == NULL))
@@ -2047,7 +2047,7 @@ hal_status_t HAL_DMA_FillNodeDataHandling(hal_dma_node_t *p_node, const hal_dma_
 {
   ASSERT_DBG_PARAM(p_node != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_TRUNC_PADD((uint32_t)p_config->trunc_padd));
+  ASSERT_DBG_PARAM(IS_DMA_DEST_DATA_TRUNC_PADD(p_config->trunc_padd));
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_node == NULL) || (p_config == NULL))
@@ -2133,6 +2133,7 @@ void HAL_DMA_GetNodeData(const hal_dma_node_t *p_node, uint32_t *p_src_addr, uin
   * @brief  Convert linked list queue associated to the handle to dynamic format.
   * @param  p_q               Pointer to hal_q_t configuration structure
   * @retval HAL_INVALID_PARAM Invalid parameter return when p_q pointer is NULL
+  * @retval HAL_ERROR         Q nodes to dynamic conversion error
   * @retval HAL_OK            Q nodes to dynamic conversion is successfully configured
   */
 hal_status_t HAL_DMA_ConvertQNodesToDynamic(hal_q_t *p_q)
@@ -2146,7 +2147,10 @@ hal_status_t HAL_DMA_ConvertQNodesToDynamic(hal_q_t *p_q)
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  DMA_ConvertQNodesToDynamic(p_q);
+  if (DMA_ConvertQNodesToDynamic(p_q) != HAL_OK)
+  {
+    return HAL_ERROR;
+  }
 
   return HAL_OK;
 }
@@ -2155,6 +2159,7 @@ hal_status_t HAL_DMA_ConvertQNodesToDynamic(hal_q_t *p_q)
   * @brief  Convert linked list queue associated to the handle to static format.
   * @param  p_q               Pointer to hal_q_t configuration structure
   * @retval HAL_INVALID_PARAM Invalid parameter return when p_q pointer is NULL
+  * @retval HAL_ERROR         Q nodes to static conversion error
   * @retval HAL_OK            Q nodes to static conversion is successfully configured
   */
 hal_status_t HAL_DMA_ConvertQNodesToStatic(hal_q_t *p_q)
@@ -2168,7 +2173,10 @@ hal_status_t HAL_DMA_ConvertQNodesToStatic(hal_q_t *p_q)
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  DMA_ConvertQNodesToStatic(p_q);
+  if (DMA_ConvertQNodesToStatic(p_q) != HAL_OK)
+  {
+    return HAL_ERROR;
+  }
 
   return HAL_OK;
 }
@@ -2523,12 +2531,12 @@ hal_status_t HAL_DMA_Abort(hal_dma_handle_t *hdma)
   uint32_t tickstart;
 
   ASSERT_DBG_PARAM(hdma != NULL);
-  ASSERT_DBG_STATE(hdma->global_state, ((uint32_t)HAL_DMA_STATE_IDLE | (uint32_t)HAL_DMA_STATE_ACTIVE));
+  ASSERT_DBG_STATE(hdma->global_state, (HAL_DMA_STATE_IDLE | HAL_DMA_STATE_ACTIVE));
+
+  hdma->global_state = HAL_DMA_STATE_ABORT;
 
   if (LL_DMA_IsActiveFlag_IDLE(DMA_CHANNEL_GET_INSTANCE(hdma)) == 0U)
   {
-    hdma->global_state = HAL_DMA_STATE_ABORT;
-
     LL_DMA_SuspendChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
 
     tickstart = HAL_GetTick();
@@ -2539,6 +2547,8 @@ hal_status_t HAL_DMA_Abort(hal_dma_handle_t *hdma)
         if (LL_DMA_IsActiveFlag_IDLE(DMA_CHANNEL_GET_INSTANCE(hdma)) != 0U)
         {
           LL_DMA_ResetChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
+
+          LL_DMA_ClearFlag(DMA_CHANNEL_GET_INSTANCE(hdma), LL_DMA_FLAG_ALL);
 
           hdma->global_state = HAL_DMA_STATE_IDLE;
         }
@@ -2574,15 +2584,28 @@ hal_status_t HAL_DMA_Abort(hal_dma_handle_t *hdma)
 hal_status_t HAL_DMA_Abort_IT(hal_dma_handle_t *hdma)
 {
   ASSERT_DBG_PARAM(hdma != NULL);
-  ASSERT_DBG_STATE(hdma->global_state, (uint32_t)HAL_DMA_STATE_IDLE | (uint32_t)HAL_DMA_STATE_ACTIVE);
+  ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE | HAL_DMA_STATE_ACTIVE);
+
+  hdma->global_state = HAL_DMA_STATE_ABORT;
 
   if (LL_DMA_IsActiveFlag_IDLE(DMA_CHANNEL_GET_INSTANCE(hdma)) == 0U)
   {
-    hdma->global_state = HAL_DMA_STATE_ABORT;
-
     LL_DMA_EnableIT_SUSP(DMA_CHANNEL_GET_INSTANCE(hdma));
 
     LL_DMA_SuspendChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
+
+    /* Check whether the DMA channel has entered the IDLE state in IRQHandler after a TC or suspend request */
+    if ((hdma->global_state) == HAL_DMA_STATE_IDLE)
+    {
+      if (LL_DMA_IsEnabledIT_SUSP(DMA_CHANNEL_GET_INSTANCE(hdma)) == 1U)
+      {
+        /* Transmission completed before the abort request was fully processed */
+        /* IRQHandler set the state to IDLE but did not disable the SUSP interrupt */
+        LL_DMA_DisableIT_SUSP(DMA_CHANNEL_GET_INSTANCE(hdma));
+
+        return HAL_ERROR;
+      }
+    }
   }
   else
   {
@@ -2608,10 +2631,10 @@ hal_status_t HAL_DMA_Suspend(hal_dma_handle_t *hdma)
   ASSERT_DBG_PARAM(hdma != NULL);
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_ACTIVE);
 
+  hdma->global_state = HAL_DMA_STATE_SUSPEND;
+
   if (LL_DMA_IsActiveFlag_IDLE(DMA_CHANNEL_GET_INSTANCE(hdma)) == 0U)
   {
-    hdma->global_state = HAL_DMA_STATE_SUSPEND;
-
     LL_DMA_SuspendChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
 
     tickstart = HAL_GetTick();
@@ -2645,13 +2668,26 @@ hal_status_t HAL_DMA_Suspend_IT(hal_dma_handle_t *hdma)
   ASSERT_DBG_PARAM(hdma != NULL);
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_ACTIVE);
 
+  hdma->global_state = HAL_DMA_STATE_SUSPEND;
+
   if (LL_DMA_IsActiveFlag_IDLE(DMA_CHANNEL_GET_INSTANCE(hdma)) == 0U)
   {
-    hdma->global_state = HAL_DMA_STATE_SUSPEND;
-
     LL_DMA_EnableIT_SUSP(DMA_CHANNEL_GET_INSTANCE(hdma));
 
     LL_DMA_SuspendChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
+
+    /* Check whether the DMA channel has entered the IDLE state in IRQHandler after a TC or suspend request */
+    if ((hdma->global_state) == HAL_DMA_STATE_IDLE)
+    {
+      if (LL_DMA_IsEnabledIT_SUSP(DMA_CHANNEL_GET_INSTANCE(hdma)) == 1U)
+      {
+        /* Transmission completed before the abort request was fully processed */
+        /* IRQHandler set the state to IDLE but did not disable the SUSP/TC interrupt */
+        LL_DMA_DisableIT_SUSP(DMA_CHANNEL_GET_INSTANCE(hdma));
+
+        return HAL_ERROR;
+      }
+    }
   }
   else
   {
@@ -2697,7 +2733,7 @@ hal_status_t HAL_DMA_PollForXfer(hal_dma_handle_t *hdma, hal_dma_xfer_level_t xf
   uint32_t tmp_csr;
 
   ASSERT_DBG_PARAM(hdma != NULL);
-  ASSERT_DBG_PARAM(IS_DMA_XFER_LEVEL((uint32_t)xfer_level));
+  ASSERT_DBG_PARAM(IS_DMA_XFER_LEVEL(xfer_level));
   ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_ACTIVE);
 
 #if defined (USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
@@ -2833,9 +2869,18 @@ void HAL_DMA_IRQHandler(hal_dma_handle_t *hdma)
     /* Check if there are remaining data */
     if (LL_DMA_IsActiveFlag_IDLE(DMA_CHANNEL_GET_INSTANCE(hdma)) != 0U)
     {
+      hal_dma_state_t dma_global_state = hdma->global_state;
+
       LL_DMA_ClearFlag_HT(DMA_CHANNEL_GET_INSTANCE(hdma));
 
-      LL_DMA_DisableIT(DMA_CHANNEL_GET_INSTANCE(hdma), LL_DMA_IT_ALL);
+      if ((dma_global_state == HAL_DMA_STATE_ABORT) || (dma_global_state == HAL_DMA_STATE_SUSPEND))
+      {
+        LL_DMA_DisableIT(DMA_CHANNEL_GET_INSTANCE(hdma), LL_DMA_IT_ALL & ~LL_DMA_IT_SUSP);
+      }
+      else
+      {
+        LL_DMA_DisableIT(DMA_CHANNEL_GET_INSTANCE(hdma), LL_DMA_IT_ALL);
+      }
 
       hdma->global_state = HAL_DMA_STATE_IDLE;
     }
@@ -3134,8 +3179,7 @@ This subsection provides a set of functions to get the DMA channel data informat
 uint32_t HAL_DMA_GetDirectXferRemainingDataByte(const hal_dma_handle_t *hdma)
 {
   ASSERT_DBG_PARAM(hdma != NULL);
-  ASSERT_DBG_STATE(hdma->global_state,
-                   (uint32_t)HAL_DMA_STATE_IDLE | (uint32_t)HAL_DMA_STATE_ACTIVE | (uint32_t)HAL_DMA_STATE_SUSPEND);
+  ASSERT_DBG_STATE(hdma->global_state, HAL_DMA_STATE_IDLE | HAL_DMA_STATE_ACTIVE | HAL_DMA_STATE_SUSPEND);
 
   return (LL_DMA_GetBlkDataLength(DMA_CHANNEL_GET_INSTANCE(hdma))
          );
@@ -3415,99 +3459,105 @@ static void DMA_UpdateDataNode(hal_dma_node_t *p_node, uint32_t src_addr, uint32
 
 /**
   * @brief Convert linked list queue associated to the handle to dynamic format.
-  * @param p_q Pointer to hal_q_t configuration structure
+  * @param p_q        Pointer to hal_q_t configuration structure
+  * @retval HAL_ERROR Q nodes to dynamic conversion error
+  * @retval HAL_OK    Q nodes to dynamic conversion is successfully configured
   */
-static void DMA_ConvertQNodesToDynamic(hal_q_t *p_q)
+static hal_status_t  DMA_ConvertQNodesToDynamic(hal_q_t *p_q)
 {
   uint32_t cllr_offset;
   uint32_t currentnode_position = 0U;
   uint32_t currentnode_address  = 0U;
-
   uint32_t currentnode_addr;
   hal_dma_node_t context_node = {0};
 
-  cllr_offset = ((hal_dma_node_t *)(p_q->p_head_node))->info;
+  cllr_offset = (uint32_t)(((hal_dma_node_t *)(p_q->p_head_node))->info & (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING);
 
-  /* Check unexpected node format */
-  if (cllr_offset == (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING)
+  /* Check queue circularity */
+  if (p_q->p_first_circular_node != 0U)
   {
-    /* Check queue circularity */
-    if (p_q->p_first_circular_node != 0U)
+    /* Check that previous node is linked to the selected queue */
+    while (currentnode_position < p_q->node_nbr)
     {
-      /* Check that previous node is linked to the selected queue */
-      while (currentnode_position < p_q->node_nbr)
+      /* Get head node address */
+      if (currentnode_position == 0U)
       {
-        /* Get head node address */
-        if (currentnode_position == 0U)
-        {
-          currentnode_address = (uint32_t)p_q->p_head_node & DMA_CLLR_LA;
-        }
-        /* Calculate nodes addresses */
-        else
-        {
-          currentnode_address =
-            ((hal_dma_node_t *)(currentnode_address + ((uint32_t)p_q->p_head_node & DMA_CLBAR_LBA)))->regs[cllr_offset]
-            & DMA_CLLR_LA;
-        }
-
-        currentnode_position++;
+        currentnode_address = (uint32_t)p_q->p_head_node & DMA_CLLR_LA;
       }
-
-      currentnode_address = currentnode_address | ((uint32_t)p_q->p_head_node & DMA_CLBAR_LBA);
-    }
-
-    currentnode_addr = (uint32_t)p_q->p_head_node;
-
-    /* Store register value */
-    for (uint32_t reg_idx = 0U; reg_idx < DMA_NODE_REGISTER_NUM; reg_idx++)
-    {
-      context_node.regs[reg_idx] = ((hal_dma_node_t *)p_q->p_head_node)->regs[reg_idx];
-    }
-
-    context_node.info = ((hal_dma_node_t *)p_q->p_head_node)->info;
-
-    /* Convert all nodes to dyncamic (Bypass head node) */
-    for (uint32_t node_count = 1U; node_count < p_q->node_nbr; node_count++)
-    {
-      STM32_MODIFY_REG(currentnode_addr, DMA_CLLR_LA, (context_node.regs[cllr_offset] & DMA_CLLR_LA));
-
-      /* Bypass the first circular node when first circular node is not the last queue node */
-      if (((uint32_t)p_q->p_first_circular_node != 0U)
-          && ((uint32_t)p_q->p_first_circular_node != currentnode_address)
-          && ((uint32_t)p_q->p_first_circular_node == currentnode_addr))
-      {
-        /* Copy first circular node to context node */
-        for (uint32_t reg_idx = 0U; reg_idx < DMA_NODE_REGISTER_NUM; reg_idx++)
-        {
-          context_node.regs[reg_idx] = ((hal_dma_node_t *)p_q->p_first_circular_node)->regs[reg_idx];
-        }
-
-        context_node.info = ((hal_dma_node_t *)p_q->p_first_circular_node)->info;
-      }
+      /* Calculate nodes addresses */
       else
       {
-        DMA_List_ConvertNodeToDynamic((uint32_t)&context_node, currentnode_addr, (cllr_offset + 1U));
+        currentnode_address =
+          ((hal_dma_node_t *)(currentnode_address + ((uint32_t)p_q->p_head_node & DMA_CLBAR_LBA)))->regs[cllr_offset]
+          & DMA_CLLR_LA;
       }
+
+      currentnode_position++;
     }
 
-    /* Check if first circular node is the last node queue */
+    currentnode_address = currentnode_address | ((uint32_t)p_q->p_head_node & DMA_CLBAR_LBA);
+  }
+
+  currentnode_addr = (uint32_t)p_q->p_head_node;
+
+  context_node.info = ((hal_dma_node_t *)p_q->p_head_node)->info;
+
+  if ((context_node.info != (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING))
+  {
+    return HAL_ERROR;
+  }
+
+  /* Store register value */
+  for (uint32_t reg_idx = 0U; reg_idx < DMA_NODE_REGISTER_NUM; reg_idx++)
+  {
+    context_node.regs[reg_idx] = ((hal_dma_node_t *)p_q->p_head_node)->regs[reg_idx];
+  }
+
+  /* Convert all nodes to dyncamic (Bypass head node) */
+  for (uint32_t node_count = 1U; node_count < p_q->node_nbr; node_count++)
+  {
+    STM32_MODIFY_REG(currentnode_addr, DMA_CLLR_LA, (context_node.regs[cllr_offset] & DMA_CLLR_LA));
+
+    /* Bypass the first circular node when first circular node is not the last queue node */
     if (((uint32_t)p_q->p_first_circular_node != 0U)
-        && ((uint32_t)p_q->p_first_circular_node != currentnode_address))
+        && ((uint32_t)p_q->p_first_circular_node != currentnode_address)
+        && ((uint32_t)p_q->p_first_circular_node == currentnode_addr))
     {
-      DMA_List_UpdateDynamicQueueNodesCLLR(p_q, DMA_LASTNODE_ISNOT_CIRCULAR);
+      /* Copy first circular node to context node */
+      for (uint32_t reg_idx = 0U; reg_idx < DMA_NODE_REGISTER_NUM; reg_idx++)
+      {
+        context_node.regs[reg_idx] = ((hal_dma_node_t *)p_q->p_first_circular_node)->regs[reg_idx];
+      }
+
+      context_node.info = ((hal_dma_node_t *)p_q->p_first_circular_node)->info;
     }
     else
     {
-      DMA_List_UpdateDynamicQueueNodesCLLR(p_q, DMA_LASTNODE_IS_CIRCULAR);
+      DMA_List_ConvertNodeToDynamic((uint32_t)&context_node, currentnode_addr, (cllr_offset + 1U));
     }
   }
+
+  /* Check if first circular node is the last node queue */
+  if (((uint32_t)p_q->p_first_circular_node != 0U)
+      && ((uint32_t)p_q->p_first_circular_node != currentnode_address))
+  {
+    DMA_List_UpdateDynamicQueueNodesCLLR(p_q, DMA_LASTNODE_ISNOT_CIRCULAR);
+  }
+  else
+  {
+    DMA_List_UpdateDynamicQueueNodesCLLR(p_q, DMA_LASTNODE_IS_CIRCULAR);
+  }
+
+  return HAL_OK;
 }
 
 /**
   * @brief Convert linked list queue associated to the handle to static format.
-  * @param p_q Pointer to hal_q_t configuration structure
+  * @param p_q        Pointer to hal_q_t configuration structure
+  * @retval HAL_ERROR Q nodes to static conversion error
+  * @retval HAL_OK    Q nodes to static conversion is successfully configured
   */
-static void DMA_ConvertQNodesToStatic(hal_q_t *p_q)
+static hal_status_t  DMA_ConvertQNodesToStatic(hal_q_t *p_q)
 {
   uint32_t cllr_offset;
   uint32_t currentnode_addr;
@@ -3515,31 +3565,34 @@ static void DMA_ConvertQNodesToStatic(hal_q_t *p_q)
 
   currentnode_addr = (uint32_t)p_q->p_head_node;
 
-  cllr_offset = ((hal_dma_node_t *)(p_q->p_head_node))->info;
+  cllr_offset = (uint32_t)(((hal_dma_node_t *)(p_q->p_head_node))->info & (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING);
 
-  /* Check unexpected node format */
-  if (cllr_offset == (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING)
+  DMA_List_UpdateStaticQueueNodesCLLR(p_q, DMA_UPDATE_CLLR_POSITION);
+
+  /* Convert all nodes to static (Bypass head node) */
+  for (uint32_t node_count = 1U; node_count < p_q->node_nbr; node_count++)
   {
-    DMA_List_UpdateStaticQueueNodesCLLR(p_q, DMA_UPDATE_CLLR_POSITION);
+    context_node.info = ((hal_dma_node_t *)currentnode_addr)->info;
 
-    /* Convert all nodes to static (Bypass head node) */
-    for (uint32_t node_count = 1U; node_count < p_q->node_nbr; node_count++)
+    if ((context_node.info != (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING))
     {
-      /* Update context node register values */
-      for (uint32_t reg_idx = 0U; reg_idx < DMA_NODE_REGISTER_NUM; reg_idx++)
-      {
-        context_node.regs[reg_idx] = ((hal_dma_node_t *)currentnode_addr)->regs[reg_idx];
-      }
-
-      context_node.info = ((hal_dma_node_t *)currentnode_addr)->info;
-
-      STM32_MODIFY_REG(currentnode_addr, DMA_CLLR_LA, (context_node.regs[cllr_offset] & DMA_CLLR_LA));
-
-      DMA_List_ConvertNodeToStatic((uint32_t)&context_node, currentnode_addr, (cllr_offset + 1U));
+      return HAL_ERROR;
     }
 
-    DMA_List_UpdateStaticQueueNodesCLLR(p_q, DMA_UPDATE_CLLR_VALUE);
+    /* Update context node register values */
+    for (uint32_t reg_idx = 0U; reg_idx < DMA_NODE_REGISTER_NUM; reg_idx++)
+    {
+      context_node.regs[reg_idx] = ((hal_dma_node_t *)currentnode_addr)->regs[reg_idx];
+    }
+
+    STM32_MODIFY_REG(currentnode_addr, DMA_CLLR_LA, (context_node.regs[cllr_offset] & DMA_CLLR_LA));
+
+    DMA_List_ConvertNodeToStatic((uint32_t)&context_node, currentnode_addr, (cllr_offset + 1U));
   }
+
+  DMA_List_UpdateStaticQueueNodesCLLR(p_q, DMA_UPDATE_CLLR_VALUE);
+
+  return HAL_OK;
 }
 
 /**
@@ -3550,55 +3603,51 @@ static void DMA_ConvertQNodesToStatic(hal_q_t *p_q)
   */
 static void DMA_List_ConvertNodeToDynamic(uint32_t context_node_addr, uint32_t current_node_addr, uint32_t reg_nbr)
 {
-  /* Check unexpected node format */
-  if (reg_nbr == ((uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING + (uint32_t)1U))
+  uint32_t currentnode_reg_counter = 0U;
+  uint32_t contextnode_reg_counter = 0U;
+  uint32_t cllr_idx = reg_nbr - 1U;
+  uint32_t update_link[DMA_NODE_REGISTER_NUM] = {DMA_CLLR_UT1, DMA_CLLR_UT2, DMA_CLLR_UB1, DMA_CLLR_USA,
+                                                 DMA_CLLR_UDA, DMA_CLLR_ULL
+                                                };
+  hal_dma_node_t *context_node = (hal_dma_node_t *)context_node_addr;
+  hal_dma_node_t *current_node = (hal_dma_node_t *)current_node_addr;
+
+  /* Update ULL position according to register number */
+  update_link[cllr_idx] = update_link[DMA_NODE_REGISTER_NUM - 1U];
+
+  /* Repeat for all node registers */
+  while (contextnode_reg_counter != reg_nbr)
   {
-    uint32_t currentnode_reg_counter = 0U;
-    uint32_t contextnode_reg_counter = 0U;
-    uint32_t cllr_idx = reg_nbr - 1U;
-    uint32_t update_link[DMA_NODE_REGISTER_NUM] = {DMA_CLLR_UT1, DMA_CLLR_UT2, DMA_CLLR_UB1, DMA_CLLR_USA,
-                                                   DMA_CLLR_UDA, DMA_CLLR_ULL
-                                                  };
-    hal_dma_node_t *context_node = (hal_dma_node_t *)context_node_addr;
-    hal_dma_node_t *current_node = (hal_dma_node_t *)current_node_addr;
-
-    /* Update ULL position according to register number */
-    update_link[cllr_idx] = update_link[DMA_NODE_REGISTER_NUM - 1U];
-
-    /* Repeat for all node registers */
-    while (contextnode_reg_counter != reg_nbr)
+    /* Check if register values are equal (exception for CSAR, CDAR and CLLR registers) */
+    if ((context_node->regs[contextnode_reg_counter] == (current_node)->regs[currentnode_reg_counter])
+        && (contextnode_reg_counter != DMA_NODE_CSAR_DEFAULT_OFFSET)
+        && (contextnode_reg_counter != (reg_nbr - 1U)))
     {
-      /* Check if register values are equal (exception for CSAR, CDAR and CLLR registers) */
-      if ((context_node->regs[contextnode_reg_counter]  == current_node->regs[currentnode_reg_counter])
-          && (contextnode_reg_counter != DMA_NODE_CSAR_DEFAULT_OFFSET)
-          && (contextnode_reg_counter != (reg_nbr - 1U)))
+      DMA_List_FormatNode(current_node, currentnode_reg_counter, reg_nbr, DMA_NODE_DYNAMIC_FORMAT);
+
+      /* Out of bounds check */
+      if (cllr_idx == 0U)
       {
-        DMA_List_FormatNode(current_node, currentnode_reg_counter, reg_nbr, DMA_NODE_DYNAMIC_FORMAT);
-
-        /* Out of bounds check */
-        if (cllr_idx == 0U)
-        {
-          break;
-        }
-        cllr_idx--;
-        current_node->regs[cllr_idx] &= ~update_link[contextnode_reg_counter];
+        break;
       }
-      else
-      {
-        context_node->regs[contextnode_reg_counter] = current_node->regs[currentnode_reg_counter];
+      cllr_idx--;
+      current_node->regs[cllr_idx] &= ~update_link[contextnode_reg_counter];
+    }
+    else
+    {
+      context_node->regs[contextnode_reg_counter] = current_node->regs[currentnode_reg_counter];
 
-        current_node->regs[cllr_idx] |= update_link[contextnode_reg_counter];
+      current_node->regs[cllr_idx] |= update_link[contextnode_reg_counter];
 
-        currentnode_reg_counter++;
-      }
-
-      contextnode_reg_counter++;
+      currentnode_reg_counter++;
     }
 
-    STM32_MODIFY_REG(current_node->info, DMA_NODE_CLLR_IDX, ((currentnode_reg_counter - 1U) << DMA_NODE_CLLR_IDX_POS));
-
-    DMA_List_ClearUnusedFields(current_node, currentnode_reg_counter);
+    contextnode_reg_counter++;
   }
+
+  STM32_MODIFY_REG(current_node->info, DMA_NODE_CLLR_IDX, ((currentnode_reg_counter - 1U) << DMA_NODE_CLLR_IDX_POS));
+
+  DMA_List_ClearUnusedFields(current_node, currentnode_reg_counter);
 }
 
 /**
@@ -3609,47 +3658,35 @@ static void DMA_List_ConvertNodeToDynamic(uint32_t context_node_addr, uint32_t c
   */
 static void DMA_List_ConvertNodeToStatic(uint32_t context_node_addr, uint32_t current_node_addr, uint32_t reg_nbr)
 {
-  /* Check unexpected node format */
-  if (reg_nbr == ((uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING + (uint32_t)1U))
+  hal_dma_node_t *context_node = (hal_dma_node_t *)context_node_addr;
+  hal_dma_node_t *current_node = (hal_dma_node_t *)current_node_addr;
+  uint32_t contextnode_reg_counter = 0U;
+  uint32_t update_link[DMA_NODE_REGISTER_NUM] = {DMA_CLLR_UT1, DMA_CLLR_UT2, DMA_CLLR_UB1, DMA_CLLR_USA,
+                                                 DMA_CLLR_UDA, DMA_CLLR_ULL
+                                                };
+  uint32_t cllr_mask;
+  uint8_t  cllr_idx;
+
+  /* Update ULL position according to register number */
+  update_link[reg_nbr - 1U] = update_link[DMA_NODE_REGISTER_NUM - 1U];
+
+  /* Get context node CLLR information */
+  cllr_idx  = (uint8_t)context_node->info & (uint8_t)HAL_DMA_NODE_LINEAR_ADDRESSING;
+
+  current_node->info = cllr_idx;
+  cllr_mask = (uint32_t)context_node->regs[cllr_idx];
+
+  while (contextnode_reg_counter != reg_nbr)
   {
-    hal_dma_node_t *context_node = (hal_dma_node_t *)context_node_addr;
-    hal_dma_node_t *current_node = (hal_dma_node_t *)current_node_addr;
-    uint32_t contextnode_reg_counter = 0U;
-    uint32_t update_link[DMA_NODE_REGISTER_NUM] = {DMA_CLLR_UT1, DMA_CLLR_UT2, DMA_CLLR_UB1, DMA_CLLR_USA,
-                                                   DMA_CLLR_UDA, DMA_CLLR_ULL
-                                                  };
-    uint32_t cllr_mask;
-    uint8_t  cllr_idx;
-
-    /* Update ULL position according to register number */
-    update_link[reg_nbr - 1U] = update_link[DMA_NODE_REGISTER_NUM - 1U];
-
-    /* Get context node CLLR information */
-    cllr_idx  = (uint8_t)context_node->info & 0x7U;
-
-    /* Check node info is HAL_DMA_NODE_LINEAR_ADDRESSING */
-    /* Act as a defensive check in the event node info has been corrupted in memory */
-    if (cllr_idx != (uint8_t)HAL_DMA_NODE_LINEAR_ADDRESSING)
+    /* Check if node field is dynamic */
+    if ((cllr_mask & update_link[contextnode_reg_counter]) == 0U)
     {
-      /* Node type is unexpected. Set to default addressing mode (linear) */
-      cllr_idx = (uint8_t)HAL_DMA_NODE_LINEAR_ADDRESSING;
+      DMA_List_FormatNode(current_node, contextnode_reg_counter, reg_nbr, DMA_NODE_STATIC_FORMAT);
+
+      current_node->regs[contextnode_reg_counter] = context_node->regs[contextnode_reg_counter];
     }
 
-    current_node->info = cllr_idx;
-    cllr_mask = (uint32_t)context_node->regs[cllr_idx];
-
-    while (contextnode_reg_counter != reg_nbr)
-    {
-      /* Check if node field is dynamic */
-      if ((cllr_mask & update_link[contextnode_reg_counter]) == 0U)
-      {
-        DMA_List_FormatNode(current_node, contextnode_reg_counter, reg_nbr, DMA_NODE_STATIC_FORMAT);
-
-        current_node->regs[contextnode_reg_counter] = context_node->regs[contextnode_reg_counter];
-      }
-
-      contextnode_reg_counter++;
-    }
+    contextnode_reg_counter++;
   }
 }
 
@@ -3765,19 +3802,22 @@ static void DMA_List_UpdateStaticQueueNodesCLLR(hal_q_t *p_q, uint32_t operation
       ((hal_dma_node_t *)(currentnode_addr))->regs[cllr_default_offset] = cllr_mask;
     }
 
-    currentnode_addr = (currentnode_addr & DMA_CLBAR_LBA) | (cllr_mask & DMA_CLLR_LA);
-
-    /* Update current CLLR offset with next CLLR offset */
-    if (((hal_dma_node_t *)currentnode_addr)->info == (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING)
-    {
-      current_cllr_offset = ((hal_dma_node_t *)currentnode_addr)->info;
-    }
-    else
-    {
-      current_cllr_offset = (((hal_dma_node_t *)currentnode_addr)->info >> 8U);
-    }
-
     node_idx++;
+
+    /* Resolve the next node only if another iteration remains */
+    if (node_idx < p_q->node_nbr)
+    {
+      currentnode_addr = (currentnode_addr & DMA_CLBAR_LBA) | (cllr_mask & DMA_CLLR_LA);
+      /* Update current CLLR offset with next CLLR offset */
+      if (((hal_dma_node_t *)currentnode_addr)->info == (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING)
+      {
+        current_cllr_offset = ((hal_dma_node_t *)currentnode_addr)->info;
+      }
+      else
+      {
+        current_cllr_offset = (((hal_dma_node_t *)currentnode_addr)->info >> 8U);
+      }
+    }
   }
 }
 
@@ -3811,14 +3851,14 @@ static void DMA_List_FormatNode(hal_dma_node_t *p_node, uint32_t reg_idx, uint32
 {
   if (format == DMA_NODE_DYNAMIC_FORMAT)
   {
-    for (uint32_t reg_id = reg_idx; reg_id < (reg_nbr - 1U); reg_id++)
+    for (uint32_t reg_id = reg_idx; reg_id < ((reg_nbr - 1U) & (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING); reg_id++)
     {
       p_node->regs[reg_id] = p_node->regs[reg_id + 1U];
     }
   }
   else
   {
-    for (uint32_t reg_id = (reg_nbr - 2U); reg_id > reg_idx; reg_id--)
+    for (uint32_t reg_id = ((reg_nbr - 2U) & (uint32_t)HAL_DMA_NODE_LINEAR_ADDRESSING); reg_id > reg_idx; reg_id--)
     {
       p_node->regs[reg_id] = p_node->regs[reg_id - 1U];
     }
@@ -3868,6 +3908,9 @@ static void DMA_StartDirectXfer(hal_dma_handle_t *hdma, uint32_t src_addr, uint3
 
   LL_DMA_ConfigLinkUpdate(DMA_CHANNEL_GET_INSTANCE(hdma), 0U, 0U);
 
+  /* Ensure the DMA channel is not suspended before enabling it */
+  LL_DMA_ResumeChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
+
   LL_DMA_EnableChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
 }
 
@@ -3899,6 +3942,9 @@ static void DMA_StartLinkedListXfer(hal_dma_handle_t *hdma, const void *p_head_n
   }
 
   LL_DMA_SetBlkDataLength(DMA_CHANNEL_GET_INSTANCE(hdma), 0U);
+
+  /* Ensure the DMA channel is not suspended before enabling it */
+  LL_DMA_ResumeChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
 
   LL_DMA_EnableChannel(DMA_CHANNEL_GET_INSTANCE(hdma));
 }

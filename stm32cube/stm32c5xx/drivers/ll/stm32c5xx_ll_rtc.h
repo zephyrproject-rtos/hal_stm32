@@ -161,7 +161,7 @@ extern "C" {
   * @brief    IT defines which can be  used with LL_RTC_READ_REG and  LL_RTC_WRITE_REG functions
   * @{
   */
-#define LL_RTC_CR_TSIE   RTC_CR_TSIE   /*!< Timestamp on internal event enable */
+#define LL_RTC_CR_TSIE   RTC_CR_TSIE   /*!< Timestamp interrupt enable */
 #define LL_RTC_CR_WUTIE  RTC_CR_WUTIE  /*!< Wake-up timer interrupt enable     */
 #define LL_RTC_CR_ALRBIE RTC_CR_ALRBIE /*!< Alarm B interrupt enable           */
 #define LL_RTC_CR_ALRAIE RTC_CR_ALRAIE /*!< Alarm A interrupt enable           */
@@ -540,18 +540,28 @@ extern "C" {
 #define LL_RTC_ATTR_NPRIV 0UL /*!< Non-privileged attribute */
 #define LL_RTC_ATTR_PRIV  1UL /*!< Privileged attribute     */
 
-#define LL_RTC_PRIV_ITEM_ALRAPRIV RTC_PRIVCFGR_ALRAPRIV /*!< Privilege attribute of Alarm A and underflow protection */
-#define LL_RTC_PRIV_ITEM_ALRBPRIV RTC_PRIVCFGR_ALRBPRIV /*!< Privilege attribute of Alarm B protection               */
-#define LL_RTC_PRIV_ITEM_WUTPRIV  RTC_PRIVCFGR_WUTPRIV  /*!< Privilege attribute of Wake-up timer protection         */
-#define LL_RTC_PRIV_ITEM_TSPRIV   RTC_PRIVCFGR_TSPRIV   /*!< Privilege attribute of Timestamp protection             */
-#define LL_RTC_PRIV_ITEM_CALPRIV  RTC_PRIVCFGR_CALPRIV  /*!< Privilege attribute of  Shift register, daylightcalibration
-                                                          and reference clock protection                          */
-#define LL_RTC_PRIV_ITEM_INITPRIV RTC_PRIVCFGR_INITPRIV /*!< Privilege attribute of Initialization protection        */
-#define LL_RTC_PRIV_ITEM_PRIV     RTC_PRIVCFGR_PRIV     /*!< Privilege attribute of RTC global protection            */
-#define LL_RTC_PRIV_ITEM_ALL     (RTC_PRIVCFGR_ALRAPRIV | RTC_PRIVCFGR_ALRBPRIV | RTC_PRIVCFGR_WUTPRIV  | \
-                                  RTC_PRIVCFGR_TSPRIV   | RTC_PRIVCFGR_CALPRIV  | RTC_PRIVCFGR_INITPRIV | \
-                                  RTC_PRIVCFGR_PRIV )  /*!< All RTC resources configuration item                    */
-/*
+#define LL_RTC_PRIV_ITEM_ALRA   RTC_PRIVCFGR_ALRAPRIV /*!< Privilege attribute of Alarm A and underflow protection */
+#define LL_RTC_PRIV_ITEM_ALRB   RTC_PRIVCFGR_ALRBPRIV /*!< Privilege attribute of Alarm B protection */
+#define LL_RTC_PRIV_ITEM_WUT    RTC_PRIVCFGR_WUTPRIV  /*!< Privilege attribute of Wake-up timer protection */
+#define LL_RTC_PRIV_ITEM_TS     RTC_PRIVCFGR_TSPRIV   /*!< Privilege attribute of Timestamp protection */
+#define LL_RTC_PRIV_ITEM_CAL    RTC_PRIVCFGR_CALPRIV  /*!< Privilege attribute of  Shift register, daylightcalibration and reference clock protection */
+#define LL_RTC_PRIV_ITEM_INIT   RTC_PRIVCFGR_INITPRIV /*!< Privilege attribute of Initialization protection */
+#define LL_RTC_PRIV_ITEM_ALL    RTC_PRIVCFGR_PRIV     /*!< Privilege attribute of all RTC resources */
+/**
+  * @}
+  */
+
+/** @defgroup RTC_privilege_attributes_configuration_items_aliases RTC privilege attributes configuration items aliases
+  * @{
+  */
+#define LL_RTC_PRIV_ITEM_ALRAPRIV LL_RTC_PRIV_ITEM_ALRA /*!< Compatibility alias for @ref LL_RTC_PRIV_ITEM_ALRA */
+#define LL_RTC_PRIV_ITEM_ALRBPRIV LL_RTC_PRIV_ITEM_ALRB /*!< Compatibility alias for @ref LL_RTC_PRIV_ITEM_ALRB */
+#define LL_RTC_PRIV_ITEM_WUTPRIV  LL_RTC_PRIV_ITEM_WUT  /*!< Compatibility alias for @ref LL_RTC_PRIV_ITEM_WUT */
+#define LL_RTC_PRIV_ITEM_TSPRIV   LL_RTC_PRIV_ITEM_TS   /*!< Compatibility alias for @ref LL_RTC_PRIV_ITEM_TS */
+#define LL_RTC_PRIV_ITEM_CALPRIV  LL_RTC_PRIV_ITEM_CAL  /*!< Compatibility alias for @ref LL_RTC_PRIV_ITEM_CAL */
+#define LL_RTC_PRIV_ITEM_INITPRIV LL_RTC_PRIV_ITEM_INIT /*!< Compatibility alias for @ref LL_RTC_PRIV_ITEM_INIT */
+#define LL_RTC_PRIV_ITEM_PRIV     LL_RTC_PRIV_ITEM_ALL  /*!< Compatibility alias for @ref LL_RTC_PRIV_ITEM_ALL */
+/**
   * @}
   */
 
@@ -3627,7 +3637,7 @@ __STATIC_INLINE void LL_RTC_TS_DisableOnTamper(void)
 /**
   * @brief  Check whether timestamp on tamper detection is enabled.
   * @rmtoll
-  *  RTC_CR           TSE          LL_RTC_TS_IsEnabledOnTamper
+  *  RTC_CR           TAMPTS       LL_RTC_TS_IsEnabledOnTamper
   * @retval State of bit (1 or 0)
   */
 __STATIC_INLINE uint32_t LL_RTC_TS_IsEnabledOnTamper(void)
@@ -4313,13 +4323,12 @@ __STATIC_INLINE uint32_t LL_RTC_IsActiveFlag_TSOVM(void)
   *  PRIVCFGR           INITPRIV            LL_RTC_SetPrivAttr \n
   *  PRIVCFGR           PRIV                LL_RTC_SetPrivAttr
   * @param item This parameter can be one or a combination of the following values:
-  *        @arg @ref LL_RTC_PRIV_ITEM_ALRAPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_ALRBPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_WUTPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_TSPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_CALPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_INITPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_PRIV
+  *        @arg @ref LL_RTC_PRIV_ITEM_ALRA
+  *        @arg @ref LL_RTC_PRIV_ITEM_ALRB
+  *        @arg @ref LL_RTC_PRIV_ITEM_WUT
+  *        @arg @ref LL_RTC_PRIV_ITEM_TS
+  *        @arg @ref LL_RTC_PRIV_ITEM_CAL
+  *        @arg @ref LL_RTC_PRIV_ITEM_INIT
   *        @arg @ref LL_RTC_PRIV_ITEM_ALL
   * @param priv_attr This parameter can be one of the following values:
   *        @arg @ref LL_RTC_ATTR_PRIV
@@ -4341,13 +4350,13 @@ __STATIC_INLINE void LL_RTC_SetPrivAttr(uint32_t item, uint32_t priv_attr)
   *  PRIVCFGR           INITPRIV            LL_RTC_GetPrivAttr \n
   *  PRIVCFGR           PRIV                LL_RTC_GetPrivAttr
   * @param  item This parameter can be one of the following values:
-  *        @arg @ref LL_RTC_PRIV_ITEM_ALRAPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_ALRBPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_WUTPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_TSPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_CALPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_INITPRIV
-  *        @arg @ref LL_RTC_PRIV_ITEM_PRIV
+  *        @arg @ref LL_RTC_PRIV_ITEM_ALRA
+  *        @arg @ref LL_RTC_PRIV_ITEM_ALRB
+  *        @arg @ref LL_RTC_PRIV_ITEM_WUT
+  *        @arg @ref LL_RTC_PRIV_ITEM_TS
+  *        @arg @ref LL_RTC_PRIV_ITEM_CAL
+  *        @arg @ref LL_RTC_PRIV_ITEM_INIT
+  *        @arg @ref LL_RTC_PRIV_ITEM_ALL
   * @retval Status of bit (1 or 0).
   *         - 1: Privileged attribute enabled for the item.
   *         - 0: Non-privileged attribute for the item.

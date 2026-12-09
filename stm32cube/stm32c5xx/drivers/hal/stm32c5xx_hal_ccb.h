@@ -108,6 +108,10 @@ extern "C" {
 #define HAL_CCB_TAMP_EVT_PKA_RAM_REG     CCB_SR_TAMP_EVT2       /*!< PKA RAM TAMP Event                    */
 #define HAL_CCB_TAMP_EVT_PKA_OPR         CCB_SR_TAMP_EVT3       /*!< PKA TAMP Event                        */
 #define HAL_CCB_TAMP_EVT_CCB             CCB_SR_TAMP_EVT4       /*!< CCB TAMP Event                        */
+#if defined(CCB_SR_TAMP_EVT5)
+#define HAL_CCB_TAMP_EVT_AES             CCB_SR_TAMP_EVT5       /*!< AES TAMP Event (on devices embedding \
+                                                                    an AES accelerator )                   */
+#endif /* CCB_SR_TAMP_EVT5 */
 /**
   * @}
   */
@@ -517,6 +521,7 @@ This section provides functions to manage CCB flags:
   *            @arg @ref HAL_CCB_TAMP_EVT_PKA_RAM_REG    PKA Register TAMP Event flag
   *            @arg @ref HAL_CCB_TAMP_EVT_PKA_OPR        PKA Operation TAMP Event flag
   *            @arg @ref HAL_CCB_TAMP_EVT_CCB            CCB TAMP Event flag
+  *            @arg @ref HAL_CCB_TAMP_EVT_AES            AES TAMP Event flag
   * @retval uint32_t The state or value of flag.
   */
 __STATIC_INLINE uint32_t HAL_CCB_GetFlag(const hal_ccb_handle_t *hccb, uint32_t flag)

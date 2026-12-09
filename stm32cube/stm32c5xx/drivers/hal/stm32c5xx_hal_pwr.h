@@ -185,6 +185,33 @@ typedef enum
   HAL_PWR_NPRIV = LL_PWR_ATTR_NPRIV,  /*!< Non-privileged attribute */
   HAL_PWR_PRIV  = LL_PWR_ATTR_PRIV    /*!< Privileged attribute     */
 } hal_pwr_priv_attr_t;
+
+#if defined(PWR_PMCR_OTGHSEN)
+/*! HAL PWR OTG HS PHY status enumeration definition */
+typedef enum
+{
+  HAL_PWR_OTGHSPHY_DISABLED = 0U, /*!< OTG HS PHY disabled */
+  HAL_PWR_OTGHSPHY_ENABLED  = 1U  /*!< OTG HS PHY enabled  */
+} hal_pwr_otghsphy_status_t;
+#endif /* PWR_PMCR_OTGHSEN */
+
+#if defined(PWR_VBATCR_VBRS)
+/*! HAL PWR battery charging resistor value enumeration definition */
+typedef enum
+{
+  HAL_PWR_BATTERY_CHARGING_RES_5K   = LL_PWR_BATT_CHARG_RESISTOR_5K,  /*!< Battery charging resistor 5 kOhm   */
+  HAL_PWR_BATTERY_CHARGING_RES_1_5K = LL_PWR_BATT_CHARG_RESISTOR_1_5K /*!< Battery charging resistor 1.5 kOhm */
+} hal_pwr_battery_charging_res_value_t;
+#endif /* PWR_VBATCR_VBRS */
+
+#if defined(PWR_VBATCR_VBE)
+/*! HAL PWR battery charging status enumeration definition */
+typedef enum
+{
+  HAL_PWR_BATTERY_CHARGING_DISABLED = 0U, /*!< Battery charging disabled */
+  HAL_PWR_BATTERY_CHARGING_ENABLED  = 1U  /*!< Battery charging enabled  */
+} hal_pwr_battery_charging_status_t;
+#endif /* PWR_VBATCR_VBE */
 /**
   * @}
   */
@@ -360,6 +387,37 @@ hal_pwr_priv_attr_t HAL_PWR_GetPrivAttr(uint32_t item);
   * @}
   */
 
+#if defined(PWR_PMCR_OTGHSEN)
+/** @defgroup PWR_Exported_Functions_Group9 USB power supply management
+  * @{
+  */
+void HAL_PWR_EnableOTGHSPHY(void);
+void HAL_PWR_DisableOTGHSPHY(void);
+hal_pwr_otghsphy_status_t HAL_PWR_IsEnabledOTGHSPHY(void);
+/**
+  * @}
+  */
+#endif /* PWR_PMCR_OTGHSEN */
+
+#if defined(PWR_VBATCR_VBE) || defined(PWR_VBATCR_VBRS)
+/** @defgroup PWR_Exported_Functions_Group10 Battery charging management
+  * @{
+  */
+#if defined(PWR_VBATCR_VBE)
+void HAL_PWR_EnableBatteryCharging(void);
+void HAL_PWR_DisableBatteryCharging(void);
+hal_pwr_battery_charging_status_t HAL_PWR_IsEnabledBatteryCharging(void);
+#endif /* PWR_VBATCR_VBE */
+
+#if defined(PWR_VBATCR_VBRS)
+void HAL_PWR_SetConfigBatteryCharging(hal_pwr_battery_charging_res_value_t value);
+hal_pwr_battery_charging_res_value_t HAL_PWR_GetConfigBatteryCharging(void);
+#endif /* PWR_VBATCR_VBRS */
+/**
+  * @}
+  */
+
+#endif /* PWR_VBATCR_VBE || PWR_VBATCR_VBRS */
 /**
   * @}
   */

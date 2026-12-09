@@ -42,7 +42,7 @@
     bus) peripheral.
 
   - It simplifies the configuration, initialization and management of I2C communication, by supporting various modes
-    such as polling and interrupt for data transfer.
+    such as polling, interrupt and DMA for data transfer.
 
   - This peripheral is compatible with the SMBUS specification version 3.0.
 
@@ -70,6 +70,13 @@
     - NVIC configuration if you need to use interrupt process
       - Configure the SMBUSx interrupt priority
       - Enable the NVIC SMBUSx IRQ Channel
+    - DMA configuration if you need to use DMA process
+      - Declare a hal_dma_handle_t handle structure for the Transmit or Receive channel
+      - Enable the DMAx clock
+      - Configure the DMA transfer parameters for each direction, Transmit or Receive
+      - Associate the initialized DMA handle to the hsmbus DMA Tx or Rx handle respectively using HAL_SMBUS_SetTxDMA()
+        or HAL_SMBUS_SetRxDMA()
+      - For each DMA channel (Tx and Rx), configure the corresponding NVIC line priority and enable it
 
 3. Configure the Communication Clock Timing (same calculation as I2C), Own Address1, Device mode by calling
    HAL_SMBUS_SetConfig.
@@ -78,10 +85,9 @@
    HAL_SMBUS_SetDigitalFilter(), HAL_SMBUS_SetConfigOwnAddress2(), HAL_SMBUS_EnableOwnAddress2(), ...APIs.
    All these advanced configurations are optional (not mandatory).
 
-5. For SMBUSx IO operations modes, only interrupt is available within this driver as the SMBUS protocol requires the
-   application to perform exchange with a byte granularity within the slave device.
+5. For SMBUSx IO operations modes, interrupt and DMA mode are available within this driver.
 
-  - Interrupt mode IO sequential operation.
+  - IO sequential operation.
       These interfaces allow to manage a sequential transfer with a repeated start condition when a direction change
       during transfer. A specific option field manages the different steps of a sequential transfer through
       @ref hal_smbus_xfer_opt_t and are listed below
@@ -93,15 +99,14 @@
       HAL_SMBUS_DisablePacketErrorCheck() and avoid the Hardware PEC comparison to happen
 
     - HAL_SMBUS_XFER_FIRST_AND_LAST_FRAME: No sequential, means that a stop condition is automatically generated at the
-      end of the single sequence.
 
     - HAL_SMBUS_XFER_FIRST_FRAME: Sequential, this option allows to manage a sequence with start condition, address and
       data to transfer without a final stop condition.
 
     - HAL_SMBUS_XFER_FIRST_AND_NEXT_FRAME: Sequential (Master only), this option allows to manage a sequence with start
       condition, address and data to transfer without a final stop condition. This allows a call to the same master
-      sequential interface several times (HAL_SMBUS_MASTER_SEQ_Transmit_IT() followed by another call to
-      HAL_SMBUS_MASTER_SEQ_Transmit_IT())
+      sequential interface several times (HAL_SMBUS_MASTER_SEQ_Transmit_IT() or HAL_SMBUS_MASTER_SEQ_Transmit_DMA()
+      followed by another call to HAL_SMBUS_MASTER_SEQ_Transmit_IT() or HAL_SMBUS_MASTER_SEQ_Transmit_DMA()).
 
     - HAL_SMBUS_XFER_NEXT_FRAME: Sequential, this option allows to manage a sequence with a restart condition, address
       and with new data to transfer if the direction change or manage only the new data to transfer if no direction
@@ -115,20 +120,23 @@
       address between each byte using
         - HAL_SMBUS_MASTER_SEQ_Transmit_IT()
         - HAL_SMBUS_MASTER_SEQ_Receive_IT()
+        - HAL_SMBUS_MASTER_SEQ_Transmit_DMA()
+        - HAL_SMBUS_MASTER_SEQ_Receive_DMA()
       Then usage of this option HAL_SMBUS_XFER_OTHER_AND_LAST_FRAME at the last frame to help automatic
       generation of STOP condition.
 
   - Different sequential SMBUS interfaces are listed below:
     - Sequential transmit in master mode an amount of data in non-blocking mode using HAL_SMBUS_MASTER_SEQ_Transmit_IT()
+      or HAL_SMBUS_MASTER_SEQ_Transmit_DMA()
     - At transmission end of current frame transfer, HAL_SMBUS_MASTER_TxCpltCallback() is executed and users can add
       their own code by customization of function pointer HAL_SMBUS_MASTER_TxCpltCallback()
 
     - Sequential receive in master SMBUS mode an amount of data in non-blocking mode using
-      HAL_SMBUS_MASTER_SEQ_Receive_IT()
+      HAL_SMBUS_MASTER_SEQ_Receive_IT() or HAL_SMBUS_MASTER_SEQ_Receive_DMA()
     - At reception end of current frame transfer, HAL_SMBUS_MASTER_RxCpltCallback() is executed and users can add their
       own code by customization of function pointer HAL_SMBUS_MASTER_RxCpltCallback()
 
-    - Abort a master IT SMBUS process communication with Interrupt using HAL_SMBUS_MASTER_Abort_IT()
+    - Abort a master IT or DMA SMBUS process communication with Interrupt using HAL_SMBUS_MASTER_Abort_IT()
     - End of abort process, HAL_SMBUS_AbortCpltCallback() is executed and users can add their own code by customization
       of function pointer HAL_SMBUS_AbortCpltCallback()
 
@@ -142,13 +150,13 @@
       customization of function pointer HAL_SMBUS_SLAVE_ListenCpltCallback()
 
     - Sequential transmit in slave SMBUS mode an amount of data in non-blocking mode using
-      HAL_SMBUS_SLAVE_SEQ_Transmit_IT()
+      HAL_SMBUS_SLAVE_SEQ_Transmit_IT() or HAL_SMBUS_SLAVE_SEQ_Transmit_DMA()
 
     - At transmission end of current frame transfer, HAL_SMBUS_SLAVE_TxCpltCallback() is executed and users can add
       their own code by customization of function pointer HAL_SMBUS_SLAVE_TxCpltCallback()
 
     - Sequential receive in slave SMBUS mode an amount of data in non-blocking mode using
-      HAL_SMBUS_SLAVE_SEQ_Receive_IT()
+      HAL_SMBUS_SLAVE_SEQ_Receive_IT() or HAL_SMBUS_SLAVE_SEQ_Receive_DMA()
 
     - At reception end of current frame transfer, HAL_SMBUS_SLAVE_RxCpltCallback() is executed and users can add their
       own code by customization of function pointer HAL_SMBUS_SLAVE_RxCpltCallback()
@@ -156,8 +164,12 @@
     - In case of transfer Error, HAL_SMBUS_ErrorCallback() function is executed and users can add their own code by
       customization of function pointer HAL_SMBUS_ErrorCallback()
 
-    - Discard a slave SMBUS process communication using HAL_SMBUS_SLAVE_Abort_IT() macro. This action informs the Master
-      to generate a Stop condition to discard the communication.
+    - When alert management is enabled, conditioned by the flag USE_HAL_SMBUS_MASTER_ALERT_CALLBACK,
+      HAL_SMBUS_MASTER_AlertCallback() function is executed when an SMBUS Alert event occurs and users can add their
+      own code by customization of function pointer HAL_SMBUS_MASTER_AlertCallback()
+
+    - Discard a slave SMBUS IT or DMA process communication using HAL_SMBUS_SLAVE_Abort_IT() macro. This action informs
+      the Master to generate a Stop condition to discard the communication.
 
 6. Callbacks definition in Interrupt
   - When the compilation define USE_HAL_SMBUS_REGISTER_CALLBACKS is set to 1, the user can configure dynamically the
@@ -173,7 +185,8 @@
   ListenCpltCallback          | HAL_SMBUS_SLAVE_ListenCpltCallback() | HAL_SMBUS_SLAVE_RegisterListenCpltCallback()
   AbortCpltCallback           | HAL_SMBUS_AbortCpltCallback()        | HAL_SMBUS_RegisterAbortCpltCallback()
   ErrorCallback               | HAL_SMBUS_ErrorCallback()            | HAL_SMBUS_RegisterErrorCallback()
-
+  AlertCallback               | HAL_SMBUS_MASTER_AlertCallback()     | HAL_SMBUS_MASTER_RegisterAlertCallback()*
+@note * Under condition USE_HAL_SMBUS_MASTER_ALERT_CALLBACK is enabled
   If one needs to unregister a callback, register the default callback via the registration function.
 
   By default, after the HAL_SMBUS_Init() and when the state is HAL_SMBUS_STATE_INIT, all callbacks are set to the
@@ -203,22 +216,24 @@
 8. Configuration inside the SMBUS driver
 
 Software configuration defined in stm32c5xx_hal_conf.h:
-Preprocessor flags               |   Default value   | Comment
--------------------------------- | ----------------- | ------------------------------------------------
-USE_HAL_SMBUS_MODULE             |         1         | Enable HAL SMBUS driver module
-USE_HAL_SMBUS_REGISTER_CALLBACKS |         0         | Allow the user to define their own callback
-USE_HAL_CHECK_PARAM              |         0         | Enable runtime parameter check
-USE_HAL_SMBUS_CLK_ENABLE_MODEL   | HAL_CLK_ENABLE_NO | Enable the gating of the peripheral clock
-USE_HAL_CHECK_PROCESS_STATE      |         0         | Enable atomicity of process state check
-USE_HAL_MUTEX                    |         0         | Enable semaphore creation for OS
-USE_HAL_SMBUS_USER_DATA          |         0         | Add a user data inside HAL SMBUS handle
-USE_HAL_SMBUS_GET_LAST_ERRORS    |         0         | Enable retrieval of last processes error codes
+Preprocessor flags                  |   Default value   | Comment
+----------------------------------- | ----------------- | ------------------------------------------------
+USE_HAL_SMBUS_MODULE                |         1         | Enable HAL SMBUS driver module
+USE_HAL_SMBUS_REGISTER_CALLBACKS    |         0         | Allow the user to define their own callback
+USE_HAL_SMBUS_DMA                   |         1         | Enable DMA code inside SMBUS
+USE_HAL_CHECK_PARAM                 |         0         | Enable runtime parameter check
+USE_HAL_SMBUS_CLK_ENABLE_MODEL      | HAL_CLK_ENABLE_NO | Enable the gating of the peripheral clock
+USE_HAL_CHECK_PROCESS_STATE         |         0         | Enable atomicity of process state check
+USE_HAL_MUTEX                       |         0         | Enable semaphore creation for OS
+USE_HAL_SMBUS_USER_DATA             |         0         | Add a user data inside HAL SMBUS handle
+USE_HAL_SMBUS_GET_LAST_ERRORS       |         0         | Enable retrieval of last processes error codes
+USE_HAL_SMBUS_MASTER_ALERT_CALLBACK |         0         | Enable SMBUS Master Alert callback
 
 Software configuration defined in preprocessor environment:
-Preprocessor flags               |   Default value   | Comment
--------------------------------- | ----------------- | ------------------------------------------------
-USE_ASSERT_DBG_PARAM             |    Not defined    | Enable check param for HAL and LL
-USE_ASSERT_DBG_STATE             |    Not defined    | Enable check state for HAL
+Preprocessor flags                  |   Default value   | Comment
+----------------------------------- | ----------------- | ------------------------------------------------
+USE_ASSERT_DBG_PARAM                |    Not defined    | Enable check param for HAL and LL
+USE_ASSERT_DBG_STATE                |    Not defined    | Enable check state for HAL
 
   */
 
@@ -250,6 +265,7 @@ typedef enum
   */
 #define TIMING_CLEAR_MASK           (0xF0FFFFFFUL)              /*!< SMBUS TIMING clear register Mask */
 #define SMBUS_DEFAULT_TIMEOUT_MS    (25U)                       /*!< 25 ms */
+#define SMBUS_COUNT_CYCLE           (25U)                       /*!< 25 cycles */
 #define MAX_NBYTE_SIZE              (255U)                      /*!< SMBUS Max NBYTES */
 
 /* Private define for @ref PreviousState usage */
@@ -284,16 +300,23 @@ typedef enum
   * @brief Interrupt Mask for error, Tx cplt, NACK and Rx.
   */
 #define SMBUS_RX_IT_MASK                        (LL_I2C_CR1_ERRIE | LL_I2C_CR1_TCIE | LL_I2C_CR1_NACKIE | \
-                                                 LL_I2C_CR1_RXIE)
+                                                 LL_I2C_CR1_STOPIE | LL_I2C_CR1_RXIE)
 /**
   * @brief Interrupt Mask for error.
   */
 #define SMBUS_ALERT_IT_MASK                     (LL_I2C_CR1_ERRIE)
 
 /**
-  * @brief Interrupt Mask for error, Tx cplt, NACK and Rx.
+  * @brief Interrupt Mask for address match, Stop and NACK.
   */
 #define SMBUS_ADDR_IT_MASK                      (LL_I2C_CR1_ADDRIE | LL_I2C_CR1_STOPIE | LL_I2C_CR1_NACKIE)
+
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+/**
+  * @brief Mask to manage only STOP and TC event with DMA.
+  */
+#define SMBUS_CPLT_IT_DMA_MASK                  (LL_I2C_CR1_STOPIE | LL_I2C_CR1_TCIE)
+#endif /* USE_HAL_SMBUS_DMA */
 /**
   * @}
   */
@@ -311,6 +334,24 @@ typedef enum
   * @retval Instance pointer
   */
 #define I2C_GET_INSTANCE(handle)        ((I2C_TypeDef *)((uint32_t)(handle)->instance))
+
+/**
+  * @brief  Check if a transfer option requests PEC generation or comparison.
+  * @param  xfer_opt Transfer option to test, must be from @ref hal_smbus_xfer_opt_t.
+  * @retval 1U (PEC requested) or 0U (PEC not requested)
+  */
+#define SMBUS_IS_TRANSFER_PEC_REQUESTED(xfer_opt) \
+  ((((uint32_t)(xfer_opt) & SMBUS_SENDPEC_MODE) == SMBUS_SENDPEC_MODE) ? 1U : 0U)
+
+/**
+  * @brief  Ensure that PEC is enabled when the transfer option requests it.
+  * @param  handle pointer to a @ref hal_smbus_handle_t.
+  * @param  xfer_opt transfer option to test, must be from @ref hal_smbus_xfer_opt_t.
+  * @retval 1U (PEC configuration is valid) or 0U (PEC requested but disabled)
+  */
+#define IS_SMBUS_TRANSFER_PEC_CONFIGURATION(handle, xfer_opt) \
+  (((SMBUS_IS_TRANSFER_PEC_REQUESTED(xfer_opt) == 0U) ? 1U : \
+    ((LL_I2C_IsEnabledSMBusPEC(I2C_GET_INSTANCE(handle)) != 0U) ? 1U : 0U)))
 
 /**
   * @brief  Ensure that transfer request is valid.
@@ -376,6 +417,7 @@ typedef enum
   * @retval 1U (request is valid) or 0U (request is invalid)
   */
 #define IS_SMBUS_TRANSFER_OPTIONS_REQUEST(req)(((req) == HAL_SMBUS_XFER_FIRST_FRAME)              \
+                                               || ((req) == HAL_SMBUS_XFER_FIRST_FRAME_WITH_PEC)  \
                                                || ((req) == HAL_SMBUS_XFER_NEXT_FRAME)            \
                                                ||IS_SMBUS_TRANSFER_NOPEC_OPTIONS_REQUEST(req)     \
                                                ||IS_SMBUS_TRANSFER_PEC_OPTIONS_REQUEST(req))
@@ -414,7 +456,7 @@ typedef enum
   * @retval address match
   */
 #define SMBUS_GET_ADDR_MATCH(handle) \
-  ((uint32_t)((((I2C_TypeDef *)((uint32_t)(handle)->instance))->ISR & I2C_ISR_ADDCODE)  >> I2C_ISR_ADDCODE_Pos))
+  ((uint32_t)((((I2C_TypeDef *)((uint32_t)(handle)->instance))->ISR & I2C_ISR_ADDCODE) >> I2C_ISR_ADDCODE_Pos))
 
 /**
   * @brief  Get dir macro.
@@ -422,7 +464,7 @@ typedef enum
   * @retval dir value
   */
 #define SMBUS_GET_DIR(handle) \
-  ((uint8_t)((((I2C_TypeDef *)((uint32_t)(handle)->instance))->ISR & I2C_ISR_DIR) >> 16U))
+  ((uint32_t)(((I2C_TypeDef *)((uint32_t)(handle)->instance))->ISR & I2C_ISR_DIR))
 
 /**
   * @brief  Get Stop mode macro.
@@ -480,7 +522,7 @@ typedef enum
 #define SMBUS_CHECK_IT_SOURCE(cr1, it)      ((((cr1) & (it)) == (it)) ? 1U : 0U)
 
 /**
-  * @brief  Reset the CR1 register of the given instance.
+  * @brief  Reset the CR2 register of the given instance.
   * @param  instance SMBUS instance.
   */
 #define I2C_RESET_CR2(instance) ((instance)->CR2 &= (uint32_t)~((uint32_t)(I2C_CR2_SADD   | I2C_CR2_HEAD10R  \
@@ -499,8 +541,12 @@ static hal_status_t SMBUS_WaitOnFlagUntilTimeout(hal_smbus_handle_t *hsmbus, uin
                                                  uint32_t timeout_ms, uint32_t tick_start);
 
 /* Private functions for SMBUS transfer IRQ handler */
-static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources);
-static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources);
+static hal_status_t SMBUS_Master_ISR_IT(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources);
+static hal_status_t SMBUS_Slave_ISR_IT(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources);
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+static hal_status_t SMBUS_Master_ISR_DMA(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources);
+static hal_status_t SMBUS_Slave_ISR_DMA(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources);
+#endif /* USE_HAL_SMBUS_DMA */
 static void SMBUS_ITErrorHandler(hal_smbus_handle_t *hsmbus);
 
 /* Private functions to centralize the enable/disable of Interrupts */
@@ -511,11 +557,21 @@ static void SMBUS_Disable_IRQ(hal_smbus_handle_t *hsmbus, uint32_t it_request);
 static void SMBUS_Flush_TXDR(hal_smbus_handle_t *hsmbus);
 
 /* Private function to handle start, restart or stop a transfer */
-static void SMBUS_TransferConfig(I2C_TypeDef *p_i2cx,  uint32_t device_addr, uint32_t size_byte,
+static void SMBUS_TransferConfig(I2C_TypeDef *p_i2cx, uint32_t device_addr, uint32_t size_byte,
                                  uint32_t mode, smbus_start_stop_mode_t request);
 
 /* Private function to convert specific options */
 static void SMBUS_ConvertOtherXferOptions(hal_smbus_handle_t *hsmbus);
+
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+/* Private function for SMBUS DMA transfer */
+static void SMBUS_DMAMasterTransmitCplt(hal_dma_handle_t *hdma);
+static void SMBUS_DMAMasterReceiveCplt(hal_dma_handle_t *hdma);
+static void SMBUS_DMASlaveTransmitCplt(hal_dma_handle_t *hdma);
+static void SMBUS_DMASlaveReceiveCplt(hal_dma_handle_t *hdma);
+static void SMBUS_DMAError(hal_dma_handle_t *hdma);
+static void SMBUS_DMAAbort(hal_dma_handle_t *hdma);
+#endif /* USE_HAL_SMBUS_DMA */
 /**
   * @}
   */
@@ -531,6 +587,8 @@ static void SMBUS_ConvertOtherXferOptions(hal_smbus_handle_t *hsmbus);
 A set of functions to initialize and deinitialize the SMBUSx functionality in the I2Cx peripheral:
  - HAL_SMBUS_Init(): initialize the selected device with the SMBUS instance.
  - HAL_SMBUS_DeInit(): restore the default configuration of the selected SMBUSx functionality in the I2Cx peripheral.
+ - HAL_SMBUS_GetInstance(): retrieve the HAL SMBUS instance from the handle.
+ - HAL_SMBUS_GetLLInstance(): retrieve the CMSIS/LL SMBUS instance from the handle.
   */
 
 /**
@@ -543,7 +601,7 @@ A set of functions to initialize and deinitialize the SMBUSx functionality in th
   */
 hal_status_t HAL_SMBUS_Init(hal_smbus_handle_t *hsmbus, hal_smbus_t instance)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_ALL_INSTANCE((I2C_TypeDef *)((uint32_t)instance)));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -556,8 +614,8 @@ hal_status_t HAL_SMBUS_Init(hal_smbus_handle_t *hsmbus, hal_smbus_t instance)
   /* Instance */
   hsmbus->instance = instance;
 
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
-  /* I2C Callbacks to the weak function */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+  /* SMBUS Callbacks to the weak function */
   hsmbus->p_master_tx_cplt_cb    = HAL_SMBUS_MASTER_TxCpltCallback;
   hsmbus->p_master_rx_cplt_cb    = HAL_SMBUS_MASTER_RxCpltCallback;
   hsmbus->p_slave_tx_cplt_cb     = HAL_SMBUS_SLAVE_TxCpltCallback;
@@ -566,6 +624,9 @@ hal_status_t HAL_SMBUS_Init(hal_smbus_handle_t *hsmbus, hal_smbus_t instance)
   hsmbus->p_slave_addr_cb        = HAL_SMBUS_SLAVE_AddrCallback;
   hsmbus->p_abort_cplt_cb        = HAL_SMBUS_AbortCpltCallback;
   hsmbus->p_error_cb             = HAL_SMBUS_ErrorCallback;
+#if defined(USE_HAL_SMBUS_MASTER_ALERT_CALLBACK) && (USE_HAL_SMBUS_MASTER_ALERT_CALLBACK == 1)
+  hsmbus->p_master_alert_cb             = HAL_SMBUS_MASTER_AlertCallback;
+#endif /* USE_HAL_SMBUS_MASTER_ALERT_CALLBACK */
 #endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
 
   /* Other internal fields */
@@ -578,7 +639,12 @@ hal_status_t HAL_SMBUS_Init(hal_smbus_handle_t *hsmbus, hal_smbus_t instance)
 
   hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
 
-#if defined (USE_HAL_SMBUS_USER_DATA) && (USE_HAL_SMBUS_USER_DATA == 1)
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+  hsmbus->hdma_tx = (hal_dma_handle_t *) NULL;
+  hsmbus->hdma_rx = (hal_dma_handle_t *) NULL;
+#endif /* USE_HAL_SMBUS_DMA */
+
+#if defined(USE_HAL_SMBUS_USER_DATA) && (USE_HAL_SMBUS_USER_DATA == 1)
   hsmbus->p_user_data = (void *) NULL;
 #endif /* USE_HAL_SMBUS_USER_DATA */
 
@@ -621,9 +687,9 @@ void HAL_SMBUS_DeInit(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
   hal_smbus_state_t temp_state;
-  uint32_t count = SMBUS_DEFAULT_TIMEOUT_MS;
+  uint32_t count = SMBUS_COUNT_CYCLE;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_ALL_INSTANCE((I2C_TypeDef *)((uint32_t)hsmbus->instance)));
 
   /* Get the I2Cx CMSIS handle */
@@ -633,6 +699,24 @@ void HAL_SMBUS_DeInit(hal_smbus_handle_t *hsmbus)
 
   if ((temp_state != HAL_SMBUS_STATE_IDLE) && (temp_state != HAL_SMBUS_STATE_INIT))
   {
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+    if (LL_I2C_IsEnabledDMAReq_TX(p_i2cx) != 0U)
+    {
+      if (hsmbus->hdma_tx != NULL)
+      {
+        (void)HAL_DMA_Abort(hsmbus->hdma_tx);
+      }
+    }
+
+    if (LL_I2C_IsEnabledDMAReq_RX(p_i2cx) != 0U)
+    {
+      if (hsmbus->hdma_rx != NULL)
+      {
+        (void)HAL_DMA_Abort(hsmbus->hdma_rx);
+      }
+    }
+#endif /* USE_HAL_SMBUS_DMA */
+
     if (LL_I2C_GetMode(p_i2cx) == (uint32_t)HAL_SMBUS_PERIPHERAL_MODE_HOST)
     {
       LL_I2C_GenerateStopCondition(p_i2cx);
@@ -662,6 +746,32 @@ void HAL_SMBUS_DeInit(hal_smbus_handle_t *hsmbus)
 
   /* Reset the state */
   hsmbus->global_state = HAL_SMBUS_STATE_RESET;
+}
+
+/**
+  * @brief  Return the HAL SMBUS instance from the handle.
+  * @param  hsmbus      Pointer to a @ref hal_smbus_handle_t.
+  * @retval hal_smbus_t HAL SMBUS instance.
+  */
+hal_smbus_t HAL_SMBUS_GetInstance(const hal_smbus_handle_t *hsmbus)
+{
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(IS_SMBUS_ALL_INSTANCE((I2C_TypeDef *)((uint32_t)hsmbus->instance)));
+
+  return hsmbus->instance;
+}
+
+/**
+  * @brief  Return the CMSIS/LL SMBUS instance from the handle.
+  * @param  hsmbus         Pointer to a @ref hal_smbus_handle_t.
+  * @retval I2C_TypeDef  CMSIS/LL SMBUS instance.
+  */
+I2C_TypeDef *HAL_SMBUS_GetLLInstance(const hal_smbus_handle_t *hsmbus)
+{
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(IS_SMBUS_ALL_INSTANCE((I2C_TypeDef *)((uint32_t)hsmbus->instance)));
+
+  return (I2C_TypeDef *)((uint32_t)hsmbus->instance);
 }
 /**
   * @}
@@ -716,6 +826,11 @@ A set of functions to configure the I2Cx peripheral in SMBUS:
   - HAL_SMBUS_MASTER_DisableAlertIT()
   - HAL_SMBUS_MASTER_IsEnabledAlertIT()
 
+- Slave alert:
+  - HAL_SMBUS_SLAVE_StartAlert()
+  - HAL_SMBUS_SLAVE_StopAlert()
+  - HAL_SMBUS_SLAVE_IsAlertOngoing()
+
 - Wakeup from Stop mode(s) :
   - HAL_SMBUS_SLAVE_EnableWakeUp()
   - HAL_SMBUS_SLAVE_DisableWakeUp()
@@ -739,8 +854,8 @@ hal_status_t HAL_SMBUS_SetConfig(hal_smbus_handle_t *hsmbus, const hal_smbus_con
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_config != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_config != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_MODE(p_config->device_mode));
   ASSERT_DBG_PARAM(IS_SMBUS_ADDRESS(p_config->own_address1));
 
@@ -780,8 +895,8 @@ void HAL_SMBUS_GetConfig(const hal_smbus_handle_t *hsmbus, hal_smbus_config_t *p
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_config != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_config != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -807,7 +922,7 @@ hal_status_t HAL_SMBUS_SetTiming(hal_smbus_handle_t *hsmbus, uint32_t value)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -829,7 +944,7 @@ uint32_t HAL_SMBUS_GetTiming(const hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -850,7 +965,7 @@ hal_status_t HAL_SMBUS_EnableAnalogFilter(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -872,7 +987,7 @@ hal_status_t HAL_SMBUS_DisableAnalogFilter(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -895,7 +1010,7 @@ hal_smbus_analog_filter_status_t HAL_SMBUS_IsEnabledAnalogFilter(const hal_smbus
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -904,7 +1019,7 @@ hal_smbus_analog_filter_status_t HAL_SMBUS_IsEnabledAnalogFilter(const hal_smbus
 
   p_i2cx = I2C_GET_INSTANCE(hsmbus);
 
-  return (hal_smbus_analog_filter_status_t) LL_I2C_IsEnabledAnalogFilter(p_i2cx);
+  return (hal_smbus_analog_filter_status_t)LL_I2C_IsEnabledAnalogFilter(p_i2cx);
 }
 
 /**
@@ -917,7 +1032,7 @@ hal_status_t HAL_SMBUS_SetDigitalFilter(hal_smbus_handle_t *hsmbus, uint32_t noi
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_DIGITAL_FILTER(noise_filtering_in_bus_clk_period));
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
@@ -940,7 +1055,7 @@ uint32_t HAL_SMBUS_GetDigitalFilter(const hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -961,7 +1076,7 @@ hal_status_t HAL_SMBUS_SLAVE_EnableWakeUp(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -983,7 +1098,7 @@ hal_status_t HAL_SMBUS_SLAVE_DisableWakeUp(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1006,7 +1121,7 @@ hal_smbus_slave_wake_up_status_t HAL_SMBUS_SLAVE_IsEnabledWakeUp(const hal_smbus
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1028,8 +1143,8 @@ hal_status_t HAL_SMBUS_SetConfigTimeout(hal_smbus_handle_t *hsmbus, const hal_sm
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_config != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_config != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_TIMEOUT_VALUE(p_config->timeout_a));
   ASSERT_DBG_PARAM(IS_SMBUS_TIMEOUT_VALUE(p_config->timeout_b));
   ASSERT_DBG_PARAM(IS_SMBUS_TIMEOUT_MODE(p_config->timeout_a_mode));
@@ -1053,8 +1168,8 @@ void HAL_SMBUS_GetConfigTimeout(const hal_smbus_handle_t *hsmbus, hal_smbus_time
   I2C_TypeDef *p_i2cx;
   uint32_t timeoutr_reg;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_config != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_config != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1080,7 +1195,7 @@ hal_status_t HAL_SMBUS_EnableTimeout(hal_smbus_handle_t *hsmbus, const hal_smbus
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_TIMEOUT(timeout));
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
@@ -1102,7 +1217,7 @@ hal_status_t HAL_SMBUS_DisableTimeout(hal_smbus_handle_t *hsmbus, const hal_smbu
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_TIMEOUT(timeout));
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
@@ -1122,7 +1237,7 @@ hal_status_t HAL_SMBUS_DisableTimeout(hal_smbus_handle_t *hsmbus, const hal_smbu
   */
 hal_smbus_timeout_t HAL_SMBUS_IsEnabledTimeoutA(const hal_smbus_handle_t *hsmbus)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1142,7 +1257,7 @@ hal_smbus_timeout_t HAL_SMBUS_IsEnabledTimeoutA(const hal_smbus_handle_t *hsmbus
   */
 hal_smbus_timeout_t HAL_SMBUS_IsEnabledTimeoutB(const hal_smbus_handle_t *hsmbus)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1163,7 +1278,7 @@ hal_status_t HAL_SMBUS_SLAVE_EnableAckGeneralCall(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1185,7 +1300,7 @@ hal_status_t HAL_SMBUS_SLAVE_DisableAckGeneralCall(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1208,7 +1323,7 @@ hal_smbus_slave_ack_general_call_status_t HAL_SMBUS_SLAVE_IsEnabledAckGeneralCal
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1229,7 +1344,7 @@ hal_status_t HAL_SMBUS_EnablePacketErrorCheck(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1249,7 +1364,7 @@ hal_status_t HAL_SMBUS_DisablePacketErrorCheck(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1270,7 +1385,7 @@ hal_smbus_pec_status_t HAL_SMBUS_IsEnabledPacketErrorCheck(const hal_smbus_handl
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1279,7 +1394,7 @@ hal_smbus_pec_status_t HAL_SMBUS_IsEnabledPacketErrorCheck(const hal_smbus_handl
 
   p_i2cx = I2C_GET_INSTANCE(hsmbus);
 
-  return (hal_smbus_pec_status_t) LL_I2C_IsEnabledSMBusPEC(p_i2cx);
+  return (hal_smbus_pec_status_t)LL_I2C_IsEnabledSMBusPEC(p_i2cx);
 }
 
 /**
@@ -1291,7 +1406,7 @@ hal_status_t HAL_SMBUS_MASTER_EnableAlertIT(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1315,7 +1430,7 @@ hal_status_t HAL_SMBUS_MASTER_DisableAlertIT(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1340,7 +1455,7 @@ hal_smbus_alert_status_t HAL_SMBUS_MASTER_IsEnabledAlertIT(const hal_smbus_handl
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1349,7 +1464,79 @@ hal_smbus_alert_status_t HAL_SMBUS_MASTER_IsEnabledAlertIT(const hal_smbus_handl
 
   p_i2cx = I2C_GET_INSTANCE(hsmbus);
 
-  return (hal_smbus_alert_status_t) LL_I2C_IsEnabledSMBusAlert(p_i2cx);
+  return (hal_smbus_alert_status_t)LL_I2C_IsEnabledSMBusAlert(p_i2cx);
+}
+
+/**
+  * @brief  Assert the SMBUS alert in slave mode.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t.
+  * @note   Configure the peripheral in slave or slave ARP mode before calling this function.
+  *         The peripheral drives the open-drain alert pin low and enables alert response address acknowledgment.
+  * @retval HAL_OK Operation completed successfully.
+  */
+hal_status_t HAL_SMBUS_SLAVE_StartAlert(hal_smbus_handle_t *hsmbus)
+{
+  I2C_TypeDef *p_i2cx;
+
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
+                   | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
+                   | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN
+                   | (uint32_t)HAL_SMBUS_STATE_ABORT);
+
+  p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  LL_I2C_EnableSMBusAlert(p_i2cx);
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Release the SMBUS alert in slave mode.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t.
+  * @note   Configure the peripheral in slave or slave ARP mode before calling this function.
+  *         The peripheral releases the open-drain alert pin and disables alert response address acknowledgment.
+  *         The pin goes high through its pull-up only when no other device holds it low.
+  * @retval HAL_OK Operation completed successfully.
+  */
+hal_status_t HAL_SMBUS_SLAVE_StopAlert(hal_smbus_handle_t *hsmbus)
+{
+  I2C_TypeDef *p_i2cx;
+
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
+                   | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
+                   | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN
+                   | (uint32_t)HAL_SMBUS_STATE_ABORT);
+
+  p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  LL_I2C_DisableSMBusAlert(p_i2cx);
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Check whether the peripheral asserts the SMBUS alert in slave mode.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t.
+  * @note   Configure the peripheral in slave or slave ARP mode before calling this function.
+  *         This function reads the peripheral alert enable bit, not the physical alert pin level.
+  * @return Current SMBUS Alert status.
+  */
+hal_smbus_alert_status_t HAL_SMBUS_SLAVE_IsAlertOngoing(const hal_smbus_handle_t *hsmbus)
+{
+  I2C_TypeDef *p_i2cx;
+
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+
+  ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
+                   | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
+                   | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN
+                   | (uint32_t)HAL_SMBUS_STATE_ABORT);
+
+  p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  return (hal_smbus_alert_status_t)LL_I2C_IsEnabledSMBusAlert(p_i2cx);
 }
 
 /**
@@ -1364,7 +1551,7 @@ hal_status_t HAL_SMBUS_SetConfigOwnAddress2(hal_smbus_handle_t *hsmbus, uint32_t
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_ADDRESS(addr));
   ASSERT_DBG_PARAM(IS_SMBUS_OWN_ADDRESS2_MASK(mask));
 
@@ -1391,9 +1578,9 @@ void HAL_SMBUS_GetConfigOwnAddress2(const hal_smbus_handle_t *hsmbus, uint32_t *
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_addr != NULL));
-  ASSERT_DBG_PARAM((p_mask != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_addr != NULL);
+  ASSERT_DBG_PARAM(p_mask != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1415,7 +1602,7 @@ hal_status_t HAL_SMBUS_EnableOwnAddress2(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1437,7 +1624,7 @@ hal_status_t HAL_SMBUS_DisableOwnAddress2(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1460,7 +1647,7 @@ hal_smbus_own_addr2_status_t HAL_SMBUS_IsEnabledOwnAddress2(const hal_smbus_hand
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1482,7 +1669,7 @@ hal_status_t HAL_SMBUS_SetMode(hal_smbus_handle_t *hsmbus, const hal_smbus_mode_
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_MODE(mode));
 
   ASSERT_DBG_STATE(hsmbus->global_state, HAL_SMBUS_STATE_IDLE);
@@ -1503,7 +1690,7 @@ hal_smbus_mode_t HAL_SMBUS_GetMode(const hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -1525,7 +1712,7 @@ hal_status_t HAL_SMBUS_EnableFastModePlus(hal_smbus_handle_t *hsmbus)
   I2C_TypeDef *p_i2cx;
 
   /* Check the parameter */
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1548,7 +1735,7 @@ hal_status_t HAL_SMBUS_DisableFastModePlus(hal_smbus_handle_t *hsmbus)
   I2C_TypeDef *p_i2cx;
 
   /* Check the parameter */
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1571,7 +1758,7 @@ hal_smbus_fast_mode_plus_status_t HAL_SMBUS_IsEnabledFastModePlus(const hal_smbu
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
                    | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN
@@ -1582,7 +1769,7 @@ hal_smbus_fast_mode_plus_status_t HAL_SMBUS_IsEnabledFastModePlus(const hal_smbu
   return (hal_smbus_fast_mode_plus_status_t)LL_I2C_IsEnabledFastModePlus(p_i2cx);
 }
 
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
 /**
   * @brief  Register the SMBUS Master Tx Transfer completed callback.
   * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
@@ -1592,8 +1779,8 @@ hal_smbus_fast_mode_plus_status_t HAL_SMBUS_IsEnabledFastModePlus(const hal_smbu
   */
 hal_status_t HAL_SMBUS_MASTER_RegisterTxCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -1618,8 +1805,8 @@ hal_status_t HAL_SMBUS_MASTER_RegisterTxCpltCallback(hal_smbus_handle_t *hsmbus,
   */
 hal_status_t HAL_SMBUS_MASTER_RegisterRxCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1644,8 +1831,8 @@ hal_status_t HAL_SMBUS_MASTER_RegisterRxCpltCallback(hal_smbus_handle_t *hsmbus,
   */
 hal_status_t HAL_SMBUS_SLAVE_RegisterTxCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1670,8 +1857,8 @@ hal_status_t HAL_SMBUS_SLAVE_RegisterTxCpltCallback(hal_smbus_handle_t *hsmbus, 
   */
 hal_status_t HAL_SMBUS_SLAVE_RegisterRxCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1696,8 +1883,8 @@ hal_status_t HAL_SMBUS_SLAVE_RegisterRxCpltCallback(hal_smbus_handle_t *hsmbus, 
   */
 hal_status_t HAL_SMBUS_SLAVE_RegisterListenCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1722,8 +1909,8 @@ hal_status_t HAL_SMBUS_SLAVE_RegisterListenCpltCallback(hal_smbus_handle_t *hsmb
   */
 hal_status_t HAL_SMBUS_RegisterAbortCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1748,8 +1935,8 @@ hal_status_t HAL_SMBUS_RegisterAbortCpltCallback(hal_smbus_handle_t *hsmbus, hal
   */
 hal_status_t HAL_SMBUS_SLAVE_RegisterAddrMatchCallback(hal_smbus_handle_t *hsmbus, hal_smbus_slave_addr_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1774,8 +1961,8 @@ hal_status_t HAL_SMBUS_SLAVE_RegisterAddrMatchCallback(hal_smbus_handle_t *hsmbu
   */
 hal_status_t HAL_SMBUS_RegisterErrorCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
 
@@ -1790,8 +1977,91 @@ hal_status_t HAL_SMBUS_RegisterErrorCallback(hal_smbus_handle_t *hsmbus, hal_smb
 
   return HAL_OK;
 }
+
+#if defined(USE_HAL_SMBUS_MASTER_ALERT_CALLBACK) && (USE_HAL_SMBUS_MASTER_ALERT_CALLBACK == 1)
+/**
+  * @brief  Register the SMBUS Alert callback.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
+  * @param  p_callback Pointer to the SMBUS Alert callback function
+  * @retval HAL_OK Operation completed successfully
+  * @retval HAL_INVALID_PARAM Invalid parameter
+  */
+hal_status_t HAL_SMBUS_MASTER_RegisterAlertCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback)
+{
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
+
+  ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (p_callback == NULL)
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  hsmbus->p_master_alert_cb = p_callback;
+
+  return HAL_OK;
+}
+#endif /* USE_HAL_SMBUS_MASTER_ALERT_CALLBACK */
 #endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
 
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+/**
+  * @brief  Link the Transmit DMA handle to the SMBUS handle.
+  * @param  hsmbus Pointer to a hal_smbus_handle_t
+  * @param  hdma Pointer to a hal_dma_handle_t structure
+  * @retval HAL_OK Operation completed successfully
+  * @retval HAL_INVALID_PARAM Invalid parameter
+  */
+hal_status_t HAL_SMBUS_SetTxDMA(hal_smbus_handle_t *hsmbus, hal_dma_handle_t *hdma)
+{
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(hdma != NULL);
+  ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (hdma == NULL)
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  /* Link the DMA handle to the SMBUS handle */
+  hsmbus->hdma_tx = hdma;
+  hdma->p_parent = hsmbus;
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Link the Receive DMA handle to the SMBUS handle.
+  * @param  hsmbus Pointer to a hal_smbus_handle_t
+  * @param  hdma Pointer to a hal_dma_handle_t structure
+  * @retval HAL_OK Operation completed successfully
+  * @retval HAL_INVALID_PARAM Invalid parameter
+  */
+hal_status_t HAL_SMBUS_SetRxDMA(hal_smbus_handle_t *hsmbus, hal_dma_handle_t *hdma)
+{
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(hdma != NULL);
+  ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (hdma == NULL)
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  /* link the DMA handle to the SMBUS handle */
+  hsmbus->hdma_rx = hdma;
+  hdma->p_parent = hsmbus;
+
+  return HAL_OK;
+}
+#endif /* USE_HAL_SMBUS_DMA */
 /**
   * @}
   */
@@ -1803,8 +2073,7 @@ A set of functions to manage the SMBUS data transfers.
 - There are two modes of transfer:
   - Blocking mode: The communication is performed in polling mode.
     The status of all data processing is returned by the same function after finishing transfer.
-  - Non-blocking mode: The communication is performed using interrupts because DMA is not supported due to SMBUS need
-    to perform exchange with a byte granularity within the slave device.
+  - Non-blocking mode: The communication is performed using interrupts or DMA.
     These functions return the status of the transfer startup.
     The end of the data processing will be indicated through the dedicated SMBUS IRQ when using interrupt mode.
 
@@ -1821,6 +2090,12 @@ A set of functions to manage the SMBUS data transfers.
   - HAL_SMBUS_MASTER_Abort_IT()
   - HAL_SMBUS_SLAVE_Abort_IT()
 
+- Non-Blocking mode functions with DMA are :
+  - HAL_SMBUS_MASTER_SEQ_Transmit_DMA()
+  - HAL_SMBUS_MASTER_SEQ_Receive_DMA()
+  - HAL_SMBUS_SLAVE_SEQ_Transmit_DMA()
+  - HAL_SMBUS_SLAVE_SEQ_Receive_DMA()
+
 - A set of Transfer weak complete callbacks are provided in non-blocking mode:
   - HAL_SMBUS_MASTER_TxCpltCallback()
   - HAL_SMBUS_MASTER_RxCpltCallback()
@@ -1830,6 +2105,7 @@ A set of functions to manage the SMBUS data transfers.
   - HAL_SMBUS_SLAVE_ListenCpltCallback()
   - HAL_SMBUS_ErrorCallback()
   - HAL_SMBUS_AbortCpltCallback()
+  - HAL_SMBUS_MASTER_AlertCallback(), under condition USE_HAL_SMBUS_MASTER_ALERT_CALLBACK  is enabled
   */
 
 /**
@@ -1851,7 +2127,7 @@ hal_status_t HAL_SMBUS_MASTER_PollForSlaveReady(hal_smbus_handle_t *hsmbus, uint
   uint32_t tmp1;
   uint32_t tmp2;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_PARAM(IS_SMBUS_ADDRESS(device_addr));
 
   ASSERT_DBG_STATE(hsmbus->global_state, HAL_SMBUS_STATE_IDLE);
@@ -1908,19 +2184,11 @@ hal_status_t HAL_SMBUS_MASTER_PollForSlaveReady(hal_smbus_handle_t *hsmbus, uint
           LL_I2C_ClearFlag_STOP(p_i2cx);
           break;
         }
-        else
-        {
-          /* A non acknowledge appear during STOP Flag waiting process, a new trial must be performed */
-          /* Clear STOP Flag */
-          LL_I2C_ClearFlag_STOP(p_i2cx);
-
-          hal_status = HAL_ERROR;
-        }
       }
       else
       {
         /* A non acknowledge is detected, this mean that device not respond to its address,
-          a new trial must be performed */
+           a new trial must be performed */
 
         LL_I2C_ClearFlag_NACK(p_i2cx);
 
@@ -1963,11 +2231,12 @@ hal_status_t HAL_SMBUS_MASTER_SEQ_Transmit_IT(hal_smbus_handle_t *hsmbus, uint32
   hal_smbus_xfer_opt_t tmp;
   smbus_start_stop_mode_t request;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   /* Allowed parameters, if size_byte is equals to 0 and p_data is equals to NULL */
   ASSERT_DBG_PARAM((p_data != NULL) || (size_byte == 0U));
   ASSERT_DBG_PARAM(IS_SMBUS_ADDRESS(device_addr));
   ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_OPTIONS_REQUEST(xfer_opt));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_PEC_CONFIGURATION(hsmbus, xfer_opt));
 
   ASSERT_DBG_STATE(hsmbus->global_state, HAL_SMBUS_STATE_IDLE);
 
@@ -1986,7 +2255,7 @@ hal_status_t HAL_SMBUS_MASTER_SEQ_Transmit_IT(hal_smbus_handle_t *hsmbus, uint32
   hsmbus->p_buf_tx = (const uint8_t *)p_data;
   hsmbus->xfer_count = size_byte;
   hsmbus->xfer_opt = xfer_opt;
-  hsmbus->xfer_isr = SMBUS_Master_ISR;
+  hsmbus->xfer_isr = SMBUS_Master_ISR_IT;
   hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
 
   /* In case of Quick command, remove autoend mode */
@@ -2021,7 +2290,8 @@ hal_status_t HAL_SMBUS_MASTER_SEQ_Transmit_IT(hal_smbus_handle_t *hsmbus, uint32
     /* Store current volatile xfer_opt, misra rule */
     tmp = hsmbus->xfer_opt;
 
-    if ((hsmbus->previous_state == (uint32_t)HAL_SMBUS_STATE_TX) && (IS_SMBUS_TRANSFER_OTHER_OPTIONS_REQUEST(tmp) == 0))
+    if ((hsmbus->previous_state == (uint32_t)HAL_SMBUS_STATE_TX)
+        && (IS_SMBUS_TRANSFER_OTHER_OPTIONS_REQUEST(tmp) == 0U))
     {
       request = SMBUS_NO_STARTSTOP;
     }
@@ -2078,11 +2348,12 @@ hal_status_t HAL_SMBUS_MASTER_SEQ_Receive_IT(hal_smbus_handle_t *hsmbus, uint32_
   smbus_start_stop_mode_t request;
   hal_smbus_xfer_opt_t tmp;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   /* Allowed parameters, if size_byte is equals to 0 and p_data is equals to NULL */
   ASSERT_DBG_PARAM((p_data != NULL) || (size_byte == 0U));
   ASSERT_DBG_PARAM(IS_SMBUS_ADDRESS(device_addr));
   ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_OPTIONS_REQUEST(xfer_opt));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_PEC_CONFIGURATION(hsmbus, xfer_opt));
 
   ASSERT_DBG_STATE(hsmbus->global_state, HAL_SMBUS_STATE_IDLE);
 
@@ -2101,7 +2372,7 @@ hal_status_t HAL_SMBUS_MASTER_SEQ_Receive_IT(hal_smbus_handle_t *hsmbus, uint32_
   hsmbus->p_buf_rx = (uint8_t *)p_data;
   hsmbus->xfer_count = size_byte;
   hsmbus->xfer_opt = xfer_opt;
-  hsmbus->xfer_isr = SMBUS_Master_ISR;
+  hsmbus->xfer_isr = SMBUS_Master_ISR_IT;
   hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
 
   /* In case of Quick command, remove autoend mode */
@@ -2120,39 +2391,30 @@ hal_status_t HAL_SMBUS_MASTER_SEQ_Receive_IT(hal_smbus_handle_t *hsmbus, uint32_
     hsmbus->xfer_size = size_byte;
   }
 
-  /* Send Slave Address */
-  /* Set NBYTES to write and reload if size > MAX_NBYTE_SIZE and generate RESTART */
-  if ((hsmbus->xfer_size < hsmbus->xfer_count) && (hsmbus->xfer_size == MAX_NBYTE_SIZE))
+  tmp = hsmbus->xfer_opt;
+
+  if ((hsmbus->previous_state == (uint32_t)HAL_SMBUS_STATE_RX)
+      && (IS_SMBUS_TRANSFER_OTHER_OPTIONS_REQUEST(tmp) == 0U))
   {
-    request = SMBUS_GENERATE_START_READ;
-    SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
-                         (SMBUS_RELOAD_MODE | ((uint32_t)hsmbus->xfer_opt & SMBUS_SENDPEC_MODE)), request);
+    request = SMBUS_NO_STARTSTOP;
   }
   else
   {
-    /* If transfer direction not changed, do not generate Restart Condition */
-    /* Mean Previous state is same as current state */
+    SMBUS_ConvertOtherXferOptions(hsmbus);
 
-    /* Store current volatile XferOptions, Misra rule */
-    tmp = hsmbus->xfer_opt;
+    request = SMBUS_GENERATE_START_READ;
+  }
 
-    if ((hsmbus->previous_state == (uint32_t)HAL_SMBUS_STATE_RX)
-        && (IS_SMBUS_TRANSFER_OTHER_OPTIONS_REQUEST(tmp) == 0U))
-    {
-      request = SMBUS_NO_STARTSTOP;
-    }
-    /* Else transfer direction change, so generate Restart with new transfer direction */
-    else
-    {
-      /* Convert OTHER_xxx XferOptions if any */
-      SMBUS_ConvertOtherXferOptions(hsmbus);
-
-      /* Handle Transfer */
-      request = SMBUS_GENERATE_START_READ;
-    }
+  if ((hsmbus->xfer_size < hsmbus->xfer_count) && (hsmbus->xfer_size == MAX_NBYTE_SIZE))
+  {
     SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
-                         (uint32_t)hsmbus->xfer_opt,
+                         SMBUS_RELOAD_MODE | ((uint32_t)hsmbus->xfer_opt & SMBUS_SENDPEC_MODE),
                          request);
+  }
+  else
+  {
+    SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
+                         (uint32_t)hsmbus->xfer_opt, request);
   }
 
   SMBUS_Enable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
@@ -2176,10 +2438,11 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Transmit_IT(hal_smbus_handle_t *hsmbus, const v
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   /* Allowed parameters, if size_byte is equals to 0 and p_data is equals to NULL */
   ASSERT_DBG_PARAM((p_data != NULL) || (size_byte == 0U));
   ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_OPTIONS_REQUEST(xfer_opt));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_PEC_CONFIGURATION(hsmbus, xfer_opt));
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN
                    | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN);
@@ -2193,10 +2456,18 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Transmit_IT(hal_smbus_handle_t *hsmbus, const v
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  HAL_CHECK_UPDATE_STATE(hsmbus, global_state, HAL_SMBUS_STATE_LISTEN, HAL_SMBUS_STATE_TX_LISTEN);
+#if defined(USE_HAL_CHECK_PROCESS_STATE) && (USE_HAL_CHECK_PROCESS_STATE == 1)
+  if (((uint32_t)hsmbus->global_state & ((uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN
+                                         | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN)) == 0U)
+  {
+    return HAL_BUSY;
+  }
+#endif /* USE_HAL_CHECK_PROCESS_STATE */
 
   /* Disable Interrupts, to prevent preemption during treatment in case of multicall */
   SMBUS_Disable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK | SMBUS_TX_IT_MASK);
+
+  hsmbus->global_state = HAL_SMBUS_STATE_TX_LISTEN;
 
   /* Set SBC bit in CR1 to manage Acknowledge at each bit */
   LL_I2C_EnableSlaveByteControl(p_i2cx);
@@ -2207,7 +2478,7 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Transmit_IT(hal_smbus_handle_t *hsmbus, const v
   hsmbus->p_buf_tx = (const uint8_t *)p_data;
   hsmbus->xfer_count = size_byte;
   hsmbus->xfer_opt = xfer_opt;
-  hsmbus->xfer_isr = SMBUS_Slave_ISR;
+  hsmbus->xfer_isr = SMBUS_Slave_ISR_IT;
   hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
 
   SMBUS_ConvertOtherXferOptions(hsmbus);
@@ -2234,9 +2505,9 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Transmit_IT(hal_smbus_handle_t *hsmbus, const v
     SMBUS_TransferConfig(p_i2cx, 0, hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
                          SMBUS_NO_STARTSTOP);
 
-    /* If PEC mode is enabled, size to transmit must be size_byte-1 byte, corresponding to PEC byte */
+    /* If PEC mode is requested, size to transmit must be size_byte-1 byte, corresponding to PEC byte */
     /* PEC byte is automatically sent by HW block, no need to manage it in Transmit process */
-    if (LL_I2C_IsEnabledSMBusPEC(p_i2cx) != 0U)
+    if (SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt) != 0U)
     {
       if (hsmbus->xfer_size > 0U)
       {
@@ -2259,7 +2530,6 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Transmit_IT(hal_smbus_handle_t *hsmbus, const v
   SMBUS_Enable_IRQ(hsmbus, SMBUS_TX_IT_MASK | SMBUS_ADDR_IT_MASK);
 
   return HAL_OK;
-
 }
 
 /**
@@ -2278,10 +2548,11 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Receive_IT(hal_smbus_handle_t *hsmbus, void *p_
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   /* Allowed parameters, if size_byte is equals to 0 and p_data is equals to NULL */
   ASSERT_DBG_PARAM((p_data != NULL) || (size_byte == 0U));
   ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_OPTIONS_REQUEST(xfer_opt));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_PEC_CONFIGURATION(hsmbus, xfer_opt));
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN
                    | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN);
@@ -2311,14 +2582,12 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Receive_IT(hal_smbus_handle_t *hsmbus, void *p_
   /* Set SBC bit in CR1 to manage Acknowledge at each bit */
   LL_I2C_EnableSlaveByteControl(p_i2cx);
 
-  LL_I2C_AcknowledgeEnable(p_i2cx);
-
   /* Prepare transfer parameters */
   hsmbus->p_buf_rx = (uint8_t *)p_data;
   hsmbus->xfer_count = size_byte;
   hsmbus->xfer_size = size_byte;
   hsmbus->xfer_opt = xfer_opt;
-  hsmbus->xfer_isr = SMBUS_Slave_ISR;
+  hsmbus->xfer_isr = SMBUS_Slave_ISR_IT;
   hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
 
   /* Convert OTHER_xxx XferOptions if any */
@@ -2327,8 +2596,8 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Receive_IT(hal_smbus_handle_t *hsmbus, void *p_
   /* If XferSize equal "1", or XferSize equal "2" with PEC requested (mean 1 data byte + 1 PEC byte */
   /* no need to set RELOAD bit mode, a ACK will be automatically generated in that case */
   /* else need to set RELOAD bit mode to generate an automatic ACK at each byte Received */
-  /* This RELOAD bit will be reset for last BYTE to be receive in SMBUS_Slave_ISR */
-  if (((LL_I2C_IsEnabledSMBusPEC(p_i2cx) != 0U) && (hsmbus->xfer_size == 2U)) || (hsmbus->xfer_size == 1U))
+  /* This RELOAD bit will be reset for last BYTE to be receive in SMBUS_Slave_ISR_IT */
+  if (hsmbus->xfer_size == 1U)
   {
     SMBUS_TransferConfig(p_i2cx, 0, (uint8_t)hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
                          SMBUS_NO_STARTSTOP);
@@ -2356,13 +2625,13 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Receive_IT(hal_smbus_handle_t *hsmbus, void *p_
   */
 hal_status_t HAL_SMBUS_SLAVE_EnableListen_IT(hal_smbus_handle_t *hsmbus)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, HAL_SMBUS_STATE_IDLE);
 
   HAL_CHECK_UPDATE_STATE(hsmbus, global_state, HAL_SMBUS_STATE_IDLE, HAL_SMBUS_STATE_LISTEN);
 
-  hsmbus->xfer_isr = SMBUS_Slave_ISR;
+  hsmbus->xfer_isr = SMBUS_Slave_ISR_IT;
 
   /* Enable the Address Match interrupt */
   SMBUS_Enable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK);
@@ -2378,7 +2647,7 @@ hal_status_t HAL_SMBUS_SLAVE_EnableListen_IT(hal_smbus_handle_t *hsmbus)
   */
 hal_status_t HAL_SMBUS_SLAVE_DisableListen_IT(hal_smbus_handle_t *hsmbus)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, HAL_SMBUS_STATE_LISTEN);
 
@@ -2393,6 +2662,687 @@ hal_status_t HAL_SMBUS_SLAVE_DisableListen_IT(hal_smbus_handle_t *hsmbus)
   return HAL_OK;
 }
 
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+/**
+  * @brief  Sequential transmit in master SMBUS mode an amount of data in non-blocking mode with DMA.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
+  * @param  device_addr Target device address: The device 7 bits address value
+  *         in datasheet must be shifted to the left before calling the interface
+  * @param  p_data Pointer to data buffer
+  * @param  size_byte Amount of data to send in bytes
+  * @param  xfer_opt Options of Transfer
+  * @note   This interface allows to manage repeated start condition when a direction change during transfer
+  * @retval HAL_OK            Operation started successfully
+  * @retval HAL_BUSY          Concurrent process ongoing
+  * @retval HAL_INVALID_PARAM Invalid parameter
+  * @retval HAL_ERROR         Operation completed with error
+  */
+hal_status_t HAL_SMBUS_MASTER_SEQ_Transmit_DMA(hal_smbus_handle_t *hsmbus, uint32_t device_addr, const void *p_data,
+                                               uint32_t size_byte, hal_smbus_xfer_opt_t xfer_opt)
+{
+  I2C_TypeDef *p_i2cx;
+
+  hal_smbus_xfer_opt_t tmp;
+  smbus_start_stop_mode_t request;
+
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(hsmbus->hdma_tx != NULL);
+  /* Allowed parameters, if size_byte is equals to 0 and p_data is equals to NULL */
+  ASSERT_DBG_PARAM((p_data != NULL) || (size_byte == 0U));
+  ASSERT_DBG_PARAM(IS_SMBUS_ADDRESS(device_addr));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_OPTIONS_REQUEST(xfer_opt));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_PEC_CONFIGURATION(hsmbus, xfer_opt));
+  if (IS_SMBUS_TRANSFER_PEC_OPTIONS_REQUEST(xfer_opt))
+  {
+    ASSERT_DBG_PARAM(size_byte > 0U);
+  }
+
+  ASSERT_DBG_STATE(hsmbus->global_state, HAL_SMBUS_STATE_IDLE);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if ((p_data == NULL) && (size_byte != 0U)) /* p_data can be NULL if size_byte = 0 */
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  HAL_CHECK_UPDATE_STATE(hsmbus, global_state, HAL_SMBUS_STATE_IDLE, HAL_SMBUS_STATE_TX);
+
+  /* Prepare transfer parameters */
+  hsmbus->p_buf_tx = (const uint8_t *)p_data;
+  hsmbus->xfer_count = size_byte;
+  hsmbus->xfer_opt = xfer_opt;
+  hsmbus->xfer_isr = SMBUS_Master_ISR_DMA;
+  hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
+
+  /* In case of Quick command, remove autoend mode */
+  /* Manage the stop generation by software */
+  if (hsmbus->p_buf_tx == NULL)
+  {
+    hsmbus->xfer_opt = HAL_SMBUS_XFER_FIRST_FRAME;
+  }
+
+  if (size_byte > MAX_NBYTE_SIZE)
+  {
+    hsmbus->xfer_size = MAX_NBYTE_SIZE;
+  }
+  else
+  {
+    hsmbus->xfer_size = size_byte;
+  }
+
+  if (hsmbus->xfer_size > 0U)
+  {
+    if (hsmbus->hdma_tx != NULL)
+    {
+      /* Set the SMBUS DMA transfer complete callback */
+      hsmbus->hdma_tx->p_xfer_cplt_cb = SMBUS_DMAMasterTransmitCplt;
+
+      /* Set the DMA error callback */
+      hsmbus->hdma_tx->p_xfer_error_cb = SMBUS_DMAError;
+    }
+
+    /* Send Slave Address */
+    /* Set NBYTES to write and reload if size > MAX_NBYTE_SIZE and generate RESTART */
+    if ((hsmbus->xfer_size < hsmbus->xfer_count) && (hsmbus->xfer_size == MAX_NBYTE_SIZE))
+    {
+      SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
+                           SMBUS_RELOAD_MODE | ((uint32_t)hsmbus->xfer_opt & SMBUS_SENDPEC_MODE),
+                           SMBUS_GENERATE_START_WRITE);
+    }
+    else
+    {
+      /* If transfer direction not changed, do not generate Restart Condition */
+      /* Mean Previous state is same as current state */
+
+      /* Store current volatile xfer_opt, misra rule */
+      tmp = hsmbus->xfer_opt;
+
+      if ((hsmbus->previous_state == (uint32_t)HAL_SMBUS_STATE_TX)
+          && (IS_SMBUS_TRANSFER_OTHER_OPTIONS_REQUEST(tmp) == 0U))
+      {
+        request = SMBUS_NO_STARTSTOP;
+      }
+      /* Else transfer direction change, so generate Restart with new transfer direction */
+      else
+      {
+        /* Convert OTHER_xxx xfer_opt if any */
+        SMBUS_ConvertOtherXferOptions(hsmbus);
+
+        /* Handle Transfer */
+        request = SMBUS_GENERATE_START_WRITE;
+      }
+
+      SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt, request);
+
+      tmp = hsmbus->xfer_opt;
+
+      /* If PEC mode is enabled, size to transmit managed by SW part must be Size-1 byte, corresponding to PEC byte */
+      /* PEC byte is automatically sent by HW block, no need to manage it in Transmit process */
+      if (IS_SMBUS_TRANSFER_PEC_OPTIONS_REQUEST(tmp))
+      {
+        hsmbus->xfer_size--;
+        hsmbus->xfer_count--;
+      }
+    }
+
+    /* Current chunk is handled by DMA: make xfer_count represent remaining bytes */
+    hsmbus->xfer_count -= hsmbus->xfer_size;
+
+    /* Enable the DMA channel */
+    /* In PEC mode, the PEC byte is sent by HW: DMA must not fetch it from the user buffer. */
+    if (hsmbus->hdma_tx != NULL)
+    {
+      if (HAL_DMA_StartPeriphXfer_IT_Opt(hsmbus->hdma_tx,
+                                         (uint32_t)hsmbus->p_buf_tx,
+                                         LL_I2C_DMA_GetRegAddrTx(p_i2cx),
+                                         hsmbus->xfer_size, HAL_DMA_OPT_IT_NONE) != HAL_OK)
+      {
+        hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+        hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+        return HAL_ERROR;
+      }
+    }
+
+    /* Enable I2C TX DMA requests */
+    LL_I2C_EnableDMAReq_TX(p_i2cx);
+
+    /* Enable ERR and NACK interrupts (handled by SMBUS_Master_ISR_DMA / ERR IRQ) */
+    LL_I2C_EnableIT(p_i2cx, (LL_I2C_CR1_ERRIE | LL_I2C_CR1_NACKIE));
+
+  }
+  else
+  {
+    hsmbus->xfer_isr = SMBUS_Master_ISR_IT;
+
+    /* Send slave address */
+    /* Set NBYTES to write and generate START condition */
+    SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
+                         SMBUS_GENERATE_START_WRITE);
+    SMBUS_Enable_IRQ(hsmbus, SMBUS_TX_IT_MASK);
+  }
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Sequential receive in master SMBUS mode an amount of data in non-blocking mode with DMA.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
+  * @param  device_addr Target device address: The device 7 bits address value
+  *         in datasheet must be shifted to the left before calling the interface
+  * @param  p_data Pointer to data buffer
+  * @param  size_byte Amount of data to receive in bytes
+  * @param  xfer_opt Options of Transfer
+  * @note   This interface allows to manage repeated start condition when a direction change during transfer
+  * @retval HAL_OK            Operation started successfully
+  * @retval HAL_BUSY          Concurrent process ongoing
+  * @retval HAL_INVALID_PARAM Invalid parameter
+  */
+hal_status_t HAL_SMBUS_MASTER_SEQ_Receive_DMA(hal_smbus_handle_t *hsmbus, uint32_t device_addr, void *p_data,
+                                              uint32_t size_byte, hal_smbus_xfer_opt_t xfer_opt)
+{
+  I2C_TypeDef *p_i2cx;
+  smbus_start_stop_mode_t request;
+  hal_smbus_xfer_opt_t tmp;
+
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(hsmbus->hdma_rx != NULL);
+  /* Allowed parameters, if size_byte is equals to 0 and p_data is equals to NULL */
+  ASSERT_DBG_PARAM((p_data != NULL) || (size_byte == 0U));
+  ASSERT_DBG_PARAM(IS_SMBUS_ADDRESS(device_addr));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_OPTIONS_REQUEST(xfer_opt));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_PEC_CONFIGURATION(hsmbus, xfer_opt));
+
+  ASSERT_DBG_STATE(hsmbus->global_state, HAL_SMBUS_STATE_IDLE);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if ((p_data == NULL) && (size_byte != 0U)) /* p_data can be NULL if size_byte = 0 */
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  HAL_CHECK_UPDATE_STATE(hsmbus, global_state, HAL_SMBUS_STATE_IDLE, HAL_SMBUS_STATE_RX);
+
+  p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  /* Prepare transfer parameters */
+  hsmbus->p_buf_rx = (uint8_t *)p_data;
+  hsmbus->xfer_count = size_byte;
+  hsmbus->xfer_opt = xfer_opt;
+  hsmbus->xfer_isr = SMBUS_Master_ISR_DMA;
+  hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
+
+  /* In case of Quick command, remove autoend mode */
+  /* Manage the stop generation by software */
+  if (hsmbus->p_buf_rx == NULL)
+  {
+    hsmbus->xfer_opt = HAL_SMBUS_XFER_FIRST_FRAME;
+  }
+
+  if (size_byte > MAX_NBYTE_SIZE)
+  {
+    hsmbus->xfer_size = MAX_NBYTE_SIZE;
+  }
+  else
+  {
+    hsmbus->xfer_size = size_byte;
+  }
+
+  if (hsmbus->xfer_size > 0U)
+  {
+    if (hsmbus->hdma_rx != NULL)
+    {
+      /* Set the SMBUS DMA transfer complete callback */
+      hsmbus->hdma_rx->p_xfer_cplt_cb = SMBUS_DMAMasterReceiveCplt;
+
+      /* Set the DMA error callback */
+      hsmbus->hdma_rx->p_xfer_error_cb = SMBUS_DMAError;
+    }
+    else
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+      hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+      return HAL_ERROR;
+    }
+
+    tmp = hsmbus->xfer_opt;
+
+    if ((hsmbus->previous_state == (uint32_t)HAL_SMBUS_STATE_RX)
+        && (IS_SMBUS_TRANSFER_OTHER_OPTIONS_REQUEST(tmp) == 0U))
+    {
+      request = SMBUS_NO_STARTSTOP;
+    }
+    else
+    {
+      SMBUS_ConvertOtherXferOptions(hsmbus);
+      request = SMBUS_GENERATE_START_READ;
+    }
+
+    if ((hsmbus->xfer_size < hsmbus->xfer_count) && (hsmbus->xfer_size == MAX_NBYTE_SIZE))
+    {
+      SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
+                           SMBUS_RELOAD_MODE | ((uint32_t)hsmbus->xfer_opt & SMBUS_SENDPEC_MODE),
+                           request);
+    }
+    else
+    {
+      SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
+                           (uint32_t)hsmbus->xfer_opt, request);
+    }
+
+    /* Current chunk is handled by DMA: make xfer_count represent remaining bytes */
+    hsmbus->xfer_count -= hsmbus->xfer_size;
+
+    /* Enable the DMA channel */
+    if (HAL_DMA_StartPeriphXfer_IT_Opt(hsmbus->hdma_rx,
+                                       LL_I2C_DMA_GetRegAddrRx(p_i2cx),
+                                       (uint32_t)hsmbus->p_buf_rx,
+                                       hsmbus->xfer_size, HAL_DMA_OPT_IT_NONE) != HAL_OK)
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+      hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+      return HAL_ERROR;
+    }
+
+    /* Enable I2C RX DMA requests */
+    LL_I2C_EnableDMAReq_RX(p_i2cx);
+
+    /* Enable ERR and NACK interrupts (handled by SMBUS_Master_ISR_DMA / ERR IRQ) */
+    LL_I2C_EnableIT(p_i2cx, (LL_I2C_CR1_ERRIE | LL_I2C_CR1_NACKIE));
+
+  }
+  else
+  {
+    hsmbus->xfer_isr = SMBUS_Master_ISR_IT;
+    /* Send slave address */
+    /* Set NBYTES to write and generate START condition */
+    SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt, SMBUS_GENERATE_START_READ);
+
+    SMBUS_Enable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+  }
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Sequential transmit in slave/device SMBUS mode an amount of data in non-blocking mode with DMA.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
+  * @param  p_data Pointer to data buffer
+  * @param  size_byte Amount of data to send in bytes
+  * @param  xfer_opt Options of Transfer
+  * @note   This interface allows to manage repeated start condition when a direction change during transfer
+  * @retval HAL_OK            Operation started successfully
+  * @retval HAL_BUSY          Concurrent process ongoing
+  * @retval HAL_INVALID_PARAM Invalid parameter
+  */
+hal_status_t HAL_SMBUS_SLAVE_SEQ_Transmit_DMA(hal_smbus_handle_t *hsmbus, const void *p_data, uint32_t size_byte,
+                                              hal_smbus_xfer_opt_t xfer_opt)
+{
+  I2C_TypeDef *p_i2cx;
+  uint32_t tmp_state;
+
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(hsmbus->hdma_tx != NULL);
+  /* Allowed parameters, if size_byte is equals to 0 and p_data is equals to NULL */
+  ASSERT_DBG_PARAM((p_data != NULL) || (size_byte == 0U));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_OPTIONS_REQUEST(xfer_opt));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_PEC_CONFIGURATION(hsmbus, xfer_opt));
+  if (IS_SMBUS_TRANSFER_PEC_OPTIONS_REQUEST(xfer_opt))
+  {
+    ASSERT_DBG_PARAM(size_byte > 0U);
+  }
+
+  ASSERT_DBG_STATE(hsmbus->global_state,
+                   (uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN
+                   | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN);
+
+  p_i2cx = I2C_GET_INSTANCE(hsmbus);
+  tmp_state = (uint32_t)hsmbus->global_state;
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if ((p_data == NULL) && (size_byte != 0U)) /* p_data can be NULL if size_byte = 0 */
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+#if defined(USE_HAL_CHECK_PROCESS_STATE) && (USE_HAL_CHECK_PROCESS_STATE == 1)
+  if (((uint32_t)hsmbus->global_state & ((uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN |
+                                         (uint32_t)HAL_SMBUS_STATE_TX_LISTEN)) == 0U)
+  {
+    return HAL_BUSY;
+  }
+#endif /* USE_HAL_CHECK_PROCESS_STATE */
+
+  /* Disable Interrupts, to prevent preemption during treatment in case of multicall */
+  SMBUS_Disable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK | SMBUS_TX_IT_MASK);
+
+  /* SMBUS cannot manage full duplex exchange so disable previous IT enabled if any */
+  /* and then toggle the HAL slave RX state to TX state */
+  if (tmp_state == (uint32_t)HAL_SMBUS_STATE_TX_LISTEN)
+  {
+    if (LL_I2C_IsEnabledDMAReq_TX(p_i2cx) != 0U)
+    {
+      LL_I2C_DisableDMAReq_TX(p_i2cx);
+
+      if (hsmbus->hdma_tx != NULL)
+      {
+        if (HAL_DMA_GetState(hsmbus->hdma_tx) != HAL_DMA_STATE_IDLE)
+        {
+          (void)HAL_DMA_Abort(hsmbus->hdma_tx);
+        }
+      }
+    }
+  }
+  else if (tmp_state == (uint32_t)HAL_SMBUS_STATE_RX_LISTEN)
+  {
+    SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+
+    if (LL_I2C_IsEnabledDMAReq_RX(p_i2cx) != 0U)
+    {
+      LL_I2C_DisableDMAReq_RX(p_i2cx);
+
+      if (hsmbus->hdma_rx != NULL)
+      {
+        if (HAL_DMA_GetState(hsmbus->hdma_rx) != HAL_DMA_STATE_IDLE)
+        {
+          (void)HAL_DMA_Abort(hsmbus->hdma_rx);
+        }
+      }
+    }
+  }
+  else
+  {
+    /* Nothing to do */
+  }
+
+  hsmbus->global_state = (HAL_SMBUS_STATE_TX_LISTEN);
+
+  /* Set SBC bit in CR1 to manage Acknowledge at each bit */
+  LL_I2C_EnableSlaveByteControl(p_i2cx);
+
+  /* Prepare transfer parameters */
+  hsmbus->p_buf_tx = (const uint8_t *)p_data;
+  hsmbus->xfer_size = size_byte;
+  hsmbus->xfer_count = size_byte;
+  hsmbus->xfer_opt = xfer_opt;
+  hsmbus->xfer_isr = SMBUS_Slave_ISR_DMA;
+  hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
+
+  SMBUS_ConvertOtherXferOptions(hsmbus);
+
+  if (size_byte > MAX_NBYTE_SIZE)
+  {
+    hsmbus->xfer_size = MAX_NBYTE_SIZE;
+  }
+  else
+  {
+    hsmbus->xfer_size = size_byte;
+  }
+
+  if (hsmbus->xfer_count != 0U)
+  {
+    if (hsmbus->hdma_tx == NULL)
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+      hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+      return HAL_ERROR;
+    }
+
+    /* Set NBYTES to write and reload if size > MAX_NBYTE_SIZE and generate RESTART */
+    if ((hsmbus->xfer_size < hsmbus->xfer_count) && (hsmbus->xfer_size == MAX_NBYTE_SIZE))
+    {
+      SMBUS_TransferConfig(p_i2cx, 0, hsmbus->xfer_size,
+                           SMBUS_RELOAD_MODE | ((uint32_t)hsmbus->xfer_opt & SMBUS_SENDPEC_MODE),
+                           SMBUS_NO_STARTSTOP);
+    }
+    else
+    {
+      /* Set NBYTE to transmit */
+      SMBUS_TransferConfig(p_i2cx, 0, hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
+                           SMBUS_NO_STARTSTOP);
+
+      /* If PEC mode is requested, size to transmit must be size_byte-1 byte, corresponding to PEC byte */
+      /* PEC byte is automatically sent by HW block, no need to manage it in Transmit process */
+      if (SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt) != 0U)
+      {
+        hsmbus->xfer_size--;
+        hsmbus->xfer_count--;
+      }
+    }
+
+    /* Current chunk is handled by DMA: make xfer_count represent remaining bytes */
+    hsmbus->xfer_count -= hsmbus->xfer_size;
+
+    /* Enable the DMA channel */
+    /* In PEC mode, the PEC byte is sent by HW: DMA must not fetch it from the user buffer. */
+    hsmbus->hdma_tx->p_xfer_cplt_cb = SMBUS_DMASlaveTransmitCplt;
+    hsmbus->hdma_tx->p_xfer_error_cb = SMBUS_DMAError;
+    if (HAL_DMA_StartPeriphXfer_IT_Opt(hsmbus->hdma_tx,
+                                       (uint32_t)hsmbus->p_buf_tx,
+                                       LL_I2C_DMA_GetRegAddrTx(p_i2cx),
+                                       hsmbus->xfer_size, HAL_DMA_OPT_IT_NONE) != HAL_OK)
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+      hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+      return HAL_ERROR;
+    }
+
+    /* Clear ADDR flag after prepare the transfer parameters */
+    /* This action will generate an acknowledge to the HOST */
+    LL_I2C_ClearFlag_ADDR(p_i2cx);
+
+    LL_I2C_EnableDMAReq_TX(p_i2cx);
+
+    /* Enable ADDR interrupt */
+    SMBUS_Enable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK);
+  }
+  else
+  {
+    /* Clear ADDR flag after prepare the transfer parameters */
+    /* This action will generate an acknowledge to the HOST */
+    LL_I2C_ClearFlag_ADDR(p_i2cx);
+
+    /* Re-enable ADDR interrupt */
+    SMBUS_Enable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK);
+  }
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Sequential receive in slave/device SMBUS mode an amount of data in non-blocking mode with DMA.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
+  * @param  p_data Pointer to data buffer
+  * @param  size_byte Amount of data to receive in bytes
+  * @param  xfer_opt Options of Transfer
+  * @note   This interface allows to manage repeated start condition when a direction change during transfer
+  * @retval HAL_OK            Operation started successfully
+  * @retval HAL_BUSY          Concurrent process ongoing
+  * @retval HAL_INVALID_PARAM Invalid parameter
+  */
+hal_status_t HAL_SMBUS_SLAVE_SEQ_Receive_DMA(hal_smbus_handle_t *hsmbus, void *p_data, uint32_t size_byte,
+                                             hal_smbus_xfer_opt_t xfer_opt)
+{
+  I2C_TypeDef *p_i2cx;
+  hal_smbus_xfer_opt_t tmp_xfer_opt;
+  uint32_t tmp_state;
+  uint32_t pec_requested;
+
+  ASSERT_DBG_PARAM(hsmbus != NULL);
+  ASSERT_DBG_PARAM(hsmbus->hdma_rx != NULL);
+  /* Allowed parameters, if size_byte is equals to 0 and p_data is equals to NULL */
+  ASSERT_DBG_PARAM((p_data != NULL) || (size_byte == 0U));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_OPTIONS_REQUEST(xfer_opt));
+  ASSERT_DBG_PARAM(IS_SMBUS_TRANSFER_PEC_CONFIGURATION(hsmbus, xfer_opt));
+
+  ASSERT_DBG_STATE(hsmbus->global_state,
+                   (uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN
+                   | (uint32_t)HAL_SMBUS_STATE_TX_LISTEN);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (p_data == NULL)
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+#if defined(USE_HAL_CHECK_PROCESS_STATE) && (USE_HAL_CHECK_PROCESS_STATE == 1)
+  if (((uint32_t)hsmbus->global_state & ((uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN |
+                                         (uint32_t)HAL_SMBUS_STATE_TX_LISTEN)) == 0U)
+  {
+    return HAL_BUSY;
+  }
+#endif /* USE_HAL_CHECK_PROCESS_STATE */
+
+  p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  /* Disable Interrupts, to prevent preemption during treatment in case of multicall */
+  SMBUS_Disable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK | SMBUS_RX_IT_MASK);
+
+  tmp_state = (uint32_t)hsmbus->global_state;
+
+  if (tmp_state == (uint32_t)HAL_SMBUS_STATE_TX_LISTEN)
+  {
+    SMBUS_Disable_IRQ(hsmbus, SMBUS_TX_IT_MASK);
+
+    if (LL_I2C_IsEnabledDMAReq_TX(p_i2cx) != 0U)
+    {
+      LL_I2C_DisableDMAReq_TX(p_i2cx);
+
+      if (hsmbus->hdma_tx != NULL)
+      {
+        if (HAL_DMA_GetState(hsmbus->hdma_tx) != HAL_DMA_STATE_IDLE)
+        {
+          (void)HAL_DMA_Abort(hsmbus->hdma_tx);
+        }
+      }
+    }
+  }
+  else if (tmp_state == (uint32_t)HAL_SMBUS_STATE_RX_LISTEN)
+  {
+    if (LL_I2C_IsEnabledDMAReq_RX(p_i2cx) != 0U)
+    {
+      LL_I2C_DisableDMAReq_RX(p_i2cx);
+
+      if (hsmbus->hdma_rx != NULL)
+      {
+        if (HAL_DMA_GetState(hsmbus->hdma_rx) != HAL_DMA_STATE_IDLE)
+        {
+          (void)HAL_DMA_Abort(hsmbus->hdma_rx);
+        }
+      }
+    }
+  }
+  else
+  {
+    /* Nothing to do */
+  }
+
+  hsmbus->global_state = (HAL_SMBUS_STATE_RX_LISTEN);
+
+  /* Set SBC bit in CR1 to manage Acknowledge at each bit */
+  LL_I2C_EnableSlaveByteControl(p_i2cx);
+
+  /* Prepare transfer parameters */
+  hsmbus->p_buf_rx = (uint8_t *)p_data;
+  hsmbus->xfer_count = size_byte;
+  hsmbus->xfer_opt = xfer_opt;
+  hsmbus->xfer_isr = SMBUS_Slave_ISR_DMA;
+  hsmbus->last_error_codes = HAL_SMBUS_ERROR_NONE;
+
+  /* Convert OTHER_xxx XferOptions if any */
+  SMBUS_ConvertOtherXferOptions(hsmbus);
+  pec_requested = SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt);
+
+  if (hsmbus->hdma_rx == NULL)
+  {
+    hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+    hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+    return HAL_ERROR;
+  }
+
+  /* The PEC byte is part of the programmed frame but must not be received by DMA. */
+  if (((size_byte == 0U) || (size_byte == 1U)) && (pec_requested != 0U))
+  {
+    hsmbus->last_error_codes |= HAL_SMBUS_ERROR_SIZE;
+    hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+    return HAL_ERROR;
+  }
+
+  if (pec_requested != 0U)
+  {
+    if (size_byte > MAX_NBYTE_SIZE)
+    {
+      hsmbus->xfer_size = MAX_NBYTE_SIZE;
+    }
+    else
+    {
+      hsmbus->xfer_size = size_byte - 1U;
+    }
+
+    /* Set reload option for next block if not last frame */
+    hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)((uint32_t)(hsmbus->xfer_opt) | (uint32_t)LL_I2C_MODE_RELOAD);
+  }
+  else
+  {
+    if (size_byte > MAX_NBYTE_SIZE)
+    {
+      hsmbus->xfer_size = MAX_NBYTE_SIZE;
+
+      /* Split the transfer into MAX_NBYTE_SIZE block, add reload option for next block */
+      hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)((uint32_t)(hsmbus->xfer_opt) | (uint32_t)LL_I2C_MODE_RELOAD);
+    }
+    else
+    {
+      hsmbus->xfer_size = size_byte;
+      tmp_xfer_opt = hsmbus->xfer_opt;
+
+      if (tmp_xfer_opt != HAL_SMBUS_XFER_LAST_FRAME_NO_PEC)
+      {
+        /* Set reload option for next block if not last frame */
+        hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)((uint32_t)hsmbus->xfer_opt | (uint32_t)LL_I2C_MODE_RELOAD);
+      }
+    }
+  }
+
+  SMBUS_TransferConfig(p_i2cx, 0, (uint8_t)hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
+                       SMBUS_NO_STARTSTOP);
+
+  /* Current chunk is handled by DMA: make xfer_count represent remaining bytes */
+  hsmbus->xfer_count -= hsmbus->xfer_size;
+
+  /* Enable the DMA channel for data bytes only. */
+  if (size_byte > 0U)
+  {
+    hsmbus->hdma_rx->p_xfer_cplt_cb = SMBUS_DMASlaveReceiveCplt;
+    hsmbus->hdma_rx->p_xfer_error_cb = SMBUS_DMAError;
+    if (HAL_DMA_StartPeriphXfer_IT_Opt(hsmbus->hdma_rx,
+                                       LL_I2C_DMA_GetRegAddrRx(p_i2cx),
+                                       (uint32_t)hsmbus->p_buf_rx,
+                                       hsmbus->xfer_size, HAL_DMA_OPT_IT_NONE) != HAL_OK)
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+      hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+      return HAL_ERROR;
+    }
+
+    LL_I2C_EnableDMAReq_RX(p_i2cx);
+  }
+
+  /* Clear ADDR flag after prepare the transfer parameters */
+  /* This action will generate an acknowledge to the HOST */
+  LL_I2C_ClearFlag_ADDR(p_i2cx);
+
+  SMBUS_Enable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK);
+
+  return HAL_OK;
+}
+#endif /* USE_HAL_SMBUS_DMA */
+
 /**
   * @brief  Abort a master SMBUS process communication with Interrupt.
   * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
@@ -2404,7 +3354,7 @@ hal_status_t HAL_SMBUS_SLAVE_DisableListen_IT(hal_smbus_handle_t *hsmbus)
   */
 hal_status_t HAL_SMBUS_MASTER_Abort_IT(hal_smbus_handle_t *hsmbus, uint32_t device_addr)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_TX | (uint32_t)HAL_SMBUS_STATE_RX
                    | (uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN
@@ -2418,12 +3368,12 @@ hal_status_t HAL_SMBUS_MASTER_Abort_IT(hal_smbus_handle_t *hsmbus, uint32_t devi
     if (hsmbus->global_state == HAL_SMBUS_STATE_TX)
     {
       SMBUS_Enable_IRQ(hsmbus, SMBUS_TX_IT_MASK);
-      hsmbus->previous_state = (uint32_t)HAL_SMBUS_STATE_TX;
+      hsmbus->previous_state = SMBUS_STATE_MASTER_BUSY_TX;
     }
     else if (hsmbus->global_state == HAL_SMBUS_STATE_RX)
     {
       SMBUS_Enable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
-      hsmbus->previous_state = (uint32_t)HAL_SMBUS_STATE_RX;
+      hsmbus->previous_state = SMBUS_STATE_MASTER_BUSY_RX;
     }
     else
     {
@@ -2457,7 +3407,7 @@ hal_status_t HAL_SMBUS_SLAVE_Abort_IT(hal_smbus_handle_t *hsmbus)
 {
   I2C_TypeDef *p_i2cx;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_TX | (uint32_t)HAL_SMBUS_STATE_RX
                    | (uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN
@@ -2492,22 +3442,42 @@ hal_status_t HAL_SMBUS_SLAVE_Abort_IT(hal_smbus_handle_t *hsmbus)
   Depending on the process function one's use, different callback might be triggered:
 
 | Process API \n \ \n Callbacks      | HAL_SMBUS_MASTER_SEQ_Transmit_IT | HAL_SMBUS_MASTER_SEQ_Receive_IT |
-|------------------------------------|:-------------------------------:|:------------------------------:|
-| HAL_SMBUS_MASTER_TxCpltCallback    |                x                |                                |
-| HAL_SMBUS_MASTER_RxCpltCallback    |                                 |                  x             |
-| HAL_SMBUS_ErrorCallback            |                x                |                  x             |
-| HAL_SMBUS_AbortCpltCallback*       |                x                |                  x             |
-@note * HAL_SMBUS_AbortCpltCallback is called by the ISR when the abort is requested by the slave (using NACK) or
+|------------------------------------|:--------------------------------:|:-------------------------------:|
+| HAL_SMBUS_MASTER_TxCpltCallback    |                 x                |                                 |
+| HAL_SMBUS_MASTER_RxCpltCallback    |                                  |                  x              |
+| HAL_SMBUS_ErrorCallback            |                 x                |                  x              |
+| HAL_SMBUS_MASTER_AlertCallback*    |                 x                |                  x              |
+| HAL_SMBUS_AbortCpltCallback**      |                 x                |                  x              |
+
+| Process API \n \ \n Callbacks      | HAL_SMBUS_MASTER_SEQ_Transmit_DMA | HAL_SMBUS_MASTER_SEQ_Receive_DMA |
+|------------------------------------|:---------------------------------:|:--------------------------------:|
+| HAL_SMBUS_MASTER_TxCpltCallback    |                 x                 |                                  |
+| HAL_SMBUS_MASTER_RxCpltCallback    |                                   |                  x               |
+| HAL_SMBUS_ErrorCallback            |                 x                 |                  x               |
+| HAL_SMBUS_MASTER_AlertCallback*    |                 x                 |                  x               |
+| HAL_SMBUS_AbortCpltCallback**      |                 x                 |                  x               |
+@note * Under condition USE_HAL_SMBUS_MASTER_ALERT_CALLBACK is enabled
+@note ** HAL_SMBUS_AbortCpltCallback is called by the ISR when the abort is requested by the slave (using NACK) or
         the master (by generating STOP)
 
-| Process API \n \ \n Callbacks      | HAL_SMBUS_SLAVE_SEQ_Transmit_IT  |  HAL_SMBUS_SLAVE_SEQ_Receive_IT |
+| Process API \n \ \n Callbacks      | HAL_SMBUS_SLAVE_SEQ_Transmit_IT | HAL_SMBUS_SLAVE_SEQ_Receive_IT |
 |------------------------------------|:-------------------------------:|:------------------------------:|
 | HAL_SMBUS_SLAVE_TxCpltCallback     |                x                |                                |
 | HAL_SMBUS_SLAVE_RxCpltCallback     |                                 |                  x             |
 | HAL_SMBUS_SLAVE_ListenCpltCallback |                x                |                  x             |
 | HAL_SMBUS_ErrorCallback            |                x                |                  x             |
-@note HAL_SMBUS_SLAVE_EnableListen_IT must be called before HAL_SMBUS_SLAVE_SEQ_Transmit_IT and
-      HAL_SMBUS_SLAVE_SEQ_Receive_IT
+| HAL_SMBUS_MASTER_AlertCallback*    |                x                |                  x             |
+
+| Process API \n \ \n Callbacks      | HAL_SMBUS_SLAVE_SEQ_Transmit_DMA | HAL_SMBUS_SLAVE_SEQ_Receive_DMA |
+|------------------------------------|:--------------------------------:|:-------------------------------:|
+| HAL_SMBUS_SLAVE_TxCpltCallback     |                 x                |                                 |
+| HAL_SMBUS_SLAVE_RxCpltCallback     |                                  |                 x               |
+| HAL_SMBUS_SLAVE_ListenCpltCallback |                 x                |                 x               |
+| HAL_SMBUS_ErrorCallback            |                 x                |                 x               |
+| HAL_SMBUS_MASTER_AlertCallback*    |                 x                |                 x               |
+@note * Under condition USE_HAL_SMBUS_MASTER_ALERT_CALLBACK is enabled
+@note HAL_SMBUS_SLAVE_EnableListen_IT must be called before HAL_SMBUS_SLAVE_SEQ_Transmit_IT,
+      HAL_SMBUS_SLAVE_SEQ_Receive_IT, HAL_SMBUS_SLAVE_SEQ_Transmit_DMA and HAL_SMBUS_SLAVE_SEQ_Receive_DMA
 
 | Process API \n \ \n Callbacks      | HAL_SMBUS_SLAVE_EnableListen_IT |
 |------------------------------------|:-------------------------------:|
@@ -2525,7 +3495,7 @@ hal_status_t HAL_SMBUS_SLAVE_Abort_IT(hal_smbus_handle_t *hsmbus)
   */
 void HAL_SMBUS_EV_IRQHandler(hal_smbus_handle_t *hsmbus)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   I2C_TypeDef *p_i2cx = I2C_GET_INSTANCE(hsmbus);
 
@@ -2546,7 +3516,7 @@ void HAL_SMBUS_EV_IRQHandler(hal_smbus_handle_t *hsmbus)
   */
 void HAL_SMBUS_ERR_IRQHandler(hal_smbus_handle_t *hsmbus)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   SMBUS_ITErrorHandler(hsmbus);
 }
@@ -2567,6 +3537,8 @@ to asynchronously informed the application in non blocking modes (Interrupt) :
  - HAL_SMBUS_SLAVE_ListenCpltCallback()  : Slave listen completed callback
  - HAL_SMBUS_ErrorCallback()             : SMBUS error callback
  - HAL_SMBUS_AbortCpltCallback()         : SMBUS abort complete callback
+ - HAL_SMBUS_MASTER_AlertCallback()      : SMBUS alert callback, under condition USE_HAL_SMBUS_MASTER_ALERT_CALLBACK is
+                                           enabled
  */
 
 /**
@@ -2687,6 +3659,21 @@ __WEAK void HAL_SMBUS_AbortCpltCallback(hal_smbus_handle_t *hsmbus)
     */
 }
 
+#if defined(USE_HAL_SMBUS_MASTER_ALERT_CALLBACK) && (USE_HAL_SMBUS_MASTER_ALERT_CALLBACK == 1)
+/**
+  * @brief  SMBUS alert callback.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
+  */
+__WEAK void HAL_SMBUS_MASTER_AlertCallback(hal_smbus_handle_t *hsmbus)
+{
+  /* Prevent unused argument(s) compilation warning */
+  STM32_UNUSED(hsmbus);
+
+  /** @warning : This function must not be modified, when the callback is needed,
+    *            the HAL_SMBUS_MASTER_AlertCallback could be implemented in the user file
+    */
+}
+#endif /* USE_HAL_SMBUS_MASTER_ALERT_CALLBACK */
 /**
   * @}
   */
@@ -2706,13 +3693,13 @@ A set of functions to retrieve peripheral state and last process errors.
   */
 hal_smbus_state_t HAL_SMBUS_GetState(const hal_smbus_handle_t *hsmbus)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   /* Return SMBUS handle state */
   return hsmbus->global_state;
 }
 
-#if defined (USE_HAL_SMBUS_GET_LAST_ERRORS) && (USE_HAL_SMBUS_GET_LAST_ERRORS == 1)
+#if defined(USE_HAL_SMBUS_GET_LAST_ERRORS) && (USE_HAL_SMBUS_GET_LAST_ERRORS == 1)
 /**
   * @brief  Return errors limited to the last process.
   * @param  hsmbus Pointer to a @ref hal_smbus_handle_t
@@ -2722,12 +3709,12 @@ hal_smbus_state_t HAL_SMBUS_GetState(const hal_smbus_handle_t *hsmbus)
   *         @arg @ref HAL_SMBUS_ERROR_ACKF,
   *         @arg @ref HAL_SMBUS_ERROR_OVR,
   *         @arg @ref HAL_SMBUS_ERROR_BUSTIMEOUT,
-  *         @arg @ref HAL_SMBUS_ERROR_ALERT,
+  *         @arg @ref HAL_SMBUS_ERROR_ALERT, under condition USE_HAL_SMBUS_MASTER_ALERT_CALLBACK is disabled
   *         @arg @ref HAL_SMBUS_ERROR_PECERR,
   */
 uint32_t HAL_SMBUS_GetLastErrorCodes(const hal_smbus_handle_t *hsmbus)
 {
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_IDLE | (uint32_t)HAL_SMBUS_STATE_TX
                    | (uint32_t)HAL_SMBUS_STATE_RX | (uint32_t)HAL_SMBUS_STATE_LISTEN
@@ -2746,7 +3733,7 @@ uint32_t HAL_SMBUS_GetLastErrorCodes(const hal_smbus_handle_t *hsmbus)
 uint32_t HAL_SMBUS_GetClockFreq(const hal_smbus_handle_t *hsmbus)
 {
   /* Check the parameters */
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE
                    | (uint32_t)HAL_SMBUS_STATE_TX | (uint32_t)HAL_SMBUS_STATE_RX
                    | (uint32_t)HAL_SMBUS_STATE_LISTEN | (uint32_t)HAL_SMBUS_STATE_RX_LISTEN
@@ -2778,7 +3765,7 @@ hal_status_t HAL_SMBUS_AcquireBus(hal_smbus_handle_t *hsmbus, uint32_t timeout_m
 {
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE
                    | (uint32_t)HAL_SMBUS_STATE_TX | (uint32_t)HAL_SMBUS_STATE_RX
@@ -2803,7 +3790,7 @@ hal_status_t HAL_SMBUS_AcquireBus(hal_smbus_handle_t *hsmbus, uint32_t timeout_m
 hal_status_t HAL_SMBUS_ReleaseBus(hal_smbus_handle_t *hsmbus)
 {
   hal_status_t status = HAL_ERROR;
-  ASSERT_DBG_PARAM((hsmbus != NULL));
+  ASSERT_DBG_PARAM(hsmbus != NULL);
 
   ASSERT_DBG_STATE(hsmbus->global_state, (uint32_t)HAL_SMBUS_STATE_INIT | (uint32_t)HAL_SMBUS_STATE_IDLE
                    | (uint32_t)HAL_SMBUS_STATE_TX | (uint32_t)HAL_SMBUS_STATE_RX
@@ -2823,7 +3810,7 @@ hal_status_t HAL_SMBUS_ReleaseBus(hal_smbus_handle_t *hsmbus)
   */
 #endif /* USE_HAL_MUTEX */
 
-#if defined (USE_HAL_SMBUS_USER_DATA) && (USE_HAL_SMBUS_USER_DATA == 1)
+#if defined(USE_HAL_SMBUS_USER_DATA) && (USE_HAL_SMBUS_USER_DATA == 1)
 /** @addtogroup SMBUS_Exported_Functions_Group8
   * @{
 A set of functions to manage a user data pointer stored in the SMBUS handle:
@@ -2874,7 +3861,7 @@ const void *HAL_SMBUS_GetUserData(const hal_smbus_handle_t *hsmbus)
   * @param  it_sources Interrupt sources enabled.
   * @retval HAL status
   */
-static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources)
+static hal_status_t SMBUS_Master_ISR_IT(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources)
 {
   uint16_t device_addr;
 
@@ -2891,7 +3878,7 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
     SMBUS_Flush_TXDR(hsmbus);
 
     /* Call the error callback to inform upper layer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
     hsmbus->p_error_cb(hsmbus);
 #else
     HAL_SMBUS_ErrorCallback(hsmbus);
@@ -2924,7 +3911,7 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
       LL_I2C_Enable(p_i2cx);
 
       /* Call the corresponding callback to inform upper layer of end of transfer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
       hsmbus->p_master_tx_cplt_cb(hsmbus);
 #else
       HAL_SMBUS_MASTER_TxCpltCallback(hsmbus);
@@ -2961,7 +3948,7 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
       hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
 
       /* Call the corresponding callback to inform upper layer of End of Transfer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
       hsmbus->p_master_rx_cplt_cb(hsmbus);
 #else
       HAL_SMBUS_MASTER_RxCpltCallback(hsmbus);
@@ -2989,7 +3976,7 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
       /* Re-enable the selected SMBUS functionality in the I2Cx peripheral */
       LL_I2C_Enable(p_i2cx);
 
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
       hsmbus->p_abort_cplt_cb(hsmbus);
 #else
       HAL_SMBUS_AbortCpltCallback(hsmbus);
@@ -3042,9 +4029,9 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
         hsmbus->xfer_size = hsmbus->xfer_count;
         SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
                              SMBUS_NO_STARTSTOP);
-        /* If PEC mode is enabled, size to transmit must be Size-1 byte, corresponding to PEC byte */
+        /* If PEC mode is requested, size to transmit must be Size-1 byte, corresponding to PEC byte */
         /* PEC byte is automatically sent by HW block, no need to manage it in transmit process */
-        if (LL_I2C_IsEnabledSMBusPEC(p_i2cx) != 0U)
+        if (SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt) != 0U)
         {
           hsmbus->xfer_size--;
           hsmbus->xfer_count--;
@@ -3064,7 +4051,7 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
           hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
 
           /* Call the corresponding callback to inform upper layer of end of transfer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
           hsmbus->p_master_tx_cplt_cb(hsmbus);
 #else
           HAL_SMBUS_MASTER_TxCpltCallback(hsmbus);
@@ -3077,7 +4064,7 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
           hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
 
           /* Call the corresponding callback to inform upper layer of end of transfer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
           hsmbus->p_master_rx_cplt_cb(hsmbus);
 #else
           HAL_SMBUS_MASTER_RxCpltCallback(hsmbus);
@@ -3088,13 +4075,16 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
           /* Nothing to do */
         }
       }
-    }
-    else
-    {
-      /* Nothing to do */
+      else
+      {
+        /* Wrong size status regarding TCR flag event */
+        hsmbus->last_error_codes |= HAL_SMBUS_ERROR_SIZE;
+        LL_I2C_EnableIT(p_i2cx, SMBUS_CPLT_IT_DMA_MASK);
+      }
     }
   }
-  else if (SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_TC) != 0U)
+  else if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_TC) != 0U)
+           && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_TCIE) != 0U))
   {
     if (hsmbus->xfer_count == 0U)
     {
@@ -3117,7 +4107,7 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
           hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
 
           /* Call the corresponding callback to inform upper layer of end of transfer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
           hsmbus->p_master_tx_cplt_cb(hsmbus);
 #else
           HAL_SMBUS_MASTER_TxCpltCallback(hsmbus);
@@ -3130,7 +4120,7 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
           hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
 
           /* Call the corresponding callback to inform upper layer of end of transfer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
           hsmbus->p_master_rx_cplt_cb(hsmbus);
 #else
           HAL_SMBUS_MASTER_RxCpltCallback(hsmbus);
@@ -3162,10 +4152,12 @@ static hal_status_t SMBUS_Master_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_fla
   * @param  it_sources Interrupt sources enabled.
   * @retval HAL status
   */
-static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources)
+static hal_status_t SMBUS_Slave_ISR_IT(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources)
 {
   hal_smbus_slave_xfer_direction_t TransferDirection;
   uint32_t SlaveAddrCode;
+  uint32_t tmp_xfer_count;
+  hal_smbus_xfer_opt_t tmp_xfer_opt;
 
   I2C_TypeDef *p_i2cx = I2C_GET_INSTANCE(hsmbus);
 
@@ -3202,7 +4194,7 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
       SMBUS_Flush_TXDR(hsmbus);
 
       /* Call the error callback to inform upper layer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
       hsmbus->p_error_cb(hsmbus);
 #else
       HAL_SMBUS_ErrorCallback(hsmbus);
@@ -3219,7 +4211,7 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
     SMBUS_Disable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK);
 
     /* Call slave addr callback */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
     hsmbus->p_slave_addr_cb(hsmbus, TransferDirection, SlaveAddrCode);
 #else
     HAL_SMBUS_SLAVE_AddrCallback(hsmbus, TransferDirection, SlaveAddrCode);
@@ -3239,7 +4231,10 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
       hsmbus->xfer_size--;
       hsmbus->xfer_count--;
 
-      if (hsmbus->xfer_count == 1U)
+      tmp_xfer_count = hsmbus->xfer_count;
+      tmp_xfer_opt = hsmbus->xfer_opt;
+
+      if ((tmp_xfer_count == 1U) && (IS_SMBUS_TRANSFER_PEC_OPTIONS_REQUEST(tmp_xfer_opt)))
       {
         /* Receive last byte, can be PEC byte in case of PEC BYTE enabled */
         /* or only the last byte of transfer */
@@ -3257,7 +4252,7 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
         hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
 
         /* Call the corresponding callback to inform upper layer of end of transfer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
         hsmbus->p_slave_rx_cplt_cb(hsmbus);
 #else
         HAL_SMBUS_SLAVE_RxCpltCallback(hsmbus);
@@ -3267,11 +4262,8 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
       {
         /* Set reload for next bytes */
         SMBUS_TransferConfig(p_i2cx, 0, 1,
-                             SMBUS_RELOAD_MODE  | ((uint32_t)hsmbus->xfer_opt & SMBUS_SENDPEC_MODE),
+                             SMBUS_RELOAD_MODE | ((uint32_t)hsmbus->xfer_opt),
                              SMBUS_NO_STARTSTOP);
-
-        /* Ack last byte read */
-        LL_I2C_AcknowledgeEnable(p_i2cx);
       }
     }
     else if (hsmbus->global_state == HAL_SMBUS_STATE_TX_LISTEN)
@@ -3290,9 +4282,9 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
           hsmbus->xfer_size = hsmbus->xfer_count;
           SMBUS_TransferConfig(p_i2cx, 0, (uint32_t)hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
                                SMBUS_NO_STARTSTOP);
-          /* If PEC mode is enabled, size to transmit must be size-1 byte, corresponding to PEC byte */
+          /* If PEC mode is requested, size to transmit must be size-1 byte, corresponding to PEC byte */
           /* PEC byte is automatically sent by HW block, no need to manage it in transmit process */
-          if (LL_I2C_IsEnabledSMBusPEC(p_i2cx) != 0U)
+          if (SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt) != 0U)
           {
             hsmbus->xfer_size--;
             hsmbus->xfer_count--;
@@ -3332,7 +4324,7 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
       hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
 
       /* Call the corresponding callback to inform upper layer of end of transfer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
       hsmbus->p_slave_tx_cplt_cb(hsmbus);
 #else
       HAL_SMBUS_SLAVE_TxCpltCallback(hsmbus);
@@ -3363,14 +4355,22 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
         /* Increment buffer pointer */
         hsmbus->p_buf_rx++;
 
-        if ((hsmbus->xfer_size > 0U))
+        if (hsmbus->xfer_size > 0U)
         {
           hsmbus->xfer_size--;
-          hsmbus->xfer_count--;
+
+          if (hsmbus->xfer_count > 0U)
+          {
+            hsmbus->xfer_count--;
+          }
         }
       }
 
-      /* Disable RX and TXiInterrupts */
+      hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)0U;
+      hsmbus->previous_state = (uint32_t)hsmbus->global_state;
+      hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+      /* Disable RX and TX Interrupts */
       SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK | SMBUS_TX_IT_MASK);
 
       /* Disable ADDR interrupt */
@@ -3387,12 +4387,8 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
 
       LL_I2C_ClearFlag_ADDR(p_i2cx);
 
-      hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)0U;
-      hsmbus->previous_state = (uint32_t)hsmbus->global_state;
-      hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
-
       /* Call the listen complete callback, to inform upper layer of the end of listen usecase */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
       hsmbus->p_slave_listen_cplt_cb(hsmbus);
 #else
       HAL_SMBUS_SLAVE_ListenCpltCallback(hsmbus);
@@ -3402,6 +4398,738 @@ static hal_status_t SMBUS_Slave_ISR(hal_smbus_handle_t *hsmbus, uint32_t it_flag
 
   return HAL_OK;
 }
+
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+/**
+  * @brief  Interrupt Sub-Routine which handle the Interrupt Flags Master Mode with DMA.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t structure that contains
+  *                the configuration information for the specified SMBUS.
+  * @param  it_flags Value of Interrupt Flags.
+  * @param  it_sources Interrupt sources enabled.
+  * @retval HAL status
+  */
+static hal_status_t SMBUS_Master_ISR_DMA(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources)
+{
+  uint16_t device_addr;
+  uint32_t tmp_error_codes;
+  uint32_t tmp_global_state;
+  hal_dma_handle_t *hdma;
+  hal_dma_state_t tmp_dma_state;
+  I2C_TypeDef *p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_NACKF) != 0U)
+      && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_NACKIE) != 0U))
+  {
+    LL_I2C_ClearFlag_NACK(p_i2cx);
+
+    /* Set corresponding error code */
+    /* No need to generate STOP, it is automatically done */
+    hsmbus->last_error_codes |= HAL_SMBUS_ERROR_ACKF;
+
+    /* Enable STOP interrupt to treat end of transfer and report error during STOP */
+    LL_I2C_EnableIT(p_i2cx, SMBUS_CPLT_IT_DMA_MASK);
+
+    /* In DMA mode, a NACK can stop the peripheral from issuing further DMA requests.
+       Abort the ongoing DMA transfer so the DMA handle returns to IDLE and the next transfer can start. */
+    if (hsmbus->global_state == HAL_SMBUS_STATE_TX)
+    {
+      if (LL_I2C_IsEnabledDMAReq_TX(p_i2cx) != 0U)
+      {
+        LL_I2C_DisableDMAReq_TX(p_i2cx);
+      }
+
+      if (hsmbus->hdma_tx != NULL)
+      {
+        (void)HAL_DMA_Abort(hsmbus->hdma_tx);
+      }
+    }
+    else if (hsmbus->global_state == HAL_SMBUS_STATE_RX)
+    {
+      if (LL_I2C_IsEnabledDMAReq_RX(p_i2cx) != 0U)
+      {
+        LL_I2C_DisableDMAReq_RX(p_i2cx);
+      }
+
+      if (hsmbus->hdma_rx != NULL)
+      {
+        (void)HAL_DMA_Abort(hsmbus->hdma_rx);
+      }
+    }
+    else
+    {
+      /* Nothing to do */
+    }
+
+    SMBUS_Flush_TXDR(hsmbus);
+  }
+  else if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_TCR) != 0U)
+           && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_TCIE) != 0U))
+  {
+    /* Disable transfer complete interrupt */
+    LL_I2C_DisableIT(p_i2cx, LL_I2C_CR1_TCIE);
+
+    if (hsmbus->xfer_count != 0U)
+    {
+      device_addr = (uint16_t)LL_I2C_GetSlaveAddr(p_i2cx);
+
+      if (hsmbus->xfer_count > MAX_NBYTE_SIZE)
+      {
+        hsmbus->xfer_size = MAX_NBYTE_SIZE;
+        SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
+                             (SMBUS_RELOAD_MODE | ((uint32_t)hsmbus->xfer_opt & SMBUS_SENDPEC_MODE)),
+                             SMBUS_NO_STARTSTOP);
+      }
+      else
+      {
+        hsmbus->xfer_size = hsmbus->xfer_count;
+        SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
+                             SMBUS_NO_STARTSTOP);
+
+        /* If PEC mode is requested, size to transmit must be Size-1 byte, corresponding to PEC byte */
+        /* PEC byte is automatically sent by HW block, no need to manage it in transmit process */
+        if (SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt) != 0U)
+        {
+          if (hsmbus->xfer_size > 0U)
+          {
+            hsmbus->xfer_size--;
+            hsmbus->xfer_count--;
+          }
+        }
+      }
+
+      /* Current chunk is handled by DMA: make xfer_count represent remaining bytes */
+      hsmbus->xfer_count -= hsmbus->xfer_size;
+
+      if (hsmbus->global_state == HAL_SMBUS_STATE_RX)
+      {
+        LL_I2C_EnableDMAReq_RX(p_i2cx);
+      }
+      else
+      {
+        /* In PEC mode, last byte is generated by HW: do not enable TXDMA for a zero-length chunk */
+        if (hsmbus->xfer_size > 0U)
+        {
+          LL_I2C_EnableDMAReq_TX(p_i2cx);
+        }
+        else
+        {
+          /* No DMA transfer expected (PEC-only): wait for STOP */
+          LL_I2C_EnableIT(p_i2cx, SMBUS_CPLT_IT_DMA_MASK);
+        }
+      }
+    }
+    else
+    {
+      /* No more data to program: in sequential/RELOAD mode this corresponds to end of current frame.
+         Mirror I2C_Master_ISR_DMA: if AutoEnd is disabled, notify upper layer; otherwise treat as size error. */
+      if (SMBUS_GET_STOP_MODE(hsmbus) != SMBUS_AUTOEND_MODE)
+      {
+        if (hsmbus->global_state == HAL_SMBUS_STATE_TX)
+        {
+          SMBUS_Disable_IRQ(hsmbus, SMBUS_TX_IT_MASK);
+          hsmbus->previous_state = (uint32_t)hsmbus->global_state;
+          hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+          hsmbus->p_master_tx_cplt_cb(hsmbus);
+#else
+          HAL_SMBUS_MASTER_TxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+        }
+        else if (hsmbus->global_state == HAL_SMBUS_STATE_RX)
+        {
+          SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+          hsmbus->previous_state = (uint32_t)hsmbus->global_state;
+          hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+          hsmbus->p_master_rx_cplt_cb(hsmbus);
+#else
+          HAL_SMBUS_MASTER_RxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+        }
+        else
+        {
+          /* Nothing to do */
+        }
+      }
+      else
+      {
+        /* Wrong size status regarding TCR flag event */
+        hsmbus->last_error_codes |= HAL_SMBUS_ERROR_SIZE;
+        LL_I2C_EnableIT(p_i2cx, SMBUS_CPLT_IT_DMA_MASK);
+      }
+    }
+  }
+  else if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_TC) != 0U)
+           && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_TCIE) != 0U))
+  {
+    if (hsmbus->xfer_count == 0U)
+    {
+      /* Specific use case for quick command */
+      if (hsmbus->p_buf_tx == NULL)
+      {
+        LL_I2C_GenerateStopCondition(p_i2cx);
+      }
+      /* Call TxCpltCallback() if no stop mode is set */
+      else if (SMBUS_GET_STOP_MODE(hsmbus) != SMBUS_AUTOEND_MODE)
+      {
+        /* No generate stop, to allow restart mode */
+        /* The stop will be done at the end of transfer, when SMBUS_AUTOEND_MODE enable */
+
+        if (hsmbus->global_state == HAL_SMBUS_STATE_TX)
+        {
+          SMBUS_Disable_IRQ(hsmbus, SMBUS_TX_IT_MASK);
+          hsmbus->previous_state = (uint32_t)hsmbus->global_state;
+          hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+          hsmbus->p_master_tx_cplt_cb(hsmbus);
+#else
+          HAL_SMBUS_MASTER_TxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+        }
+        else if (hsmbus->global_state == HAL_SMBUS_STATE_RX)
+        {
+          SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+          hsmbus->previous_state = (uint32_t)hsmbus->global_state;
+          hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+          hsmbus->p_master_rx_cplt_cb(hsmbus);
+#else
+          HAL_SMBUS_MASTER_RxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+        }
+        else
+        {
+          /* Nothing to do */
+        }
+      }
+      else
+      {
+        /* Nothing to do */
+      }
+    }
+    else
+    {
+      /* Wrong size status regarding TC flag event */
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_SIZE;
+      LL_I2C_EnableIT(p_i2cx, SMBUS_CPLT_IT_DMA_MASK);
+    }
+  }
+  else if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_STOPF) != 0U)
+           && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_STOPIE) != 0U))
+  {
+    /* Store last receive data if any (SMBus IT behavior) */
+    if ((hsmbus->global_state == HAL_SMBUS_STATE_RX)
+        && (SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_RXNE) != 0U)
+        && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_RXIE) != 0U))
+    {
+      *hsmbus->p_buf_rx = LL_I2C_ReceiveData8(p_i2cx);
+      hsmbus->p_buf_rx++;
+
+      if (hsmbus->xfer_size > 0U)
+      {
+        hsmbus->xfer_size--;
+      }
+
+      if (hsmbus->xfer_count > 0U)
+      {
+        hsmbus->xfer_count--;
+      }
+    }
+
+    /* Check and treat errors if errors occurs during STOP process */
+    SMBUS_ITErrorHandler(hsmbus);
+
+    /* ACK failure is treated as an error but is not reported by SMBUS_ITErrorHandler() */
+    if ((hsmbus->last_error_codes & HAL_SMBUS_ERROR_ACKF) != 0U)
+    {
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+      hsmbus->p_error_cb(hsmbus);
+#else
+      HAL_SMBUS_ErrorCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+    }
+
+    /* Call completion callbacks when:
+       - no error is pending, or
+       - abort requested, or
+       - ACK failure occurred (validation expects Tx/Rx complete + error callback, mirroring IT behavior). */
+    tmp_error_codes = hsmbus->last_error_codes;
+    tmp_global_state = (uint32_t)hsmbus->global_state;
+
+    if ((tmp_error_codes == HAL_SMBUS_ERROR_NONE)
+        || (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_ABORT)
+        || (tmp_error_codes == HAL_SMBUS_ERROR_ACKF))
+    {
+      if (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_TX)
+      {
+        SMBUS_Disable_IRQ(hsmbus, SMBUS_TX_IT_MASK);
+
+        LL_I2C_ClearFlag_STOP(p_i2cx);
+
+        /* Clear configuration register 2 */
+        STM32_CLEAR_BIT(p_i2cx->CR2, I2C_CR2_SADD | I2C_CR2_HEAD10R | I2C_CR2_NBYTES
+                        | LL_I2C_MODE_RELOAD | LL_I2C_REQUEST_READ);
+
+        /* Disable the selected SMBUS functionality in the I2Cx peripheral */
+        LL_I2C_Disable(p_i2cx);
+
+        hsmbus->previous_state = (uint32_t)HAL_SMBUS_STATE_IDLE;
+        hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+        /* Re-enable the selected SMBUS functionality in the I2Cx peripheral */
+        LL_I2C_Enable(p_i2cx);
+
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+        hsmbus->p_master_tx_cplt_cb(hsmbus);
+#else
+        HAL_SMBUS_MASTER_TxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+      }
+      else if (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_RX)
+      {
+        SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+
+        LL_I2C_ClearFlag_STOP(p_i2cx);
+
+        /* Clear configuration register 2 */
+        STM32_CLEAR_BIT(p_i2cx->CR2, I2C_CR2_SADD | I2C_CR2_HEAD10R | I2C_CR2_NBYTES
+                        | LL_I2C_MODE_RELOAD | LL_I2C_REQUEST_READ);
+
+        hsmbus->previous_state = (uint32_t)HAL_SMBUS_STATE_IDLE;
+        hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+        hsmbus->p_master_rx_cplt_cb(hsmbus);
+#else
+        HAL_SMBUS_MASTER_RxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+      }
+      else if (hsmbus->global_state == HAL_SMBUS_STATE_ABORT)
+      {
+        SMBUS_Disable_IRQ(hsmbus, (SMBUS_TX_IT_MASK | SMBUS_RX_IT_MASK));
+
+        LL_I2C_ClearFlag_STOP(p_i2cx);
+
+        /* Clear Configuration Register 2 */
+        STM32_CLEAR_BIT(p_i2cx->CR2, I2C_CR2_SADD | I2C_CR2_HEAD10R | I2C_CR2_NBYTES
+                        | LL_I2C_MODE_RELOAD | LL_I2C_REQUEST_READ);
+
+        /* Disable the selected SMBUS functionality in the I2Cx peripheral */
+        LL_I2C_Disable(p_i2cx);
+
+        SMBUS_Flush_TXDR(hsmbus);
+
+        /* Re-enable the selected SMBUS functionality in the I2Cx peripheral */
+        LL_I2C_Enable(p_i2cx);
+
+        hdma = (hsmbus->previous_state == SMBUS_STATE_MASTER_BUSY_TX) ? hsmbus->hdma_tx : hsmbus->hdma_rx;
+        tmp_dma_state = HAL_DMA_STATE_IDLE;
+
+        if (hdma != NULL)
+        {
+          tmp_dma_state = HAL_DMA_GetState(hdma);
+        }
+
+        /* Complete an idle DMA abort here; otherwise leave completion to the DMA abort callback */
+        if (tmp_dma_state == HAL_DMA_STATE_IDLE)
+        {
+          if (hsmbus->global_state == HAL_SMBUS_STATE_ABORT)
+          {
+            hsmbus->previous_state = (uint32_t)HAL_SMBUS_STATE_IDLE;
+            hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+            hsmbus->p_abort_cplt_cb(hsmbus);
+#else
+            HAL_SMBUS_AbortCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+          }
+        }
+      }
+      else
+      {
+        /* Nothing to do */
+      }
+    }
+    else
+    {
+      /* Error case: always perform the peripheral clean-up to reach IDLE */
+      SMBUS_Disable_IRQ(hsmbus, (SMBUS_TX_IT_MASK | SMBUS_RX_IT_MASK));
+      LL_I2C_ClearFlag_STOP(p_i2cx);
+      STM32_CLEAR_BIT(p_i2cx->CR2, I2C_CR2_SADD | I2C_CR2_HEAD10R | I2C_CR2_NBYTES
+                      | LL_I2C_MODE_RELOAD | LL_I2C_REQUEST_READ);
+      hsmbus->previous_state = (uint32_t)HAL_SMBUS_STATE_IDLE;
+      hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+    }
+  }
+  else
+  {
+    /* Nothing to do */
+  }
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Interrupt Sub-Routine which handle the Interrupt Flags Slave Mode with DMA.
+  * @param  hsmbus Pointer to a @ref hal_smbus_handle_t structure that contains
+  *                the configuration information for the specified SMBUS.
+  * @param  it_flags Value of Interrupt Flags.
+  * @param  it_sources Interrupt sources enabled.
+  * @retval HAL status
+  */
+static hal_status_t SMBUS_Slave_ISR_DMA(hal_smbus_handle_t *hsmbus, uint32_t it_flags, uint32_t it_sources)
+{
+  hal_smbus_slave_xfer_direction_t transfer_direction;
+  uint32_t slave_addr_code;
+  uint32_t treat_dma_nack = 0U;
+  uint32_t tmp_global_state;
+  uint32_t tmp_xfer_count;
+  uint16_t device_addr;
+  uint32_t pec_requested = SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt);
+
+  I2C_TypeDef *p_i2cx = I2C_GET_INSTANCE(hsmbus);
+  tmp_global_state = (uint32_t)hsmbus->global_state;
+  tmp_xfer_count = hsmbus->xfer_count;
+
+  /* Check if STOPF is set */
+  if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_STOPF) != 0U)
+      && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_STOPIE) != 0U))
+  {
+    if ((tmp_global_state == (uint32_t)HAL_SMBUS_STATE_LISTEN)
+        || (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_TX_LISTEN)
+        || (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_RX_LISTEN)
+        || (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_ABORT))
+    {
+      /* Store last receive data if any */
+      if (SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_RXNE) != 0U)
+      {
+        if ((tmp_global_state == (uint32_t)HAL_SMBUS_STATE_RX_LISTEN)
+            && (pec_requested != 0U)
+            && (tmp_xfer_count == 1U))
+        {
+          /* Read and discard the PEC byte after hardware validation. */
+          *hsmbus->p_buf_rx = LL_I2C_ReceiveData8(p_i2cx);
+          hsmbus->xfer_size = 0U;
+          hsmbus->xfer_count = 0U;
+
+          SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+          hsmbus->previous_state = SMBUS_STATE_SLAVE_BUSY_RX;
+          hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+
+          /* Call the corresponding callback to inform upper layer of end of transfer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+          hsmbus->p_slave_rx_cplt_cb(hsmbus);
+#else
+          HAL_SMBUS_SLAVE_RxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+        }
+        else
+        {
+          /* Read data from RXDR */
+          *hsmbus->p_buf_rx = LL_I2C_ReceiveData8(p_i2cx);
+
+          /* Increment buffer pointer */
+          hsmbus->p_buf_rx++;
+
+          if (hsmbus->xfer_size > 0U)
+          {
+            hsmbus->xfer_size--;
+            hsmbus->xfer_count--;
+          }
+        }
+      }
+
+      /* Disable DMA requests if any */
+      if (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_TXDMAEN) != 0U)
+      {
+        LL_I2C_DisableDMAReq_TX(p_i2cx);
+      }
+
+      if (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_RXDMAEN) != 0U)
+      {
+        LL_I2C_DisableDMAReq_RX(p_i2cx);
+      }
+
+      /* If transfer ended early (STOP during DMA), DMA handle can remain ACTIVE.
+         Abort it so the next Listen/Seq transfer can restart DMA cleanly. */
+      if ((hsmbus->hdma_tx != NULL) && (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_TXDMAEN) != 0U))
+      {
+        if (HAL_DMA_GetState(hsmbus->hdma_tx) != HAL_DMA_STATE_IDLE)
+        {
+          (void)HAL_DMA_Abort(hsmbus->hdma_tx);
+        }
+      }
+
+      if ((hsmbus->hdma_rx != NULL) && (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_RXDMAEN) != 0U))
+      {
+        if (HAL_DMA_GetState(hsmbus->hdma_rx) != HAL_DMA_STATE_IDLE)
+        {
+          (void)HAL_DMA_Abort(hsmbus->hdma_rx);
+        }
+      }
+
+      hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)0U;
+      hsmbus->previous_state = (uint32_t)hsmbus->global_state;
+      hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+      /* Disable RX and TX interrupts */
+      SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK | SMBUS_TX_IT_MASK);
+
+      /* Disable ADDR interrupt */
+      SMBUS_Disable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK);
+
+      /* Disable address acknowledge */
+      LL_I2C_AcknowledgeDisable(p_i2cx);
+
+      /* Clear configuration register 2 */
+      STM32_CLEAR_BIT(p_i2cx->CR2, I2C_CR2_SADD | I2C_CR2_HEAD10R | I2C_CR2_NBYTES
+                      | LL_I2C_MODE_RELOAD | LL_I2C_REQUEST_READ);
+
+      LL_I2C_ClearFlag_STOP(p_i2cx);
+      LL_I2C_ClearFlag_ADDR(p_i2cx);
+
+      /* Call the listen complete callback, to inform upper layer of the end of listen usecase */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+      hsmbus->p_slave_listen_cplt_cb(hsmbus);
+#else
+      HAL_SMBUS_SLAVE_ListenCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+    }
+  }
+
+  else if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_NACKF) != 0U)
+           && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_NACKIE) != 0U))
+  {
+    /* In DMA mode, infer end-of-transfer from DMA remaining bytes */
+    if ((SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_TXDMAEN) != 0U)
+        || (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_RXDMAEN) != 0U))
+    {
+      /* Split check of hdma_rx, for MISRA compliance */
+      if ((hsmbus->hdma_rx != NULL) && (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_RXDMAEN) != 0U))
+      {
+        if (HAL_DMA_GetDirectXferRemainingDataByte(hsmbus->hdma_rx) == 0U)
+        {
+          treat_dma_nack = 1U;
+        }
+      }
+
+      /* Split check of hdma_tx, for MISRA compliance */
+      if ((hsmbus->hdma_tx != NULL) && (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_TXDMAEN) != 0U))
+      {
+        if (HAL_DMA_GetDirectXferRemainingDataByte(hsmbus->hdma_tx) == 0U)
+        {
+          treat_dma_nack = 1U;
+        }
+      }
+    }
+
+    if ((hsmbus->xfer_count == 0U) || (treat_dma_nack != 0U))
+    {
+      /* Normal use case: NACK at end of transfer */
+      LL_I2C_ClearFlag_NACK(p_i2cx);
+
+      /* In slave DMA sequential transfers, NACK is the normal termination for read direction and
+         can occur before the DMA transfer-complete callback gets a chance to run.
+         Ensure upper layer completion callbacks are executed so validation (GoNext) progresses. */
+      if ((hsmbus->hdma_tx != NULL) && (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_TXDMAEN) != 0U))
+      {
+        if (HAL_DMA_GetDirectXferRemainingDataByte(hsmbus->hdma_tx) == 0U)
+        {
+          LL_I2C_DisableDMAReq_TX(p_i2cx);
+
+          if (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_TX_LISTEN)
+          {
+            hsmbus->previous_state = SMBUS_STATE_SLAVE_BUSY_TX;
+            hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+
+            /* Call the corresponding callback to inform upper layer of end of transfer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+            hsmbus->p_slave_tx_cplt_cb(hsmbus);
+#else
+            HAL_SMBUS_SLAVE_TxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+          }
+        }
+      }
+
+      if ((hsmbus->hdma_rx != NULL) && (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_RXDMAEN) != 0U))
+      {
+        if (HAL_DMA_GetDirectXferRemainingDataByte(hsmbus->hdma_rx) == 0U)
+        {
+          LL_I2C_DisableDMAReq_RX(p_i2cx);
+
+          if (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_RX_LISTEN)
+          {
+            hsmbus->previous_state = SMBUS_STATE_SLAVE_BUSY_RX;
+            hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+
+            /* Call the corresponding callback to inform upper layer of end of transfer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+            hsmbus->p_slave_rx_cplt_cb(hsmbus);
+#else
+            HAL_SMBUS_SLAVE_RxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+          }
+        }
+      }
+
+      SMBUS_Flush_TXDR(hsmbus);
+
+      if ((tmp_global_state != (uint32_t)HAL_SMBUS_STATE_LISTEN)
+          && (tmp_global_state != (uint32_t)HAL_SMBUS_STATE_IDLE))
+      {
+        hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+      }
+    }
+    else
+    {
+      /* Error use case: unexpected NACK before end of transfer */
+      LL_I2C_ClearFlag_NACK(p_i2cx);
+
+      /* Disable DMA requests to stop any ongoing DMA traffic */
+      if (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_TXDMAEN) != 0U)
+      {
+        LL_I2C_DisableDMAReq_TX(p_i2cx);
+      }
+
+      if (SMBUS_CHECK_IT_SOURCE(it_sources, I2C_CR1_RXDMAEN) != 0U)
+      {
+        LL_I2C_DisableDMAReq_RX(p_i2cx);
+      }
+
+      /* DMA request can already be cleared by the peripheral or by a completion callback on NACK.
+         Abort any non-idle DMA handle so the next Seq call doesn't hit HAL_DMA_STATE_ACTIVE assertions. */
+      if (hsmbus->hdma_tx != NULL)
+      {
+        if (HAL_DMA_GetState(hsmbus->hdma_tx) != HAL_DMA_STATE_IDLE)
+        {
+          (void)HAL_DMA_Abort(hsmbus->hdma_tx);
+        }
+      }
+
+      if (hsmbus->hdma_rx != NULL)
+      {
+        if (HAL_DMA_GetState(hsmbus->hdma_rx) != HAL_DMA_STATE_IDLE)
+        {
+          (void)HAL_DMA_Abort(hsmbus->hdma_rx);
+        }
+      }
+
+      /* Set HAL state to LISTEN state */
+      hsmbus->previous_state = (uint32_t)hsmbus->global_state;
+      hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+
+      /* Disable RX/TX interrupts, keep only ADDR interrupt */
+      SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK | SMBUS_TX_IT_MASK);
+
+      /* Set error code corresponding to a non-acknowledge */
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_ACKF;
+
+      SMBUS_Flush_TXDR(hsmbus);
+
+      /* Call the error callback to inform upper layer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+      hsmbus->p_error_cb(hsmbus);
+#else
+      HAL_SMBUS_ErrorCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+    }
+  }
+  else if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_ADDR) != 0U)
+           && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_ADDRIE) != 0U))
+  {
+    transfer_direction = (hal_smbus_slave_xfer_direction_t)(SMBUS_GET_DIR(hsmbus));
+    slave_addr_code = SMBUS_GET_ADDR_MATCH(hsmbus);
+
+    /* Disable ADDR interrupt to prevent multiple ADDR interrupts */
+    SMBUS_Disable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK);
+
+    /* Call slave addr callback */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+    hsmbus->p_slave_addr_cb(hsmbus, transfer_direction, slave_addr_code);
+#else
+    HAL_SMBUS_SLAVE_AddrCallback(hsmbus, transfer_direction, slave_addr_code);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+  }
+  else if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_TCR) != 0U)
+           && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_TCIE) != 0U)
+           && (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_TX_LISTEN))
+  {
+    /* Program the next slave TX DMA chunk only when the peripheral reaches TCR. */
+    LL_I2C_DisableIT(p_i2cx, LL_I2C_CR1_TCIE);
+
+    if (hsmbus->xfer_count != 0U)
+    {
+      device_addr = (uint16_t)LL_I2C_GetSlaveAddr(p_i2cx);
+
+      if (hsmbus->xfer_count > MAX_NBYTE_SIZE)
+      {
+        hsmbus->xfer_size = MAX_NBYTE_SIZE;
+        SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
+                             (SMBUS_RELOAD_MODE | ((uint32_t)hsmbus->xfer_opt & SMBUS_SENDPEC_MODE)),
+                             SMBUS_NO_STARTSTOP);
+      }
+      else
+      {
+        hsmbus->xfer_size = hsmbus->xfer_count;
+        SMBUS_TransferConfig(p_i2cx, device_addr, hsmbus->xfer_size,
+                             (uint32_t)hsmbus->xfer_opt,
+                             SMBUS_NO_STARTSTOP);
+
+        /* If PEC is requested, the final PEC byte is generated by HW and must not be part of the DMA chunk. */
+        if (SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt) != 0U)
+        {
+          if (hsmbus->xfer_size > 0U)
+          {
+            hsmbus->xfer_size--;
+            hsmbus->xfer_count--;
+          }
+        }
+      }
+
+      hsmbus->xfer_count -= hsmbus->xfer_size;
+    }
+    else
+    {
+      /* Nothing to do */
+    }
+  }
+  else if ((SMBUS_CHECK_FLAG(it_flags, LL_I2C_ISR_RXNE) != 0U)
+           && (SMBUS_CHECK_IT_SOURCE(it_sources, LL_I2C_CR1_RXIE) != 0U)
+           && (tmp_global_state == (uint32_t)HAL_SMBUS_STATE_RX_LISTEN)
+           && (pec_requested != 0U)
+           && (tmp_xfer_count == 1U))
+  {
+    /* Retrieve PEC Byte and store into application buffer. */
+    *hsmbus->p_buf_rx = LL_I2C_ReceiveData8(p_i2cx);
+    hsmbus->xfer_size = 0U;
+    hsmbus->xfer_count = 0U;
+
+    SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+    hsmbus->previous_state = SMBUS_STATE_SLAVE_BUSY_RX;
+    hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+
+    /* Call the corresponding callback to inform upper layer of end of transfer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+    hsmbus->p_slave_rx_cplt_cb(hsmbus);
+#else
+    HAL_SMBUS_SLAVE_RxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+  }
+  else
+  {
+    /* Nothing to do */
+  }
+
+  return HAL_OK;
+}
+#endif /* USE_HAL_SMBUS_DMA */
+
 /**
   * @brief  Manage the enabling of Interrupts.
   * @param  hsmbus Pointer to a @ref hal_smbus_handle_t structure that contains
@@ -3428,15 +5156,23 @@ static void SMBUS_Enable_IRQ(hal_smbus_handle_t *hsmbus, uint32_t it_request)
 
   if ((it_request & SMBUS_TX_IT_MASK) == SMBUS_TX_IT_MASK)
   {
-    /* Enable ERR, TC, STOP, NACK, RXI interrupt */
+    /* Enable ERR, TC, STOP, NACK, TXI interrupt */
     tmpisr |= LL_I2C_CR1_ERRIE | LL_I2C_CR1_TCIE | LL_I2C_CR1_STOPIE | LL_I2C_CR1_NACKIE | LL_I2C_CR1_TXIE;
   }
 
   if ((it_request & SMBUS_RX_IT_MASK) == SMBUS_RX_IT_MASK)
   {
-    /* Enable ERR, TC, STOP, NACK, TXI interrupt */
+    /* Enable ERR, TC, STOP, NACK, RXI interrupt */
     tmpisr |= LL_I2C_CR1_ERRIE | LL_I2C_CR1_TCIE | LL_I2C_CR1_STOPIE | LL_I2C_CR1_NACKIE | LL_I2C_CR1_RXIE;
   }
+
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+  if ((it_request & SMBUS_CPLT_IT_DMA_MASK) == SMBUS_CPLT_IT_DMA_MASK)
+  {
+    /* Enable STOP and TC interrupts to finalize DMA transfers */
+    tmpisr |= LL_I2C_CR1_STOPIE | LL_I2C_CR1_TCIE;
+  }
+#endif /* USE_HAL_SMBUS_DMA */
 
   /* Enable interrupts only at the end */
   /* to avoid the risk of SMBUS interrupt handle execution before */
@@ -3468,8 +5204,10 @@ static void SMBUS_Disable_IRQ(hal_smbus_handle_t *hsmbus, uint32_t it_request)
     /* Disable TC, STOP, NACK and TXI interrupt */
     tmpisr |= LL_I2C_CR1_TCIE | LL_I2C_CR1_TXIE;
 
-    if ((LL_I2C_IsEnabledSMBusAlert(p_i2cx) != 0U)
-        && ((tmpstate != HAL_SMBUS_STATE_LISTEN)))
+    if (((LL_I2C_IsEnabledSMBusAlert(p_i2cx) != 0U)
+         && ((tmpstate != HAL_SMBUS_STATE_LISTEN)))
+        || (tmpstate == HAL_SMBUS_STATE_TX)
+        || (tmpstate == HAL_SMBUS_STATE_ABORT))
     {
       /* Disable ERR interrupt */
       tmpisr |= LL_I2C_CR1_ERRIE;
@@ -3487,8 +5225,10 @@ static void SMBUS_Disable_IRQ(hal_smbus_handle_t *hsmbus, uint32_t it_request)
     /* Disable TC, STOP, NACK and RXI interrupt */
     tmpisr |= LL_I2C_CR1_TCIE | LL_I2C_CR1_RXIE;
 
-    if ((LL_I2C_IsEnabledSMBusAlert(p_i2cx) != 0U)
-        && ((tmpstate != HAL_SMBUS_STATE_RX_LISTEN) && (tmpstate != HAL_SMBUS_STATE_LISTEN)))
+    if (((LL_I2C_IsEnabledSMBusAlert(p_i2cx) != 0U)
+         && ((tmpstate != HAL_SMBUS_STATE_RX_LISTEN) && (tmpstate != HAL_SMBUS_STATE_LISTEN)))
+        || (tmpstate == HAL_SMBUS_STATE_RX)
+        || (tmpstate == HAL_SMBUS_STATE_ABORT))
     {
       /* Disable ERR interrupt */
       tmpisr |= LL_I2C_CR1_ERRIE;
@@ -3504,9 +5244,9 @@ static void SMBUS_Disable_IRQ(hal_smbus_handle_t *hsmbus, uint32_t it_request)
   if ((it_request & SMBUS_ADDR_IT_MASK) == SMBUS_ADDR_IT_MASK)
   {
     /* Disable ADDR and NACK interrupt */
-    tmpisr |= LL_I2C_CR1_ADDRIE | LL_I2C_CR1_NACKIE;
+    tmpisr |= LL_I2C_CR1_ADDRIE | LL_I2C_CR1_NACKIE | LL_I2C_CR1_STOPIE;
 
-    if (LL_I2C_IsEnabledSMBusAlert(p_i2cx) != 0U)
+    if (LL_I2C_IsEnabledSMBusAlert(p_i2cx) == 0U)
     {
       /* Disable ERR interrupt */
       tmpisr |= LL_I2C_CR1_ERRIE;
@@ -3530,96 +5270,177 @@ static void SMBUS_ITErrorHandler(hal_smbus_handle_t *hsmbus)
 
   uint32_t itflags   = LL_I2C_READ_REG(p_i2cx, ISR);
   uint32_t itsources = LL_I2C_READ_REG(p_i2cx, CR1);
-  hal_smbus_state_t tmpstate;
+  hal_smbus_state_t tmpstate = hsmbus->global_state;
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+  uint32_t tmppreviousstate = hsmbus->previous_state;
+#endif /* USE_HAL_SMBUS_DMA */
   uint32_t tmperror;
 
-  /* SMBUS Bus error interrupt occurred ------------------------------------*/
-  if (((itflags & LL_I2C_ISR_BERR) == LL_I2C_ISR_BERR)
-      && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
-  {
-    hsmbus->last_error_codes |= HAL_SMBUS_ERROR_BERR;
-
-    LL_I2C_ClearFlag_BERR(p_i2cx);
-  }
-
-  /* SMBUS Over-Run/Under-Run interrupt occurred ----------------------------------------*/
-  if (((itflags & LL_I2C_ISR_OVR) == LL_I2C_ISR_OVR)
-      && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
-  {
-    hsmbus->last_error_codes |= HAL_SMBUS_ERROR_OVR;
-
-    LL_I2C_ClearFlag_OVR(p_i2cx);
-  }
-
-  /* SMBUS Arbitration Loss error interrupt occurred ------------------------------------*/
-  if (((itflags & LL_I2C_ISR_ARLO) == LL_I2C_ISR_ARLO)
-      && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
-  {
-    hsmbus->last_error_codes |= HAL_SMBUS_ERROR_ARLO;
-
-    LL_I2C_ClearFlag_ARLO(p_i2cx);
-  }
-
-  /* SMBUS Timeout error interrupt occurred ---------------------------------------------*/
-  if (((itflags & LL_I2C_ISR_TIMEOUT) == LL_I2C_ISR_TIMEOUT)
-      && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
-  {
-    hsmbus->last_error_codes |= HAL_SMBUS_ERROR_BUSTIMEOUT;
-
-    LL_I2C_ClearSMBusFlag_TIMEOUT(p_i2cx);
-  }
-
   /* SMBUS Alert error interrupt occurred -----------------------------------------------*/
-  if (((itflags & LL_I2C_ISR_ALERT) == LL_I2C_ISR_ALERT)
-      && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
+  if (((itflags & LL_I2C_ISR_ALERT) == LL_I2C_ISR_ALERT) && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
   {
+    LL_I2C_ClearSMBusFlag_ALERT(p_i2cx);
+
+#if defined(USE_HAL_SMBUS_MASTER_ALERT_CALLBACK) && (USE_HAL_SMBUS_MASTER_ALERT_CALLBACK == 1)
+    /* Call the Alert callback to inform upper layer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+    hsmbus->p_master_alert_cb(hsmbus);
+#else
+    HAL_SMBUS_MASTER_AlertCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+#else
     hsmbus->last_error_codes |= HAL_SMBUS_ERROR_ALERT;
 
-    LL_I2C_ClearSMBusFlag_ALERT(p_i2cx);
-  }
-
-  /* SMBUS Packet Error Check error interrupt occurred ----------------------------------*/
-  if (((itflags & LL_I2C_ISR_PECERR) == LL_I2C_ISR_PECERR)
-      && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
-  {
-    hsmbus->last_error_codes |= HAL_SMBUS_ERROR_PECERR;
-
-    LL_I2C_ClearSMBusFlag_PECERR(p_i2cx);
-  }
-
-  if (hsmbus->last_error_codes != HAL_SMBUS_ERROR_NONE)
-  {
-    SMBUS_Flush_TXDR(hsmbus);
-  }
-
-  /* Store current volatile hsmbus->last_error_codes, misra rule */
-  tmperror = hsmbus->last_error_codes;
-
-  /* Call the Error Callback in case of Error detected */
-  if ((tmperror != 0U) && (tmperror != HAL_SMBUS_ERROR_ACKF))
-  {
-    /* Do not Reset the HAL state in case of ALERT error */
-    if ((tmperror & HAL_SMBUS_ERROR_ALERT) != HAL_SMBUS_ERROR_ALERT)
-    {
-      /* Store current volatile hsmbus->global_state, misra rule */
-      tmpstate = hsmbus->global_state;
-
-      if ((tmpstate == HAL_SMBUS_STATE_RX_LISTEN) || (tmpstate == HAL_SMBUS_STATE_TX_LISTEN)
-          || (tmpstate == HAL_SMBUS_STATE_ABORT))
-      {
-        /* Reset only HAL_SMBUS_STATE_SLAVE_BUSY_XX */
-        /* keep HAL_SMBUS_STATE_LISTEN if set */
-        hsmbus->previous_state = (uint32_t)HAL_SMBUS_STATE_IDLE;
-        hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
-      }
-    }
-
     /* Call the Error callback to inform upper layer */
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
     hsmbus->p_error_cb(hsmbus);
 #else
     HAL_SMBUS_ErrorCallback(hsmbus);
 #endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+#endif /* USE_HAL_SMBUS_MASTER_ALERT_CALLBACK */
+  }
+  else
+  {
+    /* SMBUS Bus error interrupt occurred ------------------------------------*/
+    if (((itflags & LL_I2C_ISR_BERR) == LL_I2C_ISR_BERR) && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_BERR;
+
+      LL_I2C_ClearFlag_BERR(p_i2cx);
+    }
+
+    /* SMBUS Over-Run/Under-Run interrupt occurred ----------------------------------------*/
+    if (((itflags & LL_I2C_ISR_OVR) == LL_I2C_ISR_OVR) && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_OVR;
+
+      LL_I2C_ClearFlag_OVR(p_i2cx);
+    }
+
+    /* SMBUS Arbitration Loss error interrupt occurred ------------------------------------*/
+    if (((itflags & LL_I2C_ISR_ARLO) == LL_I2C_ISR_ARLO) && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_ARLO;
+
+      LL_I2C_ClearFlag_ARLO(p_i2cx);
+    }
+
+    /* SMBUS Timeout error interrupt occurred ---------------------------------------------*/
+    if (((itflags & LL_I2C_ISR_TIMEOUT) == LL_I2C_ISR_TIMEOUT) && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_BUSTIMEOUT;
+
+      LL_I2C_ClearSMBusFlag_TIMEOUT(p_i2cx);
+    }
+
+    /* SMBUS Packet Error Check error interrupt occurred ----------------------------------*/
+    if (((itflags & LL_I2C_ISR_PECERR) == LL_I2C_ISR_PECERR) && ((itsources & LL_I2C_CR1_ERRIE) == LL_I2C_CR1_ERRIE))
+    {
+      hsmbus->last_error_codes |= HAL_SMBUS_ERROR_PECERR;
+
+      LL_I2C_ClearSMBusFlag_PECERR(p_i2cx);
+    }
+
+    if (hsmbus->last_error_codes != HAL_SMBUS_ERROR_NONE)
+    {
+      SMBUS_Flush_TXDR(hsmbus);
+    }
+
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+    /* Abort DMA Tx transfer if any */
+    if ((hsmbus->hdma_tx != NULL) && ((tmppreviousstate == SMBUS_STATE_MASTER_BUSY_TX)
+                                      || (tmppreviousstate == SMBUS_STATE_SLAVE_BUSY_TX)))
+    {
+      if (LL_I2C_IsEnabledDMAReq_TX(p_i2cx) != 0UL)
+      {
+        LL_I2C_DisableDMAReq_TX(p_i2cx);
+      }
+
+      if (HAL_DMA_GetState(hsmbus->hdma_tx) != HAL_DMA_STATE_IDLE)
+      {
+        /* Set the SMBUS DMA abort callback with HAL_SMBUS_ErrorCallback() at end of DMA abort procedure */
+        hsmbus->hdma_tx->p_xfer_abort_cb = SMBUS_DMAAbort;
+
+        /* Abort DMA TX */
+        if (HAL_DMA_Abort_IT(hsmbus->hdma_tx) != HAL_OK)
+        {
+          /* Call directly p_xfer_abort_cb function in case of error */
+          hsmbus->hdma_tx->p_xfer_abort_cb(hsmbus->hdma_tx);
+        }
+      }
+      else if (SMBUS_CHECK_IT_SOURCE(itsources, I2C_CR1_TXDMAEN) != 0U)
+      {
+        hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+      }
+      else
+      {
+        /* Nothing to do */
+      }
+    }
+    /* Abort DMA Rx transfer if any */
+    else if ((hsmbus->hdma_rx != NULL) && ((tmppreviousstate == SMBUS_STATE_MASTER_BUSY_RX)
+                                           || (tmppreviousstate == SMBUS_STATE_SLAVE_BUSY_RX)))
+    {
+      if (LL_I2C_IsEnabledDMAReq_RX(p_i2cx) != 0UL)
+      {
+        LL_I2C_DisableDMAReq_RX(p_i2cx);
+      }
+
+      if (HAL_DMA_GetState(hsmbus->hdma_rx) != HAL_DMA_STATE_IDLE)
+      {
+        /* Set the SMBUS DMA abort callback with HAL_SMBUS_ErrorCallback() at end of DMA abort procedure */
+        hsmbus->hdma_rx->p_xfer_abort_cb = SMBUS_DMAAbort;
+        /* Abort DMA RX */
+        if (HAL_DMA_Abort_IT(hsmbus->hdma_rx) != HAL_OK)
+        {
+          /* Call directly hsmbus->hdma_rx->p_xfer_abort_cb function in case of error */
+          hsmbus->hdma_rx->p_xfer_abort_cb(hsmbus->hdma_rx);
+        }
+      }
+      else if (SMBUS_CHECK_IT_SOURCE(itsources, I2C_CR1_RXDMAEN) != 0U)
+      {
+        hsmbus->last_error_codes |= HAL_SMBUS_ERROR_DMA;
+      }
+      else
+      {
+        /* Nothing to do */
+      }
+    }
+    else
+    {
+      /* Nothing to do */
+    }
+#endif /* USE_HAL_SMBUS_DMA */
+
+    /* Store current volatile hsmbus->last_error_codes, misra rule */
+    tmperror = hsmbus->last_error_codes;
+
+    /* Call the Error Callback in case of Error detected */
+    if ((tmperror != 0U) && (tmperror != HAL_SMBUS_ERROR_ACKF))
+    {
+      /* Do not Reset the HAL state in case of ALERT error */
+      if ((tmperror & HAL_SMBUS_ERROR_ALERT) != HAL_SMBUS_ERROR_ALERT)
+      {
+        /* Store current volatile hsmbus->global_state, misra rule */
+        tmpstate = hsmbus->global_state;
+
+        if ((tmpstate == HAL_SMBUS_STATE_RX_LISTEN) || (tmpstate == HAL_SMBUS_STATE_TX_LISTEN)
+            || (tmpstate == HAL_SMBUS_STATE_ABORT))
+        {
+          /* Reset only HAL_SMBUS_STATE_SLAVE_BUSY_XX */
+          /* keep HAL_SMBUS_STATE_LISTEN if set */
+          hsmbus->previous_state = (uint32_t)HAL_SMBUS_STATE_IDLE;
+          hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+        }
+      }
+
+      /* Call the Error callback to inform upper layer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+      hsmbus->p_error_cb(hsmbus);
+#else
+      HAL_SMBUS_ErrorCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+    }
   }
 }
 
@@ -3753,20 +5574,6 @@ static hal_status_t SMBUS_WaitOnFlagUntilTimeout(hal_smbus_handle_t *hsmbus, uin
     {
       return HAL_ERROR;
     }
-
-    /* Check for the timeout */
-    if (timeout_ms != HAL_MAX_DELAY)
-    {
-      if (((HAL_GetTick() - tick_start) > timeout_ms) || (timeout_ms == 0U))
-      {
-        if ((LL_I2C_IsActiveFlag(p_i2cx, flag) == status))
-        {
-          hsmbus->previous_state = (uint32_t)hsmbus->global_state;
-          hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
-          return HAL_TIMEOUT;
-        }
-      }
-    }
   }
 
   return HAL_OK;
@@ -3810,12 +5617,12 @@ static void SMBUS_Flush_TXDR(hal_smbus_handle_t *hsmbus)
   *     @arg @ref SMBUS_GENERATE_START_READ Generate Restart for read request.
   *     @arg @ref SMBUS_GENERATE_START_WRITE Generate Restart for write request.
   */
-static void SMBUS_TransferConfig(I2C_TypeDef *p_i2cx,  uint32_t device_addr, uint32_t size_byte,
+static void SMBUS_TransferConfig(I2C_TypeDef *p_i2cx, uint32_t device_addr, uint32_t size_byte,
                                  uint32_t mode, smbus_start_stop_mode_t request)
 {
   /* Update CR2 register */
   STM32_MODIFY_REG(p_i2cx->CR2,
-                   ((I2C_CR2_SADD | I2C_CR2_NBYTES | I2C_CR2_RELOAD | I2C_CR2_AUTOEND |
+                   ((I2C_CR2_SADD | I2C_CR2_NBYTES | I2C_CR2_RELOAD | I2C_CR2_AUTOEND | I2C_CR2_NACK |
                      (I2C_CR2_RD_WRN & ((uint32_t)request >> (31UL - I2C_CR2_RD_WRN_Pos))) | I2C_CR2_START |
                      I2C_CR2_STOP | I2C_CR2_PECBYTE)),
                    (uint32_t)((device_addr & I2C_CR2_SADD) | ((size_byte << I2C_CR2_NBYTES_Pos)
@@ -3863,6 +5670,316 @@ static void SMBUS_ConvertOtherXferOptions(hal_smbus_handle_t *hsmbus)
     /* Nothing to do */
   }
 }
+
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+/**
+  * @brief  DMA SMBUS master transmit process complete callback.
+  * @param  hdma DMA handle
+  */
+static void SMBUS_DMAMasterTransmitCplt(hal_dma_handle_t *hdma)
+{
+  hal_smbus_handle_t *hsmbus = (hal_smbus_handle_t *)(((hal_dma_handle_t *)hdma)->p_parent);
+  I2C_TypeDef *p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  LL_I2C_DisableDMAReq_TX(p_i2cx);
+
+  /* If last transfer, enable STOP interrupt */
+  if (hsmbus->xfer_count == 0U)
+  {
+    /* Enable STOP interrupt */
+    LL_I2C_EnableIT(p_i2cx, SMBUS_CPLT_IT_DMA_MASK);
+  }
+  /* else prepare a new DMA transfer and enable TCReload interrupt */
+  else
+  {
+    hsmbus->p_buf_tx += hsmbus->xfer_size;
+    if (hsmbus->xfer_count > MAX_NBYTE_SIZE)
+    {
+      hsmbus->xfer_size = MAX_NBYTE_SIZE;
+    }
+    else
+    {
+      hsmbus->xfer_size = hsmbus->xfer_count;
+
+      /* If PEC is requested and this is the last chunk (no reload), HW generates the PEC byte.
+         DMA must not wait for a TXIS that will never occur for the PEC byte. */
+      if ((SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt) != 0U)
+          && (hsmbus->xfer_size > 0U))
+      {
+        hsmbus->xfer_size--;
+      }
+    }
+
+    /* Enable the DMA channel */
+    if (HAL_DMA_StartPeriphXfer_IT_Opt(hsmbus->hdma_tx,
+                                       (uint32_t)hsmbus->p_buf_tx,
+                                       LL_I2C_DMA_GetRegAddrTx(p_i2cx),
+                                       hsmbus->xfer_size, HAL_DMA_OPT_IT_NONE) != HAL_OK)
+    {
+      /* Call the corresponding callback to inform upper layer of end of transfer */
+      SMBUS_ITErrorHandler(hsmbus);
+    }
+    else
+    {
+      /* Enable TC interrupts */
+      LL_I2C_EnableIT(p_i2cx, LL_I2C_CR1_TCIE);
+    }
+  }
+}
+
+/**
+  * @brief  DMA SMBUS slave transmit process complete callback.
+  * @param  hdma DMA handle
+  */
+static void SMBUS_DMASlaveTransmitCplt(hal_dma_handle_t *hdma)
+{
+  hal_smbus_handle_t *hsmbus = (hal_smbus_handle_t *)(((hal_dma_handle_t *)hdma)->p_parent);
+  I2C_TypeDef *p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  if (hsmbus->xfer_count == 0U)
+  {
+    LL_I2C_DisableDMAReq_TX(p_i2cx);
+
+    if (hsmbus->global_state == HAL_SMBUS_STATE_TX_LISTEN)
+    {
+      /* Remove HAL_SMBUS_STATE_SLAVE_BUSY_TX, keep only HAL_SMBUS_STATE_LISTEN */
+      hsmbus->previous_state = SMBUS_STATE_SLAVE_BUSY_TX;
+
+      SMBUS_Disable_IRQ(hsmbus, SMBUS_TX_IT_MASK);
+
+      hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+      /* Call the corresponding callback to inform upper layer of end of transfer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+      hsmbus->p_slave_tx_cplt_cb(hsmbus);
+#else
+      HAL_SMBUS_SLAVE_TxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+    }
+  }
+  else
+  {
+    hsmbus->p_buf_tx += hsmbus->xfer_size;
+    if (hsmbus->xfer_count > MAX_NBYTE_SIZE)
+    {
+      hsmbus->xfer_size = MAX_NBYTE_SIZE;
+    }
+    else
+    {
+      hsmbus->xfer_size = hsmbus->xfer_count;
+    }
+
+    /* If PEC is requested and this is the last chunk (no reload), HW generates the PEC byte.
+       DMA must not wait for a TXIS that will never occur for the PEC byte. */
+    if ((SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt) != 0U)
+        && (hsmbus->xfer_size > 0U))
+    {
+      hsmbus->xfer_size--;
+    }
+
+    /* Enable the DMA channel */
+    if (HAL_DMA_StartPeriphXfer_IT_Opt(hsmbus->hdma_tx,
+                                       (uint32_t)hsmbus->p_buf_tx,
+                                       LL_I2C_DMA_GetRegAddrTx(p_i2cx),
+                                       hsmbus->xfer_size, HAL_DMA_OPT_IT_NONE) != HAL_OK)
+    {
+      /* Call the corresponding callback to inform upper layer of end of transfer */
+      SMBUS_ITErrorHandler(hsmbus);
+    }
+    else
+    {
+      /* Enable TC interrupts */
+      LL_I2C_EnableIT(p_i2cx, LL_I2C_CR1_TCIE);
+    }
+  }
+}
+
+/**
+  * @brief  DMA SMBUS master receive process complete callback.
+  * @param  hdma DMA handle
+  */
+static void SMBUS_DMAMasterReceiveCplt(hal_dma_handle_t *hdma)
+{
+  hal_smbus_handle_t *hsmbus = (hal_smbus_handle_t *)(((hal_dma_handle_t *)hdma)->p_parent);
+  I2C_TypeDef *p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  LL_I2C_DisableDMAReq_RX(p_i2cx);
+
+  /* If last transfer, enable STOP interrupt */
+  if (hsmbus->xfer_count == 0U)
+  {
+    /* Enable STOP interrupt */
+    LL_I2C_EnableIT(p_i2cx, SMBUS_CPLT_IT_DMA_MASK);
+  }
+  /* else prepare a new DMA transfer and enable TCReload interrupt */
+  else
+  {
+    hsmbus->p_buf_rx += hsmbus->xfer_size;
+    if (hsmbus->xfer_count > MAX_NBYTE_SIZE)
+    {
+      hsmbus->xfer_size = MAX_NBYTE_SIZE;
+    }
+    else
+    {
+      hsmbus->xfer_size = hsmbus->xfer_count;
+    }
+
+    /* Enable the DMA channel */
+    if (HAL_DMA_StartPeriphXfer_IT_Opt(hsmbus->hdma_rx,
+                                       LL_I2C_DMA_GetRegAddrRx(p_i2cx),
+                                       (uint32_t)hsmbus->p_buf_rx,
+                                       hsmbus->xfer_size, HAL_DMA_OPT_IT_NONE) != HAL_OK)
+    {
+      /* Call the corresponding callback to inform upper layer of end of transfer */
+      SMBUS_ITErrorHandler(hsmbus);
+    }
+    else
+    {
+      /* Enable TC interrupts */
+      LL_I2C_EnableIT(p_i2cx, LL_I2C_CR1_TCIE);
+    }
+  }
+}
+
+/**
+  * @brief  DMA SMBUS slave receive process complete callback.
+  * @param  hdma DMA handle
+  */
+static void SMBUS_DMASlaveReceiveCplt(hal_dma_handle_t *hdma)
+{
+  hal_smbus_handle_t *hsmbus = (hal_smbus_handle_t *)(((hal_dma_handle_t *)hdma)->p_parent);
+  hal_smbus_xfer_opt_t tmp_xfer_opt;
+  uint32_t tmp_xfer_count;
+  uint32_t pec_requested = SMBUS_IS_TRANSFER_PEC_REQUESTED(hsmbus->xfer_opt);
+  I2C_TypeDef *p_i2cx = I2C_GET_INSTANCE(hsmbus);
+
+  tmp_xfer_count = hsmbus->xfer_count;
+
+  if (tmp_xfer_count == 0U)
+  {
+    LL_I2C_DisableDMAReq_RX(p_i2cx);
+
+    /* Call SMBUS slave sequential complete process */
+    if (hsmbus->global_state == HAL_SMBUS_STATE_RX_LISTEN)
+    {
+      hsmbus->previous_state = SMBUS_STATE_SLAVE_BUSY_RX;
+      SMBUS_Disable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+
+      hsmbus->global_state = HAL_SMBUS_STATE_LISTEN;
+
+      /* Call the corresponding callback to inform upper layer of end of transfer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+      hsmbus->p_slave_rx_cplt_cb(hsmbus);
+#else
+      HAL_SMBUS_SLAVE_RxCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+    }
+  }
+  /* Last byte is PEC */
+  else if ((pec_requested != 0U) && (tmp_xfer_count == 1U))
+  {
+    hsmbus->p_buf_rx += hsmbus->xfer_size;
+    hsmbus->xfer_size = hsmbus->xfer_count;
+
+    /* Receive the final PEC byte as a one-byte interrupt phase, as in the IT path. */
+    hsmbus->xfer_opt = HAL_SMBUS_XFER_FIRST_FRAME_WITH_PEC;
+
+    LL_I2C_DisableDMAReq_RX(p_i2cx);
+
+    SMBUS_TransferConfig(p_i2cx, 0, hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
+                         SMBUS_NO_STARTSTOP);
+    SMBUS_Enable_IRQ(hsmbus, SMBUS_RX_IT_MASK);
+  }
+  else
+  {
+    hsmbus->p_buf_rx += hsmbus->xfer_size;
+    if (pec_requested != 0U)
+    {
+      if (hsmbus->xfer_count > MAX_NBYTE_SIZE)
+      {
+        hsmbus->xfer_size = MAX_NBYTE_SIZE;
+      }
+      else
+      {
+        hsmbus->xfer_size = hsmbus->xfer_count - 1U;
+      }
+
+      /* Set reload option for next block if not last frame */
+      hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)((uint32_t)(hsmbus->xfer_opt) | (uint32_t)LL_I2C_MODE_RELOAD);
+    }
+    else
+    {
+      if (hsmbus->xfer_count > MAX_NBYTE_SIZE)
+      {
+        hsmbus->xfer_size = MAX_NBYTE_SIZE;
+
+        /* Split the transfer into MAX_NBYTE_SIZE block, add reload option for next block */
+        hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)((uint32_t)hsmbus->xfer_opt | (uint32_t)LL_I2C_MODE_RELOAD);
+      }
+      else
+      {
+        hsmbus->xfer_size = hsmbus->xfer_count;
+        tmp_xfer_opt = hsmbus->xfer_opt;
+
+        if (tmp_xfer_opt != HAL_SMBUS_XFER_LAST_FRAME_NO_PEC)
+        {
+          /* Set reload option for next block if not last frame */
+          hsmbus->xfer_opt = (hal_smbus_xfer_opt_t)((uint32_t)hsmbus->xfer_opt | (uint32_t)LL_I2C_MODE_RELOAD);
+        }
+      }
+    }
+
+    SMBUS_TransferConfig(p_i2cx, 0, (uint8_t)hsmbus->xfer_size, (uint32_t)hsmbus->xfer_opt,
+                         SMBUS_NO_STARTSTOP);
+
+    /* Current chunk is handled by DMA: make xfer_count represent remaining bytes */
+    hsmbus->xfer_count -= hsmbus->xfer_size;
+
+    if (HAL_DMA_StartPeriphXfer_IT_Opt(hsmbus->hdma_rx,
+                                       LL_I2C_DMA_GetRegAddrRx(p_i2cx),
+                                       (uint32_t)hsmbus->p_buf_rx,
+                                       hsmbus->xfer_size, HAL_DMA_OPT_IT_NONE) != HAL_OK)
+    {
+      /* Call the corresponding callback to inform upper layer of end of transfer */
+      SMBUS_ITErrorHandler(hsmbus);
+    }
+    else
+    {
+      SMBUS_Enable_IRQ(hsmbus, SMBUS_ADDR_IT_MASK);
+    }
+  }
+}
+
+/**
+  * @brief  DMA SMBUS communication error callback.
+  * @param hdma DMA handle
+  */
+static void SMBUS_DMAError(hal_dma_handle_t *hdma)
+{
+  hal_smbus_handle_t *hsmbus = (hal_smbus_handle_t *)(((hal_dma_handle_t *)hdma)->p_parent);
+
+  /* Call the corresponding callback to inform upper layer of end of transfer */
+  SMBUS_ITErrorHandler(hsmbus);
+}
+
+/**
+  * @brief  DMA SMBUS communication abort callback.
+  *         (To be called at end of DMA abort procedure).
+  * @param  hdma DMA handle.
+  */
+static void SMBUS_DMAAbort(hal_dma_handle_t *hdma)
+{
+  hal_smbus_handle_t *hsmbus = (hal_smbus_handle_t *)(((hal_dma_handle_t *)hdma)->p_parent);
+  hsmbus->previous_state = SMBUS_STATE_NONE;
+  hsmbus->global_state = HAL_SMBUS_STATE_IDLE;
+
+  /* Call the corresponding callback to inform upper layer of end of transfer */
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+  hsmbus->p_abort_cplt_cb(hsmbus);
+#else
+  HAL_SMBUS_AbortCpltCallback(hsmbus);
+#endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
+}
+#endif /* USE_HAL_SMBUS_DMA */
 /**
   * @}
   */

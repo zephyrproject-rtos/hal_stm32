@@ -113,6 +113,9 @@ extern "C" {
   */
 #define LL_SBS_ETHPHY_ITF_GMII_MII 0U                      /*!< GMII or MII interface */
 #define LL_SBS_ETHPHY_ITF_RMII     SBS_PMCR_ETH1_SEL_PHY_2 /*!< RMII interface */
+#if defined(SBS_OTGHSPHYTUNER1_PLLITUNE)
+#define LL_SBS_ETHPHY_ITF_10BT1S   SBS_PMCR_ETH1_SEL_PHY_3 /*!< 10BT1S interface */
+#endif /* SBS_OTGHSPHYTUNER1_PLLITUNE */
 /**
   * @}
   */
@@ -155,8 +158,9 @@ extern "C" {
 /** @defgroup LL_SBS_Erase_Status_Flags SBS Erase status Flags
   * @{
   */
-#define LL_SBS_FLAG_IPMEE SBS_MESR_IPMEE /*!< ICACHE erase status flag         */
-#define LL_SBS_FLAG_MCLR  SBS_MESR_MCLR  /*!< SRAM2, ICACHE, erase status flag */
+#define LL_SBS_FLAG_IPMEE SBS_MESR_IPMEE                   /*!< ICACHE erase status flag         */
+#define LL_SBS_FLAG_MCLR  SBS_MESR_MCLR                    /*!< SRAM2, ICACHE, erase status flag */
+#define LL_SBS_FLAG_ALL   (SBS_MESR_IPMEE | SBS_MESR_MCLR) /*!< All erase status flags           */
 /**
   * @}
   */
@@ -389,6 +393,7 @@ __STATIC_INLINE uint32_t LL_SBS_IsEnabledADCChannelPinRemap(uint32_t adc_channel
   * @param  interface This parameter can be one of the following values:
   *         @arg @ref LL_SBS_ETHPHY_ITF_GMII_MII
   *         @arg @ref LL_SBS_ETHPHY_ITF_RMII
+  *         @arg @ref LL_SBS_ETHPHY_ITF_10BT1S
   */
 __STATIC_INLINE void LL_SBS_SetETHPHYInterface(uint32_t eth_periph, uint32_t interface)
 {
@@ -405,6 +410,7 @@ __STATIC_INLINE void LL_SBS_SetETHPHYInterface(uint32_t eth_periph, uint32_t int
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_SBS_ETHPHY_ITF_GMII_MII
   *         @arg @ref LL_SBS_ETHPHY_ITF_RMII
+  *         @arg @ref LL_SBS_ETHPHY_ITF_10BT1S
   */
 __STATIC_INLINE uint32_t LL_SBS_GetETHPHYInterface(uint32_t eth_periph)
 {
@@ -795,6 +801,7 @@ __STATIC_INLINE uint32_t LL_SBS_IsActiveFlag_MCLR(void)
   * @param flag This parameter can be one or a combination of the following values:
   *        @arg @ref LL_SBS_FLAG_IPMEE
   *        @arg @ref LL_SBS_FLAG_MCLR
+  *        @arg @ref LL_SBS_FLAG_ALL
   */
 __STATIC_INLINE void LL_SBS_ClearFlag(uint32_t flag)
 {

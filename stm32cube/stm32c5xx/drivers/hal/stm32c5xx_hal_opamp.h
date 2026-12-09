@@ -118,7 +118,8 @@ typedef enum
                                         - VINM1 - VOUT: Additional low-pass filtering */
 } hal_opamp_pga_external_t;
 
-/** @brief  OPAMP Non-inverting Input
+/**
+  * @brief  OPAMP Non-inverting Input
   */
 typedef enum
 {
@@ -126,13 +127,24 @@ typedef enum
                                                  GPIO (for GPIO mapping, refer to datasheet parameters "OPAMPx_VINP0")*/
   HAL_OPAMP_NON_INVERTING_INPUT_GPIO_1    = LL_OPAMP_INPUT_NONINVERT_IO1, /*!< OPAMP non-inverting input 0 connected to
                                                  GPIO (for GPIO mapping, refer to datasheet parameters "OPAMPx_VINP1")*/
+#if defined (OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB == 3) && defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+  HAL_OPAMP_NON_INVERTING_INPUT_DAC2_CH1  = LL_OPAMP_INPUT_NONINVERT_DAC2_CH1, /*!< OPAMP non-inverting input connected
+                                                 to DAC2 channel 1 */
+  HAL_OPAMP_NON_INVERTING_INPUT_DAC2_CH2  = LL_OPAMP_INPUT_NONINVERT_DAC2_CH2, /*!< OPAMP non-inverting input connected
+                                                 to DAC2 channel 2 */
+#elif defined (OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB == 3)
+  HAL_OPAMP_NON_INVERTING_INPUT_DAC2_CH1  = LL_OPAMP_INPUT_NONINVERT_DAC2_CH1, /*!< OPAMP non-inverting input connected
+                                                 to DAC2 channel 1 */
+#else
   HAL_OPAMP_NON_INVERTING_INPUT_GPIO_2    = LL_OPAMP_INPUT_NONINVERT_IO2, /*!< OPAMP non-inverting input 0 connected to
                                                  GPIO (for GPIO mapping, refer to datasheet parameters "OPAMPx_VINP2")*/
   HAL_OPAMP_NON_INVERTING_INPUT_DAC1_CH2  = LL_OPAMP_INPUT_NONINVERT_DAC1_CH2, /*!< OPAMP non-inverting input connected
                                                  to DAC1 channel 2 */
+#endif /* OPAMP_INSTANCES_NB, DAC_NB_OF_CHANNEL */
 } hal_opamp_non_inverting_input_t;
 
-/** @brief  OPAMP Inverting Input
+/**
+  * @brief  OPAMP Inverting Input
   */
 typedef enum
 {
@@ -156,7 +168,8 @@ typedef enum
                                           connection, refer to @ref HAL_OPAMP_SetPGAExternalMode(). */
 } hal_opamp_inverting_input_t;
 
-/** @brief  OPAMP PGA Gain.
+/**
+  * @brief  OPAMP PGA Gain.
   * @note   Selection of PGA gain sign positive/negative, as well as external bias or filtering,
   *         is performed with function @ref HAL_OPAMP_SetPGAExternalMode() (literals hal_opamp_pga_external_t).
   */
@@ -172,14 +185,16 @@ typedef enum
   HAL_OPAMP_PGA_GAIN_16_OR_MINUS_15     = LL_OPAMP_PGA_GAIN_16_OR_MINUS_15, /*!< PGA gain = x 16 or -15 */
 } hal_opamp_pga_gain_t;
 
-/** @brief  OPAMP power_mode
+/**
+  * @brief  OPAMP power mode.
   */
 typedef enum
 {
   HAL_OPAMP_POWER_MODE_NORMAL           = LL_OPAMP_POWER_MODE_NORMAL,  /*!< OPAMP in normal power mode */
 } hal_opamp_power_mode_t;
 
-/** @brief  OPAMP speed_mode
+/**
+  * @brief  OPAMP speed mode.
   */
 typedef enum
 {
@@ -188,7 +203,8 @@ typedef enum
 } hal_opamp_speed_mode_t;
 
 
-/** @brief  OPAMP trimming mode
+/**
+  * @brief  OPAMP trimming mode.
   */
 typedef enum
 {
@@ -196,7 +212,8 @@ typedef enum
   HAL_OPAMP_TRIMMING_MODE_USER          = LL_OPAMP_TRIMMING_USER      /*!< User trimming mode */
 } hal_opamp_trimming_mode_t;
 
-/** @brief OPAMP Timer-controlled input selection
+/**
+  * @brief OPAMP Timer-controlled input selection
   */
 typedef enum
 {
@@ -210,9 +227,22 @@ typedef enum
                                         TIM12 OC1 */
   HAL_OPAMP_MUX_INPUT_CTRL_TIM15_OC2    = LL_OPAMP_MUX_INPUT_CTRL_TIM15_OC2, /*!< Timer-controlled input selection using
                                         TIM15 OC2 */
+#if defined(OPAMP_TIM8_MUX_CTRL_SUPPORT)
+  HAL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6     = LL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6, /*!< Timer-controlled input selection using
+                                        TIM8 OC6 */
+#endif /* OPAMP_TIM8_MUX_CTRL_SUPPORT */
+#if defined(OPAMP_TIM20_MUX_CTRL_SUPPORT)
+  HAL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6    = LL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6, /*!< Timer-controlled input selection using
+                                        TIM20 OC6 */
+#endif /* OPAMP_TIM20_MUX_CTRL_SUPPORT */
+#if defined(OPAMP_TIM3_MUX_CTRL_SUPPORT)
+  HAL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2     = LL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2 /*!< Timer-controlled input selection using
+                                        TIM3 OC2 */
+#endif /* OPAMP_TIM3_MUX_CTRL_SUPPORT */
 } hal_opamp_mux_inputs_ctrl_t;
 
-/** @brief OPAMP Timer-controlled PGA mode selection
+/**
+  * @brief OPAMP Timer-controlled PGA mode selection
   */
 typedef enum
 {
@@ -222,10 +252,27 @@ typedef enum
                                         using TIM1 OC6 */
   HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM2_OC4  = LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM2_OC4, /*!< Timer-controlled pga mode selection
                                         using TIM2 OC4 */
+#if defined(OPAMP_TIM3_MUX_CTRL_SUPPORT)
+  HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1 = LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1, /*!< Timer-controlled pga mode selection
+                                        using TIM12 OC1 */
+#else
   HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2 = LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2, /*!< Timer-controlled pga mode selection
                                         using TIM12 OC2 */
+#endif /* OPAMP_TIM3_MUX_CTRL_SUPPORT */
   HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM15_OC2 = LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM15_OC2, /*!< Timer-controlled pga mode selection
                                         using TIM15 OC2 */
+#if defined(OPAMP_TIM8_MUX_CTRL_SUPPORT)
+  HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6  = LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6, /*!< Timer-controlled pga mode selection
+                                        using TIM8 OC6 */
+#endif /* OPAMP_TIM8_MUX_CTRL_SUPPORT */
+#if defined(OPAMP_TIM20_MUX_CTRL_SUPPORT)
+  HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6 = LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6, /*!< Timer-controlled pga mode selection
+                                        using TIM20 OC6 */
+#endif /* OPAMP_TIM20_MUX_CTRL_SUPPORT */
+#if defined(OPAMP_TIM3_MUX_CTRL_SUPPORT)
+  HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2  = LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2 /*!< Timer-controlled pga mode selection
+                                        using TIM3 OC2 */
+#endif /* OPAMP_TIM3_MUX_CTRL_SUPPORT */
 } hal_opamp_mux_pga_ctrl_tim_t;
 
 /**
@@ -249,13 +296,17 @@ typedef enum
 typedef struct hal_opamp_handle_s hal_opamp_handle_t; /*!< OPAMP handle type definition */
 
 /**
-  * @brief   OPAMP handle,
-  *          contains: OPAMP instance, states.
+  * @brief OPAMP handle.
   */
 struct hal_opamp_handle_s
 {
   hal_opamp_t                 instance;      /*!< Peripheral instance */
   volatile hal_opamp_state_t  global_state;  /*!< OPAMP global_state */
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB > 1) \
+    && defined(USE_HAL_OPAMP_CALIBRATE_PARALLEL) && (USE_HAL_OPAMP_CALIBRATE_PARALLEL == 1)
+  hal_opamp_handle_t          *p_next_link;  /*!< Next peripheral instance, used as a circular linked list
+                                                  of OPAMP handles to be calibrated in parallel */
+#endif /* OPAMP_INSTANCES_NB && USE_HAL_OPAMP_CALIBRATE_PARALLEL */
 #if defined(USE_HAL_OPAMP_USER_DATA) && (USE_HAL_OPAMP_USER_DATA == 1)
   const void                  *p_user_data;  /*!< User data pointer */
 #endif /* USE_HAL_OPAMP_USER_DATA */
@@ -270,7 +321,7 @@ struct hal_opamp_handle_s
   */
 
 /**
-  * @brief  OPAMP configuration structure definition
+  * @brief OPAMP configuration structure definition
   */
 typedef struct
 {
@@ -280,7 +331,7 @@ typedef struct
 } hal_opamp_config_t;
 
 /**
-  * @brief  OPAMP input connection configuration structure definition
+  * @brief OPAMP input connection configuration structure definition
   */
 typedef struct
 {
@@ -290,7 +341,7 @@ typedef struct
 } hal_opamp_config_input_connection_t;
 
 /**
-  * @brief   OPAMP offset trimming pair structure definition
+  * @brief OPAMP offset trimming pair structure definition
   */
 typedef struct
 {
@@ -325,6 +376,8 @@ typedef struct
 /* Initialization/de-initialization functions  **********************************/
 hal_status_t HAL_OPAMP_Init(hal_opamp_handle_t *hopamp, hal_opamp_t instance);
 void HAL_OPAMP_DeInit(hal_opamp_handle_t *hopamp);
+hal_opamp_t HAL_OPAMP_GetInstance(const hal_opamp_handle_t *hopamp);
+OPAMP_TypeDef *HAL_OPAMP_GetLLInstance(const hal_opamp_handle_t *hopamp);
 
 hal_status_t HAL_OPAMP_SetConfig(hal_opamp_handle_t *hopamp, const hal_opamp_config_t *p_config);
 void HAL_OPAMP_GetConfig(const hal_opamp_handle_t *hopamp, hal_opamp_config_t *p_config);
@@ -332,6 +385,12 @@ void HAL_OPAMP_ResetConfig(hal_opamp_handle_t *hopamp);
 
 /* Calibration functions  */
 hal_status_t HAL_OPAMP_Calibrate(hal_opamp_handle_t *hopamp, hal_opamp_power_mode_t power_mode);
+
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB > 1) \
+    && defined(USE_HAL_OPAMP_CALIBRATE_PARALLEL) && (USE_HAL_OPAMP_CALIBRATE_PARALLEL == 1)
+hal_status_t HAL_OPAMP_CalibrateParallel(hal_opamp_handle_t *hopamp, hal_opamp_power_mode_t power_mode);
+hal_status_t HAL_OPAMP_SetLinkNextHandle(hal_opamp_handle_t *hopamp_x, hal_opamp_handle_t *hopamp_y);
+#endif /* OPAMP_INSTANCES_NB && USE_HAL_OPAMP_CALIBRATE_PARALLEL */
 
 hal_opamp_trimming_mode_t HAL_OPAMP_GetTrimmingMode(const hal_opamp_handle_t *hopamp);
 

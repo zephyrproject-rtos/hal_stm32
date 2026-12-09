@@ -135,7 +135,9 @@
 
 /** @defgroup IWDG_Configuration_Table IWDG Configuration Table
   * @{
-  ## Configuration inside the IWDG driver:
+
+# Configuration inside the IWDG driver:
+
  |Config defines                 |Where            |Default value          |Note                                       |
  |-------------------------------|-----------------|-----------------------|-------------------------------------------|
  |USE_HAL_IWDG_MODULE            |hal_conf.h       |           1           |Enable the HAL IWDG module.                |
@@ -323,6 +325,8 @@ static void IWDG_ConfigureEarlyWakeupInterruptTime(const hal_iwdg_handle_t *hiwd
   This subsection provides a set of functions allowing to initialize and start the IWDG peripheral:
     - Call the function HAL_IWDG_Init() to initialize the IWDG handle and associate an instance.
     - Call the function HAL_IWDG_Start() to start the IWDG according to the parameters provided by the user.
+    - Call the function HAL_IWDG_GetInstance() to retrieve the HAL IWDG instance from the handle.
+    - Call the function HAL_IWDG_GetLLInstance() to retrieve the LL IWDG instance.
   */
 
 /**
@@ -470,6 +474,32 @@ hal_status_t HAL_IWDG_Start(hal_iwdg_handle_t *hiwdg, uint32_t min_time, uint32_
   LL_IWDG_DisableWriteAccess(IWDG_GET_INSTANCE(hiwdg));
 
   return HAL_OK;
+}
+
+/**
+  * @brief  Return the HAL IWDG instance from the handle.
+  * @param  hiwdg Pointer to a hal_iwdg_handle_t.
+  * @return HAL IWDG instance.
+  */
+hal_iwdg_t HAL_IWDG_GetInstance(const hal_iwdg_handle_t *hiwdg)
+{
+  ASSERT_DBG_PARAM(hiwdg != NULL);
+  ASSERT_DBG_PARAM(IS_IWDG_ALL_INSTANCE(IWDG_GET_INSTANCE(hiwdg)));
+
+  return hiwdg->instance;
+}
+
+/**
+  * @brief  Return the LL IWDG instance.
+  * @param  hiwdg Pointer to a hal_iwdg_handle_t.
+  * @return LL IWDG instance.
+  */
+IWDG_TypeDef *HAL_IWDG_GetLLInstance(const hal_iwdg_handle_t *hiwdg)
+{
+  ASSERT_DBG_PARAM(hiwdg != NULL);
+  ASSERT_DBG_PARAM(IS_IWDG_ALL_INSTANCE(IWDG_GET_INSTANCE(hiwdg)));
+
+  return IWDG_GET_INSTANCE(hiwdg);
 }
 /**
   * @}

@@ -93,14 +93,13 @@ Use the I3C HAL driver as follows:
     HAL_I3C_FlushTxFifo(), HAL_I3C_FlushRxFifo(), HAL_I3C_CTRL_FlushControlFifo(), HAL_I3C_FlushstatusFifo().
 
 ## 6. Target advanced features
-
-  - HAL_I3C_TGT_SetConfigGETMXDS()
-  - HAL_I3C_TGT_EnableGroupAddrCapability()
-  - HAL_I3C_TGT_SetConfigMaxDataSize()
-  - HAL_I3C_TGT_SetConfigIBI()
-  - HAL_I3C_TGT_EnableIBI()
-  - HAL_I3C_TGT_EnableHotJoinRequest()
-  - HAL_I3C_TGT_EnableCtrlRoleRequest()
+  - HAL_I3C_TGT_SetConfigGETMXDS(): Configure the target response to the GETMXDS CCC.
+  - HAL_I3C_TGT_EnableGroupAddrCapability(): Enable the target group address capability.
+  - HAL_I3C_TGT_SetConfigMaxDataSize(): Configure the maximum read and write data sizes.
+  - HAL_I3C_TGT_SetConfigIBI(): Configure the target In-Band Interrupt payload.
+  - HAL_I3C_TGT_EnableIBI(): Enable target In-Band Interrupt requests.
+  - HAL_I3C_TGT_EnableHotJoinRequest(): Enable target Hot-Join requests.
+  - HAL_I3C_TGT_EnableCtrlRoleRequest(): Enable target controller-role requests.
 
 ### 6.1 ENTDAA payload configuration
   Before initiating any ENTDAA, the target must configure the target payload of the ENTDAA by using
@@ -176,6 +175,7 @@ Use the I3C HAL driver as follows:
   - Provide the control buffer: HAL_I3C_CTRL_InitTransferCtxTc()
   - Provide the Tx buffer (if needed): HAL_I3C_CTRL_InitTransferCtxTc()
   - Provide the Rx buffer (if needed): HAL_I3C_CTRL_InitTransferCtxRx()
+  - Provide the status buffer (if needed): HAL_I3C_CTRL_InitTransferCtxRs()
   - Build the transfer context. Private: HAL_I3C_CTRL_BuildTransferCtxPrivate() or
     CCC: HAL_I3C_CTRL_BuildTransferCtxCCC()
   - The built transfer context is ready for controller IO operation. The driver does not modify it during the
@@ -292,7 +292,7 @@ USE_ASSERT_DBG_STATE             |    Not defined    | Enable check state for HA
 /**
   * @}
   */
-#if defined (I3C1)
+#if defined(I3C1)
 #if defined(USE_HAL_I3C_MODULE) && (USE_HAL_I3C_MODULE == 1)
 
 /* Private typedef ---------------------------------------------------------------------------------------------------*/
@@ -571,7 +571,8 @@ typedef struct
   * @param MODE One HAL_I3C_PRIVATE / HAL_I2C_PRIVATE mode enum.
   * @retval 1 if valid, 0 otherwise.
   */
-#define IS_I3C_PRIVATE_MODE(MODE) (((MODE) == HAL_I3C_PRIVATE_WITH_ARB_STOP)                 \
+#define IS_I3C_PRIVATE_MODE(MODE) (((MODE) == HAL_I3C_PRIVATE_WITH_ARB_RESTART)              \
+                                   || ((MODE) == HAL_I3C_PRIVATE_WITH_ARB_STOP)              \
                                    || ((MODE) == HAL_I3C_PRIVATE_WITHOUT_ARB_RESTART)        \
                                    || ((MODE) == HAL_I3C_PRIVATE_WITHOUT_ARB_STOP)           \
                                    || ((MODE) == HAL_I2C_PRIVATE_WITH_ARB_RESTART)           \
@@ -639,6 +640,28 @@ typedef struct
 /** @defgroup I3C_Private_Functions I3C Private Functions
   * @{
   */
+#if defined(USE_ASSERT_DBG_PARAM)
+static uint32_t I3C_CheckPayloadENTDAAConfig(const hal_i3c_handle_t *hi3c,
+                                             const hal_i3c_tgt_config_payload_entdaa_t *p_config);
+static uint32_t I3C_CheckCtrlFifoConfig(const hal_i3c_handle_t *hi3c,
+                                        const hal_i3c_ctrl_fifo_config_t *p_config);
+static uint32_t I3C_CheckGETMXDSConfig(const hal_i3c_handle_t *hi3c,
+                                       const hal_i3c_tgt_getmxds_config_t *p_config);
+static uint32_t I3C_CheckBusDevicesConfig(const hal_i3c_handle_t *hi3c,
+                                          const hal_i3c_ctrl_device_config_t *p_desc, uint32_t nb_device);
+static uint32_t I3C_CheckTransferCtxData(const hal_i3c_transfer_ctx_t *p_ctx,
+                                         uint32_t tx_size_byte, uint32_t rx_size_byte);
+static uint32_t I3C_CheckPrivateTransferCtx(const hal_i3c_transfer_ctx_t *p_ctx,
+                                            const hal_i3c_private_desc_t *p_desc,
+                                            uint32_t nb_desc, hal_i3c_transfer_mode_t mode);
+static uint32_t I3C_CheckCCCTransferCtx(const hal_i3c_transfer_ctx_t *p_ctx, const hal_i3c_ccc_desc_t *p_desc,
+                                        uint32_t nb_desc, hal_i3c_transfer_mode_t mode);
+static uint32_t I3C_CheckTransferCtx(const hal_i3c_handle_t *hi3c, const hal_i3c_transfer_ctx_t *p_ctx);
+#if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
+static uint32_t I3C_CheckTransferCtxDMA(const hal_i3c_handle_t *hi3c, const hal_i3c_transfer_ctx_t *p_ctx);
+#endif /* USE_HAL_I3C_DMA */
+#endif /* USE_ASSERT_DBG_PARAM */
+
 static hal_status_t I3C_Tgt_Event_ISR(hal_i3c_handle_t *hi3c, uint32_t it_masks);
 static hal_status_t I3C_Ctrl_Event_ISR(hal_i3c_handle_t *hi3c, uint32_t it_masks);
 static hal_status_t I3C_Tgt_Tx_ISR(hal_i3c_handle_t *hi3c, uint32_t it_masks);
@@ -666,7 +689,6 @@ static void I3C_ReceiveByteTreatment(hal_i3c_handle_t *hi3c);
 static void I3C_ReceiveByteTreatment_IT(hal_i3c_handle_t *hi3c);
 static void I3C_ReceiveWordTreatment(hal_i3c_handle_t *hi3c);
 static void I3C_ReceiveWordTreatment_IT(hal_i3c_handle_t *hi3c);
-static void I3C_ControlDataTreatment(hal_i3c_handle_t *hi3c);
 static void I3C_ErrorTreatment(hal_i3c_handle_t *hi3c);
 #if defined(USE_HAL_I3C_GET_LAST_ERRORS) && (USE_HAL_I3C_GET_LAST_ERRORS == 1)
 static void I3C_GetErrorSources(hal_i3c_handle_t *hi3c);
@@ -676,6 +698,7 @@ static void I3C_StateIdle(hal_i3c_handle_t *hi3c);
 #if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
 static void I3C_DMAAbort(hal_dma_handle_t *hdma);
 static void I3C_DMAControlTransmitCplt(hal_dma_handle_t *hdma);
+static void I3C_DMAStatusReceiveCplt(hal_dma_handle_t *hdma);
 static void I3C_DMADataTransmitCplt(hal_dma_handle_t *hdma);
 static void I3C_DMADataReceiveCplt(hal_dma_handle_t *hdma);
 static void I3C_DMAError(hal_dma_handle_t *hdma);
@@ -699,6 +722,8 @@ static void I3C_TreatErrorCallback(hal_i3c_handle_t *hi3c);
 A set of functions that allow initialization and deinitialization of the I3Cx peripheral:
  - HAL_I3C_Init(): initialize the selected device with the I3C instance.
  - HAL_I3C_DeInit(): disable the peripheral.
+ - HAL_I3C_GetInstance(): retrieve the HAL I3C instance from the handle.
+ - HAL_I3C_GetLLInstance(): retrieve the CMSIS/LL I3C instance from the handle.
   */
 
 /**
@@ -748,6 +773,7 @@ hal_status_t HAL_I3C_Init(hal_i3c_handle_t *hi3c, hal_i3c_t instance)
   hi3c->hdma_tx = (hal_dma_handle_t *) NULL;
   hi3c->hdma_rx = (hal_dma_handle_t *) NULL;
   hi3c->hdma_tc = (hal_dma_handle_t *) NULL;
+  hi3c->hdma_rs = (hal_dma_handle_t *) NULL;
 #endif /* USE_HAL_I3C_DMA */
 
 #if defined(USE_HAL_I3C_USER_DATA) && (USE_HAL_I3C_USER_DATA == 1)
@@ -786,11 +812,64 @@ void HAL_I3C_DeInit(hal_i3c_handle_t *hi3c)
 
   LL_I3C_Disable(p_i3cx);
 
+#if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
+  if (((uint32_t)hi3c->global_state & (uint32_t)((uint32_t)HAL_I3C_STATE_TX \
+                                                 | (uint32_t)HAL_I3C_STATE_RX | (uint32_t)HAL_I3C_STATE_TX_RX \
+                                                 | (uint32_t)HAL_I3C_STATE_ABORT)) != 0U)
+  {
+    if (hi3c->hdma_tc != NULL)
+    {
+      (void)HAL_DMA_Abort(hi3c->hdma_tc);
+    }
+
+    if (hi3c->hdma_rs != NULL)
+    {
+      (void)HAL_DMA_Abort(hi3c->hdma_rs);
+    }
+
+    if (hi3c->hdma_rx != NULL)
+    {
+      (void)HAL_DMA_Abort(hi3c->hdma_rx);
+    }
+
+    if (hi3c->hdma_tx != NULL)
+    {
+      (void)HAL_DMA_Abort(hi3c->hdma_tx);
+    }
+  }
+#endif /* USE_HAL_I3C_DMA */
+
 #if defined(USE_HAL_MUTEX) && (USE_HAL_MUTEX == 1)
   (void) HAL_OS_SemaphoreDelete(&hi3c->semaphore);
 #endif /* USE_HAL_MUTEX */
 
   hi3c->global_state = HAL_I3C_STATE_RESET;
+}
+
+/**
+  * @brief  Return the HAL I3C instance from the handle.
+  * @param  hi3c      Pointer to a @ref hal_i3c_handle_t.
+  * @retval hal_i3c_t HAL I3C instance.
+  */
+hal_i3c_t HAL_I3C_GetInstance(const hal_i3c_handle_t *hi3c)
+{
+  ASSERT_DBG_PARAM(hi3c != NULL);
+  ASSERT_DBG_PARAM(IS_I3C_ALL_INSTANCE(I3C_GET_INSTANCE(hi3c)));
+
+  return hi3c->instance;
+}
+
+/**
+  * @brief  Return the CMSIS/LL I3C instance from the handle.
+  * @param  hi3c         Pointer to a @ref hal_i3c_handle_t.
+  * @retval I3C_TypeDef  CMSIS/LL I3C instance.
+  */
+I3C_TypeDef *HAL_I3C_GetLLInstance(const hal_i3c_handle_t *hi3c)
+{
+  ASSERT_DBG_PARAM(hi3c != NULL);
+  ASSERT_DBG_PARAM(IS_I3C_ALL_INSTANCE((I3C_TypeDef *)((uint32_t)hi3c->instance)));
+
+  return (I3C_TypeDef *)((uint32_t)hi3c->instance);
 }
 
 /**
@@ -958,6 +1037,8 @@ void HAL_I3C_CTRL_GetConfig(const hal_i3c_handle_t *hi3c, hal_i3c_ctrl_config_t 
   * @brief  Configure the I3C as target.
   * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
   * @param  p_config  Pointer to the configuration structure
+  * @note   The Controller manages the bus pull-up conditions. Configuring the Target
+  *         first, without an active Controller, can result in incorrect bus behavior.
   * @retval HAL_OK  Operation completed successfully
   * @retval HAL_INVALID_PARAM  Invalid parameter
   */
@@ -1018,12 +1099,7 @@ hal_status_t HAL_I3C_TGT_SetPayloadENTDAAConfig(const hal_i3c_handle_t *hi3c,
 {
   I3C_TypeDef *p_i3cx;
 
-  ASSERT_DBG_PARAM(hi3c != NULL);
-  ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_I3C_MIPI_IDENTIFIER(p_config->mipi_identifier));
-  ASSERT_DBG_PARAM(IS_I3C_CTRL_ROLE(p_config->ctrl_role));
-  ASSERT_DBG_PARAM(IS_I3C_IBI_PAYLOAD(p_config->ibi_payload));
-  ASSERT_DBG_PARAM(IS_I3C_MAX_SPEED_LIMIT(p_config->max_data_speed_limitation));
+  ASSERT_DBG_PARAM(I3C_CheckPayloadENTDAAConfig(hi3c, p_config) != 0U);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -1082,11 +1158,7 @@ void HAL_I3C_TGT_GetPayloadENTDAAConfig(const hal_i3c_handle_t *hi3c, hal_i3c_tg
   */
 hal_status_t HAL_I3C_CTRL_SetConfigFifo(const hal_i3c_handle_t *hi3c, const hal_i3c_ctrl_fifo_config_t *p_config)
 {
-  ASSERT_DBG_PARAM(hi3c != NULL);
-  ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_I3C_RX_FIFO_THRESHOLD(p_config->rx_fifo_threshold));
-  ASSERT_DBG_PARAM(IS_I3C_TX_FIFO_THRESHOLD(p_config->tx_fifo_threshold));
-  ASSERT_DBG_PARAM(IS_I3C_CTRL_FIFO(p_config->ctrl_fifo));
+  ASSERT_DBG_PARAM(I3C_CheckCtrlFifoConfig(hi3c, p_config) != 0U);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -1940,11 +2012,7 @@ hal_status_t HAL_I3C_TGT_SetConfigGETMXDS(const hal_i3c_handle_t *hi3c,
 {
   I3C_TypeDef *p_i3cx;
 
-  ASSERT_DBG_PARAM(hi3c != NULL);
-  ASSERT_DBG_PARAM(p_config != NULL);
-  ASSERT_DBG_PARAM(IS_I3C_MAX_SPEED_DATA(p_config->getmxds_format));
-  ASSERT_DBG_PARAM(IS_I3C_HANDOFF_ACTIVITY_STATE(p_config->ctrl_handoff_activity));
-  ASSERT_DBG_PARAM(IS_I3C_TSCO_TIME(p_config->data_turnaround_duration));
+  ASSERT_DBG_PARAM(I3C_CheckGETMXDSConfig(hi3c, p_config) != 0U);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -2082,9 +2150,7 @@ hal_status_t HAL_I3C_CTRL_SetConfigBusDevices(const hal_i3c_handle_t *hi3c,
                                               const hal_i3c_ctrl_device_config_t *p_desc,
                                               uint32_t nb_device)
 {
-  ASSERT_DBG_PARAM(hi3c != NULL);
-  ASSERT_DBG_PARAM(p_desc != NULL);
-  ASSERT_DBG_PARAM(IS_I3C_DEVICE(nb_device));
+  ASSERT_DBG_PARAM(I3C_CheckBusDevicesConfig(hi3c, p_desc, nb_device) != 0U);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -2097,13 +2163,6 @@ hal_status_t HAL_I3C_CTRL_SetConfigBusDevices(const hal_i3c_handle_t *hi3c,
   /* Loop on the nb_device to be treated */
   for (uint32_t i = 0U; i < nb_device; i++)
   {
-    ASSERT_DBG_PARAM(IS_I3C_DEVICE_INDEX(p_desc[i].device_index));
-    ASSERT_DBG_PARAM(IS_I3C_DYNAMIC_ADDRESS(p_desc[i].tgt_dynamic_addr));
-    ASSERT_DBG_PARAM(IS_I3C_CTRL_IBI_ACK(p_desc[i].ibi_ack));
-    ASSERT_DBG_PARAM(IS_I3C_CTRL_ROLE_ACK(p_desc[i].ctrl_role_req_ack));
-    ASSERT_DBG_PARAM(IS_I3C_CTRL_STOP_XFER(p_desc[i].ctrl_stop_transfer));
-    ASSERT_DBG_PARAM(IS_I3C_CTRL_IBI_PAYLOAD(p_desc[i].ibi_payload));
-
     LL_I3C_SetDevrx(I3C_GET_INSTANCE(hi3c),
                     p_desc[i].device_index,
                     (uint32_t)p_desc[i].tgt_dynamic_addr,
@@ -2499,6 +2558,33 @@ hal_status_t HAL_I3C_SetTcDMA(hal_i3c_handle_t *hi3c, hal_dma_handle_t *hdma)
 
   return HAL_OK;
 }
+
+/**
+  * @brief  Link the RS DMA handle to the I3C handle.
+  * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
+  * @param  hdma  Pointer to a hal_dma_handle_t structure
+  * @retval HAL_OK  Operation completed successfully
+  * @retval HAL_INVALID_PARAM  Invalid parameter
+  */
+hal_status_t HAL_I3C_SetRsDMA(hal_i3c_handle_t *hi3c, hal_dma_handle_t *hdma)
+{
+  ASSERT_DBG_PARAM(hi3c != NULL);
+  ASSERT_DBG_PARAM(hdma != NULL);
+  ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_INIT | HAL_I3C_STATE_IDLE);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (hdma == NULL)
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  hi3c->hdma_rs = hdma;
+  hdma->p_parent = hi3c;
+
+  return HAL_OK;
+}
+
 #endif /* USE_HAL_I3C_DMA */
 /**
   * @}
@@ -2861,6 +2947,7 @@ hal_status_t HAL_I3C_CTRL_FlushStatusFifo(const hal_i3c_handle_t *hi3c)
   - HAL_I3C_CTRL_InitTransferCtxTx() to provide the Tx buffer. It must be filled by application
     with concatenated Tx data.
   - HAL_I3C_CTRL_InitTransferCtxRx() to provide the Rx buffer.
+  - HAL_I3C_CTRL_InitTransferCtxRs() to provide the status buffer.
   - HAL_I3C_CTRL_BuildTransferCtxPrivate() or HAL_I3C_CTRL_BuildTransferCtxCCC() to build transfer context
   - HAL_I3C_CTRL_Transfer() to start transfer I3C or I2C private data or CCC command in multiple direction
     in polling mode.
@@ -2907,6 +2994,8 @@ hal_status_t HAL_I3C_CTRL_ResetTransferCtx(hal_i3c_transfer_ctx_t *p_ctx)
   p_ctx->rx_size_byte = 0U;
   p_ctx->transfer_mode = (hal_i3c_transfer_mode_t) 0U;
   p_ctx->nb_tx_frame = 0U;
+  p_ctx->p_rs_data = NULL;
+  p_ctx->rs_size_word = 0U;
 
   return HAL_OK;
 }
@@ -2920,6 +3009,7 @@ hal_status_t HAL_I3C_CTRL_ResetTransferCtx(hal_i3c_transfer_ctx_t *p_ctx)
   *                    size word = 2* number of description in case of direct CCC transfers
   *                    size word = number of description for all other transfers
   *                    Use helper macro @ref HAL_I3C_GET_CTRL_BUFFER_SIZE_WORD
+  * @note   The buffer must remain valid until transfer completion or abort completion.
   * @retval HAL_OK  Operation completed successfully
   * @retval HAL_INVALID_PARAM  Invalid parameter
   */
@@ -2945,10 +3035,49 @@ hal_status_t HAL_I3C_CTRL_InitTransferCtxTc(hal_i3c_transfer_ctx_t *p_ctx, uint3
 }
 
 /**
+  * @brief  Initialize the transfer context with a receive status buffer.
+  * @param  p_ctx  Pointer to the transfer context
+  * @param  p_rs_data  Non-NULL buffer receiving raw I3C_SR words in message order.
+  * @param  size_word  Allocated buffer capacity in words. Must equal p_ctx->tc_size_word at transfer start.
+  *         Use helper macro @ref HAL_I3C_GET_CTRL_BUFFER_SIZE_WORD to size the buffer.
+  * @note   When the status FIFO is disabled, this initialization can be skipped after resetting the context,
+  *         leaving p_ctx->p_rs_data NULL and p_ctx->rs_size_word zero, without affecting transfer functionality.
+  *         A status buffer is required when the status FIFO is enabled, in polling, interrupt and DMA modes.
+  * @note   Enable the status FIFO via HAL_I3C_CTRL_SetConfigFifo() or HAL_I3C_CTRL_EnableStatusFifo()
+  *         before starting a transfer that collects status words.
+  * @note   For DMA transfers with a status buffer, associate a status DMA handle using HAL_I3C_SetRsDMA().
+  * @note   This function sets the buffer pointer and capacity. Transfer context consistency is checked
+  *         when starting the transfer. An enabled status FIFO with p_ctx->rs_size_word equal to zero causes
+  *         the transfer function to return HAL_ERROR without starting the transfer.
+  * @note   The buffer must remain valid until transfer completion or abort completion.
+  * @retval HAL_OK  Operation completed successfully
+  * @retval HAL_INVALID_PARAM  Invalid parameter
+  */
+hal_status_t HAL_I3C_CTRL_InitTransferCtxRs(hal_i3c_transfer_ctx_t *p_ctx, uint32_t *p_rs_data, uint32_t size_word)
+{
+  ASSERT_DBG_PARAM(p_ctx != NULL);
+  ASSERT_DBG_PARAM(p_rs_data != NULL);
+  ASSERT_DBG_PARAM(size_word != 0U);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if ((p_ctx == NULL) || (p_rs_data == NULL) || (size_word == 0U))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  p_ctx->p_rs_data = p_rs_data;
+  p_ctx->rs_size_word = size_word;
+
+  return HAL_OK;
+}
+
+/**
   * @brief  Initialize the transfer context with Tx data.
   * @param  p_ctx  Pointer to the transfer context
   * @param  p_tx_data  Pointer to the cumulated Tx buffer (@ref HAL_I3C_DIRECTION_WRITE)
   * @param  size_byte  Size in byte of the cumulated Tx data
+  * @note   The buffer must remain valid until transfer completion or abort completion.
   * @retval HAL_OK  Operation completed successfully
   * @retval HAL_INVALID_PARAM  Invalid parameter
   */
@@ -3033,17 +3162,12 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxPrivate(hal_i3c_transfer_ctx_t *p_ctx,
 {
   hal_status_t hal_status = HAL_OK;
   uint32_t stop_condition;
-#if defined(USE_ASSERT_DBG_PARAM) || (defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1))
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   uint32_t tx_cumul_size_byte = 0U;
   uint32_t rx_cumul_size_byte = 0U;
-#endif /* USE_ASSERT_DBG_PARAM | USE_HAL_CHECK_PARAM */
+#endif /* USE_HAL_CHECK_PARAM */
 
-  ASSERT_DBG_PARAM(p_ctx != NULL);
-  ASSERT_DBG_PARAM(p_desc != NULL);
-  ASSERT_DBG_PARAM(nb_desc != 0U);
-  ASSERT_DBG_PARAM(IS_I3C_PRIVATE_MODE(mode));
-  ASSERT_DBG_PARAM(p_ctx->p_tc_data != NULL);
-  ASSERT_DBG_PARAM(p_ctx->tc_size_word == nb_desc);
+  ASSERT_DBG_PARAM(I3C_CheckPrivateTransferCtx(p_ctx, p_desc, nb_desc, mode) != 0U);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_desc == NULL) || (nb_desc == 0U) || (p_ctx == NULL) || (p_ctx->p_tc_data == NULL)
@@ -3071,7 +3195,7 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxPrivate(hal_i3c_transfer_ctx_t *p_ctx,
     p_ctx->p_tc_data[i] = (data_size_byte | direction | ((uint32_t)p_desc[i].tgt_addr << I3C_CR_ADD_Pos)
                            | ((uint32_t)mode & (uint32_t)I3C_OPERATION_TYPE_MASK) | stop_condition);
 
-#if defined(USE_ASSERT_DBG_PARAM) || (defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1))
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
     if (direction == (uint32_t) HAL_I3C_DIRECTION_WRITE)
     {
       tx_cumul_size_byte += data_size_byte;
@@ -3080,13 +3204,8 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxPrivate(hal_i3c_transfer_ctx_t *p_ctx,
     {
       rx_cumul_size_byte += data_size_byte;
     }
-#endif /* USE_ASSERT_DBG_PARAM | USE_HAL_CHECK_PARAM */
+#endif /* USE_HAL_CHECK_PARAM */
   }
-
-  ASSERT_DBG_PARAM(p_ctx->tx_size_byte == tx_cumul_size_byte);
-  ASSERT_DBG_PARAM(p_ctx->rx_size_byte == rx_cumul_size_byte);
-  ASSERT_DBG_PARAM((tx_cumul_size_byte == 0U) || (p_ctx->p_tx_data != NULL));
-  ASSERT_DBG_PARAM((rx_cumul_size_byte == 0U) || (p_ctx->p_rx_data != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_ctx->tx_size_byte != tx_cumul_size_byte)
@@ -3138,16 +3257,12 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxCCC(hal_i3c_transfer_ctx_t *p_ctx, con
 {
   hal_status_t hal_status = HAL_OK;
   uint32_t stop_condition;
-#if defined(USE_ASSERT_DBG_PARAM) || (defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1))
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   uint32_t tx_cumul_size_byte = 0U;
   uint32_t rx_cumul_size_byte = 0U;
-#endif /* USE_ASSERT_DBG_PARAM | USE_HAL_CHECK_PARAM */
+#endif /* USE_HAL_CHECK_PARAM */
 
-  ASSERT_DBG_PARAM(p_desc != NULL);
-  ASSERT_DBG_PARAM(nb_desc != 0U);
-  ASSERT_DBG_PARAM(p_ctx != NULL);
-  ASSERT_DBG_PARAM(p_ctx->p_tc_data != NULL);
-  ASSERT_DBG_PARAM(IS_I3C_CCC_MODE(mode));
+  ASSERT_DBG_PARAM(I3C_CheckCCCTransferCtx(p_ctx, p_desc, nb_desc, mode) != 0U);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_desc == NULL) || (nb_desc == 0U) || (p_ctx == NULL) || (p_ctx->p_tc_data == NULL))
@@ -3163,8 +3278,6 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxCCC(hal_i3c_transfer_ctx_t *p_ctx, con
   if (((uint32_t)mode & (uint32_t)I3C_OPERATION_TYPE_MASK) == LL_I3C_CONTROLLER_MTYPE_CCC)
   {
     /*------------------------------------------ Broadcast CCC -------------------------------------------------------*/
-    ASSERT_DBG_PARAM(p_ctx->tc_size_word >= nb_desc);
-
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
     if (p_ctx->tc_size_word !=  nb_desc)
     {
@@ -3176,13 +3289,12 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxCCC(hal_i3c_transfer_ctx_t *p_ctx, con
 
     for (uint32_t i = 0U; i < nb_desc; i++)
     {
-      ASSERT_DBG_PARAM(IS_I3C_DIRECTION_CCC_BROADCAST(p_desc[i].direction));
       uint32_t data_size_byte = p_desc[i].data_size_byte;
 
       /* Only HAL_I3C_DIRECTION_WRITE is allowed */
-#if defined(USE_ASSERT_DBG_PARAM) || (defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1))
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
       tx_cumul_size_byte += data_size_byte;
-#endif /* USE_ASSERT_DBG_PARAM | USE_HAL_CHECK_PARAM */
+#endif /* USE_HAL_CHECK_PARAM */
       p_ctx->nb_tx_frame++;
 
       /* Generate a stop condition at the end */
@@ -3199,8 +3311,6 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxCCC(hal_i3c_transfer_ctx_t *p_ctx, con
   else if (((uint32_t)mode & (uint32_t)I3C_OPERATION_TYPE_MASK) == LL_I3C_CONTROLLER_MTYPE_DIRECT)
   {
     /*------------------------------------------ Direct CCC ----------------------------------------------------------*/
-    ASSERT_DBG_PARAM(p_ctx->tc_size_word >= (2U * nb_desc));
-
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
     if (p_ctx->tc_size_word != (2U * nb_desc))
     {
@@ -3217,21 +3327,20 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxCCC(hal_i3c_transfer_ctx_t *p_ctx, con
     {
       uint32_t direction = (uint32_t)p_desc[i].direction;
       uint32_t data_size_byte = p_desc[i].data_size_byte;
-      ASSERT_DBG_PARAM(IS_I3C_DIRECTION(direction));
 
       if (direction == (uint32_t) HAL_I3C_DIRECTION_WRITE)
       {
-#if defined(USE_ASSERT_DBG_PARAM) || (defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1))
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
         tx_cumul_size_byte += data_size_byte;
-#endif /* USE_ASSERT_DBG_PARAM | USE_HAL_CHECK_PARAM */
+#endif /* USE_HAL_CHECK_PARAM */
         p_ctx->nb_tx_frame++;
       }
       else  /* direction == HAL_I3C_DIRECTION_READ */
       {
-#if defined(USE_ASSERT_DBG_PARAM) || (defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1))
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
         tx_cumul_size_byte += nb_define_bytes;
         rx_cumul_size_byte += (data_size_byte - nb_define_bytes);
-#endif /* USE_ASSERT_DBG_PARAM | USE_HAL_CHECK_PARAM */
+#endif /* USE_HAL_CHECK_PARAM */
       }
 
       /* Generate a stop condition at the end */
@@ -3252,11 +3361,6 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxCCC(hal_i3c_transfer_ctx_t *p_ctx, con
       double_i += 2U;
     }
   }
-
-  ASSERT_DBG_PARAM(p_ctx->tx_size_byte == tx_cumul_size_byte);
-  ASSERT_DBG_PARAM(p_ctx->rx_size_byte == rx_cumul_size_byte);
-  ASSERT_DBG_PARAM((tx_cumul_size_byte == 0U) || (p_ctx->p_tx_data != NULL));
-  ASSERT_DBG_PARAM((rx_cumul_size_byte == 0U) || (p_ctx->p_rx_data != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_ctx->tx_size_byte != tx_cumul_size_byte)
@@ -3283,6 +3387,8 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxCCC(hal_i3c_transfer_ctx_t *p_ctx, con
   *         CCC transfer.
   * @note   The Tx FIFO threshold @ref HAL_I3C_TX_FIFO_THRESHOLD_1_2 is not allowed when the transfer descriptor
   *         contains multiple CCC direct frames.
+  * @note   When the status FIFO is enabled, it is necessary to call @ref HAL_I3C_CTRL_InitTransferCtxRs() to configure
+  *         the status buffer and its size before starting the transfer.
   * @retval HAL_OK  Operation completed successfully
   * @retval HAL_BUSY  Concurrent process ongoing
   * @retval HAL_TIMEOUT  Operation exceeds user timeout
@@ -3292,17 +3398,11 @@ hal_status_t HAL_I3C_CTRL_BuildTransferCtxCCC(hal_i3c_transfer_ctx_t *p_ctx, con
 hal_status_t HAL_I3C_CTRL_Transfer(hal_i3c_handle_t *hi3c, const hal_i3c_transfer_ctx_t *p_ctx, uint32_t timeout_ms)
 {
   I3C_TypeDef *p_i3cx;
-  hal_status_t hal_status = HAL_OK;
+  hal_status_t hal_status = HAL_BUSY;
   uint32_t tickstart;
-  uint32_t exit_condition;
   uint32_t it_source;
 
-  ASSERT_DBG_PARAM(hi3c != NULL);
-  ASSERT_DBG_PARAM(p_ctx != NULL);
-  ASSERT_DBG_PARAM((p_ctx->rx_size_byte == 0U) || (p_ctx->p_rx_data != NULL));
-  ASSERT_DBG_PARAM((p_ctx->tx_size_byte == 0U) || (p_ctx->p_tx_data != NULL));
-  ASSERT_DBG_PARAM(p_ctx->p_tc_data != NULL);
-  ASSERT_DBG_PARAM(p_ctx->tc_size_word != 0U);
+  ASSERT_DBG_PARAM(I3C_CheckTransferCtx(hi3c, p_ctx) != 0U);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -3310,13 +3410,24 @@ hal_status_t HAL_I3C_CTRL_Transfer(hal_i3c_handle_t *hi3c, const hal_i3c_transfe
       || ((p_ctx->p_rx_data == NULL) && (p_ctx->rx_size_byte != 0U))
       || ((p_ctx->p_tx_data == NULL) && (p_ctx->tx_size_byte != 0U))
       || (p_ctx->p_tc_data == NULL)
-      || (p_ctx->tc_size_word == 0U))
+      || (p_ctx->tc_size_word == 0U)
+      || ((p_ctx->p_rs_data == NULL) && (p_ctx->rs_size_word != 0U))
+      || ((p_ctx->p_rs_data != NULL) && (p_ctx->rs_size_word != p_ctx->tc_size_word)))
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
   p_i3cx = I3C_GET_INSTANCE(hi3c);
+
+  if ((LL_I3C_IsEnabledStatusFIFO(p_i3cx) != 0U) && (p_ctx->rs_size_word == 0U))
+  {
+    return HAL_ERROR;
+  }
+  else
+  {
+    LL_I3C_RequestStatusFIFOFlush(p_i3cx);
+  }
 
   if ((LL_I3C_GetTxFIFOThreshold(p_i3cx) == LL_I3C_TXFIFO_THRESHOLD_1_2)
       && (p_ctx->nb_tx_frame > 1U)
@@ -3335,9 +3446,11 @@ hal_status_t HAL_I3C_CTRL_Transfer(hal_i3c_handle_t *hi3c, const hal_i3c_transfe
   hi3c->last_error_codes = HAL_I3C_ERROR_NONE;
 #endif /* USE_HAL_I3C_GET_LAST_ERRORS */
   hi3c->p_tc_data = p_ctx->p_tc_data;
+  hi3c->p_rs_data = p_ctx->p_rs_data;
   hi3c->p_tx_data = p_ctx->p_tx_data;
   hi3c->p_rx_data = p_ctx->p_rx_data;
   hi3c->tc_count_word = p_ctx->tc_size_word;
+  hi3c->rs_count_word = p_ctx->rs_size_word;
   hi3c->tx_count_byte = p_ctx->tx_size_byte;
   hi3c->rx_count_byte = p_ctx->rx_size_byte;
 
@@ -3388,36 +3501,75 @@ hal_status_t HAL_I3C_CTRL_Transfer(hal_i3c_handle_t *hi3c, const hal_i3c_transfe
   /* Do while until FC (Frame Complete) is 1U or timeout */
   do
   {
-    I3C_ControlDataTreatment(hi3c);
+    uint32_t it_flags = LL_I3C_GetFlag(p_i3cx, 0xFFFFFFFFU);
+
+    /* Write TC if required */
+    if (I3C_CHECK_FLAG(it_flags, LL_I3C_EVR_CFNFF) != 0U)
+    {
+      if (hi3c->tc_count_word > 0U)
+      {
+        LL_I3C_WriteControlWord(p_i3cx, *hi3c->p_tc_data);
+        hi3c->p_tc_data++;
+        hi3c->tc_count_word--;
+      }
+    }
+
     hi3c->p_tx_func(hi3c);
     hi3c->p_rx_func(hi3c);
 
-    /* Check for the timeout */
-    if (timeout_ms != HAL_MAX_DELAY)
+    /* Read SR if required */
+    if (I3C_CHECK_FLAG(it_flags, LL_I3C_EVR_SFNEF) != 0U)
     {
-      if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
+      if (hi3c->rs_count_word > 0U)
       {
-        hal_status = HAL_TIMEOUT;
+        *hi3c->p_rs_data = LL_I3C_ReadStatusWord(p_i3cx);
+        hi3c->p_rs_data++;
+        hi3c->rs_count_word--;
+      }
+    }
+
+    /* Check frame complete */
+    if (I3C_CHECK_FLAG(it_flags, LL_I3C_EVR_FCF) != 0U)
+    {
+      if (hi3c->tc_count_word > 0U)
+      {
+        LL_I3C_ClearFlag_FC(p_i3cx);
+        LL_I3C_RequestTransfer(p_i3cx);
+      }
+      else
+      {
+        /* End of transfer with success */
+        hal_status = HAL_OK;
         break;
       }
     }
 
-    if ((LL_I3C_IsActiveFlag_FC(p_i3cx) != 0U) && (hi3c->tc_count_word > 0U))
+    /* Check timeout */
+    if (timeout_ms != HAL_MAX_DELAY)
     {
-      LL_I3C_ClearFlag_FC(p_i3cx);
-      /* Then Initiate a Start condition */
-      LL_I3C_RequestTransfer(p_i3cx);
+      if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
+      {
+        it_flags = LL_I3C_GetFlag(p_i3cx, 0xFFFFFFFFU);
+        if (I3C_CHECK_FLAG(it_flags, LL_I3C_EVR_FCF) == 0U)
+        {
+          hal_status = HAL_TIMEOUT;
+        }
+      }
     }
 
-    /* Calculate exit_condition value based on frame complete or error flags */
-    exit_condition = LL_I3C_IsActiveFlag(p_i3cx, LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF);
-  } while ((exit_condition  == 0U) || ((exit_condition != 0U) && (hi3c->tc_count_word > 0U)));
+    /* Check HW error */
+    if (I3C_CHECK_FLAG(it_flags, LL_I3C_EVR_ERRF) != 0U)
+    {
+      hal_status = HAL_ERROR;
+    }
+  } while (hal_status == HAL_BUSY);
 
   LL_I3C_ClearFlag_FC(p_i3cx);
 
   if (hal_status == HAL_OK)
   {
-    if ((hi3c->tx_count_byte != 0U) && (hi3c->rx_count_byte != 0U))
+    if ((hi3c->tx_count_byte != 0U) && (hi3c->rx_count_byte != 0U) && (hi3c->rs_count_word != 0U)
+        && (hi3c->tc_count_word != 0U))
     {
       hal_status = HAL_ERROR;
     }
@@ -3453,6 +3605,9 @@ hal_status_t HAL_I3C_CTRL_Transfer(hal_i3c_handle_t *hi3c, const hal_i3c_transfe
   * @note   The Tx FIFO threshold @ref HAL_I3C_TX_FIFO_THRESHOLD_1_2 is not allowed when the transfer descriptor
   *         contains multiple CCC direct frames.
   * @note   This function must be called to transfer read/write I3C or I2C private data or a direct read/write CCC.
+  * @note   When the status FIFO is enabled, p_ctx->rs_size_word must be nonzero so that status words can be
+  *         drained into the status buffer during the transfer. Otherwise, this function returns HAL_ERROR
+  *         without starting the transfer.
   * @note   The tx_buf.size_byte must be equal to the sum of all tx_buf.size_byte exist in the descriptor.
   * @note   The rx_buf.size_byte must be equal to the sum of all rx_buf.size_byte exist in the descriptor.
   * @retval HAL_OK  Operation completed successfully
@@ -3465,12 +3620,7 @@ hal_status_t HAL_I3C_CTRL_Transfer_IT(hal_i3c_handle_t *hi3c, const hal_i3c_tran
   I3C_TypeDef *p_i3cx;
   hal_status_t hal_status = HAL_OK;
 
-  ASSERT_DBG_PARAM(hi3c != NULL);
-  ASSERT_DBG_PARAM(p_ctx != NULL);
-  ASSERT_DBG_PARAM((p_ctx->rx_size_byte == 0U) || (p_ctx->p_rx_data != NULL));
-  ASSERT_DBG_PARAM((p_ctx->tx_size_byte == 0U) || (p_ctx->p_tx_data != NULL));
-  ASSERT_DBG_PARAM(p_ctx->p_tc_data != NULL);
-  ASSERT_DBG_PARAM(p_ctx->tc_size_word != 0U);
+  ASSERT_DBG_PARAM(I3C_CheckTransferCtx(hi3c, p_ctx) != 0U);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -3478,13 +3628,24 @@ hal_status_t HAL_I3C_CTRL_Transfer_IT(hal_i3c_handle_t *hi3c, const hal_i3c_tran
       || ((p_ctx->p_rx_data == NULL) && (p_ctx->rx_size_byte != 0U))
       || ((p_ctx->p_tx_data == NULL) && (p_ctx->tx_size_byte != 0U))
       || (p_ctx->p_tc_data == NULL)
-      || (p_ctx->tc_size_word == 0U))
+      || (p_ctx->tc_size_word == 0U)
+      || ((p_ctx->p_rs_data == NULL) && (p_ctx->rs_size_word != 0U))
+      || ((p_ctx->p_rs_data != NULL) && (p_ctx->rs_size_word != p_ctx->tc_size_word)))
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
   p_i3cx = I3C_GET_INSTANCE(hi3c);
+
+  if ((LL_I3C_IsEnabledStatusFIFO(p_i3cx) != 0U) && (p_ctx->rs_size_word == 0U))
+  {
+    return HAL_ERROR;
+  }
+  else
+  {
+    LL_I3C_RequestStatusFIFOFlush(p_i3cx);
+  }
 
   if ((LL_I3C_GetTxFIFOThreshold(p_i3cx) == LL_I3C_TXFIFO_THRESHOLD_1_2)
       && (p_ctx->nb_tx_frame > 1U)
@@ -3519,9 +3680,11 @@ hal_status_t HAL_I3C_CTRL_Transfer_IT(hal_i3c_handle_t *hi3c, const hal_i3c_tran
   }
 
   hi3c->p_tc_data = p_ctx->p_tc_data;
+  hi3c->p_rs_data = p_ctx->p_rs_data;
   hi3c->p_tx_data = p_ctx->p_tx_data;
   hi3c->p_rx_data = p_ctx->p_rx_data;
   hi3c->tc_count_word = p_ctx->tc_size_word;
+  hi3c->rs_count_word = p_ctx->rs_size_word;
   hi3c->tx_count_byte = p_ctx->tx_size_byte;
   hi3c->rx_count_byte = p_ctx->rx_size_byte;
 
@@ -3567,6 +3730,11 @@ hal_status_t HAL_I3C_CTRL_Transfer_IT(hal_i3c_handle_t *hi3c, const hal_i3c_tran
   * @note   The tx_buf.size_byte must be equal to the sum of all tx_buf.size_byte exist in the descriptor.
   * @note   The rx_buf.size_byte must be equal to the sum of all rx_buf.size_byte exist in the descriptor.
   * @note   This function must be called to transfer read/write private data or a direct read/write CCC command.
+  * @note   When the status FIFO is enabled, p_ctx->rs_size_word must be nonzero so that status words can be
+  *         drained into the status buffer during the transfer. Otherwise, this function returns HAL_ERROR
+  *         without starting the transfer.
+  * @note   When p_ctx->p_rs_data is provided, hi3c->hdma_rs must be non-NULL and p_ctx->rs_size_word must
+  *         equal p_ctx->tc_size_word. Invalid parameters are rejected when parameter checking is enabled.
   * @note   DMA widths:
   *         - Tc: always words.
   *         - Tx: threshold 1/8 -> bytes; threshold 1/2 -> words.
@@ -3580,25 +3748,20 @@ hal_status_t HAL_I3C_CTRL_Transfer_DMA(hal_i3c_handle_t *hi3c, const hal_i3c_tra
 {
   I3C_TypeDef *p_i3cx;
   hal_status_t hal_status = HAL_OK;
-  hal_status_t control_dma_status;
+  hal_status_t tc_dma_status;
+  hal_status_t rs_dma_status = HAL_OK;
   hal_status_t tx_dma_status = HAL_OK;
   hal_status_t rx_dma_status = HAL_OK;
 
-  ASSERT_DBG_PARAM(hi3c != NULL);
-  ASSERT_DBG_PARAM(p_ctx != NULL);
-  ASSERT_DBG_PARAM((p_ctx->rx_size_byte == 0U) || (p_ctx->p_rx_data != NULL));
-  ASSERT_DBG_PARAM((p_ctx->rx_size_byte == 0U) || (hi3c->hdma_rx != NULL));
-  ASSERT_DBG_PARAM((p_ctx->tx_size_byte == 0U) || (p_ctx->p_tx_data != NULL));
-  ASSERT_DBG_PARAM((p_ctx->tx_size_byte == 0U) || (hi3c->hdma_tx != NULL));
-  ASSERT_DBG_PARAM(p_ctx->p_tc_data != NULL);
-  ASSERT_DBG_PARAM(p_ctx->tc_size_word != 0U);
-  ASSERT_DBG_PARAM(hi3c->hdma_tc != NULL);
+  ASSERT_DBG_PARAM(I3C_CheckTransferCtxDMA(hi3c, p_ctx) != 0U);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_ctx == NULL)
-      || (((p_ctx->p_rx_data == NULL) || (hi3c->hdma_rx == NULL)) && (p_ctx->rx_size_byte != 0U))
       || (((p_ctx->p_tx_data == NULL) || (hi3c->hdma_tx == NULL)) && (p_ctx->tx_size_byte != 0U))
+      || (((p_ctx->p_rx_data == NULL) || (hi3c->hdma_rx == NULL)) && (p_ctx->rx_size_byte != 0U))
+      || (((p_ctx->p_rs_data == NULL) || (hi3c->hdma_rs == NULL)) && (p_ctx->rs_size_word != 0U))
+      || ((p_ctx->p_rs_data != NULL) && (p_ctx->rs_size_word != p_ctx->tc_size_word))
       || (p_ctx->p_tc_data == NULL)
       || (hi3c->hdma_tc == NULL)
       || (p_ctx->tc_size_word == 0U))
@@ -3608,6 +3771,15 @@ hal_status_t HAL_I3C_CTRL_Transfer_DMA(hal_i3c_handle_t *hi3c, const hal_i3c_tra
 #endif /* USE_HAL_CHECK_PARAM */
 
   p_i3cx = I3C_GET_INSTANCE(hi3c);
+
+  if ((LL_I3C_IsEnabledStatusFIFO(p_i3cx) != 0U) && (p_ctx->rs_size_word == 0U))
+  {
+    return HAL_ERROR;
+  }
+  else
+  {
+    LL_I3C_RequestStatusFIFOFlush(p_i3cx);
+  }
 
   if ((LL_I3C_GetTxFIFOThreshold(p_i3cx) == LL_I3C_TXFIFO_THRESHOLD_1_2)
       && (p_ctx->nb_tx_frame > 1U)
@@ -3638,9 +3810,23 @@ hal_status_t HAL_I3C_CTRL_Transfer_DMA(hal_i3c_handle_t *hi3c, const hal_i3c_tra
   hi3c->hdma_tc->p_xfer_error_cb = I3C_DMAError;
   hi3c->hdma_tc->p_xfer_abort_cb = I3C_DMAError;
 
-  control_dma_status = HAL_DMA_StartDirectXfer_IT_Opt(hi3c->hdma_tc, (uint32_t)p_ctx->p_tc_data,
-                                                      (uint32_t)&p_i3cx->CR, p_ctx->tc_size_word * 4U,
-                                                      HAL_DMA_OPT_IT_NONE);
+  tc_dma_status = HAL_DMA_StartDirectXfer_IT_Opt(hi3c->hdma_tc, (uint32_t)p_ctx->p_tc_data,
+                                                 (uint32_t)&p_i3cx->CR, p_ctx->tc_size_word * 4U,
+                                                 HAL_DMA_OPT_IT_NONE);
+
+  if (p_ctx->p_rs_data != NULL)
+  {
+    if (LL_I3C_IsEnabledStatusFIFO(p_i3cx) != 0U)
+    {
+      hi3c->hdma_rs->p_xfer_cplt_cb = I3C_DMAStatusReceiveCplt;
+      hi3c->hdma_rs->p_xfer_error_cb = I3C_DMAError;
+      hi3c->hdma_rs->p_xfer_abort_cb = I3C_DMAError;
+
+      rs_dma_status = HAL_DMA_StartDirectXfer_IT_Opt(hi3c->hdma_rs, (uint32_t)&p_i3cx->SR,
+                                                     (uint32_t)p_ctx->p_rs_data, p_ctx->rs_size_word * 4U,
+                                                     HAL_DMA_OPT_IT_NONE);
+    }
+  }
 
   /*------------------------------------ I3C DMA channel for the Rx Data ---------------------------------------------*/
   if (hi3c->hdma_rx != NULL)
@@ -3694,11 +3880,19 @@ hal_status_t HAL_I3C_CTRL_Transfer_DMA(hal_i3c_handle_t *hi3c, const hal_i3c_tra
 
   /* Check if DMA process is well started */
   uint32_t last_error_codes = hi3c->last_error_codes;
-  if ((control_dma_status == HAL_OK) && (tx_dma_status == HAL_OK)
+  if ((tc_dma_status == HAL_OK) && (rs_dma_status == HAL_OK) && (tx_dma_status == HAL_OK)
       && (rx_dma_status == HAL_OK) && (last_error_codes == HAL_I3C_ERROR_NONE))
   {
-    LL_I3C_EnableIT(p_i3cx, LL_I3C_XFER_DMA);
+    LL_I3C_EnableIT(p_i3cx, (LL_I3C_XFER_DMA | LL_I3C_IER_SFNEIE));
     LL_I3C_EnableDMAReq_Control(p_i3cx);
+
+    if (p_ctx->p_rs_data != NULL)
+    {
+      if (LL_I3C_IsEnabledStatusFIFO(p_i3cx) != 0U)
+      {
+        LL_I3C_EnableDMAReq_Status(p_i3cx);
+      }
+    }
 
     if (p_ctx->rx_size_byte != 0U)
     {
@@ -3715,31 +3909,24 @@ hal_status_t HAL_I3C_CTRL_Transfer_DMA(hal_i3c_handle_t *hi3c, const hal_i3c_tra
   }
   else
   {
-    /* Set callback to NULL if DMA started */
-    if (HAL_DMA_Abort(hi3c->hdma_tc) == HAL_OK)
+    (void)HAL_DMA_Abort(hi3c->hdma_tc);
+
+    if (hi3c->hdma_rs != NULL)
     {
-      hi3c->hdma_tc->p_xfer_cplt_cb = NULL;
-      hi3c->hdma_tc->p_xfer_error_cb = NULL;
+      if (LL_I3C_IsEnabledStatusFIFO(p_i3cx) != 0U)
+      {
+        (void)HAL_DMA_Abort(hi3c->hdma_rs);
+      }
     }
 
-    /* Set callback to NULL if DMA started */
     if (hi3c->hdma_tx != NULL)
     {
-      if (HAL_DMA_Abort(hi3c->hdma_tx) == HAL_OK)
-      {
-        hi3c->hdma_tx->p_xfer_cplt_cb = NULL;
-        hi3c->hdma_tx->p_xfer_error_cb = NULL;
-      }
+      (void)HAL_DMA_Abort(hi3c->hdma_tx);
     }
 
-    /* Set callback to NULL if DMA started */
     if (hi3c->hdma_rx != NULL)
     {
-      if (HAL_DMA_Abort(hi3c->hdma_rx) == HAL_OK)
-      {
-        hi3c->hdma_rx->p_xfer_cplt_cb = NULL;
-        hi3c->hdma_rx->p_xfer_error_cb = NULL;
-      }
+      (void)HAL_DMA_Abort(hi3c->hdma_rx);
     }
 #if defined(USE_HAL_I3C_GET_LAST_ERRORS) && (USE_HAL_I3C_GET_LAST_ERRORS == 1)
     hi3c->last_error_codes = HAL_I3C_ERROR_DMA;
@@ -4013,9 +4200,7 @@ hal_status_t HAL_I3C_CTRL_PoolForDeviceI2cReady(hal_i3c_handle_t *hi3c, uint8_t 
 hal_status_t HAL_I3C_CTRL_GeneratePatterns(hal_i3c_handle_t *hi3c, hal_i3c_pattern_opt_t pattern, uint32_t timeout_ms)
 {
   I3C_TypeDef *p_i3cx;
-  hal_status_t hal_status = HAL_OK;
-  __IO uint32_t exit_condition;
-  uint32_t tickstart;
+  hal_status_t hal_status;
 
   ASSERT_DBG_PARAM(hi3c != NULL);
   ASSERT_DBG_PARAM(IS_I3C_PATTERN(pattern));
@@ -4045,39 +4230,11 @@ hal_status_t HAL_I3C_CTRL_GeneratePatterns(hal_i3c_handle_t *hi3c, hal_i3c_patte
   /* Write message control register */
   LL_I3C_ControllerHeaderStop(p_i3cx);
 
-  /* Calculate exit_condition value based on frame complete or error flags */
-  exit_condition = LL_I3C_IsActiveFlag(p_i3cx, LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF);
-
-  tickstart = HAL_GetTick();
-
-  while (exit_condition == 0U)
-  {
-    if (timeout_ms != HAL_MAX_DELAY)
-    {
-      if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
-      {
-        hal_status = HAL_TIMEOUT;
-        break;
-      }
-    }
-    /* Calculate exit_condition value based on frame complete or error flags */
-    exit_condition = LL_I3C_IsActiveFlag(p_i3cx, LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF);
-  }
+  hal_status = I3C_WaitForFlagSet(hi3c, LL_I3C_EVR_FCF, timeout_ms);
 
   if (hal_status == HAL_OK)
   {
-    if (LL_I3C_IsActiveFlag_FC(p_i3cx) != 0U)
-    {
-      LL_I3C_ClearFlag_FC(p_i3cx);
-    }
-    else
-    {
-      LL_I3C_ClearFlag_ERR(p_i3cx);
-#if defined(USE_HAL_I3C_GET_LAST_ERRORS) && (USE_HAL_I3C_GET_LAST_ERRORS == 1)
-      I3C_GetErrorSources(hi3c);
-#endif /* USE_HAL_I3C_GET_LAST_ERRORS */
-      hal_status = HAL_ERROR;
-    }
+    LL_I3C_ClearFlag_FC(p_i3cx);
   }
 
   I3C_StateIdle(hi3c);
@@ -4096,9 +4253,7 @@ hal_status_t HAL_I3C_CTRL_GeneratePatterns(hal_i3c_handle_t *hi3c, hal_i3c_patte
 hal_status_t HAL_I3C_CTRL_GenerateArbitration(hal_i3c_handle_t *hi3c, uint32_t timeout_ms)
 {
   I3C_TypeDef *p_i3cx;
-  hal_status_t hal_status = HAL_OK;
-  volatile uint32_t exit_condition;
-  uint32_t tickstart;
+  hal_status_t hal_status;
 
   ASSERT_DBG_PARAM(hi3c != NULL);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE);
@@ -4117,39 +4272,11 @@ hal_status_t HAL_I3C_CTRL_GenerateArbitration(hal_i3c_handle_t *hi3c, uint32_t t
   /* Write message control register */
   LL_I3C_ControllerHeaderStop(p_i3cx);
 
-  /* Calculate exit_condition value based on frame complete or error flags */
-  exit_condition = LL_I3C_IsActiveFlag(p_i3cx, LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF);
-
-  tickstart = HAL_GetTick();
-
-  while (exit_condition == 0U)
-  {
-    if (timeout_ms != HAL_MAX_DELAY)
-    {
-      if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
-      {
-        hal_status = HAL_TIMEOUT;
-        break;
-      }
-    }
-    /* Calculate exit_condition value based on frame complete or error flags */
-    exit_condition = LL_I3C_IsActiveFlag(p_i3cx, LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF);
-  }
+  hal_status = I3C_WaitForFlagSet(hi3c, LL_I3C_EVR_FCF, timeout_ms);
 
   if (hal_status == HAL_OK)
   {
-    if (LL_I3C_IsActiveFlag_FC(p_i3cx) != 0U)
-    {
-      LL_I3C_ClearFlag_FC(p_i3cx);
-    }
-    else
-    {
-      LL_I3C_ClearFlag_ERR(p_i3cx);
-#if defined(USE_HAL_I3C_GET_LAST_ERRORS) && (USE_HAL_I3C_GET_LAST_ERRORS == 1)
-      I3C_GetErrorSources(hi3c);
-#endif /* USE_HAL_I3C_GET_LAST_ERRORS */
-      hal_status = HAL_ERROR;
-    }
+    LL_I3C_ClearFlag_FC(p_i3cx);
   }
 
   I3C_StateIdle(hi3c);
@@ -4286,7 +4413,7 @@ hal_status_t HAL_I3C_TGT_Transmit(hal_i3c_handle_t *hi3c, const uint8_t *p_data,
   /* Init tickstart for timeout management */
   tickstart = HAL_GetTick();
 
-  /* Do while until FC (Frame Complete) is 1U or timeout */
+  /* Do while until the last Frame Complete (FC), timeout or error */
   do
   {
     hi3c->p_tx_func(hi3c);
@@ -4296,12 +4423,15 @@ hal_status_t HAL_I3C_TGT_Transmit(hal_i3c_handle_t *hi3c, const uint8_t *p_data,
     {
       if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
       {
-        hal_status = HAL_TIMEOUT;
-        break;
+        if (LL_I3C_IsActiveFlag(p_i3cx, (LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF)) == 0U)
+        {
+          hal_status = HAL_TIMEOUT;
+          break;
+        }
       }
     }
     /* Exit loop on Frame complete or error flags */
-  } while (LL_I3C_GetFlag(p_i3cx, (LL_I3C_EVR_FCF | I3C_EVR_ERRF)) == 0U);
+  } while (LL_I3C_IsActiveFlag(p_i3cx, (LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF)) == 0U);
 
   LL_I3C_ClearFlag_FC(p_i3cx);
 
@@ -4513,9 +4643,6 @@ hal_status_t HAL_I3C_TGT_Transmit_DMA(hal_i3c_handle_t *hi3c, const uint8_t *p_d
   }
   else
   {
-    hi3c->hdma_tx->p_xfer_cplt_cb = NULL;
-    hi3c->hdma_tx->p_xfer_error_cb = NULL;
-
 #if defined(USE_HAL_I3C_GET_LAST_ERRORS) && (USE_HAL_I3C_GET_LAST_ERRORS == 1)
     hi3c->last_error_codes = HAL_I3C_ERROR_DMA;
 #endif /* USE_HAL_I3C_GET_LAST_ERRORS */
@@ -4625,8 +4752,11 @@ hal_status_t HAL_I3C_TGT_Receive(hal_i3c_handle_t *hi3c, uint8_t *p_data, uint32
     {
       if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
       {
-        hal_status = HAL_TIMEOUT;
-        break;
+        if (LL_I3C_IsActiveFlag(p_i3cx, LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF) == 0U)
+        {
+          hal_status = HAL_TIMEOUT;
+          break;
+        }
       }
     }
     /* Exit loop on Frame complete or error flags */
@@ -4838,8 +4968,6 @@ hal_status_t HAL_I3C_TGT_Receive_DMA(hal_i3c_handle_t *hi3c, uint8_t *p_data, ui
   }
   else
   {
-    hi3c->hdma_rx->p_xfer_cplt_cb = NULL;
-    hi3c->hdma_rx->p_xfer_error_cb = NULL;
 #if defined(USE_HAL_I3C_GET_LAST_ERRORS) && (USE_HAL_I3C_GET_LAST_ERRORS == 1)
     hi3c->last_error_codes = HAL_I3C_ERROR_DMA;
 #endif /* USE_HAL_I3C_GET_LAST_ERRORS */
@@ -5416,12 +5544,12 @@ A set of functions that abort transfers or retrieve the runtime status of the pe
   * @brief  Abort an I3C IT or DMA process communication with Interrupt.
   * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
   * @retval HAL_OK  Operation completed successfully
+  * @retval HAL_ERROR  No transfer is ongoing (IDLE state) or an abort is already ongoing (ABORT state)
   */
 hal_status_t HAL_I3C_Abort_IT(hal_i3c_handle_t *hi3c)
 {
   I3C_TypeDef *p_i3cx;
-  uint32_t flush_mask;
-  uint32_t it_source;
+  uint32_t it_masks;
 
   ASSERT_DBG_PARAM(hi3c != NULL);
   ASSERT_DBG_STATE(hi3c->global_state, HAL_I3C_STATE_IDLE | HAL_I3C_STATE_TX | HAL_I3C_STATE_RX | HAL_I3C_STATE_TX_RX \
@@ -5429,43 +5557,39 @@ hal_status_t HAL_I3C_Abort_IT(hal_i3c_handle_t *hi3c)
 
   p_i3cx = I3C_GET_INSTANCE(hi3c);
 
-  if (hi3c->global_state != HAL_I3C_STATE_ABORT)
+  /* Save the enabled interrupt and then disable them to avoid interrupts during the start of the abort process */
+  it_masks = LL_I3C_GetEnabledIT(p_i3cx);
+  LL_I3C_DisableIT(p_i3cx, it_masks);
+
+  if (((uint32_t)hi3c->global_state & ((uint32_t)HAL_I3C_STATE_IDLE | (uint32_t)HAL_I3C_STATE_ABORT)) != 0U)
   {
+    /* Restore the previously enabled interrupt sources */
+    LL_I3C_EnableIT(p_i3cx, it_masks);
+
+    return HAL_ERROR;
+  }
+  else
+  {
+#if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
+    LL_I3C_DisableAllDMARequests(p_i3cx);
+#endif /* USE_HAL_I3C_DMA */
+
     hi3c->global_state = HAL_I3C_STATE_ABORT;
 #if defined(USE_HAL_I3C_GET_LAST_ERRORS) && (USE_HAL_I3C_GET_LAST_ERRORS == 1)
     hi3c->last_error_codes = HAL_I3C_ERROR_NONE;
 #endif /* USE_HAL_I3C_GET_LAST_ERRORS */
-
-    LL_I3C_DisableIT_ERR(p_i3cx);
     hi3c->p_isr_func = I3C_Abort_ISR;
 
     /* Flush the different Fifos to generate an automatic stop mode link to underflow or overflow detection timeout */
-    flush_mask = (I3C_CFGR_TXFLUSH | I3C_CFGR_RXFLUSH);
+    LL_I3C_RequestFifosFlush(p_i3cx, I3C_CFGR_TXFLUSH | I3C_CFGR_RXFLUSH | I3C_CFGR_SFLUSH | I3C_CFGR_CFLUSH);
+    /* Disable control/TX FIFO refill interrupts: no new commands or TX data must be queued during abort */
+    it_masks &= ~(LL_I3C_IER_CFNFIE | LL_I3C_IER_TXFNFIE);
+    /* Enable status/RX FIFO handling and frame-complete/error events so the abort can be finalized */
+    it_masks |= LL_I3C_IER_SFNEIE | LL_I3C_IER_RXFNEIE | LL_I3C_IER_FCIE | LL_I3C_IER_ERRIE;
+    LL_I3C_EnableIT(p_i3cx, it_masks);
 
-    if (hi3c->mode == HAL_I3C_MODE_CTRL)
-    {
-      flush_mask |= (I3C_CFGR_SFLUSH | I3C_CFGR_CFLUSH);
-    }
-
-    LL_I3C_RequestFifosFlush(p_i3cx, flush_mask);
-
-#if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
-    /* Disable all DMA Requests */
-    LL_I3C_DisableAllDMARequests(p_i3cx);
-#endif /* USE_HAL_I3C_DMA */
-
-    if (hi3c->mode == HAL_I3C_MODE_CTRL)
-    {
-      it_source = (LL_I3C_CTRL_RX_IT | LL_I3C_CTRL_TX_IT);
-    }
-    else
-    {
-      it_source = LL_I3C_TGT_RX_IT;
-    }
-    LL_I3C_EnableIT(p_i3cx, it_source);
+    return HAL_OK;
   }
-
-  return HAL_OK;
 }
 
 /**
@@ -5731,7 +5855,7 @@ hal_status_t HAL_I3C_CTRL_GetENTDAA_PayloadInfo(uint64_t entdaa_payload,
   */
 
 #if defined(USE_HAL_MUTEX) && (USE_HAL_MUTEX == 1)
-/** @defgroup I3C_Exported_Functions_Group10 Acquire/release the bus
+/** @addtogroup I3C_Exported_Functions_Group10 Acquire/release the bus
   * @{
 A set of functions that acquire or release the bus based on the HAL OS abstraction layer (stm32_hal_os.c/.h osal):
  - HAL_I3C_AcquireBus() acquires the I3C bus.
@@ -5791,7 +5915,7 @@ hal_status_t HAL_I3C_ReleaseBus(hal_i3c_handle_t *hi3c)
 #endif /* USE_HAL_MUTEX */
 
 #if defined(USE_HAL_I3C_USER_DATA) && (USE_HAL_I3C_USER_DATA == 1)
-/** @defgroup I3C_Exported_Functions_Group11 Set/get user data
+/** @addtogroup I3C_Exported_Functions_Group11 Set/get user data
   * @{
 A set of functions that manage a user data pointer stored in the I3C handle:
  - HAL_I3C_SetUserData() set the user data into the handle
@@ -5835,6 +5959,244 @@ const void *HAL_I3C_GetUserData(const hal_i3c_handle_t *hi3c)
 /** @addtogroup I3C_Private_Functions I3C Private Functions
   * @{
   */
+#if defined(USE_ASSERT_DBG_PARAM)
+/**
+  * @brief  Validate target ENTDAA payload configuration parameters.
+  * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
+  * @param  p_config  Pointer to the ENTDAA payload configuration structure
+  * @retval 1U  Valid parameters
+  * @retval 0U  Invalid parameters
+  */
+static uint32_t I3C_CheckPayloadENTDAAConfig(const hal_i3c_handle_t *hi3c,
+                                             const hal_i3c_tgt_config_payload_entdaa_t *p_config)
+{
+  return ((hi3c != NULL) && (p_config != NULL)
+          && IS_I3C_MIPI_IDENTIFIER(p_config->mipi_identifier)
+          && IS_I3C_CTRL_ROLE(p_config->ctrl_role)
+          && IS_I3C_IBI_PAYLOAD(p_config->ibi_payload)
+          && IS_I3C_MAX_SPEED_LIMIT(p_config->max_data_speed_limitation));
+}
+
+/**
+  * @brief  Validate controller FIFO configuration parameters.
+  * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
+  * @param  p_config  Pointer to the controller FIFO configuration structure
+  * @retval 1U  Valid parameters
+  * @retval 0U  Invalid parameters
+  */
+static uint32_t I3C_CheckCtrlFifoConfig(const hal_i3c_handle_t *hi3c,
+                                        const hal_i3c_ctrl_fifo_config_t *p_config)
+{
+  return ((hi3c != NULL) && (p_config != NULL)
+          && IS_I3C_RX_FIFO_THRESHOLD(p_config->rx_fifo_threshold)
+          && IS_I3C_TX_FIFO_THRESHOLD(p_config->tx_fifo_threshold)
+          && IS_I3C_CTRL_FIFO(p_config->ctrl_fifo));
+}
+
+/**
+  * @brief  Validate target GETMXDS response configuration parameters.
+  * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
+  * @param  p_config  Pointer to the GETMXDS response configuration structure
+  * @retval 1U  Valid parameters
+  * @retval 0U  Invalid parameters
+  */
+static uint32_t I3C_CheckGETMXDSConfig(const hal_i3c_handle_t *hi3c,
+                                       const hal_i3c_tgt_getmxds_config_t *p_config)
+{
+  return ((hi3c != NULL) && (p_config != NULL)
+          && IS_I3C_MAX_SPEED_DATA(p_config->getmxds_format)
+          && IS_I3C_HANDOFF_ACTIVITY_STATE(p_config->ctrl_handoff_activity)
+          && IS_I3C_TSCO_TIME(p_config->data_turnaround_duration));
+}
+
+/**
+  * @brief  Validate all controller bus device configuration descriptors.
+  * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
+  * @param  p_desc  Pointer to the bus device configuration descriptor table
+  * @param  nb_device  Number of device descriptors to validate
+  * @retval 1U  Valid parameters and descriptors
+  * @retval 0U  Invalid parameters or descriptor
+  */
+static uint32_t I3C_CheckBusDevicesConfig(const hal_i3c_handle_t *hi3c,
+                                          const hal_i3c_ctrl_device_config_t *p_desc, uint32_t nb_device)
+{
+  if ((hi3c == NULL) || (p_desc == NULL) || !IS_I3C_DEVICE(nb_device))
+  {
+    return 0U;
+  }
+
+  for (uint32_t device_index = 0U; device_index < nb_device; device_index++)
+  {
+    if (!IS_I3C_DEVICE_INDEX(p_desc[device_index].device_index)
+        || !IS_I3C_DYNAMIC_ADDRESS(p_desc[device_index].tgt_dynamic_addr)
+        || !IS_I3C_CTRL_IBI_ACK(p_desc[device_index].ibi_ack)
+        || !IS_I3C_CTRL_ROLE_ACK(p_desc[device_index].ctrl_role_req_ack)
+        || !IS_I3C_CTRL_STOP_XFER(p_desc[device_index].ctrl_stop_transfer)
+        || !IS_I3C_CTRL_IBI_PAYLOAD(p_desc[device_index].ibi_payload))
+    {
+      return 0U;
+    }
+  }
+
+  return 1U;
+}
+
+/**
+  * @brief  Validate transfer context data buffers against computed payload sizes.
+  * @param  p_ctx  Non-NULL pointer to a @ref hal_i3c_transfer_ctx_t
+  * @param  tx_size_byte  Expected cumulative transmit payload size in bytes
+  * @param  rx_size_byte  Expected cumulative receive payload size in bytes
+  * @retval 1U  Matching sizes and valid buffers for nonzero payloads
+  * @retval 0U  Size mismatch or missing buffer for a nonzero payload
+  */
+static uint32_t I3C_CheckTransferCtxData(const hal_i3c_transfer_ctx_t *p_ctx,
+                                         uint32_t tx_size_byte, uint32_t rx_size_byte)
+{
+  return ((p_ctx->tx_size_byte == tx_size_byte) && (p_ctx->rx_size_byte == rx_size_byte)
+          && ((tx_size_byte == 0U) || (p_ctx->p_tx_data != NULL))
+          && ((rx_size_byte == 0U) || (p_ctx->p_rx_data != NULL)));
+}
+
+/**
+  * @brief  Validate private transfer context build parameters and cumulative payload sizes.
+  * @param  p_ctx  Pointer to a @ref hal_i3c_transfer_ctx_t
+  * @param  p_desc  Pointer to the private transfer descriptor table
+  * @param  nb_desc  Number of private transfer descriptors
+  * @param  mode  Private transfer mode from @ref hal_i3c_transfer_mode_t
+  * @retval 1U  Valid parameters and consistent transfer context
+  * @retval 0U  Invalid parameters or inconsistent transfer context
+  */
+static uint32_t I3C_CheckPrivateTransferCtx(const hal_i3c_transfer_ctx_t *p_ctx,
+                                            const hal_i3c_private_desc_t *p_desc,
+                                            uint32_t nb_desc, hal_i3c_transfer_mode_t mode)
+{
+  uint32_t tx_size_byte = 0U;
+  uint32_t rx_size_byte = 0U;
+
+  if ((p_ctx == NULL) || (p_desc == NULL) || (nb_desc == 0U) || !IS_I3C_PRIVATE_MODE(mode)
+      || (p_ctx->p_tc_data == NULL) || (p_ctx->tc_size_word != nb_desc))
+  {
+    return 0U;
+  }
+
+  for (uint32_t desc_index = 0U; desc_index < nb_desc; desc_index++)
+  {
+    if (p_desc[desc_index].direction == HAL_I3C_DIRECTION_WRITE)
+    {
+      tx_size_byte += p_desc[desc_index].data_size_byte;
+    }
+    else
+    {
+      rx_size_byte += p_desc[desc_index].data_size_byte;
+    }
+  }
+
+  return I3C_CheckTransferCtxData(p_ctx, tx_size_byte, rx_size_byte);
+}
+
+/**
+  * @brief  Validate CCC transfer context build parameters, directions and cumulative payload sizes.
+  * @param  p_ctx  Pointer to a @ref hal_i3c_transfer_ctx_t
+  * @param  p_desc  Pointer to the CCC transfer descriptor table
+  * @param  nb_desc  Number of CCC transfer descriptors
+  * @param  mode  CCC transfer mode from @ref hal_i3c_transfer_mode_t
+  * @retval 1U  Valid parameters and consistent transfer context
+  * @retval 0U  Invalid parameters or inconsistent transfer context
+  */
+static uint32_t I3C_CheckCCCTransferCtx(const hal_i3c_transfer_ctx_t *p_ctx, const hal_i3c_ccc_desc_t *p_desc,
+                                        uint32_t nb_desc, hal_i3c_transfer_mode_t mode)
+{
+  uint32_t tx_size_byte = 0U;
+  uint32_t rx_size_byte = 0U;
+  uint32_t operation_type = (uint32_t)mode & (uint32_t)I3C_OPERATION_TYPE_MASK;
+  uint32_t nb_define_bytes = (uint32_t)mode & (uint32_t)I3C_DEFINE_BYTE_MASK;
+
+  if ((p_ctx == NULL) || (p_desc == NULL) || (nb_desc == 0U) || !IS_I3C_CCC_MODE(mode)
+      || (p_ctx->p_tc_data == NULL))
+  {
+    return 0U;
+  }
+
+  if (operation_type == LL_I3C_CONTROLLER_MTYPE_CCC)
+  {
+    if (p_ctx->tc_size_word < nb_desc)
+    {
+      return 0U;
+    }
+
+    for (uint32_t desc_index = 0U; desc_index < nb_desc; desc_index++)
+    {
+      if (!IS_I3C_DIRECTION_CCC_BROADCAST(p_desc[desc_index].direction))
+      {
+        return 0U;
+      }
+      tx_size_byte += p_desc[desc_index].data_size_byte;
+    }
+  }
+  else
+  {
+    if (p_ctx->tc_size_word < (2U * nb_desc))
+    {
+      return 0U;
+    }
+
+    for (uint32_t desc_index = 0U; desc_index < nb_desc; desc_index++)
+    {
+      if (!IS_I3C_DIRECTION(p_desc[desc_index].direction))
+      {
+        return 0U;
+      }
+
+      if (p_desc[desc_index].direction == HAL_I3C_DIRECTION_WRITE)
+      {
+        tx_size_byte += p_desc[desc_index].data_size_byte;
+      }
+      else
+      {
+        tx_size_byte += nb_define_bytes;
+        rx_size_byte += p_desc[desc_index].data_size_byte - nb_define_bytes;
+      }
+    }
+  }
+
+  return I3C_CheckTransferCtxData(p_ctx, tx_size_byte, rx_size_byte);
+}
+
+/**
+  * @brief  Validate controller transfer buffers and control/status buffer size consistency.
+  * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
+  * @param  p_ctx  Pointer to a @ref hal_i3c_transfer_ctx_t
+  * @retval 1U  Valid parameters and consistent transfer context
+  * @retval 0U  Invalid parameters or inconsistent transfer context
+  */
+static uint32_t I3C_CheckTransferCtx(const hal_i3c_handle_t *hi3c, const hal_i3c_transfer_ctx_t *p_ctx)
+{
+  return ((hi3c != NULL) && (p_ctx != NULL)
+          && ((p_ctx->tx_size_byte == 0U) || (p_ctx->p_tx_data != NULL))
+          && ((p_ctx->rx_size_byte == 0U) || (p_ctx->p_rx_data != NULL))
+          && ((p_ctx->rs_size_word == 0U) || (p_ctx->p_rs_data != NULL))
+          && ((p_ctx->rs_size_word == p_ctx->tc_size_word) || (p_ctx->p_rs_data == NULL))
+          && (p_ctx->p_tc_data != NULL) && (p_ctx->tc_size_word != 0U));
+}
+
+#if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
+/**
+  * @brief  Validate controller transfer context and DMA handles for active transfer channels.
+  * @param  hi3c  Pointer to a @ref hal_i3c_handle_t containing the associated DMA handles
+  * @param  p_ctx  Pointer to a @ref hal_i3c_transfer_ctx_t
+  * @retval 1U  Consistent transfer context and all required DMA handles present
+  * @retval 0U  Invalid transfer context or missing DMA handle
+  */
+static uint32_t I3C_CheckTransferCtxDMA(const hal_i3c_handle_t *hi3c, const hal_i3c_transfer_ctx_t *p_ctx)
+{
+  return ((I3C_CheckTransferCtx(hi3c, p_ctx) != 0U) && (hi3c->hdma_tc != NULL)
+          && ((p_ctx->tx_size_byte == 0U) || (hi3c->hdma_tx != NULL))
+          && ((p_ctx->rx_size_byte == 0U) || (hi3c->hdma_rx != NULL))
+          && ((p_ctx->rs_size_word == 0U) || (hi3c->hdma_rs != NULL)));
+}
+#endif /* USE_HAL_I3C_DMA */
+#endif /* USE_ASSERT_DBG_PARAM */
+
 
 /**
   * @brief  Interrupt Sub-Routine which handles target received events.
@@ -6327,12 +6689,25 @@ static hal_status_t I3C_Ctrl_Multiple_Xfer_ISR(hal_i3c_handle_t *hi3c, uint32_t 
 
   p_i3cx = I3C_GET_INSTANCE(hi3c);
 
+  /* I3C Status FIFO not empty interrupt Check */
+  if (I3C_CHECK_FLAG(it_masks, LL_I3C_MISR_SFNEMIS) != 0U)
+  {
+    if (hi3c->rs_count_word > 0U)
+    {
+      *hi3c->p_rs_data = LL_I3C_ReadStatusWord(p_i3cx);
+      hi3c->p_rs_data++;
+      hi3c->rs_count_word--;
+    }
+  }
+
   /* Check if Control FIFO requests data */
   if (I3C_CHECK_FLAG(it_masks, LL_I3C_MISR_CFNFMIS) != 0U)
   {
     if (hi3c->tc_count_word > 0U)
     {
-      I3C_ControlDataTreatment(hi3c);
+      LL_I3C_WriteControlWord(p_i3cx, *hi3c->p_tc_data);
+      hi3c->p_tc_data++;
+      hi3c->tc_count_word--;
     }
   }
 
@@ -6448,6 +6823,12 @@ static hal_status_t I3C_Ctrl_DAA_ISR(hal_i3c_handle_t *hi3c, uint32_t it_masks)
 
   uint64_t target_payload = 0U;
 
+  /* I3C Status FIFO not empty interrupt Check */
+  if (I3C_CHECK_FLAG(it_masks, LL_I3C_MISR_SFNEMIS) != 0U)
+  {
+    (void)LL_I3C_ReadStatusWord(p_i3cx);
+  }
+
   /* I3C Control FIFO not full interrupt Check */
   if (I3C_CHECK_FLAG(it_masks, LL_I3C_MISR_CFNFMIS) != 0U)
   {
@@ -6550,6 +6931,12 @@ static hal_status_t I3C_Abort_ISR(hal_i3c_handle_t *hi3c, uint32_t it_masks)
 
   p_i3cx = I3C_GET_INSTANCE(hi3c);
 
+  /* I3C Status FIFO not empty interrupt Check */
+  if (I3C_CHECK_FLAG(it_masks, LL_I3C_MISR_SFNEMIS) != 0U)
+  {
+    (void)LL_I3C_ReadStatusWord(p_i3cx);
+  }
+
   /* I3C Rx FIFO not empty interrupt Check */
   if (I3C_CHECK_FLAG(it_masks, LL_I3C_MISR_RXFNEMIS) != 0U)
   {
@@ -6585,6 +6972,17 @@ static void I3C_DMAControlTransmitCplt(hal_dma_handle_t *hdma)
 {
   hal_i3c_handle_t *hi3c = (hal_i3c_handle_t *)(((hal_dma_handle_t *)hdma)->p_parent);
   LL_I3C_DisableDMAReq_Control(I3C_GET_INSTANCE(hi3c));
+}
+
+/**
+  * @brief  DMA I3C receive status process complete callback.
+  * @param  hdma  Pointer to a hal_dma_handle_t structure that contains the configuration information
+  *               for the specified DMA channel
+  */
+static void I3C_DMAStatusReceiveCplt(hal_dma_handle_t *hdma)
+{
+  hal_i3c_handle_t *hi3c = (hal_i3c_handle_t *)(((hal_dma_handle_t *)hdma)->p_parent);
+  LL_I3C_DisableDMAReq_Status(I3C_GET_INSTANCE(hi3c));
 }
 
 /**
@@ -6679,6 +7077,29 @@ static void I3C_DMAAbort(hal_dma_handle_t *hdma)
     }
   }
 
+  if (hi3c->hdma_rs != NULL)
+  {
+    if (LL_I3C_IsEnabledStatusFIFO(I3C_GET_INSTANCE(hi3c)) != 0U)
+    {
+      if (hi3c->hdma_rs->instance == dma_instance)
+      {
+        hi3c->hdma_rs->p_xfer_abort_cb = I3C_DMAError;
+      }
+      else if (hi3c->hdma_rs->p_xfer_abort_cb != I3C_DMAError)
+      {
+        no_callback++;
+      }
+      else
+      {
+        /* nothing to do */
+      }
+    }
+    else
+    {
+      /* nothing to do */
+    }
+  }
+
   if (no_callback == 0U)
   {
     I3C_TreatErrorCallback(hi3c);
@@ -6719,6 +7140,12 @@ static hal_status_t I3C_WaitForFlagSet(hal_i3c_handle_t *hi3c, uint32_t flag, ui
 
   do
   {
+    /* Verify if the status FIFO is not empty and read the status word to clear it */
+    if (LL_I3C_IsActiveFlag_SFNE(p_i3cx) != 0U)
+    {
+      (void)LL_I3C_ReadStatusWord(p_i3cx);
+    }
+
     /* Check if an error occurs during Flag waiting */
     if (LL_I3C_IsActiveFlag_ERR(p_i3cx) != 0U)
     {
@@ -6938,23 +7365,6 @@ static void I3C_ReceiveWordTreatment_IT(hal_i3c_handle_t *hi3c)
 }
 
 /**
-  * @brief  I3C Control data treatment.
-  * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
-  */
-static void I3C_ControlDataTreatment(hal_i3c_handle_t *hi3c)
-{
-  I3C_TypeDef *p_i3cx = I3C_GET_INSTANCE(hi3c);
-
-  /* Check if Control FIFO requests data */
-  if (LL_I3C_IsActiveFlag_CFNF(p_i3cx) != 0U)
-  {
-    LL_I3C_WriteControlWord(p_i3cx, *hi3c->p_tc_data);
-    hi3c->p_tc_data++;
-    hi3c->tc_count_word--;
-  }
-}
-
-/**
   * @brief  I3C state change to HAL_I3C_STATE_IDLE and must be called at
   *         the very end of a process to avoid state issue.
   * @param  hi3c  Pointer to a @ref hal_i3c_handle_t
@@ -7031,32 +7441,20 @@ static hal_status_t I3C_Ctrl_PoolForDeviceReady(hal_i3c_handle_t *hi3c,
   {
     /* Initiate a start condition by writing in the CR register */
     LL_I3C_SetRegister_CR(p_i3cx, cr_tmp);
-    uint32_t tickstart_hw = HAL_GetTick();
 
-    while (LL_I3C_IsActiveFlag(p_i3cx, LL_I3C_EVR_FCF | LL_I3C_EVR_ERRF) == 0U)
+    hal_status_t wait_status = I3C_WaitForFlagSet(hi3c, LL_I3C_EVR_FCF, I3C_DEFAULT_TIMEOUT_MS);
+    if (wait_status == HAL_TIMEOUT)
     {
-      if ((HAL_GetTick() - tickstart_hw) > I3C_DEFAULT_TIMEOUT_MS)
-      {
-        /* Internal failure */
-        hal_status = HAL_ERROR;
-        break;
-      }
+      hal_status = HAL_ERROR;
     }
-
-    if (hal_status == HAL_OK)
+    else if (wait_status == HAL_OK)
     {
-      if (LL_I3C_IsActiveFlag_FC(p_i3cx) != 0U)
-      {
-        LL_I3C_ClearFlag_FC(p_i3cx);
-        /* Device is ready, break the loop and return HAL_OK */
-        break;
-      }
-      else
-      {
-        /* Address is nack, device is not detected, let's try again */
-        LL_I3C_ClearFlag_ERR(p_i3cx);
-      }
-
+      LL_I3C_ClearFlag_FC(p_i3cx);
+      /* Device is ready, break the loop and return HAL_OK */
+      break;
+    }
+    else
+    {
       if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
       {
         hal_status = HAL_TIMEOUT;
@@ -7083,6 +7481,7 @@ static void I3C_ErrorTreatment(hal_i3c_handle_t *hi3c)
   uint32_t flush_mask;
 #if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
   uint32_t dma_abort_ctrl = 0U;
+  uint32_t dma_abort_rs = 0U;
   uint32_t dma_abort_rx = 0U;
   uint32_t dma_abort_tx = 0U;
   uint32_t dma_abort_it = 0U;
@@ -7100,8 +7499,10 @@ static void I3C_ErrorTreatment(hal_i3c_handle_t *hi3c)
     hi3c->tx_count_byte = 0U;
     hi3c->rx_count_byte = 0U;
     hi3c->tc_count_word = 0U;
+    hi3c->rs_count_word = 0U;
     hi3c->p_tx_func = NULL;
     hi3c->p_rx_func = NULL;
+    hi3c->p_rs_data = NULL;
 
     /* Flush the different Fifos to generate an automatic stop mode link to underflow or overflow detection timeout */
     flush_mask = (I3C_CFGR_TXFLUSH | I3C_CFGR_RXFLUSH);
@@ -7123,6 +7524,20 @@ static void I3C_ErrorTreatment(hal_i3c_handle_t *hi3c)
       {
         hi3c->hdma_tc->p_xfer_abort_cb = I3C_DMAAbort;
         dma_abort_ctrl = 1U;
+      }
+    }
+
+    if (hi3c->hdma_rs != NULL)
+    {
+      if (LL_I3C_IsEnabledStatusFIFO(p_i3cx) != 0U)
+      {
+        LL_I3C_DisableDMAReq_Status(p_i3cx);
+
+        if (HAL_DMA_GetState(hi3c->hdma_rs) != HAL_DMA_STATE_IDLE)
+        {
+          hi3c->hdma_rs->p_xfer_abort_cb = I3C_DMAAbort;
+          dma_abort_rs = 1U;
+        }
       }
     }
 
@@ -7156,6 +7571,15 @@ static void I3C_ErrorTreatment(hal_i3c_handle_t *hi3c)
       {
         /* Call Directly XferAbortCallback function in case of error */
         hi3c->hdma_tc->p_xfer_abort_cb(hi3c->hdma_tc);
+      }
+    }
+
+    if (dma_abort_rs != 0U)
+    {
+      dma_abort_it++;
+      if (HAL_DMA_Abort_IT(hi3c->hdma_rs) != HAL_OK)
+      {
+        hi3c->hdma_rs->p_xfer_abort_cb(hi3c->hdma_rs);
       }
     }
 

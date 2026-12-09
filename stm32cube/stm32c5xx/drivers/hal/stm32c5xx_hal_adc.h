@@ -12,7 +12,6 @@
   * in the root directory of this software component.
   * If no LICENSE file comes with this software, it is provided AS-IS.
   *
-  *
   **********************************************************************************************************************
   */
 
@@ -127,6 +126,24 @@ extern "C" {
   * @}
   */
 
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+/** @defgroup ADC_channel_pin_remap ADC instance channel remap through option register
+  * @{
+  */
+#define HAL_ADC_CHANNEL_PIN_REMAP_NONE            LL_ADC_CHANNEL_PIN_REMAP_NONE
+#define HAL_ADC_REMAP_ADC1_IN7_PA7_TO_OPAMP3      LL_ADC_REMAP_ADC1_IN7_PA7_TO_OPAMP3
+#define HAL_ADC_REMAP_ADC1_IN10_PC2_TO_OPAMP2     LL_ADC_REMAP_ADC1_IN10_PC2_TO_OPAMP2
+#define HAL_ADC_REMAP_ADC3_IN3_PB13_TO_PE7        LL_ADC_REMAP_ADC3_IN3_PB13_TO_PE7
+#define HAL_ADC_REMAP_ADC3_IN6_PB14_TO_PE10       LL_ADC_REMAP_ADC3_IN6_PB14_TO_PE10
+#if defined(ADC_OR_OP6)
+#define HAL_ADC_REMAP_ADC3_IN7_PC3_TO_PE11        LL_ADC_REMAP_ADC3_IN7_PC3_TO_PE11
+#define HAL_ADC_REMAP_ADC3_IN10_PB15_TO_PF12      LL_ADC_REMAP_ADC3_IN10_PB15_TO_PF12
+#endif /* ADC_OR_OP6 */
+
+/**
+  * @}
+  */
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
 
 /**
   * @}
@@ -217,7 +234,7 @@ LL_ADC_CALC_VREFANALOG_VOLTAGE((vrefint_conv_data), \
   * @note   Analog reference voltage (Vref+) must be either known from
   *         user board environment or can be calculated using ADC measurement
   *         and ADC helper macro @ref HAL_ADC_CALC_VREFANALOG_VOLTAGE().
-  * @retval Temperature (unit: degree Celsius) or error code (value HAL_ADC_TEMPERATURE_CALC_ERROR)
+  * @return Temperature (unit: degree Celsius) or error code @ref HAL_ADC_TEMPERATURE_CALC_ERROR.
   */
 #define HAL_ADC_CALC_TEMPERATURE(vref_analog_voltage, \
                                  tempsensor_conv_data, \
@@ -366,10 +383,10 @@ typedef enum
   */
 typedef enum
 {
-  HAL_ADC_RESOLUTION_6_BIT              = LL_ADC_RESOLUTION_6B,   /*!< ADC resolution 6 bit */
-  HAL_ADC_RESOLUTION_8_BIT              = LL_ADC_RESOLUTION_8B,   /*!< ADC resolution 8 bit */
-  HAL_ADC_RESOLUTION_10_BIT             = LL_ADC_RESOLUTION_10B,  /*!< ADC resolution 10 bit */
-  HAL_ADC_RESOLUTION_12_BIT             = LL_ADC_RESOLUTION_12B,  /*!< ADC resolution 12 bit */
+  HAL_ADC_RESOLUTION_6_BIT  = LL_ADC_RESOLUTION_6B,  /*!< ADC resolution 6 bit */
+  HAL_ADC_RESOLUTION_8_BIT  = LL_ADC_RESOLUTION_8B,  /*!< ADC resolution 8 bit */
+  HAL_ADC_RESOLUTION_10_BIT = LL_ADC_RESOLUTION_10B, /*!< ADC resolution 10 bit */
+  HAL_ADC_RESOLUTION_12_BIT = LL_ADC_RESOLUTION_12B, /*!< ADC resolution 12 bit */
 } hal_adc_resolution_t;
 
 /**
@@ -416,11 +433,31 @@ typedef enum
   */
 typedef enum
 {
-  HAL_ADC_LP_AUTO_WAIT_DISABLE          = LL_ADC_LP_MODE_NONE, /*!< ADC low power mode auto delay disabled. */
-  HAL_ADC_LP_AUTO_WAIT_ENABLE           = LL_ADC_LP_AUTOWAIT   /*!< ADC low power mode auto delay enabled: dynamic
-                                        low power mode, ADC conversions are performed only when necessary
-                                        (when previous ADC conversion data is read).
-                                        Refer to detailed description of function LL_ADC_SetLPModeAutoWait(). */
+  HAL_ADC_LP_AUTO_WAIT_DISABLE          = LL_ADC_LP_AUTO_WAIT_DISABLE, /*!< ADC low power mode auto delay disabled. */
+  HAL_ADC_LP_AUTO_WAIT_ENABLE           = LL_ADC_LP_AUTO_WAIT_ENABLE /*!< ADC low power mode auto delay enabled:
+                                        dynamic low power mode, ADC conversions are performed only when necessary
+                                        (when previous ADC conversion data is read). In the meantime, ADC remains idle:
+                                        does not perform any other conversion.
+                                        Note: This mode allows to automatically adapt the ADC conversions triggers
+                                              to the speed of the software that reads the data.
+                                              Moreover, this avoids risk of overrun for low frequency applications.
+                                        Note: How to use this low power mode:
+                                              - It is not recommended to use with interruption or DMA since these modes
+                                                have to clear immediately EOC flag (by CPU to free the IRQ pending event
+                                                or by DMA).
+                                                Auto wait will work but for a very short time, discarding its intended
+                                                benefit (except specific case of high load of CPU or DMA transfers
+                                                which can justify usage of auto wait).
+                                              - Do use with polling:
+                                                1. Start conversion,
+                                                2. Later on, when conversion data is needed: poll for end of conversion
+                                                   to ensure that conversion is completed and retrieve ADC conversion
+                                                   data. This will trig another ADC conversion start.
+                                        Note: With ADC low power mode "auto wait", the ADC conversion data read
+                                              is corresponding to previous ADC conversion start, independently
+                                              of delay during which ADC was idle.
+                                              Therefore, the ADC conversion data can be outdated: does not correspond
+                                              to the current voltage level on the selected ADC channel. */
 } hal_adc_lp_auto_wait_state_t;
 
 /**
@@ -479,16 +516,17 @@ typedef enum
                                         trigger from periph: TIM2 channel 2. */
   HAL_ADC_REG_TRIG_TIM2_TRGO            = LL_ADC_REG_TRIG_TIM2_TRGO,     /*!< ADC group regular conversion
                                         trigger from periph: TIM2 TRGO */
-#if defined(STM32C591xx) || defined(STM32C593xx) || defined(STM32C5A3xx)
-  HAL_ADC_REG_TRIG_TIM3_OC4             = LL_ADC_REG_TRIG_TIM3_OC4,      /*!< ADC group regular conversion
-                                        trigger from periph: TIM3 channel 4. */
+#if defined(ADC_TIM4_TRIGGER_SUPPORT)
   HAL_ADC_REG_TRIG_TIM3_TRGO            = LL_ADC_REG_TRIG_TIM3_TRGO,     /*!< ADC group regular conversion
                                         trigger from periph: TIM3 TRGO */
   HAL_ADC_REG_TRIG_TIM4_OC4             = LL_ADC_REG_TRIG_TIM4_OC4,      /*!< ADC group regular conversion
                                         trigger from periph: TIM4 channel 4. */
   HAL_ADC_REG_TRIG_TIM4_TRGO            = LL_ADC_REG_TRIG_TIM4_TRGO,     /*!< ADC group regular conversion
                                         trigger from periph: TIM4 TRGO */
-#endif /* STM32C591xx, STM32C593xx, STM32C5A3xx */
+#elif defined(ADC_TIM3_TRIGGER_SUPPORT)
+  HAL_ADC_REG_TRIG_TIM3_TRGO            = LL_ADC_REG_TRIG_TIM3_TRGO, /*!< ADC group regular conversion
+                                        trigger from periph: TIM3 TRGO */
+#endif /* ADC_TIM4_TRIGGER_SUPPORT */
   HAL_ADC_REG_TRIG_TIM5_OC4             = LL_ADC_REG_TRIG_TIM5_OC4,      /*!< ADC group regular conversion
                                         trigger from periph: TIM5 channel 4. */
   HAL_ADC_REG_TRIG_TIM5_TRGO            = LL_ADC_REG_TRIG_TIM5_TRGO,     /*!< ADC group regular conversion
@@ -505,6 +543,20 @@ typedef enum
   HAL_ADC_REG_TRIG_LPTIM1_OC1           = LL_ADC_REG_TRIG_LPTIM1_OC1,    /*!< ADC group regular conversion
                                         trigger from periph: LPTIM1 channel 1. */
 #endif /* LPTIM1 */
+#if defined(ADC_TIM3_TRIGGER_SUPPORT)
+  HAL_ADC_REG_TRIG_TIM3_OC4             = LL_ADC_REG_TRIG_TIM3_OC4,      /*!< ADC group regular conversion
+                                        trigger from periph: TIM3 channel 4. */
+#endif /* ADC_TIM3_TRIGGER_SUPPORT */
+#if defined(PLAY1)
+  HAL_ADC_REG_TRIG_TIM20_TRGO           = LL_ADC_REG_TRIG_TIM20_TRGO,   /*!< ADC group regular conversion
+                                        trigger from periph: TIM20 TRGO */
+  HAL_ADC_REG_TRIG_TIM20_TRGO2          = LL_ADC_REG_TRIG_TIM20_TRGO2,  /*!< ADC group regular conversion
+                                        trigger from periph: TIM20 TRGO2 */
+  HAL_ADC_REG_TRIG_PLAY1_OUT11          = LL_ADC_REG_TRIG_PLAY1_OUT11,  /*!< ADC group regular conversion
+                                        trigger from periph: PLAY1 OUT11. Specific to ADC instance: ADC1, ADC2. */
+  HAL_ADC_REG_TRIG_PLAY1_OUT12          = LL_ADC_REG_TRIG_PLAY1_OUT12,  /*!< ADC group regular conversion
+                                        trigger from periph: PLAY1 OUT12. Specific to ADC instance: ADC3. */
+#endif /* PLAY1 */
 } hal_adc_reg_trig_src_t;
 
 /**
@@ -512,11 +564,11 @@ typedef enum
   */
 typedef enum
 {
-  HAL_ADC_REG_TRIG_EDGE_NONE            = 0x00000000UL,                      /*!< ADC group regular conversion
+  HAL_ADC_REG_TRIG_EDGE_NONE            = 0x00000000UL,                   /*!< ADC group regular conversion
                                         trigger disabled (SW start) */
-  HAL_ADC_REG_TRIG_EDGE_RISING          = LL_ADC_REG_TRIG_RISING,        /*!< ADC group regular conversion
+  HAL_ADC_REG_TRIG_EDGE_RISING          = LL_ADC_REG_TRIG_RISING,         /*!< ADC group regular conversion
                                         trigger polarity set to rising edge */
-  HAL_ADC_REG_TRIG_EDGE_FALLING         = LL_ADC_REG_TRIG_FALLING,       /*!< ADC group regular conversion
+  HAL_ADC_REG_TRIG_EDGE_FALLING         = LL_ADC_REG_TRIG_FALLING,        /*!< ADC group regular conversion
                                         trigger polarity set to falling edge */
   HAL_ADC_REG_TRIG_EDGE_RISING_FALLING  = LL_ADC_REG_TRIG_RISING_FALLING, /*!< ADC group regular conversion
                                         trigger polarity set to both rising and falling edges */
@@ -595,16 +647,19 @@ typedef enum
                                         trigger from external peripheral: TIM2 channel 1 . */
   HAL_ADC_INJ_TRIG_TIM2_TRGO            = LL_ADC_INJ_TRIG_TIM2_TRGO,       /*!< ADC group injected conversion
                                         trigger from external peripheral: TIM2 TRGO */
-#if defined(STM32C591xx) || defined(STM32C593xx) || defined(STM32C5A3xx)
+#if defined(ADC_TIM4_TRIGGER_SUPPORT)
   HAL_ADC_INJ_TRIG_TIM3_TRGO            = LL_ADC_INJ_TRIG_TIM3_TRGO,       /*!< ADC group injected conversion
                                         trigger from external peripheral: TIM3 TRGO */
-  HAL_ADC_INJ_TRIG_TIM3_OC1             = LL_ADC_INJ_TRIG_TIM3_OC1,        /*!< ADC group injected conversion
-                                        trigger from external peripheral: TIM3 channel 1 . */
   HAL_ADC_INJ_TRIG_TIM3_OC3             = LL_ADC_INJ_TRIG_TIM3_OC3,        /*!< ADC group injected conversion
                                         trigger from external peripheral: TIM3 channel 1 . */
   HAL_ADC_INJ_TRIG_TIM4_TRGO            = LL_ADC_INJ_TRIG_TIM4_TRGO,       /*!< ADC group injected conversion
                                         trigger from external peripheral: TIM4 TRGO */
-#endif /* STM32C591xx, STM32C593xx, STM32C5A3xx */
+#elif defined(ADC_TIM3_TRIGGER_SUPPORT)
+  HAL_ADC_INJ_TRIG_TIM3_TRGO            = LL_ADC_INJ_TRIG_TIM3_TRGO,       /*!< ADC group injected conversion
+                                        trigger from external peripheral: TIM3 TRGO */
+  HAL_ADC_INJ_TRIG_TIM3_OC3             = LL_ADC_INJ_TRIG_TIM3_OC3,        /*!< ADC group injected conversion
+                                        trigger from external peripheral: TIM3 channel 1 . */
+#endif /* ADC_TIMx_TRIGGER_SUPPORT */
   HAL_ADC_INJ_TRIG_TIM5_OC1             = LL_ADC_INJ_TRIG_TIM5_OC1,        /*!< ADC group injected conversion
                                         trigger from external peripheral: TIM5 channel 1 . */
   HAL_ADC_INJ_TRIG_TIM5_OC2             = LL_ADC_INJ_TRIG_TIM5_OC2,        /*!< ADC group injected conversion
@@ -629,6 +684,24 @@ typedef enum
   HAL_ADC_INJ_TRIG_LPTIM1_OC1           = LL_ADC_INJ_TRIG_LPTIM1_OC1,      /*!< ADC group injected conversion
                                         trigger from external peripheral: LPTIM1 channel 1 */
 #endif /* LPTIM1 */
+#if defined(ADC_TIM3_TRIGGER_SUPPORT)
+  HAL_ADC_INJ_TRIG_TIM3_OC1             = LL_ADC_INJ_TRIG_TIM3_OC1,          /*!< ADC group injected conversion
+                                        trigger from external peripheral: TIM3 channel 1 event */
+#endif
+#if defined(PLAY1)
+  HAL_ADC_INJ_TRIG_PLAY1_OUT13          = LL_ADC_INJ_TRIG_PLAY1_OUT13,     /*!< ADC group injected conversion
+                                        trigger from periph: PLAY1 out 13 event,
+                                        specific to ADC instances: ADC1, ADC2. */
+  HAL_ADC_INJ_TRIG_PLAY1_OUT14          = LL_ADC_INJ_TRIG_PLAY1_OUT14,     /*!< ADC group injected conversion
+                                        trigger from periph: PLAY1 out 14 event,
+                                        specific to ADC instances: ADC3. */
+  HAL_ADC_INJ_TRIG_TIM20_OC4            = LL_ADC_INJ_TRIG_TIM20_OC4,         /*!< ADC group injected conversion
+                                        trigger from external peripheral: TIM20 channel 4 event */
+  HAL_ADC_INJ_TRIG_TIM20_TRGO           = LL_ADC_INJ_TRIG_TIM20_TRGO,        /*!< ADC group injected conversion
+                                        trigger from external peripheral: TIM20 TRGO event */
+  HAL_ADC_INJ_TRIG_TIM20_TRGO2          = LL_ADC_INJ_TRIG_TIM20_TRGO2,       /*!< ADC group injected conversion
+                                        trigger from external peripheral: TIM20 TRGO2 event */
+#endif /* PLAY1 */
   HAL_ADC_INJ_TRIG_FROM_REGULAR         = LL_ADC_INJ_TRIG_FROM_REGULAR     /*!< ADC group injected conversion
                                         trigger from ADC group regular end of sequence (no action ADC group injected
                                         conversion start or stop).
@@ -684,6 +757,16 @@ typedef enum
                                         voltage reference) */
   HAL_ADC_CHANNEL_TEMPSENSOR            = LL_ADC_CHANNEL_TEMPSENSOR, /*!< ADC channel to internal temperature
                                         sensor. */
+#if defined(ADC_VDDCORE_SUPPORT)
+  HAL_ADC_CHANNEL_VDDCORE               = LL_ADC_CHANNEL_VDDCORE, /*!< ADC channel to VddCore.
+                                        Specific to ADC instance: ADC1, ADC2, ADC3. */
+  HAL_ADC_CHANNEL_OPAMP1_OUT            = LL_ADC_CHANNEL_OPAMP1_OUT, /*!< ADC channel to OPAMP1 output.
+                                        Specific to ADC instance: ADC1, ADC2 (only STM32C5Jxx, STM32C5Kxx). */
+  HAL_ADC_CHANNEL_OPAMP2_OUT            = LL_ADC_CHANNEL_OPAMP2_OUT, /*!< ADC channel to OPAMP2 output.
+                                        Specific to ADC instance: ADC1, ADC2. */
+  HAL_ADC_CHANNEL_OPAMP3_OUT            = LL_ADC_CHANNEL_OPAMP3_OUT, /*!< ADC channel to OPAMP3 output.
+                                        Specific to ADC instance: ADC1, ADC3. */
+#endif /* ADC_VDDCORE_SUPPORT */
   HAL_ADC_CHANNEL_NONE                  = LL_ADC_CHANNEL_NONE,       /*!< No ADC channel selected (usable only
                                         by specific functions: analog watchdog configuration) */
   HAL_ADC_CHANNEL_ALL                   = LL_ADC_CHANNEL_ALL,        /*!< All ADC channels selected (usable only
@@ -695,14 +778,14 @@ typedef enum
   */
 typedef enum
 {
-  HAL_ADC_SAMPLING_TIME_3CYCLES         = LL_ADC_SAMPLINGTIME_3CYCLES,     /*!< Sampling time 3 ADC clock cycles */
-  HAL_ADC_SAMPLING_TIME_5CYCLES         = LL_ADC_SAMPLINGTIME_5CYCLES,     /*!< Sampling time 5 ADC clock cycles */
-  HAL_ADC_SAMPLING_TIME_8CYCLES         = LL_ADC_SAMPLINGTIME_8CYCLES,     /*!< Sampling time 8 ADC clock cycles */
-  HAL_ADC_SAMPLING_TIME_13CYCLES        = LL_ADC_SAMPLINGTIME_13CYCLES,    /*!< Sampling time 13 ADC clock cycles */
-  HAL_ADC_SAMPLING_TIME_25CYCLES        = LL_ADC_SAMPLINGTIME_25CYCLES,    /*!< Sampling time 25 ADC clock cycles */
-  HAL_ADC_SAMPLING_TIME_48CYCLES        = LL_ADC_SAMPLINGTIME_48CYCLES,    /*!< Sampling time 45 ADC clock cycles */
-  HAL_ADC_SAMPLING_TIME_139CYCLES       = LL_ADC_SAMPLINGTIME_139CYCLES,   /*!< Sampling time 139 ADC clock cycles */
-  HAL_ADC_SAMPLING_TIME_289CYCLES       = LL_ADC_SAMPLINGTIME_289CYCLES    /*!< Sampling time 289 ADC clock cycles */
+  HAL_ADC_SAMPLING_TIME_3CYCLES   = LL_ADC_SAMPLINGTIME_3CYCLES,   /*!< Sampling time 3 ADC clock cycles */
+  HAL_ADC_SAMPLING_TIME_5CYCLES   = LL_ADC_SAMPLINGTIME_5CYCLES,   /*!< Sampling time 5 ADC clock cycles */
+  HAL_ADC_SAMPLING_TIME_8CYCLES   = LL_ADC_SAMPLINGTIME_8CYCLES,   /*!< Sampling time 8 ADC clock cycles */
+  HAL_ADC_SAMPLING_TIME_13CYCLES  = LL_ADC_SAMPLINGTIME_13CYCLES,  /*!< Sampling time 13 ADC clock cycles */
+  HAL_ADC_SAMPLING_TIME_25CYCLES  = LL_ADC_SAMPLINGTIME_25CYCLES,  /*!< Sampling time 25 ADC clock cycles */
+  HAL_ADC_SAMPLING_TIME_48CYCLES  = LL_ADC_SAMPLINGTIME_48CYCLES,  /*!< Sampling time 48 ADC clock cycles */
+  HAL_ADC_SAMPLING_TIME_139CYCLES = LL_ADC_SAMPLINGTIME_139CYCLES, /*!< Sampling time 139 ADC clock cycles */
+  HAL_ADC_SAMPLING_TIME_289CYCLES = LL_ADC_SAMPLINGTIME_289CYCLES  /*!< Sampling time 289 ADC clock cycles */
 } hal_adc_sampling_time_t;
 
 /**
@@ -931,7 +1014,10 @@ typedef enum
                                         - with no data packing: data of master and slave are alternatively set in full
                                           register width 32 bits, therefore no constraint on data width.
                                           Use parameter hal_adc_mm_reg_data_transfer_pack_t
-                                          value @ref HAL_ADC_MM_REG_DATA_TRANSFER_UNPACK. */
+                                          value @ref HAL_ADC_MM_REG_DATA_TRANSFER_UNPACK.
+                                        Note: For debug, caution when watching common data registers (CDR, CDR2)
+                                              with a setup using DMA and data transfer mode unlimited (circular mode):
+                                              unintended DMA transfer requests can be triggered. */
   HAL_ADC_MM_REG_DATA_PACK_16_BITS      = LL_ADC_MULTI_REG_DMA_RES_8B      /*!< ADC multimode group regular
                                         data format: full range (no packing) and 2 data packing on 16 bits.
                                         Intended for cases:
@@ -945,7 +1031,10 @@ typedef enum
                                           therefore data width must be lower than 8 bits.
                                           Use parameter hal_adc_mm_reg_data_transfer_pack_t
                                           value @ref HAL_ADC_MM_REG_DATA_TRANSFER_PACK.
-                                        - with no data packing: same as setting HAL_ADC_MM_REG_DATA_PACK_32_BITS. */
+                                        - with no data packing: same as setting HAL_ADC_MM_REG_DATA_PACK_32_BITS.
+                                        Note: For debug, caution when watching common data registers (CDR, CDR2)
+                                              with a setup using DMA and data transfer mode unlimited (circular mode):
+                                              unintended DMA transfer requests can be triggered. */
 } hal_adc_mm_reg_data_format_t;
 
 #if defined(USE_HAL_ADC_DMA) && (USE_HAL_ADC_DMA == 1)
@@ -1083,8 +1172,8 @@ typedef struct
   hal_adc_reg_trig_src_t                trigger_src;        /*!< ADC group regular conversion trigger source */
   hal_adc_reg_trig_edge_t               trigger_edge;       /*!< ADC group regular conversion trigger edge */
   uint8_t                               sequencer_length;   /*!< ADC group regular sequencer scan length.
-                                                             Min_Data = 1, Max_Data = 16 */
-  hal_adc_reg_seq_discont_length_t      sequencer_discont;  /*!< ADC group regular sequencer scan discontinuous length */
+                                        Min_Data = 1, Max_Data = 16 */
+  hal_adc_reg_seq_discont_length_t      sequencer_discont;  /*!< ADC group regular sequencer scan discontinuous length*/
   hal_adc_reg_continuous_mode_t         continuous;         /*!< ADC group regular continuous mode */
   hal_adc_reg_overrun_mode_t            overrun;            /*!< ADC group regular overrun mode */
 } hal_adc_reg_config_t;
@@ -1109,7 +1198,7 @@ typedef struct
 {
   hal_adc_group_t                       group;              /*!< ADC group in which set the channel */
   uint8_t                               sequencer_rank;     /*!< ADC group sequencer rank (position in conversions
-                                        sequence)
+                                        sequence).
                                         Can be a number in range of parameter "sequencer_length" in
                                         structures hal_adc_reg_config_t and hal_adc_inj_config_t:
                                         Min_Data = 1, Max_Data = {4; 16} depending on ADC group */
@@ -1292,6 +1381,8 @@ struct hal_adc_handle_s
   */
 hal_status_t HAL_ADC_Init(hal_adc_handle_t *hadc, hal_adc_t instance);
 void HAL_ADC_DeInit(hal_adc_handle_t *hadc);
+hal_adc_t HAL_ADC_GetInstance(const hal_adc_handle_t *hadc);
+ADC_TypeDef *HAL_ADC_GetLLInstance(const hal_adc_handle_t *hadc);
 
 #if defined(ADC_INST_IN_COMMON_COUNT) && (ADC_INST_IN_COMMON_COUNT > 1)
 hal_status_t HAL_ADC_SetLinkNextHandle(hal_adc_handle_t *hadc_a, hal_adc_handle_t *hadc_b);
@@ -1337,6 +1428,10 @@ hal_status_t HAL_ADC_SetConfigPostProcessing(hal_adc_handle_t *hadc, const hal_a
 void         HAL_ADC_GetConfigPostProcessing(const hal_adc_handle_t *hadc, hal_adc_post_processing_config_t *p_config);
 hal_status_t HAL_ADC_SetConfigLowPower(hal_adc_handle_t *hadc, const hal_adc_low_power_config_t *p_config);
 void         HAL_ADC_GetConfigLowPower(const hal_adc_handle_t *hadc, hal_adc_low_power_config_t *p_config);
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+hal_status_t HAL_ADC_SetChannelPinRemap(hal_adc_handle_t *hadc, uint32_t adc_channel_pin_remap);
+uint32_t     HAL_ADC_GetChannelPinRemap(const hal_adc_handle_t *hadc);
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
 
 hal_status_t HAL_ADC_SetConfigAnalogWD(hal_adc_handle_t *hadc, hal_adc_awd_instance_t awd_instance,
                                        const hal_adc_awd_config_t *p_config);

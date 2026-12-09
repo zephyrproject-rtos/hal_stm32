@@ -664,12 +664,12 @@ __STATIC_INLINE uint32_t LL_LPUART_IsEnabledInStopMode(const USART_TypeDef *p_lp
   *  CR2         STOP_0         LL_LPUART_ConfigXfer \n
   *  CR2         STOP_1         LL_LPUART_ConfigXfer
   * @param  p_lpuart LPUART Instance
-  * @param cr1_config: This parameter must be a combination of the following groups:
-  *         @arg @ref USART_LL_EC_DATAWIDTH
-  *         @arg @ref USART_LL_EC_PARITY
-  *         @arg @ref USART_LL_EC_DIRECTION
-  * @param cr2_config: This parameter must be a combination of the following groups:
-  *         @arg @ref USART_LL_EC_STOPBITS
+  * @param cr1_config This parameter must be a combination of the following groups:
+  *         @arg @ref LPUART_LL_EC_DATAWIDTH
+  *         @arg @ref LPUART_LL_EC_PARITY
+  *         @arg @ref LPUART_LL_EC_DIRECTION
+  * @param cr2_config This parameter must be a combination of the following groups:
+  *         @arg @ref LPUART_LL_EC_STOPBITS
   */
 __STATIC_INLINE void LL_LPUART_ConfigXfer(USART_TypeDef *p_lpuart, uint32_t cr1_config, uint32_t cr2_config)
 {
@@ -1109,7 +1109,7 @@ __STATIC_INLINE uint32_t LL_LPUART_GetTXPinLevel(const USART_TypeDef *p_lpuart)
   * @param  data_logic This parameter can be one of the following values:
   *         @arg @ref LL_LPUART_BINARY_LOGIC_POSITIVE
   *         @arg @ref LL_LPUART_BINARY_LOGIC_NEGATIVE
-  * @note   Allow to define how Logical data from the data register are send/received :
+  * @note   Allows defining how logical data from the data register are sent/received:
   *         either in positive/direct logic (1=H, 0=L) or in negative/inverse logic (1=L, 0=H)
   */
 __STATIC_INLINE void LL_LPUART_SetBinaryDataLogic(USART_TypeDef *p_lpuart, uint32_t data_logic)
@@ -1132,7 +1132,7 @@ __STATIC_INLINE uint32_t LL_LPUART_GetBinaryDataLogic(const USART_TypeDef *p_lpu
 }
 
 /**
-  * @brief  Configure transfer bit order (either less or most significant bit first).
+  * @brief  Configure transfer bit order (either least or most significant bit first).
   * @rmtoll
   *  CR2          MSBFIRST      LL_LPUART_SetTransferBitOrder
   * @param  p_lpuart LPUART Instance
@@ -1148,7 +1148,7 @@ __STATIC_INLINE void LL_LPUART_SetTransferBitOrder(USART_TypeDef *p_lpuart, uint
 }
 
 /**
-  * @brief  Return transfer bit order (either less or most significant bit first).
+  * @brief  Return transfer bit order (either least or most significant bit first).
   * @rmtoll
   *  CR2          MSBFIRST      LL_LPUART_GetTransferBitOrder
   * @param  p_lpuart LPUART Instance
@@ -1170,9 +1170,9 @@ __STATIC_INLINE uint32_t LL_LPUART_GetTransferBitOrder(const USART_TypeDef *p_lp
   * @param  p_lpuart LPUART Instance
   * @param  node_address 4-bit or 7-bit address of the LPUART node.
   * @note   If 4-bit Address Detection is selected in ADDM7,
-  *         only 4 bits (b3-b0) of returned value are relevant (b31-b4 are not relevant).
+  *         only 4 bits (b3-b0) of node_address value are relevant (b31-b4 are not relevant).
   *         If 7-bit Address Detection is selected in ADDM7,
-  *         only 8 bits (b7-b0) of returned value are relevant (b31-b8 are not relevant).
+  *         only 8 bits (b7-b0) of node_address value are relevant (b31-b8 are not relevant).
   */
 __STATIC_INLINE void LL_LPUART_SetNodeAddress(USART_TypeDef *p_lpuart, uint32_t node_address)
 {
@@ -1422,7 +1422,7 @@ __STATIC_INLINE uint32_t LL_LPUART_GetWKUPType(const USART_TypeDef *p_lpuart)
   *         according to used peripheral clock and expected baud rate values.
   * @note   Peripheral clock and baud rate values provided as function parameters must be valid
   *         (baud rate value != 0).
-  * @note   Provided that LPUARTx_BRR must be > = 0x300 and LPUART_BRR is 20-bit,
+  * @note   Provided that LPUARTx_BRR must be >= 0x300 and LPUART_BRR is 20-bit,
   *         care must be taken when generating high baud rates using high periph_clk
   *         values. periph_clk must be in the range [3 x baud_rate, 4096 x baud_rate].
   */
@@ -1648,7 +1648,7 @@ __STATIC_INLINE uint32_t LL_LPUART_GetDESignalPolarity(const USART_TypeDef *p_lp
   */
 
 /**
-  * @brief  Check if the USART flag mask is set or not.
+  * @brief  Check if the LPUART flag mask is set or not.
   * @rmtoll
   *  ISR          PE            LL_LPUART_IsActiveFlag \n
   *  ISR          FE            LL_LPUART_IsActiveFlag \n
@@ -1938,19 +1938,19 @@ __STATIC_INLINE uint32_t LL_LPUART_IsActiveFlag_RXFT(const USART_TypeDef *p_lpua
 /**
   * @brief  Clear the flag mask.
   * @rmtoll
-  *  ISR          PE            LL_LPUART_ClearFlag \n
-  *  ISR          FE            LL_LPUART_ClearFlag \n
-  *  ISR          NE            LL_LPUART_ClearFlag \n
-  *  ISR          ORE           LL_LPUART_ClearFlag \n
-  *  ISR          IDLE          LL_LPUART_ClearFlag \n
-  *  ISR          TC            LL_LPUART_ClearFlag \n
-  *  ISR          CTS           LL_LPUART_ClearFlag \n
-  *  ISR          RTOF          LL_LPUART_ClearFlag \n
-  *  ISR          CMF           LL_LPUART_ClearFlag \n
-  *  ISR          WUF           LL_LPUART_ClearFlag \n
-  *  ISR          TXFE          LL_LPUART_ClearFlag \n
+  *  ICR          PECF          LL_LPUART_ClearFlag \n
+  *  ICR          FECF          LL_LPUART_ClearFlag \n
+  *  ICR          NCF           LL_LPUART_ClearFlag \n
+  *  ICR          ORECF         LL_LPUART_ClearFlag \n
+  *  ICR          IDLECF        LL_LPUART_ClearFlag \n
+  *  ICR          TCCF          LL_LPUART_ClearFlag \n
+  *  ICR          CTSCF         LL_LPUART_ClearFlag \n
+  *  ICR          RTOCF         LL_LPUART_ClearFlag \n
+  *  ICR          CMCF          LL_LPUART_ClearFlag \n
+  *  ICR          WUCF          LL_LPUART_ClearFlag \n
+  *  ICR          TXFECF        LL_LPUART_ClearFlag
   * @param  p_lpuart LPUART Instance
-  * @param  mask Mask to test
+  * @param  mask Mask of flags to clear
   */
 __STATIC_INLINE void LL_LPUART_ClearFlag(USART_TypeDef *p_lpuart, uint32_t mask)
 {
@@ -2158,9 +2158,9 @@ __STATIC_INLINE void LL_LPUART_EnableIT_RXFF(USART_TypeDef *p_lpuart)
   *  CR3          EIE           LL_LPUART_EnableIT_ERROR
   * @param  p_lpuart LPUART Instance
   * @note   When set, error interrupt enable bit is enabling interrupt generation in case of a framing
-  *         error, overrun error or noise flag (FE=1 or ORE=1 or NF=1 in the LPUARTx_ISR register).
+  *         error, overrun error or noise flag (FE=1 or ORE=1 or NE=1 in the LPUARTx_ISR register).
   *         - 0: Interrupt is inhibited
-  *         - 1: An interrupt is generated when FE=1 or ORE=1 or NF=1 in the LPUARTx_ISR register.
+  *         - 1: An interrupt is generated when FE=1 or ORE=1 or NE=1 in the LPUARTx_ISR register.
   */
 __STATIC_INLINE void LL_LPUART_EnableIT_ERROR(USART_TypeDef *p_lpuart)
 {
@@ -2305,9 +2305,9 @@ __STATIC_INLINE void LL_LPUART_DisableIT_RXFF(USART_TypeDef *p_lpuart)
   *  CR3          EIE           LL_LPUART_DisableIT_ERROR
   * @param  p_lpuart LPUART Instance
   * @note   When set, error interrupt enable bit is enabling interrupt generation in case of a framing
-  *         error, overrun error or noise flag (FE=1 or ORE=1 or NF=1 in the LPUARTx_ISR register).
+  *         error, overrun error or noise flag (FE=1 or ORE=1 or NE=1 in the LPUARTx_ISR register).
   *         - 0: Interrupt is inhibited
-  *         - 1: An interrupt is generated when FE=1 or ORE=1 or NF=1 in the LPUARTx_ISR register.
+  *         - 1: An interrupt is generated when FE=1 or ORE=1 or NE=1 in the LPUARTx_ISR register.
   */
 __STATIC_INLINE void LL_LPUART_DisableIT_ERROR(USART_TypeDef *p_lpuart)
 {
@@ -2613,7 +2613,7 @@ __STATIC_INLINE void LL_LPUART_DisableDMADeactOnRxErr(USART_TypeDef *p_lpuart)
 }
 
 /**
-  * @brief  Indicate if DMA disabling on reception error is disabled.
+  * @brief  Indicate if DMA disabling on reception error is enabled.
   * @rmtoll
   *  CR3          DDRE          LL_LPUART_IsEnabledDMADeactOnRxErr
   * @param  p_lpuart LPUART Instance
@@ -2666,7 +2666,7 @@ __STATIC_INLINE uint32_t LL_LPUART_DMA_GetRegAddr(const USART_TypeDef *p_lpuart,
   * @rmtoll
   *  RDR          RDR           LL_LPUART_ReceiveData8
   * @param  p_lpuart LPUART Instance
-  * @retval Time value between Min_Data=0x00 and Max_Data=0xFF.
+  * @retval Received data value between Min_Data=0x00 and Max_Data=0xFF.
   */
 __STATIC_INLINE uint8_t LL_LPUART_ReceiveData8(const USART_TypeDef *p_lpuart)
 {
@@ -2678,7 +2678,7 @@ __STATIC_INLINE uint8_t LL_LPUART_ReceiveData8(const USART_TypeDef *p_lpuart)
   * @rmtoll
   *  RDR          RDR           LL_LPUART_ReceiveData9
   * @param  p_lpuart LPUART Instance
-  * @retval Time value between Min_Data=0x00 and Max_Data=0x1FF.
+  * @retval Received data value between Min_Data=0x00 and Max_Data=0x1FF.
   */
 __STATIC_INLINE uint16_t LL_LPUART_ReceiveData9(const USART_TypeDef *p_lpuart)
 {

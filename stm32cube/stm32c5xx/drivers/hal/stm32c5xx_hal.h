@@ -45,7 +45,7 @@ extern "C" {
   * @{
   */
 #define HAL_VERSION_MAIN   (2UL) /*!< HAL driver version bitfield [31:24]: main version */
-#define HAL_VERSION_SUB1   (1UL) /*!< HAL driver version bitfield [23:16]: sub1 version */
+#define HAL_VERSION_SUB1   (2UL) /*!< HAL driver version bitfield [23:16]: sub1 version */
 #define HAL_VERSION_SUB2   (0UL) /*!< HAL driver version bitfield [15:8]:  sub2 version */
 #define HAL_VERSION_RC     (0UL) /*!< HAL driver version bitfield [7:0]:   release candidate */
 #define HAL_VERSION         ((HAL_VERSION_MAIN << 24U)\
@@ -99,6 +99,8 @@ typedef struct
 extern volatile uint32_t        uwTick;     /*!< HAL tick counter current value (unit: ms). */
 extern uint32_t                 uwTickPrio; /*!< HAL tick interrupt priority. */
 extern hal_tick_freq_t          uwTickFreq; /*!< HAL tick frequency. */
+extern uint32_t                 uwTicksubPrio; /*!< HAL tick sub-priority. */
+extern uint32_t                 uwPrioGroup; /*!< HAL NVIC priority grouping. */
 /**
   * @}
   */
@@ -130,6 +132,7 @@ uint32_t HAL_GetTickPrio(void);
 hal_tick_freq_t HAL_GetTickFreq(void);
 void HAL_SuspendTick(void);
 void HAL_ResumeTick(void);
+void HAL_UpdateCoreTickPrio(void);
 /**
   * @}
   */

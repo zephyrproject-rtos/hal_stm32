@@ -583,8 +583,8 @@ typedef struct
                                              It is only used when configuring the wake-up timer time */
 
   uint32_t                    hour;     /*!< Time hour. This parameter must be a number between:
-                                             0 and 12 if the calendar hour format is 12 hours.
-                                             0 and 24 if the calendar hour format is 24 hours.
+                                             1 and 12 if the calendar hour format is 12 hours.
+                                             0 and 23 if the calendar hour format is 24 hours.
                                              0 and 36 when using it with the wake-up timer */
 
   uint32_t                    min;      /*!< Time minutes. This parameter must be a number between 0 and 59 */
@@ -717,16 +717,27 @@ typedef struct
 /** @defgroup RTC_privilege_attributes_configuration_items RTC privilege attributes configuration items
   * @{
   */
+#define HAL_RTC_PRIV_ITEM_ALRA   LL_RTC_PRIV_ITEM_ALRA   /*!< Privilege attribute of alarm A and underflow protection */
+#define HAL_RTC_PRIV_ITEM_ALRB   LL_RTC_PRIV_ITEM_ALRB   /*!< Privilege attribute of alarm B protection */
+#define HAL_RTC_PRIV_ITEM_WUT    LL_RTC_PRIV_ITEM_WUT    /*!< Privilege attribute of wake-up timer protection */
+#define HAL_RTC_PRIV_ITEM_TS     LL_RTC_PRIV_ITEM_TS     /*!< Privilege attribute of timestamp protection */
+#define HAL_RTC_PRIV_ITEM_CAL    LL_RTC_PRIV_ITEM_CAL    /*!< Privilege attribute of shift register, daylight saving, calibration and reference clock protection  */
+#define HAL_RTC_PRIV_ITEM_INIT   LL_RTC_PRIV_ITEM_INIT   /*!< Privilege attribute of initialization protection */
+#define HAL_RTC_PRIV_ITEM_ALL    LL_RTC_PRIV_ITEM_ALL    /*!< Privilege attribute of all RTC resources */
+/**
+  * @}
+  */
 
-#define HAL_RTC_PRIV_ITEM_ALRAPRIV LL_RTC_PRIV_ITEM_ALRAPRIV /*!< Privilege attribute of alarm A and underflow protection */
-#define HAL_RTC_PRIV_ITEM_ALRBPRIV LL_RTC_PRIV_ITEM_ALRBPRIV /*!< Privilege attribute of alarm B protection */
-#define HAL_RTC_PRIV_ITEM_WUTPRIV  LL_RTC_PRIV_ITEM_WUTPRIV  /*!< Privilege attribute of wake-up timer protection */
-#define HAL_RTC_PRIV_ITEM_TSPRIV   LL_RTC_PRIV_ITEM_TSPRIV   /*!< Privilege attribute of timestamp protection */
-#define HAL_RTC_PRIV_ITEM_CALPRIV  LL_RTC_PRIV_ITEM_CALPRIV  /*!< Privilege attribute of shift register, daylight saving, calibration and reference clock protection  */
-#define HAL_RTC_PRIV_ITEM_INITPRIV LL_RTC_PRIV_ITEM_INITPRIV /*!< Privilege attribute of initialization protection */
-#define HAL_RTC_PRIV_ITEM_PRIV     LL_RTC_PRIV_ITEM_PRIV     /*!< Privilege attribute of RTC global protection */
-#define HAL_RTC_PRIV_ITEM_ALL      LL_RTC_PRIV_ITEM_ALL      /*!< Privilege attribute of all RTC resources */
-
+/** @defgroup RTC_privilege_attributes_configuration_items_aliases RTC privilege attributes configuration items aliases
+  * @{
+  */
+#define HAL_RTC_PRIV_ITEM_ALRAPRIV HAL_RTC_PRIV_ITEM_ALRA /*!< Backward compatibility alias for @ref HAL_RTC_PRIV_ITEM_ALRA */
+#define HAL_RTC_PRIV_ITEM_ALRBPRIV HAL_RTC_PRIV_ITEM_ALRB /*!< Backward compatibility alias for @ref HAL_RTC_PRIV_ITEM_ALRB */
+#define HAL_RTC_PRIV_ITEM_WUTPRIV  HAL_RTC_PRIV_ITEM_WUT  /*!< Backward compatibility alias for @ref HAL_RTC_PRIV_ITEM_WUT */
+#define HAL_RTC_PRIV_ITEM_TSPRIV   HAL_RTC_PRIV_ITEM_TS   /*!< Backward compatibility alias for @ref HAL_RTC_PRIV_ITEM_TS */
+#define HAL_RTC_PRIV_ITEM_CALPRIV  HAL_RTC_PRIV_ITEM_CAL  /*!< Backward compatibility alias for @ref HAL_RTC_PRIV_ITEM_CAL */
+#define HAL_RTC_PRIV_ITEM_INITPRIV HAL_RTC_PRIV_ITEM_INIT /*!< Backward compatibility alias for @ref HAL_RTC_PRIV_ITEM_INIT */
+#define HAL_RTC_PRIV_ITEM_PRIV     HAL_RTC_PRIV_ITEM_ALL  /*!< Backward compatibility alias for @ref HAL_RTC_PRIV_ITEM_ALL */
 /**
   * @}
   */

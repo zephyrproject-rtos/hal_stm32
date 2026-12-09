@@ -80,12 +80,21 @@ extern "C" {
 /** @defgroup CRS_Trimming_Default_Value Trimming Default Value
   * @{
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define HAL_CRS_TRIMMING_DEFAULT_VALUE  LL_CRS_HSI192CALIBRATION_DEFAULT /*!< The default value is 0x30U, which
+                                                                             corresponds to the middle of the trimming
+                                                                             interval. The trimming step is around
+                                                                             67 kHz between two consecutive TRIM steps.
+                                                                             A higher TRIM corresponds to a higher
+                                                                             output frequency */
+#else
 #define HAL_CRS_TRIMMING_DEFAULT_VALUE  LL_CRS_HSI144CALIBRATION_DEFAULT /*!< The default value is 0x30U, which
                                                                              corresponds to the middle of the trimming
                                                                              interval. The trimming step is around
                                                                              67 kHz between two consecutive TRIM steps.
                                                                              A higher TRIM corresponds to a higher
                                                                              output frequency */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */
@@ -279,7 +288,7 @@ typedef struct
   uint32_t frequency_error_limit;              /*!< Specifies the value to be used to evaluate the captured frequency
                                                     error value. This parameter must be a number between 0 and 0xFF or
                                                     @ref HAL_CRS_ERRORLIMIT_DEFAULT_VALUE. */
-  uint32_t trimming;                           /*!< Specifies a user-programmable trimming value to the HSI144
+  uint32_t trimming;                           /*!< Specifies a user-programmable trimming value to the HSI144 or HSI192
                                                     oscillator. This parameter must be a number between 0 and
                                                     0x5FU or @ref HAL_CRS_TRIMMING_DEFAULT_VALUE. */
   hal_crs_auto_trimming_state_t auto_trimming; /*!< Specifies the auto trimming enable or disable. */

@@ -238,13 +238,13 @@ hal_status_t HAL_RNG_SetConfig(hal_rng_handle_t *hrng, const hal_rng_config_t *p
 hal_status_t HAL_RNG_SetCandidateNISTConfig(hal_rng_handle_t *hrng);
 hal_status_t HAL_RNG_SetCandidateGermanBSIConfig(hal_rng_handle_t *hrng);
 void         HAL_RNG_GetConfig(const hal_rng_handle_t *hrng, hal_rng_config_t *p_config);
-hal_status_t                           HAL_RNG_EnableClockErrorDetection(hal_rng_handle_t *hrng);
-hal_status_t                           HAL_RNG_DisableClockErrorDetection(hal_rng_handle_t *hrng);
+hal_status_t                           HAL_RNG_EnableClockErrorDetection(const hal_rng_handle_t *hrng);
+hal_status_t                           HAL_RNG_DisableClockErrorDetection(const hal_rng_handle_t *hrng);
 hal_rng_clock_error_detection_status_t HAL_RNG_IsEnabledClockErrorDetection(const hal_rng_handle_t *hrng);
-hal_status_t                HAL_RNG_EnableAutoReset(hal_rng_handle_t *hrng);
-hal_status_t                HAL_RNG_DisableAutoReset(hal_rng_handle_t *hrng);
+hal_status_t                HAL_RNG_EnableAutoReset(const hal_rng_handle_t *hrng);
+hal_status_t                HAL_RNG_DisableAutoReset(const hal_rng_handle_t *hrng);
 hal_rng_auto_reset_status_t HAL_RNG_IsEnabledAutoReset(const hal_rng_handle_t *hrng);
-hal_status_t            HAL_RNG_SetClockDivider(hal_rng_handle_t *hrng, hal_rng_clock_divider_t clk_divider);
+hal_status_t            HAL_RNG_SetClockDivider(const hal_rng_handle_t *hrng, hal_rng_clock_divider_t clk_divider);
 hal_rng_clock_divider_t HAL_RNG_GetClockDivider(const hal_rng_handle_t *hrng);
 hal_status_t   HAL_RNG_SetHealthFactorConfig(hal_rng_handle_t *hrng, hal_rng_htcr_idx_t htcr_idx, uint32_t htcr_value);
 uint32_t HAL_RNG_GetHealthFactorConfig(const hal_rng_handle_t *hrng, hal_rng_htcr_idx_t htcr_idx);

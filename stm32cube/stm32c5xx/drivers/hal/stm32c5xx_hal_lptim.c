@@ -239,7 +239,8 @@
 
 /** @defgroup LPTIM_Configuration_Table LPTIM Configuration Table
   * @{
-  ## Configuration inside the HAL LPTIM driver:
+
+# Configuration inside the HAL LPTIM driver:
 
   Config defines                   | Where        | Default value     | Note
   -------------------------------  | -------------| ------------------| -------------------------------------------
@@ -281,7 +282,7 @@ typedef LPTIM_TypeDef lptim_t;
 /**
   * @brief Timeout
   */
-#define LPTIM_TIMEOUT 1000UL /* 1s timeout */
+#define LPTIM_TIMEOUT_MS 1000UL /* 1s timeout */
 
 /**
   * @brief Internal mapping helper used to translate HAL enumerations into
@@ -318,9 +319,6 @@ static const lptim_mapping_t extrig_mapping[] =
   {LL_LPTIM_TRIG_SOURCE_LPDMA_CH1_TC,  HAL_LPTIM1, {.exttrig_src = HAL_LPTIM_EXT_TRIG_LPDMA_CH1_TC}},
   {LL_LPTIM_TRIG_SOURCE_COMP1_OUT,     HAL_LPTIM1, {.exttrig_src = HAL_LPTIM_EXT_TRIG_COMP1_OUT}},
   {LL_LPTIM_TRIG_SOURCE_EVENTOUT,      HAL_LPTIM1, {.exttrig_src = HAL_LPTIM_EXT_TRIG_EVENTOUT}},
-
-  /* End of map */
-  {.ll_value = 0xFFFFFFFFU}
 };
 
 
@@ -333,9 +331,6 @@ static const lptim_mapping_t ic1_mapping[] =
   {LL_LPTIM_LPTIM1_IC1_RMP_COMP1_OUT,    HAL_LPTIM1, {.channel_src = HAL_LPTIM_INPUT_COMP1_OUT}},
   {LL_LPTIM_LPTIM1_IC1_RMP_EVENTOUT,     HAL_LPTIM1, {.channel_src = HAL_LPTIM_INPUT_EVENTOUT}},
   {LL_LPTIM_LPTIM1_IC1_RMP_MCO1,         HAL_LPTIM1, {.channel_src = HAL_LPTIM_INPUT_MCO1}},
-
-  /* End of map */
-  {.ll_value = 0xFFFFFFFFU}
 };
 
 /**
@@ -347,9 +342,6 @@ static const lptim_mapping_t ic2_mapping[] =
   {LL_LPTIM_LPTIM1_IC2_RMP_LSI,          HAL_LPTIM1, {.channel_src = HAL_LPTIM_INPUT_LSI}},
   {LL_LPTIM_LPTIM1_IC2_RMP_LSE,          HAL_LPTIM1, {.channel_src = HAL_LPTIM_INPUT_LSE}},
   {LL_LPTIM_LPTIM1_IC2_RMP_RCC_HSE_1MHZ, HAL_LPTIM1, {.channel_src = HAL_LPTIM_INPUT_RCC_HSE_1MHZ}},
-
-  /* End of map */
-  {.ll_value = 0xFFFFFFFFU}
 };
 
 
@@ -461,7 +453,7 @@ static const lptim_channel_it_t channel_it[] =
   * @retval SET (timeout period is expired) or RESET (otherwise).
   */
 #define LPTIM_TIMEOUT_PERIOD_EXPIRED(delta_ticks) \
-  ((delta_ticks) > (uint32_t)LPTIM_TIMEOUT)
+  ((delta_ticks) > (uint32_t)LPTIM_TIMEOUT_MS)
 
 /**
   * @brief  Get the LPTIM instance from the handle.
@@ -522,6 +514,14 @@ static const lptim_channel_it_t channel_it[] =
 #define IS_LPTIM_CHANNEL(channel)     \
   (((channel) == HAL_LPTIM_CHANNEL_1) \
    || ((channel) == HAL_LPTIM_CHANNEL_2))
+
+/**
+  * @brief  Return the channel index from the channel identifier.
+  * @param  channel  The channel to check (@ref hal_lptim_channel_t).
+  * @retval Channel index.
+  */
+#define GET_CHANNEL_INDEX(channel) \
+  (((channel) == HAL_LPTIM_CHANNEL_2) ? 1UL : 0UL)
 
 /**
   * @brief  Check the validity of the LPTIM1 channel sources.
@@ -1031,9 +1031,8 @@ __STATIC_INLINE uint32_t LPTIM_ConvertHALToLLExttrig(const hal_lptim_handle_t *h
                                                      hal_lptim_ext_trig_src_t exttrig_src)
 {
   uint32_t trigsel = LL_LPTIM_TRIG_SOURCE_GPIO;
-  uint32_t i = 0;
 
-  while (extrig_mapping[i].ll_value != (uint32_t)0xFFFFU)
+  for (uint32_t i = 0U; i < (uint32_t)(sizeof(extrig_mapping) / sizeof(extrig_mapping[0])); i++)
   {
     if ((extrig_mapping[i].exttrig_src == exttrig_src)
         && ((extrig_mapping[i].instance == (hal_lptim_t)0xFFFFU)
@@ -1042,7 +1041,6 @@ __STATIC_INLINE uint32_t LPTIM_ConvertHALToLLExttrig(const hal_lptim_handle_t *h
       trigsel = extrig_mapping[i].ll_value;
       break;
     }
-    ++i;
   }
   return trigsel;
 }
@@ -1057,9 +1055,8 @@ __STATIC_INLINE hal_lptim_ext_trig_src_t LPTIM_ConvertLLToHALExttrig(const hal_l
                                                                      uint32_t trigsel)
 {
   hal_lptim_ext_trig_src_t exttrig_src = HAL_LPTIM_EXT_TRIG_GPIO;
-  uint32_t i = 0;
 
-  while (extrig_mapping[i].ll_value != (uint32_t)0xFFFFU)
+  for (uint32_t i = 0U; i < (uint32_t)(sizeof(extrig_mapping) / sizeof(extrig_mapping[0])); i++)
   {
     if ((extrig_mapping[i].ll_value == trigsel)
         && ((extrig_mapping[i].instance == (hal_lptim_t)0xFFFFU)
@@ -1068,7 +1065,6 @@ __STATIC_INLINE hal_lptim_ext_trig_src_t LPTIM_ConvertLLToHALExttrig(const hal_l
       exttrig_src = extrig_mapping[i].exttrig_src;
       break;
     }
-    ++i;
   }
 
   return exttrig_src;
@@ -1077,34 +1073,37 @@ __STATIC_INLINE hal_lptim_ext_trig_src_t LPTIM_ConvertLLToHALExttrig(const hal_l
 /**
   * @brief  Convert a HAL input channel source to an LL input source value.
   * @param  hlptim      Pointer to the handle of the LPTIM instance.
-  * @param  channel     LPTIM channel identifier.
+  * @param  channel_index LPTIM channel index.
   * @param  channel_src Input channel source to convert to an LL value.
   * @return LL value selector.
   */
 __STATIC_INLINE uint32_t LPTIM_ConvertHALToLLIcx(const hal_lptim_handle_t *hlptim,
-                                                 hal_lptim_channel_t channel,
+                                                 uint32_t channel_index,
                                                  hal_lptim_ic_src_t channel_src)
 {
   uint32_t icxsel = 0x00000000UL; /*ICx_GPIO */
-  uint32_t i = 0;
   const lptim_mapping_t *icx_mapping;
+  uint32_t icx_entries;
 
-  switch (channel)
+  switch (channel_index)
   {
-    case HAL_LPTIM_CHANNEL_1:
+    case 0U:
       icx_mapping = ic1_mapping;
+      icx_entries = (uint32_t)(sizeof(ic1_mapping) / sizeof(ic1_mapping[0]));
       break;
-    case HAL_LPTIM_CHANNEL_2:
+    case 1U:
       icx_mapping = ic2_mapping;
+      icx_entries = (uint32_t)(sizeof(ic2_mapping) / sizeof(ic2_mapping[0]));
       break;
     default:
       icx_mapping = NULL;
+      icx_entries = 0U;
       break;
   }
 
   if (icx_mapping != NULL)
   {
-    while (icx_mapping[i].ll_value != (uint32_t)0xFFFFU)
+    for (uint32_t i = 0U; i < icx_entries; i++)
     {
       if ((icx_mapping[i].channel_src == channel_src)
           && ((icx_mapping[i].instance == (hal_lptim_t)0xFFFFU)
@@ -1113,7 +1112,6 @@ __STATIC_INLINE uint32_t LPTIM_ConvertHALToLLIcx(const hal_lptim_handle_t *hlpti
         icxsel = icx_mapping[i].ll_value;
         break;
       }
-      ++i;
     }
   }
   return icxsel;
@@ -1122,34 +1120,37 @@ __STATIC_INLINE uint32_t LPTIM_ConvertHALToLLIcx(const hal_lptim_handle_t *hlpti
 /**
   * @brief  Convert an LL input source to a HAL input channel source value.
   * @param  hlptim    Pointer to the handle of the LPTIM instance.
-  * @param  channel   LPTIM channel identifier.
+  * @param  channel_index LPTIM channel index.
   * @param  icxsel    LL value used to convert to input channel sources.
   * @return @ref hal_lptim_ic_src_t.
   */
 __STATIC_INLINE hal_lptim_ic_src_t LPTIM_ConvertLLToHALIcx(const hal_lptim_handle_t *hlptim,
-                                                           hal_lptim_channel_t channel,
+                                                           uint32_t channel_index,
                                                            uint32_t icxsel)
 {
-  uint32_t i = 0;
   hal_lptim_ic_src_t channel_src = HAL_LPTIM_INPUT_GPIO;
   const lptim_mapping_t *icx_mapping;
+  uint32_t icx_entries;
 
-  switch (channel)
+  switch (channel_index)
   {
-    case HAL_LPTIM_CHANNEL_1:
+    case 0U:
       icx_mapping = ic1_mapping;
+      icx_entries = (uint32_t)(sizeof(ic1_mapping) / sizeof(ic1_mapping[0]));
       break;
-    case HAL_LPTIM_CHANNEL_2:
+    case 1U:
       icx_mapping = ic2_mapping;
+      icx_entries = (uint32_t)(sizeof(ic2_mapping) / sizeof(ic2_mapping[0]));
       break;
     default:
       icx_mapping = NULL;
+      icx_entries = 0U;
       break;
   }
 
   if (icx_mapping != NULL)
   {
-    while (icx_mapping[i].ll_value != (uint32_t)0xFFFFU)
+    for (uint32_t i = 0U; i < icx_entries; i++)
     {
       if ((icx_mapping[i].ll_value == icxsel)
           && ((icx_mapping[i].instance == (hal_lptim_t)0xFFFFU)
@@ -1158,7 +1159,6 @@ __STATIC_INLINE hal_lptim_ic_src_t LPTIM_ConvertLLToHALIcx(const hal_lptim_handl
         channel_src = icx_mapping[i].channel_src;
         break;
       }
-      ++i;
     }
   }
   return channel_src;
@@ -1490,7 +1490,7 @@ static hal_status_t LPTIM_Start_DMA_Opt(hal_lptim_handle_t *hlptim,
 
   /* Start DMA transfer in IT mode: from Memory to ARR register */
   if (HAL_DMA_StartPeriphXfer_IT_Opt(hdma, (uint32_t)p_data,
-                                     (uint32_t)((uint32_t *)(&p_lptim->ARR)),
+                                     LL_LPTIM_DMA_GetARRRegAddr(p_lptim),
                                      size_byte, interrupts) != HAL_OK)
   {
 #if defined(USE_HAL_LPTIM_GET_LAST_ERRORS) && (USE_HAL_LPTIM_GET_LAST_ERRORS == 1)
@@ -1781,6 +1781,32 @@ void HAL_LPTIM_DeInit(hal_lptim_handle_t *hlptim)
   hlptim->global_state = HAL_LPTIM_STATE_RESET;
 }
 
+/**
+  * @brief Return the HAL LPTIM instance from the handle.
+  * @param hlptim Pointer to the handle of the LPTIM instance.
+  * @retval hal_lptim_t HAL LPTIM instance.
+  */
+hal_lptim_t HAL_LPTIM_GetInstance(const hal_lptim_handle_t *hlptim)
+{
+  ASSERT_DBG_PARAM((hlptim != NULL));
+  ASSERT_DBG_PARAM(IS_LPTIM_INSTANCE(LPTIM_INSTANCE(hlptim)));
+
+  return hlptim->instance;
+}
+
+/**
+  * @brief Return the CMSIS/LL LPTIM instance from the handle.
+  * @param hlptim Pointer to the handle of the LPTIM instance.
+  * @retval LPTIM_TypeDef CMSIS/LL LPTIM instance.
+  */
+LPTIM_TypeDef *HAL_LPTIM_GetLLInstance(const hal_lptim_handle_t *hlptim)
+{
+  ASSERT_DBG_PARAM((hlptim != NULL));
+  ASSERT_DBG_PARAM(IS_LPTIM_INSTANCE(LPTIM_INSTANCE(hlptim)));
+
+  return LPTIM_INSTANCE(hlptim);
+}
+
 #if defined(USE_HAL_LPTIM_DMA) && (USE_HAL_LPTIM_DMA == 1)
 
 /**
@@ -2049,6 +2075,8 @@ hal_status_t HAL_LPTIM_SetMode(hal_lptim_handle_t *hlptim,
 
   lptim_t *p_lptim = (lptim_t *)LPTIM_INSTANCE(hlptim);
   hal_lptim_clk_src_t clk_src = LPTIM_GetClockSource(p_lptim);
+
+  ASSERT_DBG_PARAM(IS_LPTIM_MODE(clk_src, mode));
 
   if (IS_LPTIM_CLK_ENCODER(clk_src) == 0U)
   {
@@ -3396,6 +3424,8 @@ hal_status_t HAL_LPTIM_IC_SetConfigChannel(hal_lptim_handle_t *hlptim,
 
   ASSERT_DBG_PARAM(IS_LPTIM_CHANNEL(channel));
 
+  uint32_t channel_index = GET_CHANNEL_INDEX(channel);
+
   ASSERT_DBG_PARAM(IS_LPTIM_INPUT_CAPTURE_INSTANCE(p_lptim));
 
   ASSERT_DBG_PARAM(IS_LPTIM_CHANNEL_SRC(p_lptim, channel, p_config->source));
@@ -3403,10 +3433,10 @@ hal_status_t HAL_LPTIM_IC_SetConfigChannel(hal_lptim_handle_t *hlptim,
   ASSERT_DBG_PARAM(IS_LPTIM_FILTER(p_config->filter));
   ASSERT_DBG_PARAM(IS_LPTIM_IC_PRESCALER(p_config->prescaler));
 
-  ASSERT_DBG_STATE(hlptim->channel_states[(uint32_t)channel],
+  ASSERT_DBG_STATE(hlptim->channel_states[channel_index],
                    (HAL_LPTIM_CHANNEL_STATE_RESET | LPTIM_CHANNEL_STATE_IDLE));
 
-  uint32_t ll_channelsource = LPTIM_ConvertHALToLLIcx(hlptim, channel, p_config->source);
+  uint32_t ll_channelsource = LPTIM_ConvertHALToLLIcx(hlptim, channel_index, p_config->source);
   LL_LPTIM_SetRemap(p_lptim, ll_channelsource);
 
   uint32_t config = LPTIM_IC_HAL2LL_FILTER((uint32_t)p_config->filter) \
@@ -3415,7 +3445,7 @@ hal_status_t HAL_LPTIM_IC_SetConfigChannel(hal_lptim_handle_t *hlptim,
                     | (uint32_t)LL_LPTIM_CCMODE_INPUTCAPTURE;
   LL_LPTIM_IC_Config(p_lptim, (uint32_t)channel, config);
 
-  hlptim->channel_states[(uint32_t)channel] = HAL_LPTIM_IC_CHANNEL_STATE_IDLE;
+  hlptim->channel_states[channel_index] = HAL_LPTIM_IC_CHANNEL_STATE_IDLE;
 
   return HAL_OK;
 }
@@ -3439,12 +3469,14 @@ void HAL_LPTIM_IC_GetConfigChannel(const hal_lptim_handle_t *hlptim,
 
   ASSERT_DBG_PARAM(IS_LPTIM_CHANNEL(channel));
 
+  uint32_t channel_index = GET_CHANNEL_INDEX(channel);
+
   ASSERT_DBG_PARAM(IS_LPTIM_INPUT_CAPTURE_INSTANCE(p_lptim));
 
-  ASSERT_DBG_STATE(hlptim->channel_states[(uint32_t)channel],
+  ASSERT_DBG_STATE(hlptim->channel_states[channel_index],
                    (HAL_LPTIM_IC_CHANNEL_STATE_IDLE | HAL_LPTIM_IC_CHANNEL_STATE_ACTIVE));
 
-  p_config->source = (hal_lptim_ic_src_t)LPTIM_ConvertLLToHALIcx(hlptim, channel, LL_LPTIM_GetRemap(p_lptim));
+  p_config->source = (hal_lptim_ic_src_t)LPTIM_ConvertLLToHALIcx(hlptim, channel_index, LL_LPTIM_GetRemap(p_lptim));
 
   uint32_t reg_config = LL_LPTIM_IC_GetConfig(p_lptim, (uint32_t)channel);
   p_config->polarity = (hal_lptim_ic_polarity_t)((uint32_t)(reg_config & LPTIM_CCMR1_CC1P));
@@ -3468,8 +3500,6 @@ hal_status_t HAL_LPTIM_IC_SetChannelSource(const hal_lptim_handle_t *hlptim,
                                            hal_lptim_channel_t channel,
                                            hal_lptim_ic_src_t source)
 {
-  STM32_UNUSED(channel);
-
   ASSERT_DBG_PARAM((hlptim != NULL));
 
   ASSERT_DBG_STATE(hlptim->global_state, (HAL_LPTIM_STATE_IDLE | HAL_LPTIM_STATE_ACTIVE));
@@ -3478,13 +3508,16 @@ hal_status_t HAL_LPTIM_IC_SetChannelSource(const hal_lptim_handle_t *hlptim,
 
   ASSERT_DBG_PARAM(IS_LPTIM_CHANNEL(channel));
 
+  uint32_t channel_index = GET_CHANNEL_INDEX(channel);
+
+  ASSERT_DBG_PARAM(IS_LPTIM_CHANNEL_SRC(p_lptim, channel, source));
   ASSERT_DBG_PARAM(IS_LPTIM_INPUT_CAPTURE_INSTANCE(p_lptim));
 
-  ASSERT_DBG_STATE(hlptim->channel_states[(uint32_t)channel],
+  ASSERT_DBG_STATE(hlptim->channel_states[channel_index],
                    (HAL_LPTIM_IC_CHANNEL_STATE_IDLE | HAL_LPTIM_IC_CHANNEL_STATE_ACTIVE));
 
 
-  uint32_t ll_channelsource = LPTIM_ConvertHALToLLIcx(hlptim, channel, source);
+  uint32_t ll_channelsource = LPTIM_ConvertHALToLLIcx(hlptim, channel_index, source);
   LL_LPTIM_SetRemap(p_lptim, ll_channelsource);
 
   return HAL_OK;
@@ -3503,8 +3536,6 @@ hal_status_t HAL_LPTIM_IC_SetChannelSource(const hal_lptim_handle_t *hlptim,
 hal_lptim_ic_src_t HAL_LPTIM_IC_GetChannelSource(const hal_lptim_handle_t *hlptim,
                                                  hal_lptim_channel_t channel)
 {
-  STM32_UNUSED(channel);
-
   ASSERT_DBG_PARAM((hlptim != NULL));
 
   ASSERT_DBG_STATE(hlptim->global_state, (HAL_LPTIM_STATE_IDLE | HAL_LPTIM_STATE_ACTIVE));
@@ -3513,12 +3544,14 @@ hal_lptim_ic_src_t HAL_LPTIM_IC_GetChannelSource(const hal_lptim_handle_t *hlpti
 
   ASSERT_DBG_PARAM(IS_LPTIM_CHANNEL(channel));
 
+  uint32_t channel_index = GET_CHANNEL_INDEX(channel);
+
   ASSERT_DBG_PARAM(IS_LPTIM_INPUT_CAPTURE_INSTANCE(p_lptim));
 
-  ASSERT_DBG_STATE(hlptim->channel_states[(uint32_t)channel],
+  ASSERT_DBG_STATE(hlptim->channel_states[channel_index],
                    (HAL_LPTIM_IC_CHANNEL_STATE_IDLE | HAL_LPTIM_IC_CHANNEL_STATE_ACTIVE));
 
-  return LPTIM_ConvertLLToHALIcx(hlptim, channel, LL_LPTIM_GetRemap(p_lptim));
+  return LPTIM_ConvertLLToHALIcx(hlptim, channel_index, LL_LPTIM_GetRemap(p_lptim));
 }
 
 /**
@@ -3985,13 +4018,11 @@ hal_status_t HAL_LPTIM_IC_StopChannel_DMA(hal_lptim_handle_t *hlptim,
 
   ASSERT_DBG_PARAM(IS_LPTIM_DMA_INSTANCE(p_lptim));
 
-  hal_lptim_channel_state_t channel_state = hlptim->channel_states[(uint32_t)channel];
-
-  ASSERT_DBG_STATE(channel_state,
+  ASSERT_DBG_STATE(hlptim->channel_states[(uint32_t)channel],
                    HAL_LPTIM_IC_CHANNEL_STATE_ACTIVE);
 
   LPTIM_IC_StopChannel_DMA(hlptim, channel,
-                           (IS_LPTIM_ACTIVE_SILENT(channel_state)));
+                           (IS_LPTIM_ACTIVE_SILENT(hlptim->channel_states[(uint32_t)channel])));
 
   LL_LPTIM_CC_DisableChannel(p_lptim, (uint32_t)channel);
 

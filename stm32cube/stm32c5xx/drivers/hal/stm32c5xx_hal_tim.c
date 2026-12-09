@@ -165,7 +165,8 @@
 
 /** @defgroup TIM_Configuration_Table TIM Configuration Table
   * @{
-  # Configuration inside the TIM driver
+
+# Configuration inside the TIM driver
 
   Config defines                 | Where            | Default value     | Note
   ------------------------------ | ---------------- | ----------------- | -------------------------------------------
@@ -379,7 +380,22 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
 /**
   * @brief Mask for specific TIM1 break input sources.
   */
-#if defined(TIM16)
+#if defined(TIM20) && defined(PLAY1)
+#define TIM1_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM1_GPIO | HAL_TIM_BRK_TIM1_COMP1_OUT \
+   | HAL_TIM_BRK_TIM1_COMP2_OUT | HAL_TIM_BRK_TIM1_COMP3_OUT \
+   | HAL_TIM_BRK_TIM1_COMP4_OUT | HAL_TIM_BRK_TIM1_TIM8_BKIN \
+   | HAL_TIM_BRK_TIM1_TIM15_BKIN | HAL_TIM_BRK_TIM1_TIM16_BKIN \
+   | HAL_TIM_BRK_TIM1_TIM17_BKIN | HAL_TIM_BRK_TIM1_TIM20_BKIN \
+   | HAL_TIM_BRK_TIM1_PLAY1_OUT0 | HAL_TIM_BRK_TIM1_PLAY1_OUT1)
+#elif defined(COMP3)
+#define TIM1_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM1_GPIO | HAL_TIM_BRK_TIM1_COMP1_OUT \
+   | HAL_TIM_BRK_TIM1_COMP2_OUT | HAL_TIM_BRK_TIM1_COMP3_OUT \
+   | HAL_TIM_BRK_TIM1_COMP4_OUT | HAL_TIM_BRK_TIM1_TIM8_BKIN \
+   | HAL_TIM_BRK_TIM1_TIM15_BKIN | HAL_TIM_BRK_TIM1_TIM16_BKIN \
+   | HAL_TIM_BRK_TIM1_TIM17_BKIN)
+#elif defined(TIM16)
 #define TIM1_BRK_SOURCE_MASK \
   (HAL_TIM_BRK_TIM1_GPIO | HAL_TIM_BRK_TIM1_COMP1_OUT \
    | HAL_TIM_BRK_TIM1_TIM8_BKIN | HAL_TIM_BRK_TIM1_TIM15_BKIN \
@@ -394,7 +410,22 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
 /**
   * @brief Mask for specific TIM8 break input sources.
   */
-#if defined(TIM16)
+#if defined(TIM20) && defined(PLAY1)
+#define TIM8_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM8_GPIO | HAL_TIM_BRK_TIM8_COMP1_OUT \
+   | HAL_TIM_BRK_TIM8_COMP2_OUT | HAL_TIM_BRK_TIM8_COMP3_OUT \
+   | HAL_TIM_BRK_TIM8_COMP4_OUT | HAL_TIM_BRK_TIM8_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM8_TIM15_BKIN | HAL_TIM_BRK_TIM8_TIM16_BKIN \
+   | HAL_TIM_BRK_TIM8_TIM17_BKIN | HAL_TIM_BRK_TIM8_TIM20_BKIN \
+   | HAL_TIM_BRK_TIM8_PLAY1_OUT0 | HAL_TIM_BRK_TIM8_PLAY1_OUT13)
+#elif defined(COMP3)
+#define TIM8_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM8_GPIO | HAL_TIM_BRK_TIM8_COMP1_OUT \
+   | HAL_TIM_BRK_TIM8_COMP2_OUT | HAL_TIM_BRK_TIM8_COMP3_OUT \
+   | HAL_TIM_BRK_TIM8_COMP4_OUT | HAL_TIM_BRK_TIM8_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM8_TIM15_BKIN | HAL_TIM_BRK_TIM8_TIM16_BKIN \
+   | HAL_TIM_BRK_TIM8_TIM17_BKIN)
+#elif defined(TIM16)
 #define TIM8_BRK_SOURCE_MASK \
   (HAL_TIM_BRK_TIM8_GPIO | HAL_TIM_BRK_TIM8_COMP1_OUT \
    | HAL_TIM_BRK_TIM8_TIM1_BKIN | HAL_TIM_BRK_TIM8_TIM15_BKIN \
@@ -409,7 +440,22 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
 /**
   * @brief Mask for specific TIM15 break input sources.
   */
-#if defined(TIM16)
+#if defined(TIM20) && defined(PLAY1)
+#define TIM15_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM15_GPIO | HAL_TIM_BRK_TIM15_COMP1_OUT \
+   | HAL_TIM_BRK_TIM15_COMP2_OUT | HAL_TIM_BRK_TIM15_COMP3_OUT \
+   | HAL_TIM_BRK_TIM15_COMP4_OUT | HAL_TIM_BRK_TIM15_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM15_TIM8_BKIN | HAL_TIM_BRK_TIM15_TIM16_BKIN \
+   | HAL_TIM_BRK_TIM15_TIM17_BKIN | HAL_TIM_BRK_TIM15_TIM20_BKIN \
+   | HAL_TIM_BRK_TIM15_PLAY1_OUT4 | HAL_TIM_BRK_TIM15_PLAY1_OUT5)
+#elif defined(COMP3)
+#define TIM15_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM15_GPIO | HAL_TIM_BRK_TIM15_COMP1_OUT \
+   | HAL_TIM_BRK_TIM15_COMP2_OUT | HAL_TIM_BRK_TIM15_COMP3_OUT \
+   | HAL_TIM_BRK_TIM15_COMP4_OUT | HAL_TIM_BRK_TIM15_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM15_TIM8_BKIN | HAL_TIM_BRK_TIM15_TIM16_BKIN \
+   | HAL_TIM_BRK_TIM15_TIM17_BKIN)
+#elif defined(TIM16)
 #define TIM15_BRK_SOURCE_MASK \
   (HAL_TIM_BRK_TIM15_GPIO | HAL_TIM_BRK_TIM15_COMP1_OUT \
    | HAL_TIM_BRK_TIM15_TIM1_BKIN | HAL_TIM_BRK_TIM15_TIM8_BKIN \
@@ -425,27 +471,93 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
 /**
   * @brief Mask for specific TIM16 break input sources.
   */
+#if defined(TIM20) && defined(PLAY1)
+#define TIM16_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM16_GPIO | HAL_TIM_BRK_TIM16_COMP1_OUT \
+   | HAL_TIM_BRK_TIM16_COMP2_OUT | HAL_TIM_BRK_TIM16_COMP3_OUT \
+   | HAL_TIM_BRK_TIM16_COMP4_OUT | HAL_TIM_BRK_TIM16_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM16_TIM8_BKIN | HAL_TIM_BRK_TIM16_TIM15_BKIN \
+   | HAL_TIM_BRK_TIM16_TIM17_BKIN | HAL_TIM_BRK_TIM16_TIM20_BKIN \
+   | HAL_TIM_BRK_TIM16_PLAY1_OUT4 | HAL_TIM_BRK_TIM16_PLAY1_OUT7)
+#elif defined(COMP3)
+#define TIM16_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM16_GPIO | HAL_TIM_BRK_TIM16_COMP1_OUT \
+   | HAL_TIM_BRK_TIM16_COMP2_OUT | HAL_TIM_BRK_TIM16_COMP3_OUT \
+   | HAL_TIM_BRK_TIM16_COMP4_OUT | HAL_TIM_BRK_TIM16_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM16_TIM8_BKIN | HAL_TIM_BRK_TIM16_TIM15_BKIN \
+   | HAL_TIM_BRK_TIM16_TIM17_BKIN)
+#else
 #define TIM16_BRK_SOURCE_MASK \
   (HAL_TIM_BRK_TIM16_GPIO | HAL_TIM_BRK_TIM16_COMP1_OUT \
    | HAL_TIM_BRK_TIM16_TIM1_BKIN | HAL_TIM_BRK_TIM16_TIM8_BKIN \
    | HAL_TIM_BRK_TIM16_TIM15_BKIN | HAL_TIM_BRK_TIM16_TIM17_BKIN)
+#endif /* TIM20 && PLAY1 */
 #endif /* TIM16 */
 
 #if defined(TIM17)
 /**
   * @brief Mask for specific TIM17 break input sources.
   */
+#if defined(TIM20) && defined(PLAY1)
+#define TIM17_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM17_GPIO | HAL_TIM_BRK_TIM17_COMP1_OUT \
+   | HAL_TIM_BRK_TIM17_COMP2_OUT | HAL_TIM_BRK_TIM17_COMP3_OUT \
+   | HAL_TIM_BRK_TIM17_COMP4_OUT | HAL_TIM_BRK_TIM17_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM17_TIM8_BKIN | HAL_TIM_BRK_TIM17_TIM15_BKIN \
+   | HAL_TIM_BRK_TIM17_TIM16_BKIN | HAL_TIM_BRK_TIM17_TIM20_BKIN \
+   | HAL_TIM_BRK_TIM17_PLAY1_OUT4 | HAL_TIM_BRK_TIM17_PLAY1_OUT12)
+#elif defined(COMP3)
+#define TIM17_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM17_GPIO | HAL_TIM_BRK_TIM17_COMP1_OUT \
+   | HAL_TIM_BRK_TIM17_COMP2_OUT | HAL_TIM_BRK_TIM17_COMP3_OUT \
+   | HAL_TIM_BRK_TIM17_COMP4_OUT | HAL_TIM_BRK_TIM17_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM17_TIM8_BKIN | HAL_TIM_BRK_TIM17_TIM15_BKIN \
+   | HAL_TIM_BRK_TIM17_TIM16_BKIN)
+#else
 #define TIM17_BRK_SOURCE_MASK \
   (HAL_TIM_BRK_TIM17_GPIO | HAL_TIM_BRK_TIM17_COMP1_OUT \
    | HAL_TIM_BRK_TIM17_TIM1_BKIN | HAL_TIM_BRK_TIM17_TIM8_BKIN \
    | HAL_TIM_BRK_TIM17_TIM15_BKIN | HAL_TIM_BRK_TIM17_TIM16_BKIN)
+#endif /* TIM20 && PLAY1 */
 #endif /* TIM17 */
 
+#if defined(TIM20)
+/**
+  * @brief Mask for specific TIM20 break input sources.
+  */
+#if defined(PLAY1)
+#define TIM20_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM20_GPIO | HAL_TIM_BRK_TIM20_COMP1_OUT \
+   | HAL_TIM_BRK_TIM20_COMP2_OUT | HAL_TIM_BRK_TIM20_COMP3_OUT \
+   | HAL_TIM_BRK_TIM20_COMP4_OUT | HAL_TIM_BRK_TIM20_TIM1_BKIN \
+   | HAL_TIM_BRK_TIM20_TIM8_BKIN | HAL_TIM_BRK_TIM20_TIM15_BKIN \
+   | HAL_TIM_BRK_TIM20_TIM16_BKIN | HAL_TIM_BRK_TIM20_TIM17_BKIN \
+   | HAL_TIM_BRK_TIM20_PLAY1_OUT0 | HAL_TIM_BRK_TIM20_PLAY1_OUT9)
+#else
+#define TIM20_BRK_SOURCE_MASK \
+  (HAL_TIM_BRK_TIM20_GPIO | HAL_TIM_BRK_TIM20_COMP1_OUT \
+   | HAL_TIM_BRK_TIM20_TIM1_BKIN | HAL_TIM_BRK_TIM20_TIM8_BKIN \
+   | HAL_TIM_BRK_TIM20_TIM15_BKIN | HAL_TIM_BRK_TIM20_TIM16_BKIN \
+   | HAL_TIM_BRK_TIM20_TIM17_BKIN)
+#endif /* PLAY1 */
+#endif /* TIM20 */
 
 /**
   * @brief Mask for specific TIM1 break2 input sources.
   */
-#if defined(COMP2)
+#if defined(TIM20) && defined(PLAY1)
+#define TIM1_BRK2_SOURCE_MASK \
+  (HAL_TIM_BRK2_TIM1_GPIO | HAL_TIM_BRK2_TIM1_COMP1_OUT \
+   | HAL_TIM_BRK2_TIM1_COMP2_OUT | HAL_TIM_BRK2_TIM1_COMP3_OUT \
+   | HAL_TIM_BRK2_TIM1_COMP4_OUT | HAL_TIM_BRK2_TIM1_TIM8_BKIN2 \
+   | HAL_TIM_BRK2_TIM1_TIM20_BKIN2 | HAL_TIM_BRK2_TIM1_PLAY1_OUT2 \
+   | HAL_TIM_BRK2_TIM1_PLAY1_OUT3)
+#elif defined(COMP3)
+#define TIM1_BRK2_SOURCE_MASK \
+  (HAL_TIM_BRK2_TIM1_GPIO | HAL_TIM_BRK2_TIM1_COMP1_OUT \
+   | HAL_TIM_BRK2_TIM1_COMP2_OUT | HAL_TIM_BRK2_TIM1_COMP3_OUT \
+   | HAL_TIM_BRK2_TIM1_COMP4_OUT | HAL_TIM_BRK2_TIM1_TIM8_BKIN2)
+#elif defined(COMP2)
 #define TIM1_BRK2_SOURCE_MASK \
   (HAL_TIM_BRK2_TIM1_GPIO | HAL_TIM_BRK2_TIM1_COMP1_OUT \
    | HAL_TIM_BRK2_TIM1_COMP2_OUT | HAL_TIM_BRK2_TIM1_TIM8_BKIN2)
@@ -458,7 +570,19 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
 /**
   * @brief Mask for specific TIM8 break2 input sources.
   */
-#if defined(COMP2)
+#if defined(TIM20) && defined(PLAY1)
+#define TIM8_BRK2_SOURCE_MASK \
+  (HAL_TIM_BRK2_TIM8_GPIO | HAL_TIM_BRK2_TIM8_COMP1_OUT \
+   | HAL_TIM_BRK2_TIM8_COMP2_OUT | HAL_TIM_BRK2_TIM8_COMP3_OUT \
+   | HAL_TIM_BRK2_TIM8_COMP4_OUT | HAL_TIM_BRK2_TIM8_TIM1_BKIN2 \
+   | HAL_TIM_BRK2_TIM8_TIM20_BKIN2 | HAL_TIM_BRK2_TIM8_PLAY1_OUT2 \
+   | HAL_TIM_BRK2_TIM8_PLAY1_OUT15)
+#elif defined(COMP3)
+#define TIM8_BRK2_SOURCE_MASK \
+  (HAL_TIM_BRK2_TIM8_GPIO | HAL_TIM_BRK2_TIM8_COMP1_OUT \
+   | HAL_TIM_BRK2_TIM8_COMP2_OUT | HAL_TIM_BRK2_TIM8_COMP3_OUT \
+   | HAL_TIM_BRK2_TIM8_COMP4_OUT | HAL_TIM_BRK2_TIM8_TIM1_BKIN2)
+#elif defined(COMP2)
 #define TIM8_BRK2_SOURCE_MASK \
   (HAL_TIM_BRK2_TIM8_GPIO | HAL_TIM_BRK2_TIM8_COMP1_OUT \
    | HAL_TIM_BRK2_TIM8_COMP2_OUT | HAL_TIM_BRK2_TIM8_TIM1_BKIN2)
@@ -468,6 +592,23 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
    | HAL_TIM_BRK2_TIM8_TIM1_BKIN2)
 #endif /* TIM20 && PLAY1 */
 
+#if defined(TIM20)
+/**
+  * @brief Mask for specific TIM20 break2 input sources.
+  */
+#if defined(PLAY1)
+#define TIM20_BRK2_SOURCE_MASK \
+  (HAL_TIM_BRK2_TIM20_GPIO | HAL_TIM_BRK2_TIM20_COMP1_OUT \
+   | HAL_TIM_BRK2_TIM20_COMP2_OUT | HAL_TIM_BRK2_TIM20_COMP3_OUT \
+   | HAL_TIM_BRK2_TIM20_COMP4_OUT | HAL_TIM_BRK2_TIM20_TIM1_BKIN2 \
+   | HAL_TIM_BRK2_TIM20_TIM8_BKIN2 | HAL_TIM_BRK2_TIM20_PLAY1_OUT2 \
+   | HAL_TIM_BRK2_TIM20_PLAY1_OUT11)
+#else
+#define TIM20_BRK2_SOURCE_MASK \
+  (HAL_TIM_BRK2_TIM20_GPIO | HAL_TIM_BRK2_TIM20_COMP1_OUT \
+   | HAL_TIM_BRK2_TIM20_TIM1_BKIN2 | HAL_TIM_BRK2_TIM20_TIM8_BKIN2)
+#endif /* PLAY1 */
+#endif /* TIM20 */
 
 /**
   *  @}
@@ -1051,7 +1192,64 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  trigger   The trigger selection to check (@ref hal_tim_trig_sel_t).
   * @retval SET (trigger selection is valid) or RESET (trigger selection is invalid).
   */
-#if defined(TIM4)
+#if defined(TIM20)
+#define IS_TIM_TRIG_SEL(instance, trigger) \
+  (((((trigger) == HAL_TIM_TRIG_ITR0) \
+     || ((trigger) == HAL_TIM_TRIG_ITR1)) \
+    && (((instance) == TIM2) || ((instance) == TIM3) \
+        || ((instance) == TIM5) || ((instance) == TIM8) \
+        || ((instance) == TIM12) || ((instance) == TIM15) \
+        || ((instance) == TIM20))) \
+   || (((trigger) == HAL_TIM_TRIG_ITR2) \
+       && (((instance) == TIM1) || ((instance) == TIM3) \
+           || ((instance) == TIM5) || ((instance) == TIM8) \
+           || ((instance) == TIM12) || ((instance) == TIM15) \
+           || ((instance) == TIM20))) \
+   || (((trigger) == HAL_TIM_TRIG_ITR3) \
+       && (((instance) == TIM1) || ((instance) == TIM2) \
+           || ((instance) == TIM5) || ((instance) == TIM8) \
+           || ((instance) == TIM12) || ((instance) == TIM15) \
+           || ((instance) == TIM20))) \
+   || (((trigger) == HAL_TIM_TRIG_ITR5) \
+       && (((instance) == TIM1) || ((instance) == TIM2) \
+           || ((instance) == TIM3) || ((instance) == TIM8) \
+           || ((instance) == TIM12) || ((instance) == TIM15) \
+           || ((instance) == TIM20))) \
+   || ((((trigger) == HAL_TIM_TRIG_ITR6) \
+        || ((trigger) == HAL_TIM_TRIG_ITR7)) \
+       && (((instance) == TIM1) || ((instance) == TIM2) \
+           || ((instance) == TIM3) || ((instance) == TIM5) \
+           || ((instance) == TIM12) || ((instance) == TIM15) \
+           || ((instance) == TIM20))) \
+   || (((trigger) == HAL_TIM_TRIG_ITR8) \
+       && (((instance) == TIM1) || ((instance) == TIM2) \
+           || ((instance) == TIM3) || ((instance) == TIM5) \
+           || ((instance) == TIM8) || ((instance) == TIM15) \
+           || ((instance) == TIM20))) \
+   || (((trigger) == HAL_TIM_TRIG_ITR9) \
+       && (((instance) == TIM1) || ((instance) == TIM2) \
+           || ((instance) == TIM3) || ((instance) == TIM5) \
+           || ((instance) == TIM8) || ((instance) == TIM12) \
+           || ((instance) == TIM20))) \
+   || ((((trigger) == HAL_TIM_TRIG_ITR10) \
+        || ((trigger) == HAL_TIM_TRIG_ITR11)) \
+       && (((instance) == TIM1) || ((instance) == TIM2) \
+           || ((instance) == TIM3) || ((instance) == TIM5) \
+           || ((instance) == TIM8) || ((instance) == TIM12) \
+           || ((instance) == TIM15) || ((instance) == TIM20))) \
+   || ((((trigger) == HAL_TIM_TRIG_ITR12) \
+        || ((trigger) == HAL_TIM_TRIG_ITR13)) \
+       && (((instance) == TIM1) || ((instance) == TIM2) \
+           || ((instance) == TIM3) || ((instance) == TIM5) \
+           || ((instance) == TIM8) || ((instance) == TIM12) \
+           || ((instance) == TIM15))) \
+   || ((((trigger) == HAL_TIM_TRIG_TI1F_ED) \
+        || ((trigger) == HAL_TIM_TRIG_TI1FP1) \
+        || ((trigger) == HAL_TIM_TRIG_TI2FP2)) \
+       && (IS_TIM_SLAVE_INSTANCE((instance)))) \
+   || (((trigger) == HAL_TIM_TRIG_ETRF) \
+       && (IS_TIM_ETR_INSTANCE((instance)))))
+#elif defined(TIM4)
 #define IS_TIM_TRIG_SEL(instance, trigger) \
   (((((trigger) == HAL_TIM_TRIG_ITR0) \
      || ((trigger) == HAL_TIM_TRIG_ITR1)) \
@@ -1595,7 +1793,29 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The external trigger source to check (@ref hal_tim_ext_trig_src_t).
   * @return Validity of TIM1 external trigger source.
   */
-#if defined(COMP2)
+#if defined(PLAY1) && defined(COMP3)
+#define IS_TIM1_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM1_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_ADC1_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_ADC1_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_ADC1_AWD3) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_PLAY1_OUT6) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_PLAY1_OUT8))
+#elif defined(COMP3)
+#define IS_TIM1_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM1_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_ADC1_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_ADC1_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM1_ADC1_AWD3))
+#elif defined(COMP2)
 #define IS_TIM1_EXT_TRG_SRC(src) \
   (((src) == HAL_TIM_EXT_TRIG_TIM1_GPIO) \
    || ((src) == HAL_TIM_EXT_TRIG_TIM1_COMP1_OUT) \
@@ -1617,7 +1837,37 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The external trigger source to check (@ref hal_tim_ext_trig_src_t).
   * @return Validity of TIM2 external trigger source.
   */
-#if defined(TIM4)
+#if defined(PLAY1)
+#define IS_TIM2_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM2_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_ADC1_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_ADC1_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_ADC1_AWD3) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_LSE) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_MCO1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_TIM3_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_TIM5_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_PLAY1_OUT4) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_PLAY1_OUT2))
+#elif defined(COMP3)
+#define IS_TIM2_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM2_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_ADC1_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_ADC1_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_ADC1_AWD3) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_LSE) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_MCO1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_TIM3_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM2_TIM5_ETR))
+#elif defined(TIM4)
 #define IS_TIM2_EXT_TRG_SRC(src) \
   (((src) == HAL_TIM_EXT_TRIG_TIM2_GPIO) \
    || ((src) == HAL_TIM_EXT_TRIG_TIM2_COMP1_OUT) \
@@ -1658,7 +1908,33 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The external trigger source to check (@ref hal_tim_ext_trig_src_t).
   * @return Validity of TIM3 external trigger source.
   */
-#if defined(TIM4)
+#if defined(PLAY1)
+#define IS_TIM3_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM3_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_TIM2_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_TIM5_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD3) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_PLAY1_OUT4) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_PLAY1_OUT13))
+#elif defined(COMP3)
+#define IS_TIM3_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM3_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_TIM2_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_TIM5_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD3))
+#elif defined(TIM4)
 #define IS_TIM3_EXT_TRG_SRC(src) \
   (((src) == HAL_TIM_EXT_TRIG_TIM3_GPIO) \
    || ((src) == HAL_TIM_EXT_TRIG_TIM3_COMP1_OUT) \
@@ -1692,7 +1968,19 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The external trigger source to check (@ref hal_tim_ext_trig_src_t).
   * @return Validity of TIM5 external trigger source.
   */
-#if defined(TIM4)
+#if defined(COMP3)
+#define IS_TIM5_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM5_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_TIM2_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_TIM3_ETR) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_ADC3_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_ADC3_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM5_ADC3_AWD3))
+#elif defined(TIM4)
 #define IS_TIM5_EXT_TRG_SRC(src) \
   (((src) == HAL_TIM_EXT_TRIG_TIM5_GPIO) \
    || ((src) == HAL_TIM_EXT_TRIG_TIM5_COMP1_OUT) \
@@ -1718,7 +2006,35 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The external trigger source to check (@ref hal_tim_ext_trig_src_t).
   * @return Validity of TIM8 external trigger source.
   */
-#if defined(ADC3)
+#if defined(PLAY1)
+#define IS_TIM8_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM8_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC2_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC2_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC2_AWD3) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC3_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC3_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC3_AWD3) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_PLAY1_OUT6) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_PLAY1_OUT10))
+#elif defined(COMP3)
+#define IS_TIM8_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM8_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC2_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC2_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC2_AWD3) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC3_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC3_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC3_AWD3))
+#elif defined(ADC3)
 #define IS_TIM8_EXT_TRG_SRC(src) \
   (((src) == HAL_TIM_EXT_TRIG_TIM8_GPIO) \
    || ((src) == HAL_TIM_EXT_TRIG_TIM8_COMP1_OUT) \
@@ -1745,6 +2061,24 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
    || ((src) == HAL_TIM_EXT_TRIG_TIM8_ADC1_AWD3))
 #endif /* PLAY1 */
 
+#if defined(TIM20)
+/**
+  * @brief  Check the validity of the TIM20 external trigger sources.
+  * @param  src  The external trigger source to check (@ref hal_tim_ext_trig_src_t).
+  * @return Validity of TIM20 external trigger source.
+  */
+#define IS_TIM20_EXT_TRG_SRC(src) \
+  (((src) == HAL_TIM_EXT_TRIG_TIM20_GPIO) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_COMP1_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_COMP2_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_COMP3_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_COMP4_OUT) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_ADC3_AWD1) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_ADC3_AWD2) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_ADC3_AWD3) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_PLAY1_OUT6) \
+   || ((src) == HAL_TIM_EXT_TRIG_TIM20_PLAY1_OUT14))
+#endif /* TIM20 */
 
 /**
   * @brief  Check the validity of the external trigger sources.
@@ -1752,7 +2086,24 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The external trigger source to check (@ref hal_tim_ext_trig_src_t).
   * @return Validity of external trigger source.
   */
-#if defined(TIM4)
+#if defined(TIM20) && defined(TIM4)
+#define IS_TIM_EXT_TRIG_SRC(instance, src) \
+  ((((instance) == TIM1) && IS_TIM1_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM2) && IS_TIM2_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM3) && IS_TIM3_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM4) && IS_TIM4_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM5) && IS_TIM5_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM8) && IS_TIM8_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM20) && IS_TIM20_EXT_TRG_SRC((src))))
+#elif defined(TIM20)
+#define IS_TIM_EXT_TRIG_SRC(instance, src) \
+  ((((instance) == TIM1) && IS_TIM1_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM2) && IS_TIM2_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM3) && IS_TIM3_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM5) && IS_TIM5_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM8) && IS_TIM8_EXT_TRG_SRC((src))) \
+   || (((instance) == TIM20) && IS_TIM20_EXT_TRG_SRC((src))))
+#elif defined(TIM4)
 #define IS_TIM_EXT_TRIG_SRC(instance, src) \
   ((((instance) == TIM1) && IS_TIM1_EXT_TRG_SRC((src))) \
    || (((instance) == TIM2) && IS_TIM2_EXT_TRG_SRC((src))) \
@@ -1786,7 +2137,39 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
-#if defined(COMP2)
+#if defined(PLAY1)
+#define IS_TIM1_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM1_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_PLAY1_OUT0))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && (((src) == HAL_TIM_INPUT_TIM1_TI2_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM1_TI2_PLAY1_OUT2))) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && (((src) == HAL_TIM_INPUT_TIM1_TI3_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM1_TI3_PLAY1_OUT1))) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && (((src) == HAL_TIM_INPUT_TIM1_TI4_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM1_TI4_PLAY1_OUT8))))
+#elif defined(COMP3)
+#define IS_TIM1_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM1_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM1_TI1_COMP4_OUT))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && ((src) == HAL_TIM_INPUT_TIM1_TI2_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && ((src) == HAL_TIM_INPUT_TIM1_TI3_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && ((src) == HAL_TIM_INPUT_TIM1_TI4_GPIO)))
+#elif defined(COMP2)
 #define IS_TIM1_CHANNEL_SRC(channel, src) \
   ((((channel) == HAL_TIM_CHANNEL_1) \
     && (((src) == HAL_TIM_INPUT_TIM1_TI1_GPIO) \
@@ -1817,7 +2200,59 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
-#if defined(TIM5) && defined(FDCAN2)
+#if defined(PLAY1)
+#define IS_TIM2_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM2_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_LSI) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_LSE) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_RTC_WUT_TRG) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_TIM5_CH1) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_FDCAN1_RXEOF_EVT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_PLAY1_OUT15))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && (((src) == HAL_TIM_INPUT_TIM2_TI2_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_HSE_RTC) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_MCO1) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_MCO2) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_FDCAN1_TXEOF_EVT) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_PLAY1_OUT15))) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && (((src) == HAL_TIM_INPUT_TIM2_TI3_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI3_PLAY1_OUT3))) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && (((src) == HAL_TIM_INPUT_TIM2_TI4_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI4_COMP1_OUT) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI4_PLAY1_OUT0))))
+#elif defined(COMP3)
+#define IS_TIM2_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM2_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_LSI) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_LSE) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_RTC_WUT_TRG) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_TIM5_CH1) \
+        || ((src) == HAL_TIM_INPUT_TIM2_TI1_FDCAN1_RXEOF_EVT))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && (((src) == HAL_TIM_INPUT_TIM2_TI2_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_HSE_RTC) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_MCO1) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_MCO2) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI2_FDCAN1_TXEOF_EVT))) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && ((src) == HAL_TIM_INPUT_TIM2_TI3_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && (((src) == HAL_TIM_INPUT_TIM2_TI4_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM2_TI4_COMP1_OUT))))
+#elif defined(TIM5) && defined(FDCAN2)
 #define IS_TIM2_CHANNEL_SRC(channel, src) \
   ((((channel) == HAL_TIM_CHANNEL_1) \
     && (((src) == HAL_TIM_INPUT_TIM2_TI1_GPIO) \
@@ -1934,7 +2369,39 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
-#if defined(FDCAN2)
+#if defined(PLAY1)
+#define IS_TIM3_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM3_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_PLAY1_OUT8))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && (((src) == HAL_TIM_INPUT_TIM3_TI2_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM3_TI2_PLAY1_OUT9))) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && (((src) == HAL_TIM_INPUT_TIM3_TI3_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM3_TI3_PLAY1_OUT10))) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && (((src) == HAL_TIM_INPUT_TIM3_TI4_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM3_TI4_PLAY1_OUT11))))
+#elif defined(COMP3)
+#define IS_TIM3_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM3_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM3_TI1_COMP4_OUT))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && ((src) == HAL_TIM_INPUT_TIM3_TI2_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && ((src) == HAL_TIM_INPUT_TIM3_TI3_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && ((src) == HAL_TIM_INPUT_TIM3_TI4_GPIO)))
+#elif defined(FDCAN2)
 #define IS_TIM3_CHANNEL_SRC(channel, src) \
   ((((channel) == HAL_TIM_CHANNEL_1) \
     && (((src) == HAL_TIM_INPUT_TIM3_TI1_GPIO) \
@@ -1988,6 +2455,21 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
+#if defined(COMP3)
+#define IS_TIM5_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM5_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM5_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM5_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM5_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM5_TI1_COMP4_OUT))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && ((src) == HAL_TIM_INPUT_TIM5_TI2_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && ((src) == HAL_TIM_INPUT_TIM5_TI3_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && ((src) == HAL_TIM_INPUT_TIM5_TI4_GPIO)))
+#else
 #define IS_TIM5_CHANNEL_SRC(channel, src) \
   ((((channel) == HAL_TIM_CHANNEL_1) \
     && (((src) == HAL_TIM_INPUT_TIM5_TI1_GPIO) \
@@ -1998,6 +2480,7 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
        && ((src) == HAL_TIM_INPUT_TIM5_TI3_GPIO)) \
    || (((channel) == HAL_TIM_CHANNEL_4) \
        && ((src) == HAL_TIM_INPUT_TIM5_TI4_GPIO)))
+#endif /* COMP3 */
 #endif /* TIM5 */
 
 /**
@@ -2006,7 +2489,39 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
-#if defined(COMP2)
+#if defined(PLAY1)
+#define IS_TIM8_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM8_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_PLAY1_OUT14))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && (((src) == HAL_TIM_INPUT_TIM8_TI2_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM8_TI2_PLAY1_OUT10))) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && (((src) == HAL_TIM_INPUT_TIM8_TI3_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM8_TI3_PLAY1_OUT12))) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && (((src) == HAL_TIM_INPUT_TIM8_TI4_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM8_TI4_PLAY1_OUT5))))
+#elif defined(COMP3)
+#define IS_TIM8_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM8_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM8_TI1_COMP4_OUT))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && ((src) == HAL_TIM_INPUT_TIM8_TI2_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && ((src) == HAL_TIM_INPUT_TIM8_TI3_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && ((src) == HAL_TIM_INPUT_TIM8_TI4_GPIO)))
+#elif defined(COMP2)
 #define IS_TIM8_CHANNEL_SRC(channel, src) \
   ((((channel) == HAL_TIM_CHANNEL_1) \
     && (((src) == HAL_TIM_INPUT_TIM8_TI1_GPIO) \
@@ -2037,7 +2552,37 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
-#if defined(COMP2)
+#if defined(PLAY1)
+#define IS_TIM12_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM12_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_MCO1) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_MCO2) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_HSE_RTC) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_I3C1_IBI_ACK) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_PLAY1_OUT7))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && (((src) == HAL_TIM_INPUT_TIM12_TI2_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM12_TI2_PLAY1_OUT14))))
+#elif defined(COMP3)
+#define IS_TIM12_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM12_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_MCO1) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_MCO2) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_HSE_RTC) \
+        || ((src) == HAL_TIM_INPUT_TIM12_TI1_I3C1_IBI_ACK))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && ((src) == HAL_TIM_INPUT_TIM12_TI2_GPIO)))
+#elif defined(COMP2)
 #define IS_TIM12_CHANNEL_SRC(channel, src) \
   ((((channel) == HAL_TIM_CHANNEL_1) \
     && (((src) == HAL_TIM_INPUT_TIM12_TI1_GPIO) \
@@ -2068,7 +2613,31 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
-#if defined(COMP2) && defined(FDCAN2)
+#if defined(PLAY1)
+#define IS_TIM15_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM15_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_LSE) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_PLAY1_OUT4))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && (((src) == HAL_TIM_INPUT_TIM15_TI2_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM15_TI2_PLAY1_OUT5))))
+#elif defined(COMP3)
+#define IS_TIM15_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM15_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM15_TI1_LSE))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && ((src) == HAL_TIM_INPUT_TIM15_TI2_GPIO)))
+#elif defined(COMP2) && defined(FDCAN2)
 #define IS_TIM15_CHANNEL_SRC(channel, src) \
   ((((channel) == HAL_TIM_CHANNEL_1) \
     && (((src) == HAL_TIM_INPUT_TIM15_TI1_GPIO) \
@@ -2115,6 +2684,34 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
+#if defined(PLAY1)
+#define IS_TIM16_CHANNEL_SRC(channel, src) \
+  (((channel) == HAL_TIM_CHANNEL_1) \
+   && (((src) == HAL_TIM_INPUT_TIM16_TI1_GPIO) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_COMP1_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_LSI) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_LSE) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_RTC_WUT_TRG) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_MCO1) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_MCO2) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_COMP2_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_COMP3_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_COMP4_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_PLAY1_OUT5)))
+#elif defined(COMP3)
+#define IS_TIM16_CHANNEL_SRC(channel, src) \
+  (((channel) == HAL_TIM_CHANNEL_1) \
+   && (((src) == HAL_TIM_INPUT_TIM16_TI1_GPIO) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_COMP1_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_LSI) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_LSE) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_RTC_WUT_TRG) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_MCO1) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_MCO2) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_COMP2_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_COMP3_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM16_TI1_COMP4_OUT)))
+#else
 #define IS_TIM16_CHANNEL_SRC(channel, src) \
   (((channel) == HAL_TIM_CHANNEL_1) \
    && (((src) == HAL_TIM_INPUT_TIM16_TI1_GPIO) \
@@ -2124,6 +2721,7 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
        || ((src) == HAL_TIM_INPUT_TIM16_TI1_RTC_WUT_TRG) \
        || ((src) == HAL_TIM_INPUT_TIM16_TI1_MCO1) \
        || ((src) == HAL_TIM_INPUT_TIM16_TI1_MCO2)))
+#endif /* PLAY1 */
 
 /**
   * @brief  Check the validity of the TIM17 channel sources.
@@ -2131,6 +2729,32 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
+#if defined(PLAY1)
+#define IS_TIM17_CHANNEL_SRC(channel, src) \
+  (((channel) == HAL_TIM_CHANNEL_1) \
+   && (((src) == HAL_TIM_INPUT_TIM17_TI1_GPIO) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_COMP1_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_HSE_RTC) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_MCO1) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_MCO2) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_I3C1_IBI_ACK) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_COMP2_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_COMP3_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_COMP4_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_PLAY1_OUT9)))
+#elif defined(COMP3)
+#define IS_TIM17_CHANNEL_SRC(channel, src) \
+  (((channel) == HAL_TIM_CHANNEL_1) \
+   && (((src) == HAL_TIM_INPUT_TIM17_TI1_GPIO) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_COMP1_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_HSE_RTC) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_MCO1) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_MCO2) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_I3C1_IBI_ACK) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_COMP2_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_COMP3_OUT) \
+       || ((src) == HAL_TIM_INPUT_TIM17_TI1_COMP4_OUT)))
+#else
 #define IS_TIM17_CHANNEL_SRC(channel, src) \
   (((channel) == HAL_TIM_CHANNEL_1) \
    && (((src) == HAL_TIM_INPUT_TIM17_TI1_GPIO) \
@@ -2139,8 +2763,47 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
        || ((src) == HAL_TIM_INPUT_TIM17_TI1_MCO1) \
        || ((src) == HAL_TIM_INPUT_TIM17_TI1_MCO2) \
        || ((src) == HAL_TIM_INPUT_TIM17_TI1_I3C1_IBI_ACK)))
+#endif /* PLAY1 */
 #endif /* TIM16 */
 
+#if defined(TIM20)
+/**
+  * @brief  Check the validity of the TIM20 channel sources.
+  * @param  channel   The channel to check (@ref hal_tim_channel_t).
+  * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
+  * @retval SET (channel source is valid) or RESET (channel source is invalid).
+  */
+#if defined(PLAY1)
+#define IS_TIM20_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM20_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM20_TI1_COMP1_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM20_TI1_COMP2_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM20_TI1_COMP3_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM20_TI1_COMP4_OUT) \
+        || ((src) == HAL_TIM_INPUT_TIM20_TI1_PLAY1_OUT3))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && (((src) == HAL_TIM_INPUT_TIM20_TI2_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM20_TI2_PLAY1_OUT7))) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && (((src) == HAL_TIM_INPUT_TIM20_TI3_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM20_TI3_PLAY1_OUT8))) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && (((src) == HAL_TIM_INPUT_TIM20_TI4_GPIO) \
+           || ((src) == HAL_TIM_INPUT_TIM20_TI4_PLAY1_OUT9))))
+#else
+#define IS_TIM20_CHANNEL_SRC(channel, src) \
+  ((((channel) == HAL_TIM_CHANNEL_1) \
+    && (((src) == HAL_TIM_INPUT_TIM20_TI1_GPIO) \
+        || ((src) == HAL_TIM_INPUT_TIM20_TI1_COMP1_OUT))) \
+   || (((channel) == HAL_TIM_CHANNEL_2) \
+       && ((src) == HAL_TIM_INPUT_TIM20_TI2_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_3) \
+       && ((src) == HAL_TIM_INPUT_TIM20_TI3_GPIO)) \
+   || (((channel) == HAL_TIM_CHANNEL_4) \
+       && ((src) == HAL_TIM_INPUT_TIM20_TI4_GPIO)))
+#endif /* PLAY1 */
+#endif /* TIM20 */
 
 /**
   * @brief  Check the validity of the channel sources.
@@ -2149,7 +2812,32 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src       The channel source to check (@ref hal_tim_channel_src_t).
   * @retval SET (channel source is valid) or RESET (channel source is invalid).
   */
-#if defined(TIM4)
+#if defined(TIM20) && defined(TIM4)
+#define IS_TIM_CHANNEL_SRC(instance, channel, src) \
+  ((((instance) == TIM1) && IS_TIM1_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM2) && IS_TIM2_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM3) && IS_TIM3_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM4) && IS_TIM4_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM5) && IS_TIM5_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM8) && IS_TIM8_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM12) && IS_TIM12_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM15) && IS_TIM15_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM16) && IS_TIM16_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM17) && IS_TIM17_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM20) && IS_TIM20_CHANNEL_SRC((channel), (src))))
+#elif defined(TIM20)
+#define IS_TIM_CHANNEL_SRC(instance, channel, src) \
+  ((((instance) == TIM1) && IS_TIM1_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM2) && IS_TIM2_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM3) && IS_TIM3_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM5) && IS_TIM5_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM8) && IS_TIM8_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM12) && IS_TIM12_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM15) && IS_TIM15_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM16) && IS_TIM16_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM17) && IS_TIM17_CHANNEL_SRC((channel), (src))) \
+   || (((instance) == TIM20) && IS_TIM20_CHANNEL_SRC((channel), (src))))
+#elif defined(TIM4)
 #define IS_TIM_CHANNEL_SRC(instance, channel, src) \
   ((((instance) == TIM1) && IS_TIM1_CHANNEL_SRC((channel), (src))) \
    || (((instance) == TIM2) && IS_TIM2_CHANNEL_SRC((channel), (src))) \
@@ -2296,7 +2984,23 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
-#if defined(COMP2)
+#if defined(PLAY1)
+#define IS_TIM1_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM1_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP4_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_PLAY1_OUT0) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_PLAY1_OUT6))
+#elif defined(COMP3)
+#define IS_TIM1_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM1_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP4_OUT))
+#elif defined(COMP2)
 #define IS_TIM1_OCREF_CLR_SRC(src) \
   (((src) == HAL_TIM_OCREF_CLR_TIM1_ETR) \
    || ((src) == HAL_TIM_OCREF_CLR_TIM1_COMP1_OUT) \
@@ -2312,7 +3016,23 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
-#if defined(COMP2)
+#if defined(PLAY1)
+#define IS_TIM2_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM2_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP4_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_PLAY1_OUT15) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_PLAY1_OUT7))
+#elif defined(COMP3)
+#define IS_TIM2_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM2_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP4_OUT))
+#elif defined(COMP2)
 #define IS_TIM2_OCREF_CLR_SRC(src) \
   (((src) == HAL_TIM_OCREF_CLR_TIM2_ETR) \
    || ((src) == HAL_TIM_OCREF_CLR_TIM2_COMP1_OUT) \
@@ -2329,9 +3049,27 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
+#if defined(PLAY1)
+#define IS_TIM3_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM3_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP4_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_PLAY1_OUT3) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_PLAY1_OUT2))
+#elif defined(COMP3)
+#define IS_TIM3_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM3_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP4_OUT))
+#else
 #define IS_TIM3_OCREF_CLR_SRC(src) \
   (((src) == HAL_TIM_OCREF_CLR_TIM3_ETR) \
    || ((src) == HAL_TIM_OCREF_CLR_TIM3_COMP1_OUT))
+#endif /* PLAY1 */
 #endif /* TIM3 */
 
 #if defined(TIM4)
@@ -2351,9 +3089,18 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
+#if defined(COMP3)
+#define IS_TIM5_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM5_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM5_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM5_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM5_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM5_COMP4_OUT))
+#else
 #define IS_TIM5_OCREF_CLR_SRC(src) \
   (((src) == HAL_TIM_OCREF_CLR_TIM5_ETR) \
    || ((src) == HAL_TIM_OCREF_CLR_TIM5_COMP1_OUT))
+#endif /* COMP3 */
 #endif /* TIM5 */
 
 /**
@@ -2361,7 +3108,23 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
-#if defined(COMP2)
+#if defined(PLAY1)
+#define IS_TIM8_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM8_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP4_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_PLAY1_OUT5) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_PLAY1_OUT14))
+#elif defined(COMP3)
+#define IS_TIM8_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM8_ETR) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP4_OUT))
+#elif defined(COMP2)
 #define IS_TIM8_OCREF_CLR_SRC(src) \
   (((src) == HAL_TIM_OCREF_CLR_TIM8_ETR) \
    || ((src) == HAL_TIM_OCREF_CLR_TIM8_COMP1_OUT) \
@@ -2377,7 +3140,21 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
-#if defined(COMP2)
+#if defined(PLAY1)
+#define IS_TIM15_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM15_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM15_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM15_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM15_COMP4_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM15_PLAY1_OUT7) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM15_PLAY1_OUT8))
+#elif defined(COMP3)
+#define IS_TIM15_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM15_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM15_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM15_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM15_COMP4_OUT))
+#elif defined(COMP2)
 #define IS_TIM15_OCREF_CLR_SRC(src) \
   (((src) == HAL_TIM_OCREF_CLR_TIM15_COMP1_OUT) \
    || ((src) == HAL_TIM_OCREF_CLR_TIM15_COMP2_OUT))
@@ -2392,18 +3169,75 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
+#if defined(PLAY1)
+#define IS_TIM16_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM16_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM16_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM16_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM16_COMP4_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM16_PLAY1_OUT9) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM16_PLAY1_OUT10))
+#elif defined(COMP3)
+#define IS_TIM16_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM16_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM16_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM16_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM16_COMP4_OUT))
+#else
 #define IS_TIM16_OCREF_CLR_SRC(src) \
   ((src) == HAL_TIM_OCREF_CLR_TIM16_COMP1_OUT)
+#endif /* PLAY1 */
 
 /**
   * @brief  Check the validity of the TIM17 OCref clear sources.
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
+#if defined(PLAY1)
+#define IS_TIM17_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM17_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM17_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM17_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM17_COMP4_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM17_PLAY1_OUT11) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM17_PLAY1_OUT13))
+#elif defined(COMP3)
+#define IS_TIM17_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM17_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM17_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM17_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM17_COMP4_OUT))
+#else
 #define IS_TIM17_OCREF_CLR_SRC(src) \
   ((src) == HAL_TIM_OCREF_CLR_TIM17_COMP1_OUT)
+#endif /* PLAY1 */
 #endif /* TIM16 */
 
+#if defined(TIM20)
+/**
+  * @brief  Check the validity of the TIM20 OCref clear sources.
+  * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
+  * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
+  */
+#if defined(PLAY1)
+#define IS_TIM20_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM20_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM20_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM20_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM20_COMP4_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM20_PLAY1_OUT12) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM20_PLAY1_OUT1))
+#elif defined(COMP3)
+#define IS_TIM20_OCREF_CLR_SRC(src) \
+  (((src) == HAL_TIM_OCREF_CLR_TIM20_COMP1_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM20_COMP2_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM20_COMP3_OUT) \
+   || ((src) == HAL_TIM_OCREF_CLR_TIM20_COMP4_OUT))
+#else
+#define IS_TIM20_OCREF_CLR_SRC(src) \
+  ((src) == HAL_TIM_OCREF_CLR_TIM20_COMP1_OUT)
+#endif /* PLAY1 */
+#endif /* TIM20 */
 
 /**
   * @brief  Check the validity of the OCref clear sources.
@@ -2411,7 +3245,30 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  src  The OCref clear source to check (@ref hal_tim_ocref_clr_src_t).
   * @retval SET (OCref clear source is valid) or RESET (OCref clear source is invalid).
   */
-#if defined(TIM4)
+#if defined(TIM20) && defined(TIM4)
+#define IS_TIM_OCREF_CLR_SRC(instance, src) \
+  ((((instance) == TIM1) && IS_TIM1_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM2) && IS_TIM2_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM3) && IS_TIM3_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM4) && IS_TIM4_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM5) && IS_TIM5_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM8) && IS_TIM8_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM15) && IS_TIM15_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM16) && IS_TIM16_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM17) && IS_TIM17_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM20) && IS_TIM20_OCREF_CLR_SRC((src))))
+#elif defined(TIM20)
+#define IS_TIM_OCREF_CLR_SRC(instance, src) \
+  ((((instance) == TIM1) && IS_TIM1_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM2) && IS_TIM2_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM3) && IS_TIM3_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM5) && IS_TIM5_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM8) && IS_TIM8_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM15) && IS_TIM15_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM16) && IS_TIM16_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM17) && IS_TIM17_OCREF_CLR_SRC((src))) \
+   || (((instance) == TIM20) && IS_TIM20_OCREF_CLR_SRC((src))))
+#elif defined(TIM4)
 #define IS_TIM_OCREF_CLR_SRC(instance, src) \
   ((((instance) == TIM1) && IS_TIM1_OCREF_CLR_SRC((src))) \
    || (((instance) == TIM2) && IS_TIM2_OCREF_CLR_SRC((src))) \
@@ -2505,11 +3362,11 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   */
 #define IS_TIM_DMABURST_SRC(instance, source) \
   (((source) == HAL_TIM_DMABURST_UPD)   \
-   || (((source) == HAL_TIM_DMABURST_CC1)  && IS_TIM_CC1_INSTANCE((instance)))               \
-   || (((source) == HAL_TIM_DMABURST_CC2)  && IS_TIM_CC2_INSTANCE((instance)))               \
-   || (((source) == HAL_TIM_DMABURST_CC3)  && IS_TIM_CC3_INSTANCE((instance)))               \
-   || (((source) == HAL_TIM_DMABURST_CC4)  && IS_TIM_CC4_INSTANCE((instance)))               \
-   || (((source) == HAL_TIM_DMABURST_COM)  && IS_TIM_COMMUTATION_EVENT_INSTANCE((instance))) \
+   || (((source) == HAL_TIM_DMABURST_CC1)  && IS_TIM_CC1_INSTANCE((instance)))                   \
+   || (((source) == HAL_TIM_DMABURST_CC2)  && IS_TIM_CC2_INSTANCE((instance)))                   \
+   || (((source) == HAL_TIM_DMABURST_CC3)  && IS_TIM_CC3_INSTANCE((instance)))                   \
+   || (((source) == HAL_TIM_DMABURST_CC4)  && IS_TIM_CC4_INSTANCE((instance)))                   \
+   || (((source) == HAL_TIM_DMABURST_COM)  && IS_TIM_COMMUTATION_DMA_EVENT_INSTANCE((instance))) \
    || (((source) == HAL_TIM_DMABURST_TRGI) && IS_TIM_SLAVE_INSTANCE((instance))))
 
 /**
@@ -2592,7 +3449,21 @@ static const uint32_t ll_tim_channels[HAL_TIM_CHANNELS] =
   * @param  brkinsrc  The break input source combination to check.
   * @retval SET (break input source combination is valid) or RESET (break input source combination is invalid).
   */
-#if defined(TIM16)
+#if defined(TIM20)
+#define IS_TIM_BREAK_INPUT_ALL_SRC(instance, id, brkinsrc) \
+  (((brkinsrc) != 0U) \
+   && ((((id) == HAL_TIM_BREAK_INPUT_1) \
+        && ((((instance) == TIM1) && (((brkinsrc) & ~(TIM1_BRK_SOURCE_MASK)) == 0U)) \
+            || (((instance) == TIM8) && (((brkinsrc) & ~(TIM8_BRK_SOURCE_MASK)) == 0U)) \
+            || (((instance) == TIM15) && (((brkinsrc) & ~(TIM15_BRK_SOURCE_MASK)) == 0U)) \
+            || (((instance) == TIM16) && (((brkinsrc) & ~(TIM16_BRK_SOURCE_MASK)) == 0U)) \
+            || (((instance) == TIM17) && (((brkinsrc) & ~(TIM17_BRK_SOURCE_MASK)) == 0U)) \
+            || (((instance) == TIM20) && (((brkinsrc) & ~(TIM20_BRK_SOURCE_MASK)) == 0U)))) \
+       || (((id) == HAL_TIM_BREAK_INPUT_2) \
+           && ((((instance) == TIM1) && (((brkinsrc) & ~(TIM1_BRK2_SOURCE_MASK)) == 0U)) \
+               || (((instance) == TIM8) && (((brkinsrc) & ~(TIM8_BRK2_SOURCE_MASK)) == 0U)) \
+               || (((instance) == TIM20) && (((brkinsrc) & ~(TIM20_BRK2_SOURCE_MASK)) == 0U))))))
+#elif defined(TIM16)
 #define IS_TIM_BREAK_INPUT_ALL_SRC(instance, id, brkinsrc) \
   (((brkinsrc) != 0U) \
    && ((((id) == HAL_TIM_BREAK_INPUT_1) \
@@ -2847,7 +3718,7 @@ __STATIC_INLINE void TIM_SetRemap(tim_t *p_tim,
   *         and @ref HAL_TIM_Start_IT_Opt().
   * @retval HAL_OK
   */
-static hal_status_t TIM_Start_IT_Opt(hal_tim_handle_t *htim,
+static hal_status_t TIM_Start_IT_Opt(const hal_tim_handle_t *htim,
                                      uint32_t interrupts)
 {
   tim_t *p_tim = TIM_INSTANCE(htim);
@@ -2875,7 +3746,7 @@ static hal_status_t TIM_Start_IT_Opt(hal_tim_handle_t *htim,
   * @param  hdma  Pointer to the handle of the DMA instance.
   * @retval hal_tim_channel_t  The channel associated to the DMA channel.
   */
-__STATIC_INLINE hal_tim_channel_t TIM_GetCCxDMAHandler(hal_tim_handle_t *htim, hal_dma_handle_t *hdma)
+__STATIC_INLINE hal_tim_channel_t TIM_GetCCxDMAHandler(const hal_tim_handle_t *htim, const hal_dma_handle_t *hdma)
 {
   hal_tim_channel_t channel;
 
@@ -3172,7 +4043,7 @@ __STATIC_INLINE hal_tim_dma_index_t TIM_DMARequestToDMAIndex(uint32_t dma_req)
   *         @ref TIM_OC_StartChannel_DMA_Opt() and @ref TIM_IC_StartChannel_DMA_Opt().
   * @retval hal_dma_handle_t  Pointer to the DMA handle.
   */
-__STATIC_INLINE hal_dma_handle_t *TIM_Config_DMA(hal_tim_handle_t *htim, tim_dma_config_t *dma_config,
+__STATIC_INLINE hal_dma_handle_t *TIM_Config_DMA(const hal_tim_handle_t *htim, tim_dma_config_t *dma_config,
                                                  uint32_t interrupts)
 {
   hal_dma_handle_t *hdma = htim->hdma[dma_config->dma_idx];
@@ -3227,7 +4098,7 @@ static hal_status_t TIM_Start_DMA_Opt(hal_tim_handle_t *htim,
   };
   uint32_t dma_config_idx = UPDATE_DMA_REQ_IDX; /* default update dma request */
 
-  if (IS_TIM_COMMUTATION_EVENT_INSTANCE(p_tim) && (is_preload_enabled != 0U))
+  if (IS_TIM_COMMUTATION_DMA_EVENT_INSTANCE(p_tim) && (is_preload_enabled != 0U))
   {
     dma_config_idx = COMMUTATION_DMA_REQ_IDX;
   }
@@ -3246,7 +4117,7 @@ static hal_status_t TIM_Start_DMA_Opt(hal_tim_handle_t *htim,
   /* Start DMA transfer in IT mode: from Memory to ARR register */
   if (HAL_DMA_StartPeriphXfer_IT_Opt(hdma,
                                      (uint32_t)p_data,
-                                     (uint32_t)((uint32_t *)(&p_tim->ARR)),
+                                     LL_TIM_DMA_GetARRRegAddr(p_tim),
                                      size_byte, interrupts) != HAL_OK)
   {
 #if defined (USE_HAL_TIM_GET_LAST_ERRORS) && (USE_HAL_TIM_GET_LAST_ERRORS == 1)
@@ -3309,7 +4180,7 @@ __STATIC_INLINE hal_status_t TIM_OC_StartChannel_DMA_Opt(hal_tim_handle_t *htim,
 
   hdma = TIM_Config_DMA(htim, &dma_config, interrupts);
 
-  uint32_t dest_addr = (uint32_t)(&p_tim->CCR1) + LL_TIM_OFFSET_TAB_CCRx[channel_idx];
+  uint32_t dest_addr = LL_TIM_DMA_GetCCRxRegAddr(p_tim, ll_tim_channels[channel_idx]);
 
   if (HAL_DMA_StartPeriphXfer_IT_Opt(hdma,
                                      (uint32_t)p_data,
@@ -3372,7 +4243,7 @@ __STATIC_INLINE hal_status_t TIM_IC_StartChannel_DMA_Opt(hal_tim_handle_t *htim,
 
   hdma = TIM_Config_DMA(htim, &dma_config, interrupts);
 
-  uint32_t src_addr = (uint32_t)(&p_tim->CCR1) + LL_TIM_OFFSET_TAB_CCRx[channel];
+  uint32_t src_addr = LL_TIM_DMA_GetCCRxRegAddr(p_tim, ll_tim_channels[channel]);
 
   if (HAL_DMA_StartPeriphXfer_IT_Opt(hdma,
                                      src_addr,
@@ -3399,7 +4270,7 @@ __STATIC_INLINE hal_status_t TIM_IC_StartChannel_DMA_Opt(hal_tim_handle_t *htim,
   * @param  dma_idx  DMA handle index
   * @param  active_silent_mode  Status of the silent mode.
   */
-__STATIC_INLINE void TIM_Abort_DMA(hal_tim_handle_t *htim,
+__STATIC_INLINE void TIM_Abort_DMA(const hal_tim_handle_t *htim,
                                    hal_tim_dma_index_t dma_idx,
                                    uint32_t active_silent_mode)
 {
@@ -3617,6 +4488,11 @@ __STATIC_FORCEINLINE void TIM_EnableClock(hal_tim_t instance)
       HAL_RCC_TIM17_EnableClock();
       break;
 #endif /* TIM16 */
+#if defined(TIM20)
+    case HAL_TIM20:
+      HAL_RCC_TIM20_EnableClock();
+      break;
+#endif /* TIM20 */
     default:
       break;
   }
@@ -3633,9 +4509,11 @@ __STATIC_FORCEINLINE void TIM_EnableClock(hal_tim_t instance)
   */
 
 /** @addtogroup TIM_Exported_Functions_Group1
-  *  @brief This group gathers functions for the initialization/deinitialization of
-  *         a timer instance.
-  *  @{
+  * @{
+    Set of functions allowing to initialize and deinitialize the TIMx peripheral:
+
+    - HAL_TIM_Init() / HAL_TIM_DeInit() : initialize / de-initialize the TIM instance handle.
+    - HAL_TIM_SetDMA() : link a DMA handle to a DMA request.
   */
 
 /**
@@ -3651,7 +4529,7 @@ hal_status_t HAL_TIM_Init(hal_tim_handle_t *htim, hal_tim_t instance)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
-  ASSERT_DBG_PARAM(IS_TIM_INSTANCE((tim_t *)((uint32_t)instance)));
+  ASSERT_DBG_PARAM(IS_TIM_ALL_INSTANCE((tim_t *)((uint32_t)instance)));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (htim == NULL)
@@ -3697,18 +4575,18 @@ hal_status_t HAL_TIM_Init(hal_tim_handle_t *htim, hal_tim_t instance)
 }
 
 /**
-  * @brief   De-initialize the TIM instance handle.
-  * @param   htim  Pointer to the handler of the TIM instance.
-  * @note    Stop all current operations and reset states: \n
-  *          @arg stop the counter
-  *          @arg disable interrupts / DMA transfers
-  *          @arg clear status flags
-  *          @arg set channels' states to RESET
-  *          @arg set global state to RESET
-  * @note    HAL_TIM_DeInit does not reset all TIM registers.
-  *          The Application must call RCC API to force the reset of all TIM registers.
-  * @warning If a DMA transfer is ongoing, HAL_TIM_DeInit must be performed before
-  *          calling HAL_DMA_DeInit to avoid asserts.
+  * @brief De-initialize the TIM instance handle.
+  * @param htim  Pointer to the handler of the TIM instance.
+  * @note  Stop all current operations and reset states: \n
+  *        @arg stop the counter
+  *        @arg disable interrupts / DMA transfers
+  *        @arg clear status flags
+  *        @arg set channels' states to RESET
+  *        @arg set global state to RESET
+  * @note  This function must be called before deinitializing TIM dependent
+  *        resources such as GPIO, NVIC, DMA, and the peripheral clock.
+  * @note  This function does not reset all TIM registers. The Application must
+  *        call RCC API to force the reset of all TIM registers if required.
   */
 void HAL_TIM_DeInit(hal_tim_handle_t *htim)
 {
@@ -3716,7 +4594,7 @@ void HAL_TIM_DeInit(hal_tim_handle_t *htim)
 
   tim_t *p_tim = TIM_INSTANCE(htim);
 
-  ASSERT_DBG_PARAM(IS_TIM_INSTANCE(p_tim));
+  ASSERT_DBG_PARAM(IS_TIM_ALL_INSTANCE(p_tim));
 
 #if defined (USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
   /* Abort potential DMA in progress */
@@ -3754,6 +4632,32 @@ void HAL_TIM_DeInit(hal_tim_handle_t *htim)
   }
 
   htim->global_state = HAL_TIM_STATE_RESET;
+}
+
+/**
+  * @brief Return the HAL TIM instance from the handle.
+  * @param htim Pointer to the handle of the TIM instance.
+  * @retval hal_tim_t HAL TIM instance.
+  */
+hal_tim_t HAL_TIM_GetInstance(const hal_tim_handle_t *htim)
+{
+  ASSERT_DBG_PARAM((htim != NULL));
+  ASSERT_DBG_PARAM(IS_TIM_ALL_INSTANCE(TIM_INSTANCE(htim)));
+
+  return htim->instance;
+}
+
+/**
+  * @brief Return the CMSIS/LL TIM instance from the handle.
+  * @param htim Pointer to the handle of the TIM instance.
+  * @retval TIM_TypeDef CMSIS/LL TIM instance.
+  */
+TIM_TypeDef *HAL_TIM_GetLLInstance(const hal_tim_handle_t *htim)
+{
+  ASSERT_DBG_PARAM((htim != NULL));
+  ASSERT_DBG_PARAM(IS_TIM_ALL_INSTANCE(TIM_INSTANCE(htim)));
+
+  return TIM_INSTANCE(htim);
 }
 
 
@@ -3802,7 +4706,13 @@ hal_status_t HAL_TIM_SetDMA(hal_tim_handle_t *htim,
   */
 
 /** @addtogroup TIM_Exported_Functions_Group2
-  *  @{
+  * @{
+    Set of functions to handle the HAL TIM driver state, errors, kernel clock frequency:
+
+    - HAL_TIM_GetState() : get the timer state.
+    - HAL_TIM_GetChannelState() : get the state of a channel.
+    - HAL_TIM_GetLastErrorCodes() : retrieve the HAL TIM last error codes.
+    - HAL_TIM_GetClockFreq() : return the peripheral kernel clock frequency.
   */
 
 /**
@@ -3866,7 +4776,76 @@ uint32_t HAL_TIM_GetClockFreq(const hal_tim_handle_t *htim)
   */
 
 /** @addtogroup TIM_Exported_Functions_Group3
-  *  @{
+  * @{
+    Set of functions allowing to configure and control the time base unit:
+
+    - The configuration of the time base includes:
+      - Clock source selection
+        - internal
+        - external mode 1
+        - external mode 2
+        - encoder mode
+      - Autoreload setting
+      - Prescaler setting
+      - Repetition counter setting
+      - Dithering management
+
+    - HAL_TIM_SetConfig() / HAL_TIM_GetConfig() : configure / get the timer's time-base unit.
+    - HAL_TIM_SetPeriod() / HAL_TIM_GetPeriod() : set / get the period of the time-base unit.
+    - HAL_TIM_SetDitheredPeriod() / HAL_TIM_GetDitheredPeriod() : set / get the period and its dithering pattern.
+    - HAL_TIM_SetPrescaler() / HAL_TIM_GetPrescaler() : set / get the prescaler of the time-base unit.
+    - HAL_TIM_SetCounterMode() / HAL_TIM_GetCounterMode() : set / get the counter mode.
+    - HAL_TIM_GetCounterDirection() : get the current counter direction.
+    - HAL_TIM_SetDTSPrescaler() / HAL_TIM_GetDTSPrescaler() :
+      set / get the DTS (dead-time and sampling) clock prescaler.
+    - HAL_TIM_SetDTS2Prescaler() / HAL_TIM_GetDTS2Prescaler() : set / get the DTS2 (sampling) clock prescaler.
+    - HAL_TIM_SetRepetitionCounter() / HAL_TIM_GetRepetitionCounter() : set / get the repetition counter value.
+    - HAL_TIM_SetClockSource() / HAL_TIM_GetClockSource() : set / get the clock source of the time-base unit.
+    - HAL_TIM_SetCounter() / HAL_TIM_GetCounter() : set / get the counter register (TIMx_CNT) value.
+    - HAL_TIM_EnableUpdateGeneration() / HAL_TIM_DisableUpdateGeneration() / HAL_TIM_IsEnabledUpdateGeneration() :
+      control the update event generation.
+    - HAL_TIM_SetUpdateSource() / HAL_TIM_GetUpdateSource() : set / get the update event source.
+    - HAL_TIM_EnableUpdateFlagRemap() / HAL_TIM_DisableUpdateFlagRemap() / HAL_TIM_IsEnabledUpdateFlagRemap() :
+      control the copy of the update interrupt flag (UIF) into the counter register.
+    - HAL_TIM_EnableAutoReloadPreload() / HAL_TIM_DisableAutoReloadPreload() /
+      HAL_TIM_IsEnabledAutoReloadPreload() : control the auto-reload preload.
+    - HAL_TIM_EnableDithering() / HAL_TIM_DisableDithering() / HAL_TIM_IsEnabledDithering() : control the dithering.
+    - HAL_TIM_SetCaptureCompareDMAReqSource() / HAL_TIM_GetCaptureCompareDMAReqSource() :
+      set / get the source triggering the capture/compare DMA request.
+
+    - Control functions start or stop the timer's counter. \n
+      Three execution modes are proposed:
+        - polling: \n
+          Neither update interrupt nor update DMA request are enabled. \n
+          It is up to the application to read/clear the update flag if
+          needed.
+        - interrupt mode: \n
+          Update interrupt is enabled.
+        - DMA mode (commutation disabled): \n
+          A DMA transfer is started in interrupt mode and Update DMA request
+          is enabled. \n
+          At every update event, the DMA transfers one word from the memory
+          to the autoreload register.
+
+        - When the slave mode controller is configured in trigger mode
+          the timer's counter isn't started by the software.
+          (the timer's counter starts in response to an event on a selected trigger input)
+        - When commutation is enabled
+              - interrupt mode: \n
+                Commutation interrupt is enabled
+              - DMA mode: \n
+                Commutation DMA request is enabled. \n
+                At every commutation event, the DMA transfer takes place as
+                per DMA transfer configuration. \n
+                Note that in that case the start of the DMA transfer is under
+                application's responsibility. \n
+        - When the slave node is enabled
+              - interrupt mode: \n
+                Trigger interrupt is enabled.
+
+    - HAL_TIM_Start() / HAL_TIM_Stop() : start / stop the timer in polling mode.
+    - HAL_TIM_Start_IT() / HAL_TIM_Start_IT_Opt() / HAL_TIM_Stop_IT() : start / stop the timer in interrupt mode.
+    - HAL_TIM_Start_DMA() / HAL_TIM_Start_DMA_Opt() / HAL_TIM_Stop_DMA() : start / stop the timer in DMA mode.
   */
 
 /**
@@ -3896,17 +4875,14 @@ hal_status_t HAL_TIM_SetConfig(hal_tim_handle_t *htim,
   tim_t *p_tim = TIM_INSTANCE(htim);
 
   /* Check parameters that are common to all instances */
+  ASSERT_DBG_PARAM(IS_TIM_CLK_SRC(p_config->clock_sel.clock_source));
   ASSERT_DBG_PARAM(IS_TIM_PRESCALER(p_config->prescaler));
   ASSERT_DBG_PARAM(IS_TIM_PERIOD(p_tim, p_config->period));
-  ASSERT_DBG_PARAM(IS_TIM_CLK_SRC(p_config->clock_sel.clock_source));
 
   /* Apply the configuration */
+  TIM_SetClockSource(p_tim, &(p_config->clock_sel));
 
-  if (IS_TIM_REPETITION_COUNTER_INSTANCE(p_tim))
-  {
-    ASSERT_DBG_PARAM(IS_TIM_REPETITION_COUNTER(p_tim, p_config->repetition_counter));
-    LL_TIM_SetRepetitionCounter(p_tim, p_config->repetition_counter);
-  }
+  LL_TIM_SetPrescaler(p_tim, p_config->prescaler);
 
   if (IS_TIM_COUNTER_MODE_SELECT_INSTANCE(p_tim))
   {
@@ -3916,20 +4892,22 @@ hal_status_t HAL_TIM_SetConfig(hal_tim_handle_t *htim,
 
   LL_TIM_SetAutoReload(p_tim, p_config->period);
 
-  LL_TIM_SetPrescaler(p_tim, p_config->prescaler);
-
-  TIM_SetClockSource(p_tim, &(p_config->clock_sel));
+  if (IS_TIM_REPETITION_COUNTER_INSTANCE(p_tim))
+  {
+    ASSERT_DBG_PARAM(IS_TIM_REPETITION_COUNTER(p_tim, p_config->repetition_counter));
+    LL_TIM_SetRepetitionCounter(p_tim, p_config->repetition_counter);
+  }
 
   uint32_t update_source = LL_TIM_GetUpdateSource(p_tim);
 
   if (update_source == LL_TIM_UPDATESOURCE_REGULAR)
   {
-    /* Disable update event (UEV) with update generation (UG)
-      by changing update request source (URS) to avoid update flag (UIF) */
+    /* Disable update interrupt with update generation (UG)
+       by changing update request source (URS) to avoid update flag (UIF) */
     LL_TIM_SetUpdateSource(p_tim, LL_TIM_UPDATESOURCE_COUNTER);
 
     /* Generate an update event to reload the prescaler
-      and the repetition counter (if applicable) values immediately */
+       and the repetition counter (if applicable) values immediately */
     LL_TIM_GenerateEvent_UPDATE(p_tim);
 
     /* Put back the update event source */
@@ -3969,10 +4947,10 @@ void HAL_TIM_GetConfig(const hal_tim_handle_t *htim,
 
   tim_t *p_tim = TIM_INSTANCE(htim);
 
-  if (IS_TIM_REPETITION_COUNTER_INSTANCE(p_tim))
-  {
-    p_config->repetition_counter = LL_TIM_GetRepetitionCounter(p_tim);
-  }
+  /* Get the clock source (and trigger input in case of external clock signal) */
+  TIM_GetClockSource(p_tim, &(p_config->clock_sel));
+
+  p_config->prescaler = LL_TIM_GetPrescaler(p_tim);
 
   if (IS_TIM_COUNTER_MODE_SELECT_INSTANCE(p_tim))
   {
@@ -3981,19 +4959,22 @@ void HAL_TIM_GetConfig(const hal_tim_handle_t *htim,
 
   p_config->period = LL_TIM_GetAutoReload(p_tim);
 
-  p_config->prescaler = LL_TIM_GetPrescaler(p_tim);
-
-  /* Get the clock source (and trigger input in case of external clock signal) */
-  TIM_GetClockSource(p_tim, &(p_config->clock_sel));
+  if (IS_TIM_REPETITION_COUNTER_INSTANCE(p_tim))
+  {
+    p_config->repetition_counter = LL_TIM_GetRepetitionCounter(p_tim);
+  }
 }
 
 /**
   * @brief  Set the period of the timer's time-base unit.
   * @param  htim    Pointer to the handle of the TIM instance.
   * @param  period  Period for the time base unit.
+  * @note   The period corresponds to the value loaded into the active Auto-Reload Register (ARR),
+  *         [31:0] for 32-bit counter or [15:0] for 16-bit counter.
+  *         The counter rolls over after (period + 1) counter clock ticks.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetPeriod(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetPeriod(const hal_tim_handle_t *htim,
                                uint32_t period)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4013,7 +4994,7 @@ hal_status_t HAL_TIM_SetPeriod(hal_tim_handle_t *htim,
 /**
   * @brief  Get the period of the timer's time-base unit.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @retval uint32_t  Period of the timer's time-base unit.
+  * @retval uint32_t  Period of the timer's time-base unit (Auto-Reload Register value).
   */
 uint32_t HAL_TIM_GetPeriod(const hal_tim_handle_t *htim)
 {
@@ -4029,12 +5010,13 @@ uint32_t HAL_TIM_GetPeriod(const hal_tim_handle_t *htim)
   * @brief   Set the period and dithering pattern of the timer's
   *          time-base unit.
   * @param   htim    Pointer to the handle of the TIM instance.
-  * @param   period  Period for the time base unit(integer part).
-  * @param   period_dithering_pattern  Dithering pattern for the period (period
-  *          fractional part)
+  * @param   period  Period for the time base unit (integer part).
+  * @param   period_dithering_pattern  Dithering pattern for the period (fractional part)
+  * @note    The period corresponds to the integer part loaded in ARR bits, [31:4] for 32-bit counter or
+  *          [19:4] for 16-bit counter, while period_dithering_pattern is the fractional part in ARR bits [3:0].
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_SetDitheredPeriod(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetDitheredPeriod(const hal_tim_handle_t *htim,
                                        uint32_t period,
                                        hal_tim_dithering_pattern_t period_dithering_pattern)
 {
@@ -4061,10 +5043,8 @@ hal_status_t HAL_TIM_SetDitheredPeriod(hal_tim_handle_t *htim,
   * @brief  Get the period and its dithering pattern of the timer's
   *         time-base unit.
   * @param  htim      Pointer to the handle of the TIM instance.
-  * @param  p_period  Pointer for the period for the time base unit
-  *         (period's integer part).
-  * @param  p_period_dithering_pattern  Dithering pattern for the period
-  *         (period's fractional part)
+  * @param  p_period  Pointer for the period for the time base unit (integer part).
+  * @param  p_period_dithering_pattern  Dithering pattern for the period (fractional part)
   */
 void HAL_TIM_GetDitheredPeriod(const hal_tim_handle_t *htim,
                                uint32_t *p_period,
@@ -4089,7 +5069,7 @@ void HAL_TIM_GetDitheredPeriod(const hal_tim_handle_t *htim,
   * @param  prescaler  Prescaler for the time base unit.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetPrescaler(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetPrescaler(const hal_tim_handle_t *htim,
                                   uint32_t prescaler)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4127,7 +5107,7 @@ uint32_t HAL_TIM_GetPrescaler(const hal_tim_handle_t *htim)
   * @param  counter_mode  Counter mode.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetCounterMode(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetCounterMode(const hal_tim_handle_t *htim,
                                     hal_tim_counter_mode_t counter_mode)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4161,23 +5141,45 @@ hal_tim_counter_mode_t HAL_TIM_GetCounterMode(const hal_tim_handle_t *htim)
 
   tim_t *p_tim = TIM_INSTANCE(htim);
 
-  /* Ensure that the instance supports mode selection */
+  /* Ensure that the instance supports counter mode selection */
   ASSERT_DBG_PARAM(IS_TIM_COUNTER_MODE_SELECT_INSTANCE(p_tim));
 
   return (hal_tim_counter_mode_t)LL_TIM_GetCounterMode(p_tim);
 }
 
 /**
-  * @brief  Set the DTS clock prescaler.
+  * @brief  Get the current counter direction of the timer's time-base unit.
+  * @param  htim  Pointer to the handle of the TIM instance.
+  * @note   In center-aligned mode and encoder mode, the direction is updated by hardware
+  *         and reflects whether the counter is currently counting up or down.
+  * @retval hal_tim_counter_direction_t  Counter direction of the timer's time-base unit.
+  */
+hal_tim_counter_direction_t HAL_TIM_GetCounterDirection(const hal_tim_handle_t *htim)
+{
+  ASSERT_DBG_PARAM((htim != NULL));
+
+  ASSERT_DBG_STATE(htim->global_state,
+                   (HAL_TIM_STATE_IDLE | HAL_TIM_STATE_ACTIVE));
+
+  tim_t *p_tim = TIM_INSTANCE(htim);
+
+  /* Ensure that the instance supports counter mode selection */
+  ASSERT_DBG_PARAM(IS_TIM_COUNTER_MODE_SELECT_INSTANCE(p_tim));
+
+  return (hal_tim_counter_direction_t)LL_TIM_GetDirection(p_tim);
+}
+
+/**
+  * @brief  Set the DTS (Dead-Time and Sampling) clock prescaler.
   * @param  htim  Pointer to the handle of the TIM instance.
   * @param  dts_prescaler  The DTS clock prescaler.
   * @note   The prescaler set the division ratio between the timer kernel clock (tim_ker_ck)
-  *         and the DTS sampling clock (DTS_ck).
-  * @note   The DTS sampling clock is used, when supported, by the dead-time
+  *         and the DTS clock (DTS_ck).
+  * @note   The DTS clock is used, when supported, by the dead-time
   *         generator, the break/break2 filters and the delayed break.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetDTSPrescaler(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetDTSPrescaler(const hal_tim_handle_t *htim,
                                      hal_tim_dts_prescaler_t dts_prescaler)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4199,7 +5201,7 @@ hal_status_t HAL_TIM_SetDTSPrescaler(hal_tim_handle_t *htim,
 }
 
 /**
-  * @brief  Get the DTS clock prescaler.
+  * @brief  Get the DTS (Dead-Time and Sampling) clock prescaler.
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval hal_tim_dts_prescaler_t  DTS clock prescaler.
   */
@@ -4219,15 +5221,15 @@ hal_tim_dts_prescaler_t HAL_TIM_GetDTSPrescaler(const hal_tim_handle_t *htim)
 }
 
 /**
-  * @brief  Set the DTS2 clock prescaler.
+  * @brief  Set the DTS2 (Sampling) clock prescaler.
   * @param  htim  Pointer to the handle of the TIM instance.
   * @param  dts2_prescaler  The DTS2 clock prescaler.
-  * @note   The prescaler sets the division ratio between the DTS sampling clock (DTS_ck)
-  *         and the DTS2 sampling clock (DTS2_ck).
-  * @note   The DTS2 sampling clock is used by the digital filters (tim_etr_in, tim_tix).
+  * @note   The prescaler sets the division ratio between the DTS clock (DTS_ck)
+  *         and the DTS2 clock (DTS2_ck).
+  * @note   The DTS2 clock is used by the digital filters (tim_etr_in, tim_tix).
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetDTS2Prescaler(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetDTS2Prescaler(const hal_tim_handle_t *htim,
                                       hal_tim_dts2_prescaler_t dts2_prescaler)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4249,7 +5251,7 @@ hal_status_t HAL_TIM_SetDTS2Prescaler(hal_tim_handle_t *htim,
 }
 
 /**
-  * @brief  Get the DTS2 clock prescaler.
+  * @brief  Get the DTS2 (Sampling) clock prescaler.
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval hal_tim_dts2_prescaler_t  DTS2 clock prescaler.
   */
@@ -4274,7 +5276,7 @@ hal_tim_dts2_prescaler_t HAL_TIM_GetDTS2Prescaler(const hal_tim_handle_t *htim)
   * @param  repetition_counter  Value of the repetition counter.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetRepetitionCounter(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetRepetitionCounter(const hal_tim_handle_t *htim,
                                           uint32_t repetition_counter)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4329,7 +5331,7 @@ uint32_t HAL_TIM_GetRepetitionCounter(const hal_tim_handle_t *htim)
   * @retval HAL_INVALID_PARAM  Input parameter is invalid
   *                            (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_SetClockSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetClockSource(const hal_tim_handle_t *htim,
                                     const hal_tim_clock_sel_t *p_clk_sel)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4383,7 +5385,7 @@ void HAL_TIM_GetClockSource(const hal_tim_handle_t *htim,
   *          counter range for a 32-bit counter TIM instance.
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_SetCounter(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetCounter(const hal_tim_handle_t *htim,
                                 uint32_t counter_value)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4422,7 +5424,7 @@ uint32_t HAL_TIM_GetCounter(const hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableUpdateGeneration(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableUpdateGeneration(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -4441,7 +5443,7 @@ hal_status_t HAL_TIM_EnableUpdateGeneration(hal_tim_handle_t *htim)
   *         occurs until @ref HAL_TIM_EnableUpdateGeneration is called.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableUpdateGeneration(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableUpdateGeneration(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -4475,7 +5477,7 @@ hal_tim_update_generation_status_t HAL_TIM_IsEnabledUpdateGeneration(const hal_t
   * @param  update_source  Source for the Update event.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetUpdateSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetUpdateSource(const hal_tim_handle_t *htim,
                                      hal_tim_update_src_t update_source)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -4511,7 +5513,7 @@ hal_tim_update_src_t HAL_TIM_GetUpdateSource(const hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableUpdateFlagRemap(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableUpdateFlagRemap(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -4529,7 +5531,7 @@ hal_status_t HAL_TIM_EnableUpdateFlagRemap(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableUpdateFlagRemap(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableUpdateFlagRemap(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -4567,7 +5569,7 @@ hal_tim_update_flag_remap_status_t HAL_TIM_IsEnabledUpdateFlagRemap(const hal_ti
   *         It is loaded in the active register at next update event.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableAutoReloadPreload(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableAutoReloadPreload(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -4584,7 +5586,7 @@ hal_status_t HAL_TIM_EnableAutoReloadPreload(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableAutoReloadPreload(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableAutoReloadPreload(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -4617,7 +5619,7 @@ hal_tim_auto_reload_preload_status_t HAL_TIM_IsEnabledAutoReloadPreload(const ha
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableDithering(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableDithering(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -4642,7 +5644,7 @@ hal_status_t HAL_TIM_EnableDithering(hal_tim_handle_t *htim)
   *             (eventually with Auto Reload preload).
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableDithering(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableDithering(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -4675,7 +5677,7 @@ hal_tim_dithering_status_t HAL_TIM_IsEnabledDithering(const hal_tim_handle_t *ht
   * @param  cc_dmareq_source  Source for the Capture/Compare DMA request.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetCaptureCompareDMAReqSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetCaptureCompareDMAReqSource(const hal_tim_handle_t *htim,
                                                    hal_tim_cc_dmareq_src_t cc_dmareq_source)
 {
 
@@ -4933,6 +5935,10 @@ hal_status_t HAL_TIM_Start_DMA_Opt(hal_tim_handle_t *htim,
 /**
   * @brief  Stop the timer that was started in DMA mode.
   * @param  htim  Pointer to the handle of the TIM instance.
+  * @note   Call this function from the application after DMA completion or at
+  *         any time. This function aborts the ongoing DMA transfer.
+  *         In silent mode, the abort is blocking; no abort-completion callback is called.
+  *         In other modes, abort completion calls @ref HAL_TIM_StopCallback.
   * @retval HAL_OK
   */
 hal_status_t HAL_TIM_Stop_DMA(hal_tim_handle_t *htim)
@@ -4990,7 +5996,56 @@ hal_status_t HAL_TIM_Stop_DMA(hal_tim_handle_t *htim)
 
 
 /** @addtogroup TIM_Exported_Functions_Group4
-  *  @{
+  * @{
+    Set of functions allowing to configure and control the output stage of the timer's capture/compare channels:
+
+    - The output stage of a timer can be used to:
+      - control an output waveform
+      - generate complementary PWM signals with deadtime insertion
+      - indicate when a period has elapsed
+
+    - The configuration of an output channel includes:
+      - selection of the output mode (e.g. output compare, PWM, ...)
+      - selection of the channel polarity
+      - setting of the compare value
+
+    - HAL_TIM_OC_SetConfigCompareUnit() / HAL_TIM_OC_GetConfigCompareUnit() :
+      configure / get an output compare unit.
+    - HAL_TIM_OC_SetCompareUnitPulse() / HAL_TIM_OC_GetCompareUnitPulse() :
+      set / get the pulse of an output compare unit.
+    - HAL_TIM_OC_SetCompareUnitDitheredPulse() / HAL_TIM_OC_GetCompareUnitDitheredPulse() :
+      set / get the pulse and its dithering pattern.
+    - HAL_TIM_OC_EnableComparePreload() / HAL_TIM_OC_DisableComparePreload() /
+      HAL_TIM_OC_IsEnabledComparePreload() : control the compare register (TIMx_CCRy) preload.
+    - HAL_TIM_OC_EnableCompareFastMode() / HAL_TIM_OC_DisableCompareFastMode() /
+      HAL_TIM_OC_IsEnabledCompareFastMode() : control the output compare fast mode.
+    - HAL_TIM_OC_SetConfigChannel() / HAL_TIM_OC_GetConfigChannel() :
+      configure / get an output channel.
+    - HAL_TIM_OC_EnableOutputOverride() / HAL_TIM_OC_DisableOutputOverride() /
+      HAL_TIM_OC_IsEnabledOutputOverride() : control the output override.
+    - HAL_TIM_OC_SetPulseGenerator() / HAL_TIM_OC_GetPulseGenerator() :
+      set / get the pulse-on-compare generator configuration.
+    - HAL_TIM_OC_SetGroupChannel() / HAL_TIM_OC_GetGroupChannel() : set / get the OC5REF group combination.
+
+    - Control functions enable or disable the timer's output channel. \n
+      Three execution modes are available:
+        - polling \n
+          Neither compare match interrupt nor compare match DMA request
+          are enabled. \n
+          Read/clear the compare match flag if needed.
+        - interrupt mode \n
+          Compare match interrupt is enabled for the concerned channel.
+        - DMA \n
+          A DMA transfer is started in interrupt mode and compare match
+          DMA request is enabled. \n
+          At every compare match event, the DMA transfers one word from
+          the memory to the capture/compare register.
+
+    - HAL_TIM_OC_StartChannel() / HAL_TIM_OC_StopChannel() : start / stop an output channel in polling mode.
+    - HAL_TIM_OC_StartChannel_IT() / HAL_TIM_OC_StopChannel_IT() : start / stop an output channel in interrupt mode.
+    - HAL_TIM_OC_StartChannel_DMA() / HAL_TIM_OC_StartChannel_DMA_Opt() /
+      HAL_TIM_OC_StopChannel_DMA() : start / stop an output channel in DMA
+      mode.
   */
 
 /**
@@ -5004,7 +6059,7 @@ hal_status_t HAL_TIM_Stop_DMA(hal_tim_handle_t *htim)
   * @retval HAL_INVALID_PARAM  Input parameter is invalid
   *                            (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_OC_SetConfigCompareUnit(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetConfigCompareUnit(const hal_tim_handle_t *htim,
                                              hal_tim_oc_compare_unit_t compare_unit,
                                              const hal_tim_oc_compare_unit_config_t *p_config)
 {
@@ -5072,7 +6127,7 @@ void HAL_TIM_OC_GetConfigCompareUnit(const hal_tim_handle_t *htim,
   * @note   The pulse value can also include the fractional part for the dithering mode.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_OC_SetCompareUnitPulse(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetCompareUnitPulse(const hal_tim_handle_t *htim,
                                             hal_tim_oc_compare_unit_t compare_unit,
                                             uint32_t pulse)
 {
@@ -5122,7 +6177,7 @@ uint32_t HAL_TIM_OC_GetCompareUnitPulse(const hal_tim_handle_t *htim,
   * @param   pulse_dithering_pattern  Dithering pattern for the pulse (fractional part).
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_OC_SetCompareUnitDitheredPulse(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetCompareUnitDitheredPulse(const hal_tim_handle_t *htim,
                                                     hal_tim_oc_compare_unit_t compare_unit,
                                                     uint32_t pulse,
                                                     hal_tim_dithering_pattern_t pulse_dithering_pattern)
@@ -5191,7 +6246,7 @@ void HAL_TIM_OC_GetCompareUnitDitheredPulse(const hal_tim_handle_t *htim,
   *         It is loaded in the active register at next update event.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_OC_EnableComparePreload(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_EnableComparePreload(const hal_tim_handle_t *htim,
                                              hal_tim_oc_compare_unit_t compare_unit)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -5214,7 +6269,7 @@ hal_status_t HAL_TIM_OC_EnableComparePreload(hal_tim_handle_t *htim,
   * @param  compare_unit  Output compare unit.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_OC_DisableComparePreload(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_DisableComparePreload(const hal_tim_handle_t *htim,
                                               hal_tim_oc_compare_unit_t compare_unit)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -5260,7 +6315,7 @@ hal_tim_oc_compare_preload_status_t HAL_TIM_OC_IsEnabledComparePreload(const hal
   * @param  compare_unit  Output compare unit.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_OC_EnableCompareFastMode(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_EnableCompareFastMode(const hal_tim_handle_t *htim,
                                               hal_tim_oc_compare_unit_t compare_unit)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -5283,7 +6338,7 @@ hal_status_t HAL_TIM_OC_EnableCompareFastMode(hal_tim_handle_t *htim,
   * @param  compare_unit  Output compare unit.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_OC_DisableCompareFastMode(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_DisableCompareFastMode(const hal_tim_handle_t *htim,
                                                hal_tim_oc_compare_unit_t compare_unit)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -5422,7 +6477,7 @@ void HAL_TIM_OC_GetConfigChannel(const hal_tim_handle_t *htim,
   * @warning This function can only be used when the outputs are in idle state (MOE = 0).
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_OC_EnableOutputOverride(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_OC_EnableOutputOverride(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -5445,7 +6500,7 @@ hal_status_t HAL_TIM_OC_EnableOutputOverride(hal_tim_handle_t *htim)
   * @warning This function can only be used when the outputs are in idle state (MOE = 0).
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_OC_DisableOutputOverride(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_OC_DisableOutputOverride(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -5491,7 +6546,7 @@ hal_tim_oc_output_override_status_t HAL_TIM_OC_IsEnabledOutputOverride(const hal
   * @retval HAL_INVALID_PARAM  Input parameter is invalid
   *                            (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_OC_SetPulseGenerator(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetPulseGenerator(const hal_tim_handle_t *htim,
                                           const hal_tim_pulse_generator_config_t *p_config)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -5565,7 +6620,7 @@ void HAL_TIM_OC_GetPulseGenerator(const hal_tim_handle_t *htim,
   *          HAL_TIM_GROUP_AND_OCxREFC overrides HAL_TIM_GROUP_OR_OCxREFC programming.
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_OC_SetGroupChannel(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetGroupChannel(const hal_tim_handle_t *htim,
                                         uint32_t group)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -5919,6 +6974,10 @@ hal_status_t HAL_TIM_OC_StartChannel_DMA_Opt(hal_tim_handle_t *htim,
   * @brief  Stop a timer's output channel that was started in DMA mode.
   * @param  htim     Pointer to the handle of the TIM instance.
   * @param  channel  Output Channel of interest.
+  * @note   Call this function from the application after DMA completion or at
+  *         any time. This function aborts the ongoing DMA transfer.
+  *         In silent mode, the abort is blocking; no abort-completion callback is called.
+  *         In other modes, abort completion calls @ref HAL_TIM_ChannelStopCallback.
   * @retval HAL_OK
   */
 hal_status_t HAL_TIM_OC_StopChannel_DMA(hal_tim_handle_t *htim,
@@ -5973,7 +7032,66 @@ hal_status_t HAL_TIM_OC_StopChannel_DMA(hal_tim_handle_t *htim,
 
 
 /** @addtogroup TIM_Exported_Functions_Group5
-  *  @{
+  * @{
+    Set of functions allowing to configure and control the input stage of the timer's capture/compare channels:
+
+    - The input stage of a timer can be used to:
+     - inject an external clock
+     - detect a trigger
+     - measure the period and duty cycle of a PWM signal
+     - interface with an incremental (quadrature) decoder
+     - interface with a hall sensor
+
+    - The configuration of an input stage includes:
+     - selection of a channel input source
+     - selection of the input polarity
+     - selection of the filter
+     - configuration of the capture unit
+       - input capture source selection
+       - capture prescaler
+
+    - HAL_TIM_IC_SetConfigChannel() / HAL_TIM_IC_GetConfigChannel() : configure / get an input channel.
+    - HAL_TIM_IC_SetChannelSource() / HAL_TIM_IC_GetChannelSource() : set / get the source of an input channel.
+    - HAL_TIM_IC_SetConfigCaptureUnit() / HAL_TIM_IC_GetConfigCaptureUnit() : configure / get a capture unit.
+
+    - The configuration of the XOR gate (if available) includes:
+       - position (global)
+       - per-input inversion (typically TI1, TI2 and TI3)
+
+    - HAL_TIM_IC_SetXORGatePosition() / HAL_TIM_IC_GetXORGatePosition() : set / get the XOR gate position.
+    - HAL_TIM_IC_EnableXORGateInputInversion() / HAL_TIM_IC_DisableXORGateInputInversion() /
+      HAL_TIM_IC_IsEnabledXORGateInputInversion() : control a XOR gate input inversion.
+
+    - Control of the input channel consist of:
+      - enable/disable of the XOR Gate
+      - get the input channel level
+
+    - HAL_TIM_IC_EnableXORGate() / HAL_TIM_IC_DisableXORGate() / HAL_TIM_IC_IsEnabledXORGate() : control the XOR gate.
+    - HAL_TIM_IC_GetChannelLevel() : indicate the (filtered) input signal level of a channel.
+
+    - Control of the capture unit consist of:
+      - read the captured value
+
+    - HAL_TIM_IC_ReadChannelCapturedValue() : read the captured value of an input channel.
+
+    - Control functions enable or disable the timer's input channel. \n
+      Three execution modes are proposed:
+        - polling \n
+          Neither capture interrupt nor capture DMA request are enabled. \n
+          It is up to the application to read/clear the capture flag if
+          needed.
+        - interrupt mode \n
+          Capture interrupt is enabled for the concerned channel.
+        - DMA \n
+          A DMA transfer is started in interrupt mode and capture DMA
+          request is enabled. \n
+          At every capture event, the DMA transfers one word from the
+          capture/compare register to the memory.
+
+    - HAL_TIM_IC_StartChannel() / HAL_TIM_IC_StopChannel() : start / stop an input channel in polling mode.
+    - HAL_TIM_IC_StartChannel_IT() / HAL_TIM_IC_StopChannel_IT() : start / stop an input channel in interrupt mode.
+    - HAL_TIM_IC_StartChannel_DMA() / HAL_TIM_IC_StartChannel_DMA_Opt() /
+      HAL_TIM_IC_StopChannel_DMA() : start / stop an input channel in DMA mode.
   */
 
 /**
@@ -6087,7 +7205,7 @@ void HAL_TIM_IC_GetConfigChannel(const hal_tim_handle_t *htim,
   * @param  channel_src  Input source for the channel.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_IC_SetChannelSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_IC_SetChannelSource(const hal_tim_handle_t *htim,
                                          hal_tim_channel_t channel,
                                          hal_tim_channel_src_t channel_src)
 {
@@ -6153,7 +7271,7 @@ hal_tim_channel_src_t HAL_TIM_IC_GetChannelSource(const hal_tim_handle_t *htim,
   * @retval  HAL_INVALID_PARAM  Input parameter is invalid
   *                             (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_IC_SetConfigCaptureUnit(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_IC_SetConfigCaptureUnit(const hal_tim_handle_t *htim,
                                              hal_tim_ic_capture_unit_t capture_unit,
                                              const hal_tim_ic_capture_unit_config_t *p_config)
 {
@@ -6233,7 +7351,7 @@ void HAL_TIM_IC_GetConfigCaptureUnit(const hal_tim_handle_t *htim,
   * @param  xor_position  XOR gate position.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_IC_SetXORGatePosition(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_IC_SetXORGatePosition(const hal_tim_handle_t *htim,
                                            hal_tim_ic_xor_gate_position_t xor_position)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -6283,7 +7401,7 @@ hal_tim_ic_xor_gate_position_t HAL_TIM_IC_GetXORGatePosition(const hal_tim_handl
   *                    @arg @ref HAL_TIM_CHANNEL_3
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_IC_EnableXORGateInputInversion(hal_tim_handle_t *htim, hal_tim_channel_t channel)
+hal_status_t HAL_TIM_IC_EnableXORGateInputInversion(const hal_tim_handle_t *htim, hal_tim_channel_t channel)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -6315,7 +7433,7 @@ hal_status_t HAL_TIM_IC_EnableXORGateInputInversion(hal_tim_handle_t *htim, hal_
   *                  @arg @ref HAL_TIM_CHANNEL_3
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_IC_DisableXORGateInputInversion(hal_tim_handle_t *htim, hal_tim_channel_t channel)
+hal_status_t HAL_TIM_IC_DisableXORGateInputInversion(const hal_tim_handle_t *htim, hal_tim_channel_t channel)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -6366,8 +7484,8 @@ hal_tim_ic_xor_gate_input_inversion_status_t HAL_TIM_IC_IsEnabledXORGateInputInv
   ASSERT_DBG_STATE(htim->channel_states[channel],
                    HAL_TIM_IC_CHANNEL_STATE_IDLE | HAL_TIM_IC_CHANNEL_STATE_ACTIVE);
 
-  return (hal_tim_ic_xor_gate_input_inversion_status_t)LL_TIM_IC_IsEnabledXORGateInputInversion(p_tim,
-         ll_tim_channels[channel]);
+  return (hal_tim_ic_xor_gate_input_inversion_status_t)
+         LL_TIM_IC_IsEnabledXORGateInputInversion(p_tim, ll_tim_channels[channel]);
 }
 
 /**
@@ -6375,7 +7493,7 @@ hal_tim_ic_xor_gate_input_inversion_status_t HAL_TIM_IC_IsEnabledXORGateInputInv
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_IC_EnableXORGate(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_IC_EnableXORGate(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -6386,16 +7504,9 @@ hal_status_t HAL_TIM_IC_EnableXORGate(hal_tim_handle_t *htim)
   /* Check that the instance supports XOR gate */
   ASSERT_DBG_PARAM((IS_TIM_XOR_INSTANCE(p_tim)));
 
-  /* Make sure all channels connected to the XOR gate are in IDLE state */
+  /* Ensure that channel 1 connected to the XOR gate output is in IDLE state */
   ASSERT_DBG_STATE(htim->channel_states[HAL_TIM_CHANNEL_1],
                    HAL_TIM_IC_CHANNEL_STATE_IDLE);
-  ASSERT_DBG_STATE(htim->channel_states[HAL_TIM_CHANNEL_2],
-                   HAL_TIM_IC_CHANNEL_STATE_IDLE);
-  if (IS_TIM_CC3_INSTANCE(p_tim))
-  {
-    ASSERT_DBG_STATE(htim->channel_states[HAL_TIM_CHANNEL_3],
-                     HAL_TIM_IC_CHANNEL_STATE_IDLE);
-  }
 
   LL_TIM_IC_EnableXORCombination(p_tim);
 
@@ -6407,7 +7518,7 @@ hal_status_t HAL_TIM_IC_EnableXORGate(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_IC_DisableXORGate(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_IC_DisableXORGate(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -6418,16 +7529,9 @@ hal_status_t HAL_TIM_IC_DisableXORGate(hal_tim_handle_t *htim)
   /* Check that the instance supports XOR gate */
   ASSERT_DBG_PARAM((IS_TIM_XOR_INSTANCE(p_tim)));
 
-  /* Make sure all channels connected to the XOR gate are in IDLE state */
+  /* Ensure that channel 1 connected to the XOR gate output is in IDLE state */
   ASSERT_DBG_STATE(htim->channel_states[HAL_TIM_CHANNEL_1],
                    HAL_TIM_IC_CHANNEL_STATE_IDLE);
-  ASSERT_DBG_STATE(htim->channel_states[HAL_TIM_CHANNEL_2],
-                   HAL_TIM_IC_CHANNEL_STATE_IDLE);
-  if (IS_TIM_CC3_INSTANCE(p_tim))
-  {
-    ASSERT_DBG_STATE(htim->channel_states[HAL_TIM_CHANNEL_3],
-                     HAL_TIM_IC_CHANNEL_STATE_IDLE);
-  }
 
   LL_TIM_IC_DisableXORCombination(p_tim);
 
@@ -6788,6 +7892,10 @@ hal_status_t HAL_TIM_IC_StartChannel_DMA_Opt(hal_tim_handle_t *htim,
   *                  @arg @ref HAL_TIM_CHANNEL_2
   *                  @arg @ref HAL_TIM_CHANNEL_3
   *                  @arg @ref HAL_TIM_CHANNEL_4
+  * @note   Call this function from the application after DMA completion or at
+  *         any time. This function aborts the ongoing DMA transfer.
+  *         In silent mode, the abort is blocking; no abort-completion callback is called.
+  *         In other modes, abort completion calls @ref HAL_TIM_ChannelStopCallback.
   * @retval HAL_OK
   */
 hal_status_t HAL_TIM_IC_StopChannel_DMA(hal_tim_handle_t *htim,
@@ -6830,7 +7938,15 @@ hal_status_t HAL_TIM_IC_StopChannel_DMA(hal_tim_handle_t *htim,
 
 
 /** @addtogroup TIM_Exported_Functions_Group6
-  *  @{
+  * @{
+    Set of functions allowing to control the one-pulse mode (single pulse or repetitive):
+
+    The one-pulse mode of a timer can be used to generate a pulse with
+    a programmable length after a programmable delay on trigger
+    detection (hence, an input channel and an output channel have to be configured).
+
+    - HAL_TIM_EnableOnePulseMode() / HAL_TIM_DisableOnePulseMode() / HAL_TIM_IsEnabledOnePulseMode() :
+      control the one-pulse mode.
   */
 
 /**
@@ -6838,7 +7954,7 @@ hal_status_t HAL_TIM_IC_StopChannel_DMA(hal_tim_handle_t *htim,
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableOnePulseMode(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableOnePulseMode(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -6855,7 +7971,7 @@ hal_status_t HAL_TIM_EnableOnePulseMode(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableOnePulseMode(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableOnePulseMode(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -6888,7 +8004,30 @@ hal_tim_one_pulse_mode_status_t HAL_TIM_IsEnabledOnePulseMode(const hal_tim_hand
 
 
 /** @addtogroup TIM_Exported_Functions_Group7
-  *  @{
+  * @{
+    Set of functions allowing to configure and control the encoder index:
+
+    Basically, the timer is used to determine a rotor speed/position
+    when a quadrature encoder, connected to the timer's input channels 1
+    and 2, is used as an external clock. \n
+    The counter can be reset by an index signal coming from the encoder
+    connected to the timer external trigger input (ETR).
+
+    - The configuration of the encoder index includes:
+      - specifies in which counter direction the index event resets the counter
+      - specifies in which AB input configuration the index event resets the counter
+        - gated with A and B (i.e. channel 1 and 2)
+        - gated with A (or with B)
+        - ungated
+      - index blanking (the Index event can be blanked using TI3 or TI4 input) \n
+        During the blanking window, the index events are no longer resetting the counter)
+      - specifies if this index is active only the first time or always
+
+      - HAL_TIM_SetConfigEncoderIndex() / HAL_TIM_GetConfigEncoderIndex() : configure / get the encoder index input.
+
+    - Control functions to enable/disable the encoder index:
+      - HAL_TIM_EnableEncoderIndex() / HAL_TIM_DisableEncoderIndex() / HAL_TIM_IsEnabledEncoderIndex() :
+        control the encoder index input.
   */
 
 /**
@@ -6900,7 +8039,7 @@ hal_tim_one_pulse_mode_status_t HAL_TIM_IsEnabledOnePulseMode(const hal_tim_hand
   * @retval HAL_INVALID_PARAM  Input parameter is invalid
   *                            (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_SetConfigEncoderIndex(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetConfigEncoderIndex(const hal_tim_handle_t *htim,
                                            const hal_tim_encoder_index_config_t *p_config)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -6972,7 +8111,7 @@ void HAL_TIM_GetConfigEncoderIndex(const hal_tim_handle_t *htim,
   *         as per index input configuration.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableEncoderIndex(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableEncoderIndex(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -6994,7 +8133,7 @@ hal_status_t HAL_TIM_EnableEncoderIndex(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableEncoderIndex(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableEncoderIndex(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -7037,7 +8176,17 @@ hal_tim_encoder_index_status_t HAL_TIM_IsEnabledEncoderIndex(const hal_tim_handl
 
 
 /** @addtogroup TIM_Exported_Functions_Group8
-  *  @{
+  * @{
+    Set of functions allowing to configure the external trigger input:
+
+    - The configuration of the external trigger (ETR) input includes:
+      - selection the input source for the ETR
+      - selection the input polarity
+      - setting of the prescaler
+      - setting of the filter
+
+    - HAL_TIM_SetExternalTriggerInput() / HAL_TIM_GetExternalTriggerInput() :
+      configure / get the external trigger (ETR) input.
   */
 
 /**
@@ -7048,7 +8197,7 @@ hal_tim_encoder_index_status_t HAL_TIM_IsEnabledEncoderIndex(const hal_tim_handl
   * @retval HAL_INVALID_PARAM  Input parameter is invalid
   *                            (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_SetExternalTriggerInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetExternalTriggerInput(const hal_tim_handle_t *htim,
                                              const hal_tim_ext_trig_config_t *p_config)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7126,7 +8275,50 @@ void HAL_TIM_GetExternalTriggerInput(const hal_tim_handle_t *htim,
 
 
 /** @addtogroup TIM_Exported_Functions_Group9
-  *  @{
+  * @{
+    Set of functions allowing to configure and control a timer in master or/and slave mode
+    (a timer instance can act as both a master and a slave):
+
+    This interface is typically used when one wants to cascade timer
+    instances or to synchronize a timer with the DAC or the ADC.
+
+    - The slave configuration sets:
+      - the slave mode
+      - the trigger input to be used to synchronize the counter
+
+    - HAL_TIM_SetSynchroSlave() / HAL_TIM_GetSynchroSlave() : configure / get the slave mode controller.
+
+    - The master configuration sets:
+      - the trigger output (TRGO and if supported TRGO2)
+      - the trigger output2 postscaler
+
+    - HAL_TIM_SetTriggerOutput() / HAL_TIM_GetTriggerOutput() : set / get the trigger output (TRGO) source.
+    - HAL_TIM_SetConfigTriggerOutput2() / HAL_TIM_GetConfigTriggerOutput2() :
+      configure / get the trigger output2 (TRGO2).
+    - HAL_TIM_SetTriggerOutput2() / HAL_TIM_GetTriggerOutput2() : set / get the trigger output2 (TRGO2) source.
+    - HAL_TIM_SetTriggerOutput2Postscaler() / HAL_TIM_GetTriggerOutput2Postscaler() :
+      set / get the trigger output2 postscaler.
+
+    - The control enables/disables:
+      - the master/slave mode \n
+        When enabled, the effect of an event on the trigger input (trgi)
+        is delayed to allow a perfect synchronization between the
+        current timer and its slaves (through trgo). \n It is useful if
+        we want to synchronize several timers on a single external event.
+      - the slave mode preload \n
+        When enabled, the transfer from SMS[3:0] preload to active
+        value is triggered either by the timer's Update event or
+        Index event.
+      - the ADC synchronization \n
+        The timer operation is synchronized with the ADC clock to provide jitter-free sampling point.
+        @note This mode can be enabled only with specific ADC / timer clock relationship.
+
+    - HAL_TIM_EnableSlaveModePreload() / HAL_TIM_DisableSlaveModePreload() / HAL_TIM_IsEnabledSlaveModePreload() :
+      control the slave mode preload.
+    - HAL_TIM_EnableMasterSlaveMode() / HAL_TIM_DisableMasterSlaveMode() / HAL_TIM_IsEnabledMasterSlaveMode() :
+      control the master/slave mode.
+    - HAL_TIM_EnableADCSynchronization() / HAL_TIM_DisableADCSynchronization() /
+      HAL_TIM_IsEnabledADCSynchronization() : control the ADC synchronization.
   */
 
 /**
@@ -7140,7 +8332,7 @@ void HAL_TIM_GetExternalTriggerInput(const hal_tim_handle_t *htim,
   * @retval HAL_INVALID_PARAM  Input parameter is invalid
   *                            (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_SetSynchroSlave(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetSynchroSlave(const hal_tim_handle_t *htim,
                                      const hal_tim_slave_config_t *p_config)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7206,7 +8398,7 @@ void HAL_TIM_GetSynchroSlave(const hal_tim_handle_t *htim,
   * @param  trgo_src  Trigger-output source.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetTriggerOutput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetTriggerOutput(const hal_tim_handle_t *htim,
                                       hal_tim_trigger_output_source_t trgo_src)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7256,7 +8448,7 @@ hal_tim_trigger_output_source_t HAL_TIM_GetTriggerOutput(const hal_tim_handle_t 
   * @retval  HAL_INVALID_PARAM  Input parameter is invalid
   *                             (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_SetConfigTriggerOutput2(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetConfigTriggerOutput2(const hal_tim_handle_t *htim,
                                              hal_tim_trigger_output2_config_t *p_config)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7281,15 +8473,15 @@ hal_status_t HAL_TIM_SetConfigTriggerOutput2(hal_tim_handle_t *htim,
 
   LL_TIM_SetTriggerOutput2(p_tim, (uint32_t)p_config->trgo2_src);
 
+  uint32_t postscaler = 0;
+
   /* Set trgo2 postscaler only for specific sources */
   if (IS_TIM_TRIGGER_OUTPUT2_PSC_SOURCE(p_config->trgo2_src))
   {
-    LL_TIM_SetTriggerOutput2Postscaler(p_tim, p_config->postscaler);
+    postscaler = p_config->postscaler;
   }
-  else
-  {
-    LL_TIM_SetTriggerOutput2Postscaler(p_tim, 0U);
-  }
+
+  LL_TIM_SetTriggerOutput2Postscaler(p_tim, postscaler);
 
   return HAL_OK;
 }
@@ -7323,7 +8515,7 @@ void HAL_TIM_GetConfigTriggerOutput2(const hal_tim_handle_t *htim,
   * @param  trgo2_src  Trigger-output2 source.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetTriggerOutput2(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetTriggerOutput2(const hal_tim_handle_t *htim,
                                        hal_tim_trigger_output2_source_t trgo2_src)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7369,7 +8561,7 @@ hal_tim_trigger_output2_source_t HAL_TIM_GetTriggerOutput2(const hal_tim_handle_
   *          (compare signal or enable bit for gated mode), the postscaler must be set set to 0.
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_SetTriggerOutput2Postscaler(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetTriggerOutput2Postscaler(const hal_tim_handle_t *htim,
                                                  uint32_t postscaler)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7416,7 +8608,7 @@ uint32_t HAL_TIM_GetTriggerOutput2Postscaler(const hal_tim_handle_t *htim)
   *         index event as per chosen slave mode preload source.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableSlaveModePreload(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_EnableSlaveModePreload(const hal_tim_handle_t *htim,
                                             const hal_tim_slave_mode_preload_src_t preload_src)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7442,7 +8634,7 @@ hal_status_t HAL_TIM_EnableSlaveModePreload(hal_tim_handle_t *htim,
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableSlaveModePreload(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableSlaveModePreload(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -7487,7 +8679,7 @@ hal_tim_slave_mode_preload_status_t HAL_TIM_IsEnabledSlaveModePreload(const hal_
   *         It is not mandatory in case of timer synchronization mode.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableMasterSlaveMode(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableMasterSlaveMode(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -7508,7 +8700,7 @@ hal_status_t HAL_TIM_EnableMasterSlaveMode(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableMasterSlaveMode(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableMasterSlaveMode(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -7555,7 +8747,7 @@ hal_tim_master_slave_mode_status_t HAL_TIM_IsEnabledMasterSlaveMode(const hal_ti
   * @warning The ADC synchronization feature must not be modified during run-time.
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_EnableADCSynchronization(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableADCSynchronization(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -7576,7 +8768,7 @@ hal_status_t HAL_TIM_EnableADCSynchronization(hal_tim_handle_t *htim)
   * @warning The ADC synchronization feature must not be modified during run-time.
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_DisableADCSynchronization(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableADCSynchronization(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -7616,7 +8808,25 @@ hal_tim_adc_synchronization_status_t HAL_TIM_IsEnabledADCSynchronization(const h
 
 
 /** @addtogroup TIM_Exported_Functions_Group10
-  *  @{
+  * @{
+    Set of functions allowing to configure and control the TIM OCRef Clear:
+
+    This feature is used to clear the output compare signals independently of
+    any comparison between the output compare register and the counter. \n
+    The source of the OCRef clear can be an external trigger or an internal signal (e.g. comparator output).
+
+    - The configuration includes:
+      - selection of the source:
+        - external (ETR)
+        - internal (e.g. COMPx_OUT)
+
+    - HAL_TIM_SetOCRefClearSource() / HAL_TIM_GetOCRefClearSource() : set / get the OCRef clear source.
+
+    The control enables/disables the clear function for a given channel:
+    - HAL_TIM_EnableCompareUnitOCRefClear() /
+      HAL_TIM_DisableCompareUnitOCRefClear() /
+      HAL_TIM_IsEnabledCompareUnitOCRefClear() : control the OCRef clear for a
+      compare unit.
   */
 
 /**
@@ -7627,7 +8837,7 @@ hal_tim_adc_synchronization_status_t HAL_TIM_IsEnabledADCSynchronization(const h
   *          configured in @ref HAL_TIM_OC_SetConfigCompareUnit().
   * @retval  HAL_OK
   */
-hal_status_t HAL_TIM_SetOCRefClearSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetOCRefClearSource(const hal_tim_handle_t *htim,
                                          hal_tim_ocref_clr_src_t source)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7672,7 +8882,7 @@ hal_tim_ocref_clr_src_t HAL_TIM_GetOCRefClearSource(const hal_tim_handle_t *htim
   * @param  compare_unit  Output compare unit.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableCompareUnitOCRefClear(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_EnableCompareUnitOCRefClear(const hal_tim_handle_t *htim,
                                                  hal_tim_oc_compare_unit_t compare_unit)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7699,7 +8909,7 @@ hal_status_t HAL_TIM_EnableCompareUnitOCRefClear(hal_tim_handle_t *htim,
   * @param  compare_unit  Output compare unit.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableCompareUnitOCRefClear(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_DisableCompareUnitOCRefClear(const hal_tim_handle_t *htim,
                                                   hal_tim_oc_compare_unit_t compare_unit)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -7752,7 +8962,29 @@ hal_tim_ocref_clr_status_t HAL_TIM_IsEnabledCompareUnitOCRefClear(const hal_tim_
 
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
 /** @addtogroup TIM_Exported_Functions_Group11
-  *  @{
+  * @{
+    Set of functions allowing to configure and control the TIM DMA burst.
+
+    - The two main usages of this feature are:
+      - DMA burst write: \n
+        Re-program part of the timer peripheral each time a given timer's event
+        is triggered (e.g. modification on the fly of an output waveform).
+      - DMA burts read: \n
+        Read several registers in a row, at regular intervals.
+
+    - The DMA burst configuration includes:
+      - selection of the DMA burst start address
+      - length of the DMA burst
+      - selection of the DMA burst source (triggering event )
+
+    - HAL_TIM_SetConfigDMABurst() / HAL_TIM_GetConfigDMABurst() : configure / get the DMA burst.
+
+    - Control consist of starting/stopping a DMA burst read/write by giving: \n
+      - direction of the DMA burst (read or write)
+      - pointer to the data buffer
+      - size (in bytes) of the DMA transfer
+
+    - HAL_TIM_StartDMABurst() / HAL_TIM_StopDMABurst() : start / stop the DMA burst operation.
   */
 
 /**
@@ -7921,13 +9153,13 @@ hal_status_t HAL_TIM_StartDMABurst(hal_tim_handle_t *htim,
      the DMA burst transfer direction */
   if (dmaburst_direction == HAL_TIM_DMABURST_READ)
   {
-    src_addr = (uint32_t)((uint32_t *)(&p_tim->DMAR));
+    src_addr = (uint32_t)&p_tim->DMAR;
     dest_addr = (uint32_t)p_data;
   }
   else
   {
     src_addr = (uint32_t)p_data;
-    dest_addr = (uint32_t)((uint32_t *)(&p_tim->DMAR));
+    dest_addr = (uint32_t)&p_tim->DMAR;
   }
 
   /* Start DMA transfer in interrupt mode */
@@ -7949,9 +9181,12 @@ hal_status_t HAL_TIM_StartDMABurst(hal_tim_handle_t *htim,
 /**
   * @brief  Stop the timer DMA Burst operation.
   * @param  htim  Pointer to the handle of the TIM instance.
+  * @note   Call this function from the application after DMA completion or at
+  *         any time. This function aborts the ongoing DMA transfer.
+  *         The abort completion calls @ref HAL_TIM_StopCallback.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_StopDMABurst(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_StopDMABurst(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -7994,7 +9229,58 @@ hal_status_t HAL_TIM_StopDMABurst(hal_tim_handle_t *htim)
 
 
 /** @addtogroup TIM_Exported_Functions_Group12
-  *  @{
+  * @{
+    Set of functions allowing to configure and control the Break
+    (present on certain timers that feature complementary outputs):
+
+    The Break utility acts on the output stage of timer channels configured in output mode.
+    As soon as an active edge is detected on the break input, the outputs of timer channels
+    configured in output mode are either turned off or forced to a predefined safe state.
+
+    - The break configuration includes:
+      - for a break input (BKIN or BKIN2)
+        - set the polarity
+        - set the filter
+        - set the alternate function
+      - for a break input source
+        - set the polarity
+        - set the off state selection in idle and in run mode
+
+    - HAL_TIM_BREAK_SetConfigInput() / HAL_TIM_BREAK_GetConfigInput() : configure / get a break input.
+    - HAL_TIM_BREAK_SetInputPolarity() / HAL_TIM_BREAK_GetInputPolarity() : set / get a break input polarity.
+    - HAL_TIM_BREAK_SetInputFilter() / HAL_TIM_BREAK_GetInputFilter() : set / get a break input filter.
+    - HAL_TIM_BREAK_SetInputMode() / HAL_TIM_BREAK_GetInputMode() : set / get
+      a break input mode (input vs bidirectional).
+
+    - Control consist of:
+      - enable/disable a break input (BKIN or BKIN2)
+      - rearm a break input (BKIN or BKIN2) when it is configured
+        in bi-directional mode
+      - enable/disable a break input source
+      - enable/disable the main output \n
+        Control all outputs
+      - enable/disable the automatic output \n
+        Specify whether the main output can only be enabled by software
+        or if it can be automatically re-enabled by hardware at next
+        update event following the break condition disappearance
+
+    - HAL_TIM_BREAK_EnableInput() / HAL_TIM_BREAK_DisableInput() /
+      HAL_TIM_BREAK_IsEnabledInput() : control a break input.
+    - HAL_TIM_BREAK_RearmInput() : re-arm a break input after a break event.
+    - HAL_TIM_BREAK_SetInputSourcePolarity() /
+      HAL_TIM_BREAK_GetInputSourcePolarity() : set / get a break input source
+      polarity.
+    - HAL_TIM_BREAK_EnableInputSource() / HAL_TIM_BREAK_DisableInputSource() /
+      HAL_TIM_BREAK_IsEnabledInputSource() : control a break input source.
+    - HAL_TIM_BREAK_EnableMainOutput() / HAL_TIM_BREAK_DisableMainOutput() /
+      HAL_TIM_BREAK_IsEnabledMainOutput() : control the main output.
+    - HAL_TIM_BREAK_EnableAutomaticOutput() /
+      HAL_TIM_BREAK_DisableAutomaticOutput() /
+      HAL_TIM_BREAK_IsEnabledAutomaticOutput() : control the automatic output.
+    - HAL_TIM_BREAK_SetBreakDelay() / HAL_TIM_BREAK_GetBreakDelay() : set / get a break delay duration.
+    - HAL_TIM_BREAK_SetOutputOffStates() / HAL_TIM_BREAK_GetOutputOffStates() :
+      set / get the outputs off-state selection.
+    - HAL_TIM_BREAK_GetOutputDisableStatus() : indicate the global output state on a break event.
   */
 
 /**
@@ -8006,7 +9292,7 @@ hal_status_t HAL_TIM_StopDMABurst(hal_tim_handle_t *htim)
   * @retval HAL_INVALID_PARAM  Input parameter is invalid
   *                            (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_BREAK_SetConfigInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetConfigInput(const hal_tim_handle_t *htim,
                                           hal_tim_break_input_id_t brkin,
                                           const hal_tim_break_input_config_t *p_config)
 {
@@ -8102,7 +9388,7 @@ void HAL_TIM_BREAK_GetConfigInput(const hal_tim_handle_t *htim,
   * @param  polarity  Polarity for the break input.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_SetInputPolarity(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetInputPolarity(const hal_tim_handle_t *htim,
                                             hal_tim_break_input_id_t brkin,
                                             hal_tim_break_input_polarity_t polarity)
 {
@@ -8157,7 +9443,7 @@ hal_tim_break_input_polarity_t HAL_TIM_BREAK_GetInputPolarity(const hal_tim_hand
   * @param  filter  Filter to apply to the break input.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_SetInputFilter(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetInputFilter(const hal_tim_handle_t *htim,
                                           hal_tim_break_input_id_t brkin,
                                           hal_tim_filter_t filter)
 {
@@ -8213,7 +9499,7 @@ hal_tim_filter_t HAL_TIM_BREAK_GetInputFilter(const hal_tim_handle_t *htim,
   * @param  mode   Mode (input or bidirectional) for the break input.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_SetInputMode(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetInputMode(const hal_tim_handle_t *htim,
                                         hal_tim_break_input_id_t brkin,
                                         hal_tim_break_input_mode_t mode)
 {
@@ -8268,7 +9554,7 @@ hal_tim_break_input_mode_t HAL_TIM_BREAK_GetInputMode(const hal_tim_handle_t *ht
   * @param  brkin  The break input to enable.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_EnableInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_EnableInput(const hal_tim_handle_t *htim,
                                        hal_tim_break_input_id_t brkin)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -8294,7 +9580,7 @@ hal_status_t HAL_TIM_BREAK_EnableInput(hal_tim_handle_t *htim,
   * @param  brkin  The break input to disable.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_DisableInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_DisableInput(const hal_tim_handle_t *htim,
                                         hal_tim_break_input_id_t brkin)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -8352,7 +9638,7 @@ hal_tim_break_input_status_t HAL_TIM_BREAK_IsEnabledInput(const hal_tim_handle_t
   * @retval HAL_OK
   * @retval HAL_ERROR  Break input condition still present.
   */
-hal_status_t HAL_TIM_BREAK_RearmInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_RearmInput(const hal_tim_handle_t *htim,
                                       hal_tim_break_input_id_t brkin)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -8501,7 +9787,7 @@ hal_status_t HAL_TIM_BREAK_RearmInput(hal_tim_handle_t *htim,
   * @param  polarity  Polarity for the break input source.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_SetInputSourcePolarity(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetInputSourcePolarity(const hal_tim_handle_t *htim,
                                                   hal_tim_break_input_id_t brkin,
                                                   uint32_t brkinsrc,
                                                   hal_tim_break_input_src_polarity_t polarity)
@@ -8659,7 +9945,7 @@ hal_tim_break_input_src_polarity_t HAL_TIM_BREAK_GetInputSourcePolarity(const ha
   * @param  brkinsrc  This parameter can be a combination of @ref TIM_Break_Input_Sources values.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_EnableInputSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_EnableInputSource(const hal_tim_handle_t *htim,
                                              hal_tim_break_input_id_t brkin,
                                              uint32_t brkinsrc)
 {
@@ -8686,7 +9972,7 @@ hal_status_t HAL_TIM_BREAK_EnableInputSource(hal_tim_handle_t *htim,
   * @param  brkinsrc  This parameter can be a combination of @ref TIM_Break_Input_Sources values.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_DisableInputSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_DisableInputSource(const hal_tim_handle_t *htim,
                                               hal_tim_break_input_id_t brkin,
                                               uint32_t brkinsrc)
 {
@@ -8738,7 +10024,7 @@ hal_tim_break_input_src_status_t HAL_TIM_BREAK_IsEnabledInputSource(const hal_ti
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_EnableMainOutput(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_BREAK_EnableMainOutput(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -8760,7 +10046,7 @@ hal_status_t HAL_TIM_BREAK_EnableMainOutput(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_DisableMainOutput(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_BREAK_DisableMainOutput(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -8806,7 +10092,7 @@ hal_tim_break_main_output_status_t HAL_TIM_BREAK_IsEnabledMainOutput(const hal_t
   *         automatically set by hardware if automatic output is enabled.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_EnableAutomaticOutput(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_BREAK_EnableAutomaticOutput(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -8827,7 +10113,7 @@ hal_status_t HAL_TIM_BREAK_EnableAutomaticOutput(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_DisableAutomaticOutput(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_BREAK_DisableAutomaticOutput(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -8872,7 +10158,7 @@ hal_tim_break_automatic_output_status_t HAL_TIM_BREAK_IsEnabledAutomaticOutput(c
   *         immediately. It is loaded in the active register at next update event.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_BREAK_SetBreakDelay(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetBreakDelay(const hal_tim_handle_t *htim,
                                          hal_tim_break_delay_t break_delay,
                                          uint32_t delay)
 {
@@ -8931,7 +10217,7 @@ uint32_t HAL_TIM_BREAK_GetBreakDelay(const hal_tim_handle_t *htim,
   * @retval HAL_INVALID_PARAM  Input parameter is invalid
   *                            (only if USE_HAL_CHECK_PARAM == 1)
   */
-hal_status_t HAL_TIM_BREAK_SetOutputOffStates(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetOutputOffStates(const hal_tim_handle_t *htim,
                                               const hal_tim_off_states_config_t *p_config)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -9015,7 +10301,32 @@ hal_tim_output_disable_status_t HAL_TIM_BREAK_GetOutputDisableStatus(const hal_t
 
 
 /** @addtogroup TIM_Exported_Functions_Group13
-  *  @{
+  * @{
+    Set of functions allowing to configure and control the Deadtime
+    (present on certain timers that feature complementary outputs):
+
+    Dead-time manages the switching-off and the switching-on instants
+    of the outputs of two complementary signals.
+
+    - The deadtime configuration includes:
+      - set the deadtime for the rising edge
+      - set the deadtime for the falling edge
+
+    - HAL_TIM_SetDeadtime() / HAL_TIM_GetDeadtime() : configure / get the deadtime.
+
+    - Control consist of:
+      - enable/disable of the deadtime value preload (the transfer from DTG(F) preload to active value is
+        triggered by the timer's Update event).
+      - enable/disable of the asymmetrical deadtime (the deadtime value for the falling edge is
+        taken into account only if asymmetrical deadtime is enabled).
+
+    - HAL_TIM_EnableDeadtimePreload() / HAL_TIM_DisableDeadtimePreload() /
+      HAL_TIM_IsEnabledDeadtimePreload() : control the deadtime configuration
+      preload.
+    - HAL_TIM_EnableAsymmetricalDeadtime() /
+      HAL_TIM_DisableAsymmetricalDeadtime() /
+      HAL_TIM_IsEnabledAsymmetricalDeadtime() : control the asymmetrical
+      deadtime.
   */
 /**
   * @brief  Configure the deadtime inserted between two complementary outputs.
@@ -9025,7 +10336,7 @@ hal_tim_output_disable_status_t HAL_TIM_BREAK_GetOutputDisableStatus(const hal_t
   * @note   For asymmetrical deadtime HAL_TIM_EnableAsymmetricalDeadTime must be called.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetDeadtime(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetDeadtime(const hal_tim_handle_t *htim,
                                  uint32_t rising_edge_deadtime,
                                  uint32_t falling_edge_deadtime)
 {
@@ -9087,7 +10398,7 @@ void HAL_TIM_GetDeadtime(const hal_tim_handle_t *htim,
   *         They are loaded in the active register at next update event.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableDeadtimePreload(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableDeadtimePreload(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -9108,7 +10419,7 @@ hal_status_t HAL_TIM_EnableDeadtimePreload(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableDeadtimePreload(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableDeadtimePreload(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -9149,7 +10460,7 @@ hal_tim_deadtime_preload_status_t HAL_TIM_IsEnabledDeadtimePreload(const hal_tim
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableAsymmetricalDeadtime(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_EnableAsymmetricalDeadtime(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -9170,7 +10481,7 @@ hal_status_t HAL_TIM_EnableAsymmetricalDeadtime(hal_tim_handle_t *htim)
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableAsymmetricalDeadtime(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableAsymmetricalDeadtime(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -9212,7 +10523,14 @@ hal_tim_asymmetrical_deadtime_status_t HAL_TIM_IsEnabledAsymmetricalDeadtime(con
 
 
 /** @addtogroup TIM_Exported_Functions_Group14
-  *  @{
+  * @{
+    Set of functions allowing to configure the Lock level:
+
+    The lock feature is a write protection that freezes the
+    configuration of safety critical parameters (e.g. break inputs
+    and deadtime configuration).
+
+    - HAL_TIM_SetLockLevel() / HAL_TIM_GetLockLevel() : set / get the timer lock level.
   */
 
 /**
@@ -9221,7 +10539,7 @@ hal_tim_asymmetrical_deadtime_status_t HAL_TIM_IsEnabledAsymmetricalDeadtime(con
   * @param  lock_level  Lock level.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_SetLockLevel(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetLockLevel(const hal_tim_handle_t *htim,
                                   hal_tim_lock_level_t lock_level)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -9266,7 +10584,23 @@ hal_tim_lock_level_t HAL_TIM_GetLockLevel(const hal_tim_handle_t *htim)
 
 
 /** @addtogroup TIM_Exported_Functions_Group15
-  *  @{
+  * @{
+    Set of functions allowing to manage the Commutation:
+
+    The commutation feature is used in combination with the preload
+    mechanism to change the timer channel configuration (e.g. output
+    mode, channel enabled/disabled) in perfect synchronization with
+    timer external events generated by software or through a trigger
+    input (internal: ITRx or external: ETR, TI1, or TI2). \n
+
+    When the commutation feature is enabled, capture/compare control
+    bits (CCxE, CCxNE and OCxM) are preloaded and the commutation
+    event trigger is set as per application's choice (software and/or
+    trigger input).
+
+    - HAL_TIM_EnableCommutation() / HAL_TIM_DisableCommutation() /
+      HAL_TIM_IsEnabledCommutation() : control the commutation feature.
+    - HAL_TIM_GetCommutationSource() : get the commutation event source.
   */
 
 /**
@@ -9279,7 +10613,7 @@ hal_tim_lock_level_t HAL_TIM_GetLockLevel(const hal_tim_handle_t *htim)
   *          input as per chosen commutation source.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_EnableCommutation(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_EnableCommutation(const hal_tim_handle_t *htim,
                                        hal_tim_commutation_src_t commutation_source)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -9308,7 +10642,7 @@ hal_status_t HAL_TIM_EnableCommutation(hal_tim_handle_t *htim,
   * @param  htim  Pointer to the handle of the TIM instance.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_DisableCommutation(hal_tim_handle_t *htim)
+hal_status_t HAL_TIM_DisableCommutation(const hal_tim_handle_t *htim)
 {
   ASSERT_DBG_PARAM((htim != NULL));
 
@@ -9372,7 +10706,10 @@ hal_tim_commutation_src_t HAL_TIM_GetCommutationSource(const hal_tim_handle_t *h
 
 
 /** @addtogroup TIM_Exported_Functions_Group16
-  *  @{
+  * @{
+    Set of functions allowing to manage, by software, the generation of a timer's event.
+
+    - HAL_TIM_GenerateEvent() : generate a software event for the timer.
   */
 
 /**
@@ -9381,7 +10718,7 @@ hal_tim_commutation_src_t HAL_TIM_GetCommutationSource(const hal_tim_handle_t *h
   * @param  sw_event_id  The source of the event.
   * @retval HAL_OK
   */
-hal_status_t HAL_TIM_GenerateEvent(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_GenerateEvent(const hal_tim_handle_t *htim,
                                    hal_tim_sw_event_id_t sw_event_id)
 {
   ASSERT_DBG_PARAM((htim != NULL));
@@ -9403,7 +10740,41 @@ hal_status_t HAL_TIM_GenerateEvent(hal_tim_handle_t *htim,
 
 
 /** @addtogroup TIM_Exported_Functions_Group17
-  *  @{
+  * @{
+    Set of functions allowing to manage the timer's interrupts and callbacks:
+
+    - Interrupt handlers:
+      - HAL_TIM_IRQHandler() : handle all the timer interrupt requests.
+      - HAL_TIM_UPD_IRQHandler() : handle the timer update interrupt.
+      - HAL_TIM_CC_IRQHandler() : handle the timer capture/compare interrupt.
+      - HAL_TIM_BRK_TERR_IERR_IRQHandler() : handle the break, transition error and index error interrupts.
+      - HAL_TIM_TRGI_COM_DIR_IDX_IRQHandler() :
+        handle the trigger, commutation, direction change and index interrupts.
+
+    - Weak callback functions (meant to be overridden by the application):
+      - HAL_TIM_ErrorCallback() / HAL_TIM_StopCallback() / HAL_TIM_ChannelStopCallback() :
+        DMA error and stop callbacks.
+      - HAL_TIM_UpdateCallback() : update event callback.
+      - HAL_TIM_UpdateHalfCpltCallback() : update DMA half-transfer callback.
+      - HAL_TIM_TriggerCallback() : trigger event callback.
+      - HAL_TIM_TriggerHalfCpltCallback() : trigger DMA half-transfer callback.
+      - HAL_TIM_InputCaptureCallback() : input capture event callback.
+      - HAL_TIM_InputCaptureHalfCpltCallback() : input capture DMA half-transfer callback.
+      - HAL_TIM_CompareMatchCallback() : compare match event callback.
+      - HAL_TIM_CompareMatchHalfCpltCallback() : compare match DMA half-transfer callback.
+      - HAL_TIM_CommutationCallback() : commutation event callback.
+      - HAL_TIM_CommutationHalfCpltCallback() : commutation DMA half-transfer callback.
+      - HAL_TIM_BreakCallback() : break event callback.
+      - HAL_TIM_Break2Callback() : break2 event callback.
+      - HAL_TIM_SystemBreakCallback() : system break event callback.
+      - HAL_TIM_SoftwareBreakCallback() : software break event callback.
+      - HAL_TIM_EncoderIndexCallback() / HAL_TIM_DirectionChangeCallback() :
+        encoder index and direction change callbacks.
+      - HAL_TIM_IndexErrorCallback() / HAL_TIM_TransitionErrorCallback() :
+        encoder index error and transition error callbacks.
+
+    - Callback registration functions (one HAL_TIM_Register...Callback() per weak callback above,
+      used to register a user callback in place of the default weak one).
   */
 
 /**
@@ -10327,24 +11698,24 @@ __WEAK void HAL_TIM_TransitionErrorCallback(hal_tim_handle_t *htim)
 /**
   * @brief  Callback registration for the DMA Error.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterErrorCallback(hal_tim_handle_t *htim,
-                                           hal_tim_cb_t fct)
+                                           hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->error_callback = fct;
+  htim->error_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10352,24 +11723,24 @@ hal_status_t HAL_TIM_RegisterErrorCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the DMA stop callback.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterStopCallback(hal_tim_handle_t *htim,
-                                          hal_tim_cb_t fct)
+                                          hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->stop_callback = fct;
+  htim->stop_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10377,24 +11748,24 @@ hal_status_t HAL_TIM_RegisterStopCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the DMA channel stop callback.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_channel_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterChannelStopCallback(hal_tim_handle_t *htim,
-                                                 hal_tim_channel_cb_t fct)
+                                                 hal_tim_channel_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->channel_stop_callback = fct;
+  htim->channel_stop_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10403,24 +11774,24 @@ hal_status_t HAL_TIM_RegisterChannelStopCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Update event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterUpdateCallback(hal_tim_handle_t *htim,
-                                            hal_tim_cb_t fct)
+                                            hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->update_callback = fct;
+  htim->update_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10430,24 +11801,24 @@ hal_status_t HAL_TIM_RegisterUpdateCallback(hal_tim_handle_t *htim,
   * @brief  Callback registration for the DMA Half Complete transfer
   *         triggered on Update event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterUpdateHalfCpltCallback(hal_tim_handle_t *htim,
-                                                    hal_tim_cb_t fct)
+                                                    hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->update_half_cplt_callback = fct;
+  htim->update_half_cplt_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10456,24 +11827,24 @@ hal_status_t HAL_TIM_RegisterUpdateHalfCpltCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Trigger event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterTriggerCallback(hal_tim_handle_t *htim,
-                                             hal_tim_cb_t fct)
+                                             hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->trigger_callback = fct;
+  htim->trigger_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10483,24 +11854,24 @@ hal_status_t HAL_TIM_RegisterTriggerCallback(hal_tim_handle_t *htim,
   * @brief  Callback registration for the DMA Half Complete transfer
   *         triggered by a Trigger event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterTriggerHalfCpltCallback(hal_tim_handle_t *htim,
-                                                     hal_tim_cb_t fct)
+                                                     hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->trigger_half_cplt_callback = fct;
+  htim->trigger_half_cplt_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10509,24 +11880,24 @@ hal_status_t HAL_TIM_RegisterTriggerHalfCpltCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Input Capture event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_channel_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterInputCaptureCallback(hal_tim_handle_t *htim,
-                                                  hal_tim_channel_cb_t fct)
+                                                  hal_tim_channel_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->input_capture_callback = fct;
+  htim->input_capture_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10536,24 +11907,24 @@ hal_status_t HAL_TIM_RegisterInputCaptureCallback(hal_tim_handle_t *htim,
   * @brief  Callback registration for the DMA Half Complete transfer
   *         triggered by an Input Capture event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_channel_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterInputCaptureHalfCpltCallback(hal_tim_handle_t *htim,
-                                                          hal_tim_channel_cb_t fct)
+                                                          hal_tim_channel_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->input_capture_half_cplt_callback = fct;
+  htim->input_capture_half_cplt_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10562,24 +11933,24 @@ hal_status_t HAL_TIM_RegisterInputCaptureHalfCpltCallback(hal_tim_handle_t *htim
 /**
   * @brief  Callback registration for the Compare Match event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_channel_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterCompareMatchCallback(hal_tim_handle_t *htim,
-                                                  hal_tim_channel_cb_t fct)
+                                                  hal_tim_channel_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->compare_match_callback = fct;
+  htim->compare_match_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10589,24 +11960,24 @@ hal_status_t HAL_TIM_RegisterCompareMatchCallback(hal_tim_handle_t *htim,
   * @brief  Callback registration for the Half Complete DMA transfer
   *         triggered by a Compare Match event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_channel_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterCompareMatchHalfCpltCallback(hal_tim_handle_t *htim,
-                                                          hal_tim_channel_cb_t fct)
+                                                          hal_tim_channel_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->compare_match_half_cplt_callback = fct;
+  htim->compare_match_half_cplt_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10615,24 +11986,24 @@ hal_status_t HAL_TIM_RegisterCompareMatchHalfCpltCallback(hal_tim_handle_t *htim
 /**
   * @brief  Callback registration for the Commutation event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterCommutationCallback(hal_tim_handle_t *htim,
-                                                 hal_tim_cb_t fct)
+                                                 hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->commutation_callback = fct;
+  htim->commutation_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10643,24 +12014,24 @@ hal_status_t HAL_TIM_RegisterCommutationCallback(hal_tim_handle_t *htim,
   *         triggered by a Commutation event.
   *         for the timer.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterCommutationHalfCpltCallback(hal_tim_handle_t *htim,
-                                                         hal_tim_cb_t fct)
+                                                         hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->commutation_half_cplt_callback = fct;
+  htim->commutation_half_cplt_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10669,24 +12040,24 @@ hal_status_t HAL_TIM_RegisterCommutationHalfCpltCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Break event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterBreakCallback(hal_tim_handle_t *htim,
-                                           hal_tim_cb_t fct)
+                                           hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->break_callback = fct;
+  htim->break_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10694,24 +12065,24 @@ hal_status_t HAL_TIM_RegisterBreakCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Break 2 event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterBreak2Callback(hal_tim_handle_t *htim,
-                                            hal_tim_cb_t fct)
+                                            hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->break2_callback = fct;
+  htim->break2_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10719,24 +12090,24 @@ hal_status_t HAL_TIM_RegisterBreak2Callback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the System Break event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterSystemBreakCallback(hal_tim_handle_t *htim,
-                                                 hal_tim_cb_t fct)
+                                                 hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->system_break_callback = fct;
+  htim->system_break_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10744,24 +12115,24 @@ hal_status_t HAL_TIM_RegisterSystemBreakCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Software Break event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_break_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterSoftwareBreakCallback(hal_tim_handle_t *htim,
-                                                   hal_tim_break_cb_t fct)
+                                                   hal_tim_break_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->software_break_callback = fct;
+  htim->software_break_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10769,24 +12140,24 @@ hal_status_t HAL_TIM_RegisterSoftwareBreakCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Encoder Index event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterEncoderIndexCallback(hal_tim_handle_t *htim,
-                                                  hal_tim_cb_t fct)
+                                                  hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->encoder_index_callback = fct;
+  htim->encoder_index_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10794,24 +12165,24 @@ hal_status_t HAL_TIM_RegisterEncoderIndexCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Encoder Direction Change event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterDirectionChangeCallback(hal_tim_handle_t *htim,
-                                                     hal_tim_cb_t fct)
+                                                     hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->direction_change_callback = fct;
+  htim->direction_change_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10819,24 +12190,24 @@ hal_status_t HAL_TIM_RegisterDirectionChangeCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Encoder Index Error event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterIndexErrorCallback(hal_tim_handle_t *htim,
-                                                hal_tim_cb_t fct)
+                                                hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->index_error_callback = fct;
+  htim->index_error_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10844,24 +12215,24 @@ hal_status_t HAL_TIM_RegisterIndexErrorCallback(hal_tim_handle_t *htim,
 /**
   * @brief  Callback registration for the Encoder Transition Error event.
   * @param  htim  Pointer to the handle of the TIM instance.
-  * @param  fct   Function to register as callback.
+  * @param  p_callback  Pointer to the hal_tim_cb_t callback function.
   * @retval HAL_OK
-  * @retval HAL_INVALID_PARAM fct is NULL (only if USE_HAL_CHECK_PARAM == 1)
+  * @retval HAL_INVALID_PARAM p_callback is NULL (only if USE_HAL_CHECK_PARAM == 1)
   */
 hal_status_t HAL_TIM_RegisterTransitionErrorCallback(hal_tim_handle_t *htim,
-                                                     hal_tim_cb_t fct)
+                                                     hal_tim_cb_t p_callback)
 {
   ASSERT_DBG_PARAM((htim != NULL));
-  ASSERT_DBG_PARAM((fct != NULL));
+  ASSERT_DBG_PARAM((p_callback != NULL));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM ==1)
-  if (fct == NULL)
+  if (p_callback == NULL)
   {
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  htim->transition_error_callback = fct;
+  htim->transition_error_callback = p_callback;
 
   return HAL_OK;
 }
@@ -10872,13 +12243,10 @@ hal_status_t HAL_TIM_RegisterTransitionErrorCallback(hal_tim_handle_t *htim,
   */
 
 /** @addtogroup TIM_Exported_Functions_Group18
-  * @brief The user data pointer, *p_user_data, in the HAL TIM handle allows
-  *        user to associate applicative user data to the HAL TIM handle.
-  *        Thus, the two functions in this group give an application the
-  *        possibility to store and retrieve user data pointer into and
-  *        from the handle.
-  *
   * @{
+    Set of functions allowing to manage a user data pointer stored inside the TIM handle:
+
+    - HAL_TIM_SetUserData() / HAL_TIM_GetUserData() : store / retrieve the user data pointer.
   */
 #if defined (USE_HAL_TIM_USER_DATA) && (USE_HAL_TIM_USER_DATA == 1)
 /**
