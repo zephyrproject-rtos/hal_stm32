@@ -6,7 +6,7 @@ Origin:
    https://www.st.com/en/embedded-software/stm32cubef4.html
 
 Status:
-   version 1.28.3
+   version v1.29.0
 
 Purpose:
    STMicroelectronics official MCU package for STM32F4 series.
@@ -23,7 +23,7 @@ URL:
    https://github.com/STMicroelectronics/STM32CubeF4
 
 Commit:
-   94cae6e83f00e276a11957e7833c01ac3d0bd7af
+   94895b5f5f42522741f49d902ad9b8af32ded191
 
 Maintained-by:
    External
@@ -50,7 +50,7 @@ Patch List:
    *Fix to remove PAGESIZE definition which conflicts with POSIX
     Impacted files:
      drivers/include/Legacy/stm32_hal_legacy.h
-   
+
    *Add missing FSMC -> FMC compatibility aliases
     Impacted files:
      drivers/include/stm32f4xx_ll_fsmc.h
@@ -63,11 +63,5 @@ Patch List:
      Impacted files:
        drivers/src/stm32f7xx_hal_dfsdm.c
      ST Internal Reference: HAL1-27454
-
-   *Fix missing errata workaround after writing RE in ETH->MACCR
-    Impacted files:
-     drivers/src/stm32f4xx_hal_eth.c
-    ST Bug tracker ID: HAL1-27528
-    See also https://github.com/zephyrproject-rtos/hal_stm32/pull/362
 
    See release_note.html from STM32Cube
