@@ -24,10 +24,11 @@
 extern "C" {
 #endif
 
-#include "stm32_soc_hal.h"
 #include "stm32_hal_aes_types.h"
 #include "stm32_hal_core_config.h"
 #include "stm32_hal_types.h"
+#include "stm32_soc_hal.h"
+
 #include <stdbool.h>
 
 /*
@@ -39,23 +40,20 @@ extern "C" {
 #elif defined(STM32L4) || defined(STM32L1) || defined(STM32L0)
 #define STM32_AES_HAL_V1_L4
 #else
-#define STM32_HASH_HAL_V1
+#define STM32_AES_HAL_V1
 #endif
-
-#if defined(STM32_HASH_HAL_V1)
-#if defined(STM32F2) || defined(STM32F4) || defined(STM32F7) || defined(STM32H7) || \
-    defined(STM32MP1)
-/* A few SoC HAL drivers do not provide hardware backup/restore support */
-#define STM32_AES_LOCAL_SUSPEND_CONTEXT
-#elif !(defined(STM32H5) || defined(STM32U3) || defined(STM32U5) || \
-        defined(STM32WBA) || defined(STM32WL))
-/* Most SoCs under HAL v1 have fields in the handle to save the hardware context */
-#define STM32_AES_INTERNAL_SUSPEND_CONTEXT
-#endif
-#endif /* STM32_HASH_HAL_V1 */
 
 #define STM32_CIPHER_BLOCK_SIZE         16
+#define STM32_CIPHER_BLOCK_U32_SIZE     (STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t))
 #define STM32_CIPHER_KEY_MAX_SIZE       32
+
+/* GCM state in CRYP instances (F4/F7/H7/H7RS/N6) is stored in 16 SoC registers */
+#if (defined(CRYP) || defined(CRYP1) || defined(CRYP2)) && \
+    !defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+#define STM32_HAL_AEAD_STATE_REGS_COUNT 16
+#else
+#define STM32_HAL_AEAD_STATE_REGS_COUNT 8
+#endif
 
 /*
  * AES/CRYP/SAES hardware register storage.
@@ -63,8 +61,8 @@ extern "C" {
  */
 struct hal_aes_hw_ctx {
   uint32_t cr;
-  uint32_t iv[4];
-  uint32_t suspend[8];
+  uint32_t iv[STM32_CIPHER_BLOCK_U32_SIZE];
+  uint32_t suspend[STM32_HAL_AEAD_STATE_REGS_COUNT];
 };
 
 /*
@@ -81,6 +79,8 @@ struct hal_aes_aead_config {
   size_t tag_size;              /* Byte size of the authentication tag */
   bool message_size_set;        /* True only is message size was defined from SetLengths */
   bool aad_size_set;            /* True only is AAD size was defined from SetLengths */
+  bool gcm_tag_mask_apply;      /* True when gcm_tag_mask (XOR) must be applied to GCM tag */
+  uint32_t gcm_tag_mask[STM32_CIPHER_BLOCK_U32_SIZE];
 };
 
 typedef struct
@@ -95,33 +95,26 @@ typedef struct
   struct hal_aes_aead_config aead_config;
 
   uint32_t key[STM32_CIPHER_KEY_MAX_SIZE / sizeof(uint32_t)];
-  uint32_t iv[STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t)];
+  uint32_t iv[STM32_CIPHER_BLOCK_U32_SIZE];
 
   size_t key_byte_size;
   bool encrypt;                 /* true: encryption, false: decryption */
   bool hw_was_used;             /* Debug helper, set when STM32 HW was used */
   bool hal_initialized;
+  bool one_shot;                /* True in processing a single-stage operation */
 
   /* Context buffer to store input data if needed */
   uint8_t sbuf[STM32_CIPHER_BLOCK_SIZE];
   /* Number of bytes stored in context buffer */
   size_t sbuf_len;
 
-#ifndef STM32_AES_INTERNAL_SUSPEND_CONTEXT
   /* Hardware context storage */
 #ifdef STM32_AES_HAL_V2
   hal_aes_save_context_t hw_ctx;
-#elif defined(STM32_AES_HAL_V1_L4) || defined(STM32_AES_LOCAL_SUSPEND_CONTEXT)
-  struct hal_aes_hw_ctx hw_ctx;
 #else
-  CRYP_ContextTypeDef hw_ctx;
+  struct hal_aes_hw_ctx hw_ctx;
 #endif /* STM32_AES_HAL_V2 */
-#endif
 } stm32_hal_aes_ctx_t;
-
-STM32_HalStatusTypeDef STM32_HalAesInit(stm32_hal_aes_ctx_t *ctx);
-
-STM32_HalStatusTypeDef STM32_HalAesDeInit(stm32_hal_aes_ctx_t *ctx);
 
 STM32_HalStatusTypeDef STM32_HalAesDeviceInit(void);
 

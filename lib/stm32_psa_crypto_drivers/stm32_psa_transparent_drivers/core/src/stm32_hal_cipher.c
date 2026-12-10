@@ -79,14 +79,6 @@ static STM32_HalStatusTypeDef stm32_aes_cipher_hal_configure(stm32_hal_aes_ctx_t
   CRYP_ConfigTypeDef conf;
 #endif /* STM32_AES_HAL_V2 */
 
-  (void)memset(&ctx->hal_handle, 0, sizeof(ctx->hal_handle));
-
-  status = STM32_HalAesInit(ctx);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
   status = stm32_hal_aes_key_size_id(ctx->key_byte_size, &hal_key_size_id);
   if (status != STM32_HAL_SUCCESS)
   {
@@ -220,13 +212,51 @@ static STM32_HalStatusTypeDef stm32_aes_cipher_hal_configure(stm32_hal_aes_ctx_t
   return STM32_HAL_SUCCESS;
 }
 
+static stm32_hal_status_t hal_process_buffer(stm32_hal_aes_ctx_t *ctx,
+                                             const uint8_t *input,
+                                             uint8_t *output,
+                                             size_t length)
+{
+#if defined(STM32_AES_HAL_V2)
+  if (ctx->encrypt)
+  {
+    return HAL_AES_Encrypt(&ctx->hal_handle, (uint8_t *)input, length, output,
+                           ST_HAL_AES_TIMEOUT);
+  }
+  else
+  {
+    return HAL_AES_Decrypt(&ctx->hal_handle, (uint8_t *)input, length, output,
+                           ST_HAL_AES_TIMEOUT);
+  }
+#elif defined(STM32_AES_HAL_V1_L4)
+  return HAL_CRYPEx_AES(&ctx->hal_handle, (uint8_t *)input, length, output,
+                        ST_HAL_AES_TIMEOUT);
+#else
+  if (ctx->encrypt)
+  {
+    return HAL_CRYP_Encrypt(&ctx->hal_handle, (uint32_t *)input, length, (uint32_t *)output,
+                            ST_HAL_AES_TIMEOUT);
+  }
+  else
+  {
+    return HAL_CRYP_Decrypt(&ctx->hal_handle, (uint32_t *)input, length, (uint32_t *)output,
+                                  ST_HAL_AES_TIMEOUT);
+  }
+#endif /* STM32_AES_HAL_V2 */
+}
+
 static STM32_HalStatusTypeDef process_buffer(stm32_hal_aes_ctx_t *ctx,
                                              const uint8_t *input,
                                              uint8_t *output,
                                              size_t length)
 {
+  const size_t process_max_size = STM32_ROUND_DOWN(UINT16_MAX, STM32_CIPHER_BLOCK_SIZE);
   stm32_hal_status_t hal_status;
   STM32_HalStatusTypeDef status;
+  size_t remaining = length;
+  const uint8_t *in = input;
+  uint8_t *out = output;
+  uint16_t chunk_size;
 
   status = stm32_hal_aes_get_hal_hw(ctx, stm32_aes_cipher_hal_configure);
   if (status != STM32_HAL_SUCCESS)
@@ -234,34 +264,22 @@ static STM32_HalStatusTypeDef process_buffer(stm32_hal_aes_ctx_t *ctx,
     return status;
   }
 
-#if defined(STM32_AES_HAL_V2)
-  if (ctx->encrypt)
+  do
   {
-    hal_status = HAL_AES_Encrypt(&ctx->hal_handle, (uint8_t *)input, length,
-                                 output, ST_HAL_AES_TIMEOUT);
-  }
-  else
-  {
-    hal_status = HAL_AES_Decrypt(&ctx->hal_handle, (uint8_t *)input, length,
-                                 output, ST_HAL_AES_TIMEOUT);
-  }
-#elif defined(STM32_AES_HAL_V1_L4)
-  hal_status = HAL_CRYPEx_AES(&ctx->hal_handle, (uint8_t *)input, length, output,
-                              ST_HAL_AES_TIMEOUT);
-#else
-  if (ctx->encrypt)
-  {
-    hal_status = HAL_CRYP_Encrypt(&ctx->hal_handle, (uint32_t *)input, length,
-                                  (uint32_t *)output, ST_HAL_AES_TIMEOUT);
-  }
-  else
-  {
-    hal_status = HAL_CRYP_Decrypt(&ctx->hal_handle, (uint32_t *)input, length,
-                                  (uint32_t *)output, ST_HAL_AES_TIMEOUT);
-  }
-#endif /* STM32_AES_HAL_V2 */
+    chunk_size = STM32_MIN(remaining, process_max_size);
 
-  stm32_hal_aes_put_hal_hw();
+    hal_status = hal_process_buffer(ctx, in, out, chunk_size);
+    if (hal_status != HAL_OK)
+    {
+      break;
+    }
+
+    in += chunk_size;
+    out += chunk_size;
+    remaining -= chunk_size;
+  } while (remaining != 0);
+
+  stm32_hal_aes_put_hal_hw(ctx);
 
   if (hal_status != HAL_OK)
   {
@@ -552,7 +570,10 @@ STM32_HalStatusTypeDef STM32_HalAesEncrypt(STM32_HalAesAlgTypeDef alg,
   STM32_HalStatusTypeDef status;
   size_t out_len;
 
-  status = STM32_HalCipherEncryptSetup(&ctx, p_key_buffer, key_buffer_size, alg);
+  ctx.encrypt = true;
+  ctx.one_shot = true;
+
+  status = stm32_cipher_register_context(&ctx, p_key_buffer, key_buffer_size, alg);
   if (status != STM32_HAL_SUCCESS)
   {
     return status;
@@ -621,7 +642,9 @@ STM32_HalStatusTypeDef STM32_HalAesDecrypt(STM32_HalAesAlgTypeDef alg,
   STM32_HalStatusTypeDef status;
   size_t out_len;
 
-  status = STM32_HalCipherDecryptSetup(&ctx, p_key_buffer, key_buffer_size, alg);
+  ctx.one_shot = true;
+
+  status = stm32_cipher_register_context(&ctx, p_key_buffer, key_buffer_size, alg);
   if (status != STM32_HAL_SUCCESS)
   {
     return status;

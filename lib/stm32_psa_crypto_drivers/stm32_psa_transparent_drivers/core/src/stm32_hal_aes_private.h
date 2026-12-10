@@ -45,7 +45,7 @@ extern "C" {
  #if defined(CRYP_KEYSIZE_128B)
 #define CTX_AES_KEY_128BIT      CRYP_KEYSIZE_128B
  #endif
- #if defined(CRYP_KEYSIZE_192B)
+ #if defined(CRYP_KEYSIZE_192B) && !defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
 #define CTX_AES_KEY_192BIT      CRYP_KEYSIZE_192B
  #endif
  #if defined(CRYP_KEYSIZE_256B)
@@ -56,6 +56,12 @@ extern "C" {
 /**
  * 32-bit integer manipulation macros (big endian)
  */
+#define SWAP_U32_ENDIANNESS(val)   \
+  ((((val) & 0xff) << 24) |        \
+   (((val) & 0xff00) << 8) |       \
+   (((val) >> 8) & 0xff00) |       \
+   (((val) >> 24) & 0xff))
+
 #define READ_U32_BE(ptr, off)                          \
   (((uint32_t)((uint8_t *)(ptr))[(off)    ] << 24 ) |  \
    ((uint32_t)((uint8_t *)(ptr))[(off) + 1] << 16 ) |  \
@@ -95,7 +101,7 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
                                                 stm32_hal_aes_hal_config_func_t config_fn);
 
 /* Unlock access to the hardware device */
-void stm32_hal_aes_put_hal_hw(void);
+void stm32_hal_aes_put_hal_hw(stm32_hal_aes_ctx_t *ctx);
 
 /*
  * The operation context is being destroyed and will no more request access

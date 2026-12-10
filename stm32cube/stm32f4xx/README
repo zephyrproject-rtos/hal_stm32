@@ -70,4 +70,12 @@ Patch List:
     ST Bug tracker ID: HAL1-27528
     See also https://github.com/zephyrproject-rtos/hal_stm32/pull/362
 
+   *Fix CCM tag generation issue
+   -Correct the CRYP HAL driver for CCM decryption when data payload size is
+    not multiple of 4 bytes.
+    
+    ST Bug tracker ID: HAL1-29020
+   -Impacted files:
+     drivers/src/stm32f4xx_hal_cryp.c
+
    See release_note.html from STM32Cube

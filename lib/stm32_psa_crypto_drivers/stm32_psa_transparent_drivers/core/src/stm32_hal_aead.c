@@ -23,6 +23,7 @@
 #include "stm32_hal_aes.h"
 #include "stm32_hal_aead.h"
 #include "stm32_hal_aes_private.h"
+#include "stm32_hal_cipher.h"
 #include "stm32_hal_core_config.h"
 #include "stm32_hal_private.h"
 #include "stm32_soc_hal.h"
@@ -113,7 +114,7 @@ static STM32_HalStatusTypeDef stm32_hal_aead_set_tag_size(stm32_hal_aes_ctx_t *c
  */
 static STM32_HalStatusTypeDef prepare_ccm_b0(stm32_hal_aes_ctx_t *ctx)
 {
-  uint32_t iv_data[STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t)] = {0};
+  uint32_t iv_data[STM32_CIPHER_BLOCK_U32_SIZE] = {0};
   size_t nonce_size = ctx->aead_config.nonce_size;
   uint8_t *iv_byte_ptr = (uint8_t *)iv_data;
   size_t len_left;
@@ -180,8 +181,7 @@ static STM32_HalStatusTypeDef prepare_ccm_b1_buffer(stm32_hal_aes_ctx_t *ctx)
   b1_header_size = 2;
 
   /* Round up buffer length to 32bit words */
-  b1_length = ((ad_length + b1_header_size + 3U) / 4U) * 4U;
-
+  b1_length = STM32_ROUND_UP(ad_length + b1_header_size, sizeof(uint32_t));
   b1_padded_addr = calloc(1, b1_length);
   if (b1_padded_addr == NULL)
   {
@@ -264,11 +264,10 @@ static STM32_HalStatusTypeDef stm32_aead_hal_configure(stm32_hal_aes_ctx_t *ctx)
 #ifdef STM32_AES_HAL_V2
   /*
    * HAL2 sequence to initialize and configure the HAL driver:
-   * - Call HAL_AES_Init() with the device reference,
-   *   already done by STM32_HalAesInit() above.
-   * - Call HAL_AES_SetXxxlKey() to register target key references
-   * - Call HAL_AES_xxx_SetConfig() with the configuration data
-   * - Call HAL_AES_SetDataSwapping() last, if needed
+   * - Call HAL_AES_Init() with the device reference, already done.
+   * - Call HAL_AES_SetXxxlKey() to register target key references.
+   * - Call HAL_AES_xxx_SetConfig() with the configuration data.
+   * - Call HAL_AES_SetDataSwapping() last, if needed.
    */
   if (HAL_AES_SetNormalKey(&ctx->hal_handle, hal_key_size_id, ctx->key) != HAL_OK)
   {
@@ -309,13 +308,12 @@ static STM32_HalStatusTypeDef stm32_aead_hal_configure(stm32_hal_aes_ctx_t *ctx)
 #elif defined(STM32_AES_HAL_V1_L4)
   /*
    * HAL sequence for stm32l4/l1/l0 to initialize and configure the HAL driver:
-   * - Set .Instance field in device handle and call HAL_CRYP_DeInit(),
-   *   already done by STM32_HalAesInit() above.
-   * - Set all needed field in the .Init struct of the device handl
-   * - Set init phase ID in .Init struct and run init phase with HAL_CRYPEx_AES_Auth()
-   * - Set header phase ID in .Init struct and run header phase with HAL_CRYPEx_AES_Auth()
-   *   Needed only if thre are Authentication Additional Data
-   * - Set payload phase ID in .Init struct to be ready to process input data
+   * - Set .Instance field in device handle and call HAL_CRYP_DeInit(), already done.
+   * - Set all needed field in the .Init struct of the device handle.
+   * - Set init phase ID in .Init struct and run init phase with HAL_CRYPEx_AES_Auth().
+   * - Set header phase ID in .Init struct and run header phase with HAL_CRYPEx_AES_Auth().
+   *   Needed only if thre are Authentication Additional Data.
+   * - Set payload phase ID in .Init struct to be ready to process input data.
    */
 
   if (HAL_CRYP_DeInit(&ctx->hal_handle))
@@ -382,9 +380,8 @@ static STM32_HalStatusTypeDef stm32_aead_hal_configure(stm32_hal_aes_ctx_t *ctx)
 #else
   /*
    * HAL sequence for remaining AES/CRYP devices to initialize and configure the HAL driver:
-   * - Set .Instance field in device handle and call HAL_CRYP_Init(),
-   *   already done by STM32_HalAesInit() above.
-   * - Set configuraition with a CRYP_ConfigTypeDef struct pass to HAL_CRYP_SetConfig()
+   * - Set .Instance field in device handle and call HAL_CRYP_Init(), already done.
+   * - Set configuraition with a CRYP_ConfigTypeDef struct pass to HAL_CRYP_SetConfig().
    */
   CRYP_ConfigTypeDef conf;
 
@@ -430,19 +427,27 @@ static STM32_HalStatusTypeDef stm32_aead_hal_configure(stm32_hal_aes_ctx_t *ctx)
 
   /*
    * A few SoC series (H7RS, N6, MP13, MP2) integrate a CRYP and an SAES instances.
-   * They define CRYP_HEADERWIDTHUNIT_BYTE but only the SAES intance supports byte
-   * header unit. When using CRYP, the header width unit must be 32bit words.
-   * For these SoCs, there exists a IS_CRYP_INSTANCE() macro. Note that the buffer allocated
-   * for ctx->aead_config.aad_b1 is 32bit word aligned, as well as ctx->aead_config.b1_size.
+   * They define CRYP_HEADERWIDTHUNIT_BYTE but only the SAES intance driver properly
+   * supports byte header unit. When using CRYP, the header width unit must be 32bit words
+   * when AAD are feeded in the hardware. Initially set here header unit to
+   * CRYP_HEADERWIDTHUNIT_WORD and later update to CRYP_HEADERWIDTHUNIT_BYTE
+   * (and force byte size value) right before tag generation to properly handle the
+   * AAD size in tag computation.
    */
 #ifdef IS_CRYP_INSTANCE
   if (IS_CRYP_INSTANCE(ctx->hal_handle.Instance))
   {
-    ASSERT((conf.HeaderSize % sizeof(uint32_t)) == 0);
-    conf.HeaderSize /= 4U;
+    conf.HeaderSize = STM32_ROUND_UP(conf.HeaderSize, 4U) / 4U;
     conf.HeaderWidthUnit = CRYP_HEADERWIDTHUNIT_WORD;
   }
 #endif /* IS_CRYP_INSTANCE */
+#elif defined(STM32MP1)
+  /* STM32MP1 gets the header size in number of 32bit words */
+  if ((conf.HeaderSize % sizeof(uint32_t)) != 0)
+  {
+    return STM32_HAL_ERROR_NOT_SUPPORTED;
+  }
+  conf.HeaderSize /= 4U;
 #endif /* CRYP_HEADERWIDTHUNIT_BYTE */
 
   if (HAL_CRYP_SetConfig(&ctx->hal_handle, &conf) != HAL_OK)
@@ -454,13 +459,63 @@ static STM32_HalStatusTypeDef stm32_aead_hal_configure(stm32_hal_aes_ctx_t *ctx)
   return STM32_HAL_SUCCESS;
 }
 
+static stm32_hal_status_t hal_process_buffer(stm32_hal_aes_ctx_t *ctx,
+                                             const uint8_t *input,
+                                             uint8_t *output,
+                                             uint16_t length)
+{
+#ifdef STM32_AES_HAL_V2
+  if (ctx->encrypt)
+  {
+    return HAL_AES_Encrypt(&ctx->hal_handle, (uint8_t *)input, length, output,
+                           ST_HAL_AES_TIMEOUT);
+  }
+  else
+  {
+    return HAL_AES_Decrypt(&ctx->hal_handle, (uint8_t *)input, length, output,
+                           ST_HAL_AES_TIMEOUT);
+  }
+#elif defined(STM32_AES_HAL_V1_L4)
+  if (length != 0)
+  {
+    return HAL_CRYPEx_AES_Auth(&ctx->hal_handle, (uint8_t *)input, length, output,
+                               ST_HAL_AES_TIMEOUT);
+  }
+  else
+  {
+    return HAL_OK;
+  }
+#else
+  if (ctx->encrypt)
+  {
+    return HAL_CRYP_Encrypt(&ctx->hal_handle, (uint32_t *)input, length, (uint32_t *)output,
+                            ST_HAL_AES_TIMEOUT);
+  }
+  else
+  {
+    return HAL_CRYP_Decrypt(&ctx->hal_handle, (uint32_t *)input, length, (uint32_t *)output,
+                            ST_HAL_AES_TIMEOUT);
+  }
+#endif /* STM32_AES_HAL_V2 */
+}
+
 static STM32_HalStatusTypeDef stm32_aead_process_buffer(stm32_hal_aes_ctx_t *ctx,
                                                         const uint8_t *input,
                                                         uint8_t *output,
                                                         size_t length)
 {
-  stm32_hal_status_t hal_status = HAL_OK;
+  /*
+   * The HAL API functions expect a uint16_t size input argument
+   * and processes data by AES block size chunks.
+   */
+  const size_t process_max_size = STM32_ROUND_DOWN(UINT16_MAX, STM32_CIPHER_BLOCK_SIZE);
+  stm32_hal_status_t hal_status;
   STM32_HalStatusTypeDef status;
+  size_t remaining = length;
+  const uint8_t *in = input;
+  uint8_t *out = output;
+  uint16_t chunk_size;
+  uint32_t dummy_data;
 
   status = stm32_hal_aes_get_hal_hw(ctx, stm32_aead_hal_configure);
   if (status != STM32_HAL_SUCCESS)
@@ -468,55 +523,52 @@ static STM32_HalStatusTypeDef stm32_aead_process_buffer(stm32_hal_aes_ctx_t *ctx
     return status;
   }
 
-#ifdef STM32_AES_HAL_V2
-  if (ctx->encrypt)
+  /* Some HAL drivers built in debug mode do not like NULL pointers even when length nul */
+  if (length == 0)
   {
-    hal_status = HAL_AES_Encrypt(&ctx->hal_handle, (uint8_t *)input, length,
-                                 output, ST_HAL_AES_TIMEOUT);
-  }
-  else
-  {
-    hal_status = HAL_AES_Decrypt(&ctx->hal_handle, (uint8_t *)input, length,
-                                 output, ST_HAL_AES_TIMEOUT);
-  }
-#elif defined(STM32_AES_HAL_V1_L4)
-  if (length != 0)
-  {
-    hal_status = HAL_CRYPEx_AES_Auth(&ctx->hal_handle, (uint8_t *)input, length,
-                                     output, ST_HAL_AES_TIMEOUT);
-  }
-#else
-  if (ctx->encrypt)
-  {
-    hal_status = HAL_CRYP_Encrypt(&ctx->hal_handle, (uint32_t *)input, length,
-                                  (uint32_t *)output, ST_HAL_AES_TIMEOUT);
-  }
-  else
-  {
-    hal_status = HAL_CRYP_Decrypt(&ctx->hal_handle, (uint32_t *)input, length,
-                                  (uint32_t *)output, ST_HAL_AES_TIMEOUT);
-  }
-#endif /* STM32_AES_HAL_V2 */
-
-  if (hal_status == HAL_OK)
-  {
-    ctx->aead_config.current_message_size += length;
-  }
-  else
-  {
-    status = STM32_HAL_ERROR;
+    in = (const uint8_t *)&dummy_data;
+    out = (uint8_t *)&dummy_data;
   }
 
-  stm32_hal_aes_put_hal_hw();
+  do
+  {
+    chunk_size = STM32_MIN(remaining, process_max_size);
 
-  return status;
+    hal_status = hal_process_buffer(ctx, in, out, chunk_size);
+    if (hal_status != HAL_OK)
+    {
+      break;
+    }
+
+    ctx->aead_config.current_message_size += chunk_size;
+
+    in += chunk_size;
+    out += chunk_size;
+    remaining -= chunk_size;
+  } while (remaining != 0);
+
+  stm32_hal_aes_put_hal_hw(ctx);
+
+  if (hal_status != HAL_OK)
+  {
+    return STM32_HAL_ERROR;
+  }
+
+  return STM32_HAL_SUCCESS;
 }
 
 static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
-                                                      uint32_t *tag)
+                                                      uint32_t tag[STM32_CIPHER_BLOCK_U32_SIZE])
 {
   stm32_hal_status_t hal_status;
   STM32_HalStatusTypeDef status;
+  size_t n;
+
+  status = stm32_hal_aes_get_hal_hw(ctx, stm32_aead_hal_configure);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
 
   /*
    * If no data, ensure the HAL is informed (process 0 bytes).
@@ -525,18 +577,20 @@ static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
    */
   if (ctx->aead_config.current_message_size == 0)
   {
-    status = stm32_aead_process_buffer(ctx, NULL, NULL, 0);
-    if (status != STM32_HAL_SUCCESS)
+    uint8_t dummy_data;
+
+    hal_status = hal_process_buffer(ctx, (const uint8_t *)&dummy_data, &dummy_data, 0);
+    if (hal_status != HAL_OK)
     {
-      return status;
+      goto out;
     }
   }
 
-  status = stm32_hal_aes_get_hal_hw(ctx, stm32_aead_hal_configure);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
+#if defined(STM32_AES_HAL_V1) && defined(CRYP_HEADERWIDTHUNIT_BYTE)
+  /* Restore header byte size  */
+  ctx->hal_handle.Init.HeaderWidthUnit = CRYP_HEADERWIDTHUNIT_BYTE;
+  ctx->hal_handle.Init.HeaderSize = ctx->aead_config.b1_size;
+#endif /* STM32_AES_HAL_V1 && CRYP_HEADERWIDTHUNIT_BYTE */
 
   if (ctx->algo_id == STM32_HAL_ALG_AES_GCM)
   {
@@ -565,12 +619,21 @@ static STM32_HalStatusTypeDef stm32_aead_generate_tag(stm32_hal_aes_ctx_t *ctx,
 #endif /* STM32_AES_HAL_V2 */
   }
 
+out:
   if (hal_status != HAL_OK)
   {
     status = STM32_HAL_ERROR;
   }
 
-  stm32_hal_aes_put_hal_hw();
+  stm32_hal_aes_put_hal_hw(ctx);
+
+  if ((status == STM32_HAL_SUCCESS) && ctx->aead_config.gcm_tag_mask_apply)
+  {
+    for (n = 0; n < STM32_CIPHER_BLOCK_U32_SIZE; n++)
+    {
+      tag[n] = tag[n] ^ ctx->aead_config.gcm_tag_mask[n];
+    }
+  }
 
   return status;
 }
@@ -612,6 +675,206 @@ static void stm32_aead_release_context(stm32_hal_aes_ctx_t *ctx)
 }
 
 /*
+ * Local helper to set GCM IV. When nonce size is not 12 byte, compute IV and
+ * corrective tag XOR mask.
+ */
+static STM32_HalStatusTypeDef stm32_aead_hal_generate_gcm_iv(stm32_hal_aes_ctx_t *ctx,
+                                                             const uint8_t *nonce, size_t nonce_size)
+{
+  uint32_t tag1[STM32_CIPHER_BLOCK_U32_SIZE] = {0};
+  uint32_t tag2[STM32_CIPHER_BLOCK_U32_SIZE] = {0};
+  uint32_t j0[STM32_CIPHER_BLOCK_U32_SIZE] = {0};
+  stm32_hal_aes_ctx_t temp_ctx = {0};
+  STM32_HalStatusTypeDef status;
+  const uint8_t *nonce_data;
+  uint8_t *temp_data;
+  size_t temp_len;
+  size_t n;
+
+  if (nonce_size == 12)
+  {
+#if defined(STM32_AES_HAL_V1_L4)
+    /* Set Initialization vector (IV) in big-endian format, with counter = 2 */
+    memcpy(ctx->iv, nonce, nonce_size);
+    ctx->iv[3] = 0x02000000;
+#else
+    /* Set Initialization vector (IV) in little-endian, with counter = 2*/
+    read_u32_swapped(ctx->iv, nonce, nonce_size);
+    ctx->iv[3] = 0x00000002;
+#endif /* STM32_AES_HAL_V1_L4 */
+
+    return STM32_HAL_SUCCESS;
+  }
+
+  if (((uint64_t)nonce_size >> 61) != 0)
+  {
+    return STM32_HAL_ERROR_NOT_SUPPORTED;
+  }
+
+  /* Compute GCM tag from key and [0x00, ..., 0x00, 0x02] as nonce, no AAD, no data */
+  temp_ctx.encrypt = false;
+  temp_ctx.one_shot = true;
+  temp_ctx.algo_id = STM32_HAL_ALG_AES_GCM;
+  temp_ctx.key_byte_size = ctx->key_byte_size;
+  memcpy(temp_ctx.key, ctx->key, ctx->key_byte_size);
+  temp_ctx.aead_config.tag_size = STM32_CIPHER_BLOCK_SIZE;
+  temp_ctx.aead_config.nonce_size = STM32_CIPHER_BLOCK_SIZE;
+
+#if defined(STM32_AES_HAL_V1_L4)
+  temp_ctx.iv[3] = 0x02000000;
+#else
+  temp_ctx.iv[3] = 0x00000002;
+#endif /* STM32_AES_HAL_V1_L4 */
+
+  status = stm32_aead_generate_tag(&temp_ctx, tag1);
+  stm32_aead_release_context(&temp_ctx);
+
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  /*
+   * Compute GCM tag from key, [0x00, ..., 0x00, 0x02] as nonce, caller nonce as input data,
+   * without AAD. The call to stm32_aead_release_context() above zeroed temp_ctx content.
+   */
+  temp_ctx.encrypt = false;
+  temp_ctx.one_shot = true;
+  temp_ctx.algo_id = STM32_HAL_ALG_AES_GCM;
+  temp_ctx.key_byte_size = ctx->key_byte_size;
+  memcpy(temp_ctx.key, ctx->key, ctx->key_byte_size);
+  temp_ctx.aead_config.tag_size = STM32_CIPHER_BLOCK_SIZE;
+  temp_ctx.aead_config.nonce_size = STM32_CIPHER_BLOCK_SIZE;
+
+#if defined(STM32_AES_HAL_V1_L4)
+  temp_ctx.iv[3] = 0x02000000;
+#else
+  temp_ctx.iv[3] = 0x00000002;
+#endif /* STM32_AES_HAL_V1_L4 */
+
+  if (nonce_size + STM32_CIPHER_BLOCK_SIZE < nonce_size)
+  {
+    return STM32_HAL_INVALID_ARGUMENT;
+  }
+  temp_len = STM32_ROUND_UP(nonce_size, STM32_CIPHER_BLOCK_SIZE);
+  if (temp_len == 0)
+  {
+    return STM32_HAL_INVALID_ARGUMENT;
+  }
+
+  temp_data = calloc(1, temp_len);
+  if (temp_data == NULL)
+  {
+    return STM32_HAL_OUT_OF_MEMORY;
+  }
+
+  if ((nonce_size % STM32_CIPHER_BLOCK_SIZE) != 0)
+  {
+    memcpy(temp_data, nonce, nonce_size);
+    nonce_data = temp_data;
+  }
+  else
+  {
+    nonce_data = nonce;
+  }
+
+  status = stm32_aead_process_buffer(&temp_ctx, nonce_data, temp_data, nonce_size);
+
+  free(temp_data);
+
+  if (status == STM32_HAL_SUCCESS)
+  {
+    status = stm32_aead_generate_tag(&temp_ctx, tag2);
+  }
+
+  stm32_aead_release_context(&temp_ctx);
+
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  /* J0 = tag1 XOR tag2 */
+  for (n = 0; n < STM32_CIPHER_BLOCK_U32_SIZE; n++)
+  {
+    j0[n] = tag1[n] ^ tag2[n];
+  }
+
+  /* Set tageet GCM operation IV */
+#if defined(STM32_AES_HAL_V1_L4)
+  memcpy(ctx->iv, j0, sizeof(j0));
+  ctx->iv[3] = SWAP_U32_ENDIANNESS(SWAP_U32_ENDIANNESS(ctx->iv[3]) + 1);
+#else
+  read_u32_swapped(ctx->iv, (uint8_t *)j0, sizeof(j0));
+  ctx->iv[3]++;
+#endif /* STM32_AES_HAL_V1_L4 */
+
+  /* XOR tag mask is ECB(J0) ^ ECB(J0 value used by HW) */
+#if defined(STM32_AES_HAL_V1_L4)
+  memcpy(temp_ctx.key, ctx->key, ctx->key_byte_size);
+#else
+  /* Key data in big-endian format */
+  read_u32_swapped(temp_ctx.key, (uint8_t *)ctx->key, ctx->key_byte_size);
+#endif /* STM32_AES_HAL_V1_L4 */
+
+  status = STM32_HalAesEncrypt(STM32_HAL_ALG_AES_ECB, (uint8_t *)temp_ctx.key, ctx->key_byte_size,
+                               NULL, 0, (uint8_t *)j0, sizeof(j0), (uint8_t *)tag1, sizeof(tag1),
+                               &temp_len);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  j0[3] = SWAP_U32_ENDIANNESS(1);
+
+  status = STM32_HalAesEncrypt(STM32_HAL_ALG_AES_ECB, (uint8_t *)temp_ctx.key, ctx->key_byte_size,
+                               NULL, 0, (uint8_t *)j0, sizeof(j0), (uint8_t *)tag2, sizeof(tag2),
+                               &temp_len);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  for (n = 0; n < STM32_CIPHER_BLOCK_U32_SIZE; n++)
+  {
+    ctx->aead_config.gcm_tag_mask[n] = tag1[n] ^ tag2[n];
+  }
+
+  ctx->aead_config.gcm_tag_mask_apply = true;
+
+  return STM32_HAL_SUCCESS;
+}
+
+STM32_HalStatusTypeDef stm32_aead_hal_setup(stm32_hal_aes_ctx_t *ctx,
+                                            const uint8_t *key_buffer,
+                                            size_t key_buffer_size,
+                                            STM32_HalAesAlgTypeDef alg,
+                                            size_t tag_length)
+{
+  STM32_HalStatusTypeDef status;
+
+  status = stm32_hal_aead_set_algo_id(ctx, alg);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  status = stm32_hal_aead_set_tag_size(ctx, tag_length);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  status = stm32_aead_prepare_key(ctx, key_buffer, key_buffer_size);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    return status;
+  }
+
+  return STM32_HAL_SUCCESS;
+}
+
+/*
  * Driver API functions exposed the PSA Crypto Drivers API
  */
 
@@ -621,29 +884,17 @@ STM32_HalStatusTypeDef STM32_HalAeadEncryptSetup(stm32_hal_aes_ctx_t *ctx,
                                                  STM32_HalAesAlgTypeDef alg,
                                                  size_t tag_length)
 {
-  STM32_HalStatusTypeDef status;
-
-  status = stm32_hal_aead_set_algo_id(ctx, alg);
-  if (status != STM32_HAL_SUCCESS)
+#if defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+  /* SAES does not support context save/restoration for GCM operations */
+  if (alg == STM32_HAL_ALG_AES_GCM)
   {
-    return status;
+    return STM32_HAL_ERROR_NOT_SUPPORTED;
   }
-
-  status = stm32_hal_aead_set_tag_size(ctx, tag_length);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
-  status = stm32_aead_prepare_key(ctx, key_buffer, key_buffer_size);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
+#endif
 
   ctx->encrypt = true;
 
-  return STM32_HAL_SUCCESS;
+  return stm32_aead_hal_setup(ctx, key_buffer, key_buffer_size, alg, tag_length);
 }
 
 STM32_HalStatusTypeDef STM32_HalAeadDecryptSetup(stm32_hal_aes_ctx_t *ctx,
@@ -652,53 +903,34 @@ STM32_HalStatusTypeDef STM32_HalAeadDecryptSetup(stm32_hal_aes_ctx_t *ctx,
                                                  STM32_HalAesAlgTypeDef alg,
                                                  size_t tag_length)
 {
-  STM32_HalStatusTypeDef status;
-
-  status = stm32_hal_aead_set_algo_id(ctx, alg);
-  if (status != STM32_HAL_SUCCESS)
+#if defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+  /* SAES does not support context save/restoration for GCM operations */
+  if (alg == STM32_HAL_ALG_AES_GCM)
   {
-    return status;
+    return STM32_HAL_ERROR_NOT_SUPPORTED;
   }
-
-  status = stm32_hal_aead_set_tag_size(ctx, tag_length);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
-
-  status = stm32_aead_prepare_key(ctx, key_buffer, key_buffer_size);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
+#endif
 
   ctx->encrypt = false;
 
-  return STM32_HAL_SUCCESS;
+  return stm32_aead_hal_setup(ctx, key_buffer, key_buffer_size, alg, tag_length);
 }
 
 STM32_HalStatusTypeDef STM32_HalAeadSetNonce(stm32_hal_aes_ctx_t *ctx,
                                              const uint8_t *nonce, size_t nonce_length)
 {
+  STM32_HalStatusTypeDef status;
+
   switch (ctx->algo_id)
   {
   case STM32_HAL_ALG_AES_GCM:
-    if (nonce_length != 12)
+    status = stm32_aead_hal_generate_gcm_iv(ctx, nonce, nonce_length);
+    if (status != STM32_HAL_SUCCESS)
     {
-      return STM32_HAL_ERROR_NOT_SUPPORTED;
+      return status;
     }
 
     ctx->aead_config.nonce_size = nonce_length;
-
-#if defined(STM32_AES_HAL_V1_L4)
-    /* Set Initialization vector (IV) in big-endian format, with counter = 2 */
-    memcpy(ctx->iv, nonce, nonce_length);
-    ctx->iv[3] = 0x02000000;
-#else
-    /* Set Initialization vector (IV) in little-endian, with counter = 2*/
-    read_u32_swapped(ctx->iv, nonce, nonce_length);
-    ctx->iv[3] = 0x00000002;
-#endif /* STM32_AES_HAL_V1_L4 */
     break;
 
   case STM32_HAL_ALG_AES_CCM:
@@ -765,14 +997,31 @@ STM32_HalStatusTypeDef STM32_HalAeadSetLengths(stm32_hal_aes_ctx_t *ctx,
   case STM32_HAL_ALG_AES_GCM:
     if (ad_length > 0)
     {
-      ctx->aead_config.aad_b1 = calloc(1, ad_length);
-      if (ctx->aead_config.aad_b1 == NULL)
+      size_t ad_length_rounded = stm32_roundup_overflow_32b(ad_length);
+
+      if (ad_length_rounded == UINT32_MAX)
       {
-        return STM32_HAL_OUT_OF_MEMORY;
+        /*
+         * We will deal with the AAD length later, when allocating.
+         * Ignoring the issue now allows to pass a TF PSDA Crypto test
+         * that sets AAD length to UINT32_MAX but only tests
+         * psa_crypto_set_length().
+         */
+        break;
+      }
+
+      ctx->aead_config.aad_b1 = calloc(1, ad_length_rounded);
+
+      /*
+       * If we fail to allocate the buffer now, maybe we will succeed when
+       * first AAD bytes will be provided. Moverover, this prevents failure
+       * in TF PSA Crypto test case "PSA Multipart State Checks, AES - GCM".
+       */
+      if (ctx->aead_config.aad_b1 != NULL)
+      {
+        ctx->aead_config.b1_size = ad_length;
       }
     }
-
-    ctx->aead_config.b1_size = ad_length;
     break;
 
   case STM32_HAL_ALG_AES_CCM:
@@ -823,6 +1072,7 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdateAd(stm32_hal_aes_ctx_t *ctx,
      */
     if (ctx->aead_config.current_aad_size + input_length > ctx->aead_config.aad_size)
     {
+      size_t aad_alloced_size;
       size_t aad_size;
 
       if (ctx->aead_config.aad_size_set)
@@ -831,11 +1081,20 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdateAd(stm32_hal_aes_ctx_t *ctx,
       }
 
       aad_size = ctx->aead_config.current_aad_size + input_length;
-      aad_b1 = realloc(ctx->aead_config.aad_b1, aad_size);
+      aad_alloced_size = stm32_roundup_overflow_32b(aad_size);
+      if (aad_alloced_size == UINT32_MAX)
+      {
+        return STM32_HAL_INVALID_ARGUMENT;
+      }
+
+      aad_b1 = realloc(ctx->aead_config.aad_b1, aad_alloced_size);
       if (aad_b1 == NULL)
       {
         return STM32_HAL_OUT_OF_MEMORY;
       }
+
+      /* Ensure trailing bytes are zero-initialized */
+      memset(aad_b1 + aad_size, 0, aad_alloced_size - aad_size);
 
       /* Update AAD and B1 buffer sizes */
       ctx->aead_config.aad_size = aad_size;
@@ -844,6 +1103,25 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdateAd(stm32_hal_aes_ctx_t *ctx,
     }
     else
     {
+      /* Allocate AAD buffer now if failed from STM32_HalAeadSetLengths() */
+      if (ctx->aead_config.aad_size_set && ctx->aead_config.aad_b1 == NULL)
+      {
+        size_t aad_size_rounded = stm32_roundup_overflow_32b(ctx->aead_config.aad_size);
+
+        if (aad_size_rounded == UINT32_MAX)
+        {
+          return STM32_HAL_INVALID_ARGUMENT;
+        }
+
+        ctx->aead_config.aad_b1 = calloc(1, aad_size_rounded);
+        if (ctx->aead_config.aad_b1 == NULL)
+        {
+          return STM32_HAL_OUT_OF_MEMORY;
+        }
+
+        ctx->aead_config.b1_size = ctx->aead_config.aad_size;
+      }
+
       aad_b1 = (uint8_t *)ctx->aead_config.aad_b1;
     }
     break;
@@ -1029,7 +1307,7 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdate(stm32_hal_aes_ctx_t *ctx,
     ctx->sbuf_len = remaining_input_size;
   }
 
-#if ENFORCE_PSA_CRYPTO_AEAD_UPDATE_OUTPUT_LAST_BYTES != 3
+#if ENFORCE_PSA_CRYPTO_AEAD_UPDATE_OUTPUT_LAST_BYTES != 0
   /* Process now the last bytes if the output buffer is large enough */
   if ((ctx->sbuf_len != 0) &&
       ((output_size - updated_output_size) >= ctx->sbuf_len) &&
@@ -1037,7 +1315,7 @@ STM32_HalStatusTypeDef STM32_HalAeadUpdate(stm32_hal_aes_ctx_t *ctx,
        ctx->aead_config.message_size))
   {
     /* Use local full block buffers to prevent HAL to overflow caller buffers */
-    uint32_t temp_out[STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t)];
+    uint32_t temp_out[STM32_CIPHER_BLOCK_U32_SIZE];
 
     memset(ctx->sbuf + ctx->sbuf_len, 0, sizeof(ctx->sbuf) - ctx->sbuf_len);
 
@@ -1064,7 +1342,7 @@ STM32_HalStatusTypeDef STM32_HalAeadFinish(stm32_hal_aes_ctx_t *ctx,
                                            uint8_t *tag, size_t tag_size,
                                            size_t *tag_length)
 {
-  uint32_t local_tag[STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t)];
+  uint32_t local_tag[STM32_CIPHER_BLOCK_U32_SIZE];
   STM32_HalStatusTypeDef status;
 
   if (tag_size < ctx->aead_config.tag_size)
@@ -1106,7 +1384,7 @@ STM32_HalStatusTypeDef STM32_HalAeadFinish(stm32_hal_aes_ctx_t *ctx,
   if (ctx->sbuf_len != 0)
   {
     /* Use local full block buffers to prevent HAL to overflow caller buffers */
-    uint32_t temp_out[STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t)];
+    uint32_t temp_out[STM32_CIPHER_BLOCK_U32_SIZE];
 
     memset(ctx->sbuf + ctx->sbuf_len, 0, sizeof(ctx->sbuf) - ctx->sbuf_len);
 
@@ -1139,7 +1417,7 @@ STM32_HalStatusTypeDef STM32_HalAeadVerify(stm32_hal_aes_ctx_t *ctx,
                                            size_t *plaintext_length,
                                            const uint8_t *tag, size_t tag_length)
 {
-  uint32_t local_tag[STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t)];
+  uint32_t local_tag[STM32_CIPHER_BLOCK_U32_SIZE];
   STM32_HalStatusTypeDef status;
 
   /* PSA Crypto specification: additional data are fed before ciphered data */
@@ -1176,7 +1454,7 @@ STM32_HalStatusTypeDef STM32_HalAeadVerify(stm32_hal_aes_ctx_t *ctx,
   if (ctx->sbuf_len != 0)
   {
     /* Use local full block buffers to prevent HAL to overflow caller buffers */
-    uint32_t temp_out[STM32_CIPHER_BLOCK_SIZE / sizeof(uint32_t)];
+    uint32_t temp_out[STM32_CIPHER_BLOCK_U32_SIZE];
 
     memset(ctx->sbuf + ctx->sbuf_len, 0, sizeof(ctx->sbuf) - ctx->sbuf_len);
 
@@ -1228,7 +1506,10 @@ STM32_HalStatusTypeDef STM32_HalAesAeadEncrypt(
   size_t cipher_length2;
   size_t tag_length_out;
 
-  status = STM32_HalAeadEncryptSetup(&ctx, p_key_buffer, key_buffer_size, alg, tag_length);
+  ctx.one_shot = true;
+  ctx.encrypt = true;
+
+  status = stm32_aead_hal_setup(&ctx, p_key_buffer, key_buffer_size, alg, tag_length);
   if (status != STM32_HAL_SUCCESS)
   {
     return status;
@@ -1317,8 +1598,10 @@ STM32_HalStatusTypeDef STM32_HalAesAeadDecrypt(
   size_t plaintext_length2;
   size_t cipher_length;
 
+  ctx.one_shot = true;
   ctx.encrypt = false;
-  status = STM32_HalAeadDecryptSetup(&ctx, p_key_buffer, key_buffer_size, alg, tag_length);
+
+  status = stm32_aead_hal_setup(&ctx, p_key_buffer, key_buffer_size, alg, tag_length);
   if (status != STM32_HAL_SUCCESS)
   {
     return status;
