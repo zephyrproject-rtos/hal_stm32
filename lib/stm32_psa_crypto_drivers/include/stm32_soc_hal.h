@@ -98,6 +98,11 @@
       defined(STM32G411xB) || defined(STM32G411xC) || defined(STM32G414xx)
 #include "stm32g4xx.h"
 
+#elif /* G5 */ \
+      defined(STM32G534xx) || defined(STM32G544xx) || defined(STM32G553xx) || \
+      defined(STM32G554xx) || defined(STM32G563xx) || defined(STM32G564xx)
+#include "stm32_hal.h"
+
 #elif /* H5 */ \
       defined(STM32H5F5xx) || defined(STM32H5F4xx) || \
       defined(STM32H5F4xx) || defined(STM32H5E4xx) || \
