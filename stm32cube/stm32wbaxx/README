@@ -73,4 +73,12 @@ Patch List:
     -Removed unused stm32cube/stm32wbaxx/drivers/src/stm32wbaxx_hal_timebase_rtc_wakeup_template.c
     -Removed unused stm32cube/stm32wbaxx/drivers/src/stm32wbaxx_hal_timebase_tim_template.c
 
+   *cryp: IS_CRYP_INSTANCE() build failure SAES not integrated
+    -Fix IS_CRYP_INSTANCE() macro definition for when the product line does
+     not embed an SAES instance hence when the SAES macro is not defined.
+
+     ST internal reference: HAL1-28861
+    -Impatced file:
+        drivers/include/stm32wbaxx_hal_cryp.h
+
    See release_note.html from STM32Cube
