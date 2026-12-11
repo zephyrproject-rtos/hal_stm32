@@ -99,3 +99,43 @@ SPDX-License-Identifier = "Apache-2.0"
 path = "zephyr/blobs/**"
 SPDX-FileCopyrightText = "Copyright (c) STMicroelectronics"
 SPDX-License-Identifier = "LicenseRef-ST-SLA0044"
+
+# ---------------------------------------------------------------------------
+# STM32MP13 programmer blobs (STM32MPU-prebuilt-binaries): aggregate of
+# third-party open source projects, not SLA0044. Must stay after the generic
+# zephyr/blobs/** entry above so that it takes precedence.
+# See zephyr/blobs/stm32mp13/License.md
+# ---------------------------------------------------------------------------
+# Documentation
+[[annotations]]
+path = "zephyr/blobs/stm32mp13/License.md"
+SPDX-FileCopyrightText = "Copyright (c) STMicroelectronics"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# License texts delivered next to the blobs
+[[annotations]]
+path = "zephyr/blobs/stm32mp13/BSD-2-Clause.txt"
+SPDX-FileCopyrightText = "Copyright (c) STMicroelectronics"
+SPDX-License-Identifier = "BSD-2-Clause"
+
+[[annotations]]
+path = "zephyr/blobs/stm32mp13/BSD-3-Clause.txt"
+SPDX-FileCopyrightText = "Copyright (c) STMicroelectronics"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = "zephyr/blobs/stm32mp13/GPL-2.0-or-later.txt"
+SPDX-FileCopyrightText = "Copyright (c) STMicroelectronics"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# TF-A BL2 image
+[[annotations]]
+path = "zephyr/blobs/stm32mp13/flash_binaries/tf-a-*.stm32"
+SPDX-FileCopyrightText = ["The TF-A contributors", "Copyright (c) STMicroelectronics"]
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# FIP image: OP-TEE (BL32), U-Boot (BL33) and device trees
+[[annotations]]
+path = "zephyr/blobs/stm32mp13/flash_binaries/fip-*.bin"
+SPDX-FileCopyrightText = ["The TF-A, OP-TEE and U-Boot contributors", "Copyright (c) STMicroelectronics"]
+SPDX-License-Identifier = "BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-or-later"
