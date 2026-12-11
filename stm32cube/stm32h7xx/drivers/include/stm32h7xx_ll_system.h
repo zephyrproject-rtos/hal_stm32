@@ -430,6 +430,17 @@ extern "C" {
   * @}
   */
 
+/** @defgroup SYSTEM_LL_EC_VOLTAGE VREFBUF VOLTAGE
+  * @{
+  */
+#define LL_VREFBUF_VOLTAGE_SCALE0          VREFBUF_CSR_VRS_OUT1      /*!< Voltage reference scale 0 (VREF_OUT1) */
+#define LL_VREFBUF_VOLTAGE_SCALE1          VREFBUF_CSR_VRS_OUT2      /*!< Voltage reference scale 1 (VREF_OUT2) */
+#define LL_VREFBUF_VOLTAGE_SCALE2          VREFBUF_CSR_VRS_OUT3      /*!< Voltage reference scale 2 (VREF_OUT3) */
+#define LL_VREFBUF_VOLTAGE_SCALE3          VREFBUF_CSR_VRS_OUT4      /*!< Voltage reference scale 3 (VREF_OUT4) */
+/**
+  * @}
+  */
+
 /** @defgroup SYSTEM_LL_EC_LATENCY FLASH LATENCY
   * @{
   */
@@ -441,6 +452,17 @@ extern "C" {
 #define LL_FLASH_LATENCY_5                 FLASH_ACR_LATENCY_5WS   /*!< FLASH five wait state */
 #define LL_FLASH_LATENCY_6                 FLASH_ACR_LATENCY_6WS   /*!< FLASH six wait state */
 #define LL_FLASH_LATENCY_7                 FLASH_ACR_LATENCY_7WS   /*!< FLASH seven wait states */
+/**
+  * @}
+  */
+
+/** @defgroup SYSTEM_LL_EC_PROGRAMMING_DELAY FLASH PROGRAMMING DELAY
+  * @{
+  */
+#define LL_FLASH_PROGRAMMING_DELAY_0   0x00000000U            /*!< programming delay set for Flash running at 70 MHz or below          */
+#define LL_FLASH_PROGRAMMING_DELAY_1   FLASH_ACR_WRHIGHFREQ_0 /*!< programming delay set for Flash running between 70 MHz and 185 MHz  */
+#define LL_FLASH_PROGRAMMING_DELAY_2   FLASH_ACR_WRHIGHFREQ_1 /*!< programming delay set for Flash running between 185 MHz and 225 MHz */
+#define LL_FLASH_PROGRAMMING_DELAY_3   FLASH_ACR_WRHIGHFREQ   /*!< programming delay set for Flash at startup */
 /**
   * @}
   */
@@ -2482,6 +2504,35 @@ __STATIC_INLINE uint32_t LL_FLASH_GetLatency(void)
 }
 
 /**
+  * @brief  Set FLASH Programming Delay
+  * @rmtoll FLASH_ACR    DELAY       LL_FLASH_SetProgrammingDelay
+  * @param  Delay This parameter can be one of the following values:
+  *         @arg @ref LL_FLASH_PROGRAMMING_DELAY_0
+  *         @arg @ref LL_FLASH_PROGRAMMING_DELAY_1
+  *         @arg @ref LL_FLASH_PROGRAMMING_DELAY_2
+  *         @arg @ref LL_FLASH_PROGRAMMING_DELAY_3
+  * @retval None
+  */
+__STATIC_INLINE void LL_FLASH_SetProgrammingDelay(uint32_t Delay)
+{
+  MODIFY_REG(FLASH->ACR, FLASH_ACR_WRHIGHFREQ, Delay);
+}
+
+/**
+  * @brief  Get FLASH Programming Delay
+  * @rmtoll FLASH_ACR    DELAY       LL_FLASH_GetProgrammingDelay
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_FLASH_PROGRAMMING_DELAY_0
+  *         @arg @ref LL_FLASH_PROGRAMMING_DELAY_1
+  *         @arg @ref LL_FLASH_PROGRAMMING_DELAY_2
+  *         @arg @ref LL_FLASH_PROGRAMMING_DELAY_3
+  */
+__STATIC_INLINE uint32_t LL_FLASH_GetProgrammingDelay(void)
+{
+  return (uint32_t) READ_BIT(FLASH->ACR, FLASH_ACR_WRHIGHFREQ);
+}
+
+/**
   * @}
   */
 
@@ -2567,4 +2618,3 @@ __STATIC_INLINE uint32_t LL_ART_GetBaseAddress(void)
 #endif
 
 #endif /* __STM32H7xx_LL_SYSTEM_H */
-

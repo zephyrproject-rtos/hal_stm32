@@ -960,6 +960,8 @@ typedef struct
   */
 hal_status_t HAL_LPTIM_Init(hal_lptim_handle_t *hlptim, hal_lptim_t instance);
 void HAL_LPTIM_DeInit(hal_lptim_handle_t *hlptim);
+hal_lptim_t HAL_LPTIM_GetInstance(const hal_lptim_handle_t *hlptim);
+LPTIM_TypeDef *HAL_LPTIM_GetLLInstance(const hal_lptim_handle_t *hlptim);
 #if defined(USE_HAL_LPTIM_DMA) && (USE_HAL_LPTIM_DMA == 1)
 hal_status_t HAL_LPTIM_SetDMA(hal_lptim_handle_t *hlptim,
                               hal_lptim_dma_index_t dma_idx,

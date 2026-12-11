@@ -7,7 +7,7 @@
   *           + Initialization and de-initialization functions
   *           + IO operation functions
   *           + Peripheral state and errors functions
-  ******************************************************************************
+  **********************************************************************************************************************
   * @attention
   *
   * Copyright (c) 2026 STMicroelectronics.
@@ -150,7 +150,7 @@ the callback registration feature is not available and all callbacks are set to 
 /** @defgroup ADC_Configuration_Table ADC Configuration Table
   * @{
 
-## Configuration inside the ADC driver
+# Configuration inside the ADC driver
 
 Config defines                  | Description           | Default value | Note
 ------------------------------- | --------------------- | ------------- | --------------------------------------------
@@ -248,15 +248,11 @@ ADC_MULTIMODE_SUPPORT           | from CMSIS | None | When defined, multimode fe
   * @{
   */
 /*! Assert definitions of ADC resolution parameters */
-#define IS_ADC_RESOLUTION(resolution) (((resolution) == HAL_ADC_RESOLUTION_12_BIT) \
-                                       || ((resolution) == HAL_ADC_RESOLUTION_10_BIT) \
-                                       || ((resolution) == HAL_ADC_RESOLUTION_8_BIT) \
-                                       || ((resolution) == HAL_ADC_RESOLUTION_6_BIT))
-
-/*! Assert definitions of ADC trigger frequency mode */
-#define IS_ADC_TRIGGER_FREQ_MODE(trigger_freq_mode) (((trigger_freq_mode) == HAL_ADC_TRIGGER_FREQ_HIGH) \
-                                                     || ((trigger_freq_mode) == HAL_ADC_TRIGGER_FREQ_LOW))
-
+#define IS_ADC_RESOLUTION(resolution)              \
+  (((resolution) == HAL_ADC_RESOLUTION_12_BIT)     \
+   || ((resolution) == HAL_ADC_RESOLUTION_10_BIT)  \
+   || ((resolution) == HAL_ADC_RESOLUTION_8_BIT)   \
+   || ((resolution) == HAL_ADC_RESOLUTION_6_BIT))
 /*! Assert definitions of ADC sampling mode */
 #define IS_ADC_SAMPLING_MODE(sampling_mode) (((sampling_mode) == HAL_ADC_SAMPLING_MODE_NORMAL) \
                                              || ((sampling_mode) == HAL_ADC_SAMPLING_MODE_BULB) \
@@ -269,45 +265,84 @@ ADC_MULTIMODE_SUPPORT           | from CMSIS | None | When defined, multimode fe
                              || ((group) == HAL_ADC_GROUP_NONE))
 
 /*! Assert definitions of ADC group regular conversion trigger source (ADC instance specific) */
-#if defined(STM32C591xx) || defined(STM32C593xx) || defined(STM32C5A3xx)
-#define IS_ADC_REG_TRIGGER_SRC_ADC123(trigger_src)  (((trigger_src) == HAL_ADC_REG_TRIG_SOFTWARE) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_EXTI11) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC1) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC2) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC3) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO2) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_OC2) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM3_OC4) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM3_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM4_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM4_OC4) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_OC4) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM6_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO2) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM15_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_LPTIM1_OC1))
+#if defined(ADC_TIM4_TRIGGER_SUPPORT)
+#define IS_ADC_REG_TRIGGER_SRC_ADC123(trigger_src) (((trigger_src) == HAL_ADC_REG_TRIG_SOFTWARE) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_EXTI11) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC1) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC3) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_OC2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM3_OC4) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM3_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM4_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM4_OC4) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_OC4) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM6_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM15_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_LPTIM1_OC1))
+#elif defined(PLAY1)
+#define IS_ADC_REG_TRIGGER_SRC_ADC123(trigger_src) (((trigger_src) == HAL_ADC_REG_TRIG_SOFTWARE) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_EXTI11) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC1) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC3) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_OC2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM3_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_OC4) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM6_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM15_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM3_OC4) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM20_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM20_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_PLAY1_OUT11))
+#elif defined(ADC_TIM3_TRIGGER_SUPPORT)
+#define IS_ADC_REG_TRIGGER_SRC_ADC123(trigger_src) (((trigger_src) == HAL_ADC_REG_TRIG_SOFTWARE) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_EXTI11) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC1) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC3) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_OC2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM3_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_OC4) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM6_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM15_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM3_OC4))
 #else
-#define IS_ADC_REG_TRIGGER_SRC_ADC123(trigger_src)  (((trigger_src) == HAL_ADC_REG_TRIG_SOFTWARE) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_EXTI11) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC1) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC2) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC3) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO2) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_OC2) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_OC4) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM6_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO2) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_TIM15_TRGO) \
-                                                     || ((trigger_src) == HAL_ADC_REG_TRIG_LPTIM1_OC1))
-#endif /* STM32C591xx, STM32C593xx, STM32C5A3xx */
+#define IS_ADC_REG_TRIGGER_SRC_ADC123(trigger_src) (((trigger_src) == HAL_ADC_REG_TRIG_SOFTWARE) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_EXTI11) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC1) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_OC3) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM1_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_OC2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM2_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_OC4) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM5_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM6_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM8_TRGO2) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_TIM15_TRGO) \
+                                                    || ((trigger_src) == HAL_ADC_REG_TRIG_LPTIM1_OC1))
+#endif /* ADC_x_TRIGGER_SUPPORT */
 
 /*! Assert definitions of ADC group regular conversion trigger source */
 #define IS_ADC_REG_TRIGGER_SRC(instance, trigger_src) (IS_ADC_REG_TRIGGER_SRC_ADC123(trigger_src))
@@ -342,53 +377,103 @@ ADC_MULTIMODE_SUPPORT           | from CMSIS | None | When defined, multimode fe
                                           || ((overrun) == HAL_ADC_REG_OVR_DATA_OVERWRITTEN))
 
 /*! Assert definitions of ADC group injected conversion trigger source (ADC instance specific) */
-#if defined(STM32C591xx) || defined(STM32C593xx) || defined(STM32C5A3xx)
-#define IS_ADC_INJ_TRIGGER_SRC_ADC12(trigger_src)  (((trigger_src) == HAL_ADC_INJ_TRIG_SOFTWARE) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_EXTI15) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_OC4) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO2) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_OC1) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_OC1) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_OC3) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM4_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC1) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC2) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC3) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM7_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_OC4) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO2) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM12_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM15_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_LPTIM1_OC1) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_FROM_REGULAR))
+#if defined(ADC_TIM4_TRIGGER_SUPPORT)
+#define IS_ADC_INJ_TRIGGER_SRC_ADC12(trigger_src) (((trigger_src) == HAL_ADC_INJ_TRIG_SOFTWARE) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_EXTI15) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_OC3) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM4_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC3) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM7_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM12_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM15_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_LPTIM1_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_FROM_REGULAR))
+#elif defined(PLAY1)
+#define IS_ADC_INJ_TRIGGER_SRC_ADC12(trigger_src) (((trigger_src) == HAL_ADC_INJ_TRIG_SOFTWARE) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_EXTI15) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_OC3) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC3) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM7_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM12_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM15_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_PLAY1_OUT13) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM20_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM20_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM20_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_FROM_REGULAR))
+#elif defined(ADC_TIM3_TRIGGER_SUPPORT)
+#define IS_ADC_INJ_TRIGGER_SRC_ADC12(trigger_src) (((trigger_src) == HAL_ADC_INJ_TRIG_SOFTWARE) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_EXTI15) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_OC3) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC3) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM7_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM12_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM15_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM3_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_FROM_REGULAR))
 #else
-#define IS_ADC_INJ_TRIGGER_SRC_ADC12(trigger_src)  (((trigger_src) == HAL_ADC_INJ_TRIG_SOFTWARE) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_EXTI15) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_OC4) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO2) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_OC1) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC1) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC2) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC3) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM7_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_OC4) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO2) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM12_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM15_TRGO) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_LPTIM1_OC1) \
-                                                    || ((trigger_src) == HAL_ADC_INJ_TRIG_FROM_REGULAR))
-#endif /* STM32C591xx, STM32C593xx, STM32C5A3xx */
+#define IS_ADC_INJ_TRIGGER_SRC_ADC12(trigger_src) (((trigger_src) == HAL_ADC_INJ_TRIG_SOFTWARE) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_EXTI15) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM1_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM2_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_OC3) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM5_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM7_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_OC4) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO2) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM8_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM12_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_TIM15_TRGO) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_LPTIM1_OC1) \
+                                                   || ((trigger_src) == HAL_ADC_INJ_TRIG_FROM_REGULAR))
+#endif /* ADC_TIMx_TRIGGER_SUPPORT */
 
 /*! Assert definitions of ADC group injected conversion trigger source */
 #define IS_ADC_INJ_TRIGGER_SRC(instance, trigger_src) (IS_ADC_INJ_TRIGGER_SRC_ADC12(trigger_src))
@@ -407,6 +492,30 @@ ADC_MULTIMODE_SUPPORT           | from CMSIS | None | When defined, multimode fe
                                                    || ((sequencer_discont) == HAL_ADC_INJ_SEQ_DISCONT_1RANK))
 
 /*! Assert definitions of ADC channel (specific ADC1) */
+#if defined(ADC_VDDCORE_SUPPORT)
+#define IS_ADC_CHANNEL_ADC1(channel) (((channel) == HAL_ADC_CHANNEL_0) \
+                                      || ((channel) == HAL_ADC_CHANNEL_1) \
+                                      || ((channel) == HAL_ADC_CHANNEL_2) \
+                                      || ((channel) == HAL_ADC_CHANNEL_3) \
+                                      || ((channel) == HAL_ADC_CHANNEL_4) \
+                                      || ((channel) == HAL_ADC_CHANNEL_5) \
+                                      || ((channel) == HAL_ADC_CHANNEL_6) \
+                                      || ((channel) == HAL_ADC_CHANNEL_7) \
+                                      || ((channel) == HAL_ADC_CHANNEL_8) \
+                                      || ((channel) == HAL_ADC_CHANNEL_9) \
+                                      || ((channel) == HAL_ADC_CHANNEL_10) \
+                                      || ((channel) == HAL_ADC_CHANNEL_11) \
+                                      || ((channel) == HAL_ADC_CHANNEL_12) \
+                                      || ((channel) == HAL_ADC_CHANNEL_13) \
+                                      || ((channel) == HAL_ADC_CHANNEL_OPAMP1_OUT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_OPAMP2_OUT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_OPAMP3_OUT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_VREFINT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_VDDCORE) \
+                                      || ((channel) == HAL_ADC_CHANNEL_TEMPSENSOR) \
+                                      || ((channel) == HAL_ADC_CHANNEL_NONE) \
+                                      || ((channel) == HAL_ADC_CHANNEL_ALL))
+#else
 #define IS_ADC_CHANNEL_ADC1(channel) (((channel) == HAL_ADC_CHANNEL_0) \
                                       || ((channel) == HAL_ADC_CHANNEL_1) \
                                       || ((channel) == HAL_ADC_CHANNEL_2) \
@@ -425,9 +534,51 @@ ADC_MULTIMODE_SUPPORT           | from CMSIS | None | When defined, multimode fe
                                       || ((channel) == HAL_ADC_CHANNEL_TEMPSENSOR) \
                                       || ((channel) == HAL_ADC_CHANNEL_NONE) \
                                       || ((channel) == HAL_ADC_CHANNEL_ALL))
+#endif /* ADC_VDDCORE_SUPPORT */
 
 #if defined(ADC2)
 /*! Assert definitions of ADC channel (specific ADC2) */
+#if defined(ADC_VDDCORE_SUPPORT) & defined(PLAY1)
+#define IS_ADC_CHANNEL_ADC2(channel) (((channel) == HAL_ADC_CHANNEL_0) \
+                                      || ((channel) == HAL_ADC_CHANNEL_1) \
+                                      || ((channel) == HAL_ADC_CHANNEL_2) \
+                                      || ((channel) == HAL_ADC_CHANNEL_3) \
+                                      || ((channel) == HAL_ADC_CHANNEL_4) \
+                                      || ((channel) == HAL_ADC_CHANNEL_5) \
+                                      || ((channel) == HAL_ADC_CHANNEL_6) \
+                                      || ((channel) == HAL_ADC_CHANNEL_7) \
+                                      || ((channel) == HAL_ADC_CHANNEL_8) \
+                                      || ((channel) == HAL_ADC_CHANNEL_9) \
+                                      || ((channel) == HAL_ADC_CHANNEL_10) \
+                                      || ((channel) == HAL_ADC_CHANNEL_11) \
+                                      || ((channel) == HAL_ADC_CHANNEL_12) \
+                                      || ((channel) == HAL_ADC_CHANNEL_13) \
+                                      || ((channel) == HAL_ADC_CHANNEL_OPAMP2_OUT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_VREFINT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_VDDCORE) \
+                                      || ((channel) == HAL_ADC_CHANNEL_NONE) \
+                                      || ((channel) == HAL_ADC_CHANNEL_ALL))
+#elif defined(ADC_VDDCORE_SUPPORT)
+#define IS_ADC_CHANNEL_ADC2(channel) (((channel) == HAL_ADC_CHANNEL_0) \
+                                      || ((channel) == HAL_ADC_CHANNEL_1) \
+                                      || ((channel) == HAL_ADC_CHANNEL_2) \
+                                      || ((channel) == HAL_ADC_CHANNEL_3) \
+                                      || ((channel) == HAL_ADC_CHANNEL_4) \
+                                      || ((channel) == HAL_ADC_CHANNEL_5) \
+                                      || ((channel) == HAL_ADC_CHANNEL_6) \
+                                      || ((channel) == HAL_ADC_CHANNEL_7) \
+                                      || ((channel) == HAL_ADC_CHANNEL_9) \
+                                      || ((channel) == HAL_ADC_CHANNEL_10) \
+                                      || ((channel) == HAL_ADC_CHANNEL_11) \
+                                      || ((channel) == HAL_ADC_CHANNEL_12) \
+                                      || ((channel) == HAL_ADC_CHANNEL_13) \
+                                      || ((channel) == HAL_ADC_CHANNEL_OPAMP1_OUT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_OPAMP2_OUT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_VREFINT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_VDDCORE) \
+                                      || ((channel) == HAL_ADC_CHANNEL_NONE) \
+                                      || ((channel) == HAL_ADC_CHANNEL_ALL))
+#else
 #define IS_ADC_CHANNEL_ADC2(channel) (((channel) == HAL_ADC_CHANNEL_0) \
                                       || ((channel) == HAL_ADC_CHANNEL_1) \
                                       || ((channel) == HAL_ADC_CHANNEL_2) \
@@ -444,10 +595,32 @@ ADC_MULTIMODE_SUPPORT           | from CMSIS | None | When defined, multimode fe
                                       || ((channel) == HAL_ADC_CHANNEL_13) \
                                       || ((channel) == HAL_ADC_CHANNEL_NONE) \
                                       || ((channel) == HAL_ADC_CHANNEL_ALL))
+#endif /* ADC_VDDCORE_SUPPORT */
 #endif /* ADC2 */
 
 #if defined(ADC3)
 /*! Assert definitions of ADC channel (specific ADC3) */
+#if defined(ADC_VDDCORE_SUPPORT)
+#define IS_ADC_CHANNEL_ADC3(channel) (((channel) == HAL_ADC_CHANNEL_0) \
+                                      || ((channel) == HAL_ADC_CHANNEL_1) \
+                                      || ((channel) == HAL_ADC_CHANNEL_2) \
+                                      || ((channel) == HAL_ADC_CHANNEL_3) \
+                                      || ((channel) == HAL_ADC_CHANNEL_4) \
+                                      || ((channel) == HAL_ADC_CHANNEL_5) \
+                                      || ((channel) == HAL_ADC_CHANNEL_6) \
+                                      || ((channel) == HAL_ADC_CHANNEL_7) \
+                                      || ((channel) == HAL_ADC_CHANNEL_8) \
+                                      || ((channel) == HAL_ADC_CHANNEL_9) \
+                                      || ((channel) == HAL_ADC_CHANNEL_10) \
+                                      || ((channel) == HAL_ADC_CHANNEL_11) \
+                                      || ((channel) == HAL_ADC_CHANNEL_12) \
+                                      || ((channel) == HAL_ADC_CHANNEL_13) \
+                                      || ((channel) == HAL_ADC_CHANNEL_OPAMP3_OUT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_VREFINT) \
+                                      || ((channel) == HAL_ADC_CHANNEL_VDDCORE) \
+                                      || ((channel) == HAL_ADC_CHANNEL_NONE) \
+                                      || ((channel) == HAL_ADC_CHANNEL_ALL))
+#else
 #define IS_ADC_CHANNEL_ADC3(channel) (((channel) == HAL_ADC_CHANNEL_0) \
                                       || ((channel) == HAL_ADC_CHANNEL_1) \
                                       || ((channel) == HAL_ADC_CHANNEL_2) \
@@ -464,6 +637,7 @@ ADC_MULTIMODE_SUPPORT           | from CMSIS | None | When defined, multimode fe
                                       || ((channel) == HAL_ADC_CHANNEL_13) \
                                       || ((channel) == HAL_ADC_CHANNEL_NONE) \
                                       || ((channel) == HAL_ADC_CHANNEL_ALL))
+#endif /* ADC_VDDCORE_SUPPORT */
 #endif /* ADC3 */
 
 /*! Assert definitions of ADC channel */
@@ -480,18 +654,23 @@ ADC_MULTIMODE_SUPPORT           | from CMSIS | None | When defined, multimode fe
 #endif /* ADC2 */
 
 /*! Assert definitions of ADC sampling time */
-#define IS_ADC_SAMPLING_TIME(sampling_time) (((sampling_time) ==  HAL_ADC_SAMPLING_TIME_3CYCLES) \
-                                             || ((sampling_time) ==  HAL_ADC_SAMPLING_TIME_5CYCLES) \
-                                             || ((sampling_time) ==  HAL_ADC_SAMPLING_TIME_8CYCLES) \
-                                             || ((sampling_time) ==  HAL_ADC_SAMPLING_TIME_13CYCLES) \
-                                             || ((sampling_time) ==  HAL_ADC_SAMPLING_TIME_25CYCLES) \
-                                             || ((sampling_time) ==  HAL_ADC_SAMPLING_TIME_48CYCLES) \
-                                             || ((sampling_time) ==  HAL_ADC_SAMPLING_TIME_139CYCLES) \
-                                             || ((sampling_time) ==  HAL_ADC_SAMPLING_TIME_289CYCLES))
-
+#define IS_ADC_SAMPLING_TIME(sampling_time)                \
+  (((sampling_time) == HAL_ADC_SAMPLING_TIME_3CYCLES)      \
+   || ((sampling_time) == HAL_ADC_SAMPLING_TIME_5CYCLES)   \
+   || ((sampling_time) == HAL_ADC_SAMPLING_TIME_8CYCLES)   \
+   || ((sampling_time) == HAL_ADC_SAMPLING_TIME_13CYCLES)  \
+   || ((sampling_time) == HAL_ADC_SAMPLING_TIME_25CYCLES)  \
+   || ((sampling_time) == HAL_ADC_SAMPLING_TIME_48CYCLES)  \
+   || ((sampling_time) == HAL_ADC_SAMPLING_TIME_139CYCLES) \
+   || ((sampling_time) == HAL_ADC_SAMPLING_TIME_289CYCLES))
 /*! Assert definitions of ADC channel ending mode */
 #define IS_ADC_CHANNEL_INPUT_MODE(input_mode) ((input_mode) == HAL_ADC_IN_SINGLE_ENDED)
 
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+/*! Assert definitions of ADC channel remap through ADC option register */
+#define IS_ADC_CHANNEL_PIN_REMAP(channel_pin_remap) ((((channel_pin_remap) & \
+                                                       (~LL_ADC_CHANNEL_PIN_REMAP_OR_MASK)) == 0UL))
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
 
 /*! Assert definitions of ADC multimode mode */
 #define IS_ADC_MM_MODE(mode) (((mode) == HAL_ADC_MM_INDEPENDENT) \
@@ -758,6 +937,8 @@ static hal_status_t adc_mm_check_set_state_group(hal_adc_handle_t *hadc,
     Set of functions allowing to initialize and deinitialize the ADCx peripheral:
       + HAL_ADC_Init(): associate HAL ADC handle with selected ADC instance.
       + HAL_ADC_DeInit(): restore the default configuration of the HAL ADC handle.
+      + HAL_ADC_GetInstance(): retrieve the HAL ADC instance from the handle.
+      + HAL_ADC_GetLLInstance(): retrieve the CMSIS/LL ADC instance from the handle.
       + HAL_ADC_SetLinkNextHandle(): Link HAL ADC handles belonging to the same ADC common instance.
       + HAL_ADC_REG_SetDMA(): Link a HAL ADC handle and a HAL DMA handle for conversion data from ADC group regular.
   */
@@ -765,7 +946,7 @@ static hal_status_t adc_mm_check_set_state_group(hal_adc_handle_t *hadc,
 /**
   * @brief  Initialize HAL ADC handle and associate it to the selected ADC instance.
   * @param  hadc Pointer to a hal_adc_handle_t structure.
-  * @param  instance ADC instance.
+  * @param  instance HAL ADC instance value of type @ref hal_adc_t.
   * @retval HAL_INVALID_PARAM Invalid parameter
   * @retval HAL_OK    HAL ADC handle has been correctly initialized.
   */
@@ -929,6 +1110,32 @@ void HAL_ADC_DeInit(hal_adc_handle_t *hadc)
   hadc->group_state[ADC_GROUP_REGULAR] = HAL_ADC_GROUP_STATE_RESET;
   hadc->group_state[ADC_GROUP_INJECTED] = HAL_ADC_GROUP_STATE_RESET;
   hadc->common_state = HAL_ADC_COMMON_STATE_INDEPT;
+}
+
+/**
+  * @brief  Return the HAL ADC instance from the handle.
+  * @param  hadc      Pointer to a @ref hal_adc_handle_t.
+  * @return HAL ADC instance value of type @ref hal_adc_t.
+  */
+hal_adc_t HAL_ADC_GetInstance(const hal_adc_handle_t *hadc)
+{
+  ASSERT_DBG_PARAM(hadc != NULL);
+  ASSERT_DBG_PARAM(IS_ADC_ALL_INSTANCE(ADC_GET_INSTANCE(hadc)));
+
+  return hadc->instance;
+}
+
+/**
+  * @brief  Return the CMSIS/LL ADC instance from the handle.
+  * @param  hadc         Pointer to a @ref hal_adc_handle_t.
+  * @return CMSIS/LL ADC instance (pointer to a ADC_TypeDef)
+  */
+ADC_TypeDef *HAL_ADC_GetLLInstance(const hal_adc_handle_t *hadc)
+{
+  ASSERT_DBG_PARAM(hadc != NULL);
+  ASSERT_DBG_PARAM(IS_ADC_ALL_INSTANCE((ADC_TypeDef *)((uint32_t)hadc->instance)));
+
+  return (ADC_TypeDef *)((uint32_t)hadc->instance);
 }
 
 #if defined(ADC_INST_IN_COMMON_COUNT) && (ADC_INST_IN_COMMON_COUNT > 1)
@@ -1398,6 +1605,12 @@ hal_status_t HAL_ADC_SetConfigChannel(hal_adc_handle_t *hadc, hal_adc_channel_t 
     {
       LL_ADC_SetCommonPathInternalChAdd(ADC_COMMON_INSTANCE(p_instance), (uint32_t)channel);
     }
+#if defined(ADC_VDDCORE_SUPPORT)
+    if (((uint32_t)channel & LL_ADC_PATH_INTERNAL_MASK) != 0UL)
+    {
+      LL_ADC_SetPathInternalChAdd(p_instance, (uint32_t)channel);
+    }
+#endif /* ADC_VDDCORE_SUPPORT */
   }
   else
   {
@@ -1827,7 +2040,7 @@ hal_status_t HAL_ADC_SetConfigLowPower(hal_adc_handle_t *hadc, const hal_adc_low
 
   p_instance = ADC_GET_INSTANCE(hadc);
 
-  LL_ADC_SetLowPowerMode(p_instance, (uint32_t)p_config->lp_auto_wait);
+  LL_ADC_SetLPModeAutoWait(p_instance, (uint32_t)p_config->lp_auto_wait);
 
   return status;
 }
@@ -1850,9 +2063,76 @@ void HAL_ADC_GetConfigLowPower(const hal_adc_handle_t *hadc, hal_adc_low_power_c
 
   p_instance = ADC_GET_INSTANCE(hadc);
 
-  p_config->lp_auto_wait = (hal_adc_lp_auto_wait_state_t)LL_ADC_GetLowPowerMode(p_instance);
+  p_config->lp_auto_wait = (hal_adc_lp_auto_wait_state_t)LL_ADC_GetLPModeAutoWait(p_instance);
 }
 
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+/**
+  * @brief  Configure ADC instance channel remap through option register.
+  * @param  hadc Pointer to a hal_adc_handle_t structure.
+  * @param  adc_channel_pin_remap This parameter can be a combination of the following values:
+  *         @arg @ref HAL_ADC_CHANNEL_PIN_REMAP_NONE
+  *         @arg @ref HAL_ADC_REMAP_ADC1_IN7_PA7_TO_OPAMP3
+  *         @arg @ref HAL_ADC_REMAP_ADC1_IN10_PC2_TO_OPAMP2
+  *         @arg @ref HAL_ADC_REMAP_ADC3_IN3_PB13_TO_PE7 (1)
+  *         @arg @ref HAL_ADC_REMAP_ADC3_IN6_PB14_TO_PE10 (1)
+  *         @arg @ref HAL_ADC_REMAP_ADC3_IN7_PC3_TO_PE11 (1)
+  *         @arg @ref HAL_ADC_REMAP_ADC3_IN10_PB15_TO_PF12 (1)
+  *
+  *         (1) available only on STM32C5P1/5Q1 devices.
+  *
+  * @note   Software is allowed to write these option bits only when the ADC is disabled.
+  * @retval HAL_OK Operation completed successfully
+  */
+hal_status_t HAL_ADC_SetChannelPinRemap(hal_adc_handle_t *hadc, uint32_t adc_channel_pin_remap)
+{
+  ADC_TypeDef *p_instance;
+
+  ASSERT_DBG_PARAM(hadc != NULL);
+  ASSERT_DBG_PARAM(IS_ADC_CHANNEL_PIN_REMAP(adc_channel_pin_remap));
+
+  ASSERT_DBG_STATE(hadc->global_state,
+                   (uint32_t)HAL_ADC_STATE_CONFIGURING |
+                   (uint32_t)HAL_ADC_STATE_IDLE);
+
+  p_instance = ADC_GET_INSTANCE(hadc);
+
+  ASSERT_DBG_PARAM(LL_ADC_IsEnabled(p_instance) == 0UL);
+
+  LL_ADC_SetChannelPinRemap(p_instance, adc_channel_pin_remap);
+
+  return HAL_OK;
+}
+
+/**
+  * @brief  Get ADC instance channel remap configuration controlled by the option register.
+  * @param  hadc Pointer to a hal_adc_handle_t structure.
+  * @retval Returned value can be a combination of the following values:
+  *         @arg @ref HAL_ADC_CHANNEL_PIN_REMAP_NONE
+  *         @arg @ref HAL_ADC_REMAP_ADC1_IN7_PA7_TO_OPAMP3
+  *         @arg @ref HAL_ADC_REMAP_ADC1_IN10_PC2_TO_OPAMP2
+  *         @arg @ref HAL_ADC_REMAP_ADC3_IN3_PB13_TO_PE7 (1)
+  *         @arg @ref HAL_ADC_REMAP_ADC3_IN6_PB14_TO_PE10 (1)
+  *         @arg @ref HAL_ADC_REMAP_ADC3_IN7_PC3_TO_PE11 (1)
+  *         @arg @ref HAL_ADC_REMAP_ADC3_IN10_PB15_TO_PF12 (1)
+  *
+  *         (1) available only on STM32C5P1/5Q1 devices.
+  */
+uint32_t HAL_ADC_GetChannelPinRemap(const hal_adc_handle_t *hadc)
+{
+  ADC_TypeDef *p_instance;
+
+  ASSERT_DBG_PARAM(hadc != NULL);
+
+  ASSERT_DBG_STATE(hadc->global_state, (hal_adc_state_t)((uint32_t)HAL_ADC_STATE_CONFIGURING
+                                                         | (uint32_t)HAL_ADC_STATE_IDLE
+                                                         | (uint32_t)HAL_ADC_STATE_ACTIVE));
+
+  p_instance = ADC_GET_INSTANCE(hadc);
+
+  return LL_ADC_GetChannelPinRemap(p_instance);
+}
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
 
 /**
   * @brief  Configure ADC analog watchdog.
@@ -1862,7 +2142,7 @@ void HAL_ADC_GetConfigLowPower(const hal_adc_handle_t *hadc, hal_adc_low_power_c
   * @note   Specific configurations:
   *         - to monitor all channels, use following parameters values of hal_adc_awd_config_t:
   *             .group = definition of group regular and-or injected
-  *             .channel = HA_ADC_CHANNEL_ALL
+  *             .channel = HAL_ADC_CHANNEL_ALL
   *         - to monitor a list of channels (AWD2 and AWD3 only): call this function once to configure
   *           all parameters with one channel, then call function @ref HAL_ADC_SetAnalogWDChannel() for channels to add.
   *         - to disable ADC analog watchdog, use following parameters values:
@@ -2251,7 +2531,7 @@ hal_status_t HAL_ADC_SetConfigOverSampling(hal_adc_handle_t *hadc, hal_adc_ovs_i
   if (p_config->scope != HAL_ADC_OVS_DISABLE)
   {
     LL_ADC_SetOverSamplingDiscont(p_instance, (uint32_t)p_config->discont);
-    LL_ADC_ConfigOverSamplingRatioShift(p_instance, (uint32_t)p_config->ratio, ((uint32_t)p_config->shift));
+    LL_ADC_ConfigOverSamplingRatioShift(p_instance, (uint32_t)p_config->ratio, (uint32_t)p_config->shift);
   }
 
   return status;
@@ -3785,6 +4065,7 @@ hal_status_t HAL_ADC_REG_StartConv_DMA_Opt(hal_adc_handle_t *hadc, uint8_t *p_da
 
   p_instance = ADC_GET_INSTANCE(hadc);
 
+
   hdma = hadc->hdma_reg;
 
   /* Set DMA channel callback functions pointers */
@@ -3834,11 +4115,11 @@ hal_status_t HAL_ADC_REG_StartConv_DMA_Opt(hal_adc_handle_t *hadc, uint8_t *p_da
 
     if (dma_mode == 1U)
     {
-      LL_ADC_REG_SetDataTransferMode(p_instance, LL_ADC_REG_DMA_TRANSFER_UNLIMITED);
+      LL_ADC_REG_SetDataTransferMode(p_instance, LL_ADC_REG_TRANSFER_DMA_UNLIMITED);
     }
     else
     {
-      LL_ADC_REG_SetDataTransferMode(p_instance, LL_ADC_REG_DMA_TRANSFER_LIMITED);
+      LL_ADC_REG_SetDataTransferMode(p_instance, LL_ADC_REG_TRANSFER_DMA_LIMITED);
     }
 
     /* Clear flags */
@@ -3996,7 +4277,7 @@ hal_status_t HAL_ADC_REG_StopConv_DMA(hal_adc_handle_t *hadc)
 
   status = adc_reg_stop_conversion(hadc);
 
-  LL_ADC_REG_SetDataTransferMode(p_instance, LL_ADC_REG_DR_TRANSFER);
+  LL_ADC_REG_SetDataTransferMode(p_instance, LL_ADC_REG_TRANSFER_DR);
 
   if (hadc->group_state[ADC_GROUP_REGULAR] == HAL_ADC_GROUP_STATE_ACTIVE_SILENT)
   {
@@ -4532,7 +4813,7 @@ hal_status_t HAL_ADC_MM_Calibrate(hal_adc_handle_t *hadc)
 
 /**
   * @brief  Multimode operation: Start conversion on multimode ADC instances group regular.
-  *         Callback functions "HAL_ADC_INJ_...Callback" (depending on ADC interrupt selected) will be triggered.
+  *         Callback functions "HAL_ADC_REG_...Callback" (depending on ADC interrupt selected) will be triggered.
   * @param  hadc Pointer to a hal_adc_handle_t structure. Must be the handle of ADC master.
   * @warning  Prerequisite: HAL ADC handles part of multimode setup must have been linked using function
   *           @ref HAL_ADC_SetLinkNextHandle()
@@ -4811,11 +5092,11 @@ hal_status_t HAL_ADC_MM_REG_StartConv_DMA_Opt(hal_adc_handle_t *hadc, uint8_t *p
 
     if (dma_mode == 1U)
     {
-      LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_DMA_TRANSFER_UNLIMITED);
+      LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_TRANSFER_DMA_UNLIMITED);
     }
     else
     {
-      LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_DMA_TRANSFER_LIMITED);
+      LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_TRANSFER_DMA_LIMITED);
     }
 
     /* Clear flags */
@@ -4983,13 +5264,13 @@ hal_status_t HAL_ADC_MM_REG_StartConvM_DMA_Opt(hal_adc_handle_t *hadc, uint32_t 
 
   if (dma_mode == 1U)
   {
-    LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_DMA_TRANSFER_UNLIMITED);
-    LL_ADC_REG_SetDataTransferMode(p_instance_slv, LL_ADC_REG_DMA_TRANSFER_UNLIMITED);
+    LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_TRANSFER_DMA_UNLIMITED);
+    LL_ADC_REG_SetDataTransferMode(p_instance_slv, LL_ADC_REG_TRANSFER_DMA_UNLIMITED);
   }
   else
   {
-    LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_DMA_TRANSFER_LIMITED);
-    LL_ADC_REG_SetDataTransferMode(p_instance_slv, LL_ADC_REG_DMA_TRANSFER_LIMITED);
+    LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_TRANSFER_DMA_LIMITED);
+    LL_ADC_REG_SetDataTransferMode(p_instance_slv, LL_ADC_REG_TRANSFER_DMA_LIMITED);
   }
 
   /* Clear flags */
@@ -5188,8 +5469,8 @@ hal_status_t HAL_ADC_MM_REG_StopConv_DMA(hal_adc_handle_t *hadc)
   LL_ADC_DisableIT_EOC(p_instance_mst);
   LL_ADC_DisableIT_EOS(p_instance_mst);
 
-  LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_DR_TRANSFER);
-  LL_ADC_REG_SetDataTransferMode(p_instance_slv, LL_ADC_REG_DR_TRANSFER);
+  LL_ADC_REG_SetDataTransferMode(p_instance_mst, LL_ADC_REG_TRANSFER_DR);
+  LL_ADC_REG_SetDataTransferMode(p_instance_slv, LL_ADC_REG_TRANSFER_DR);
 
   /* Case multiple buffers (started by HAL_ADC_MM_REG_StartConvM_DMA() / M_DMA_Opt()) */
   if (hadc->p_link_next_handle->hdma_reg != NULL)
@@ -5377,7 +5658,7 @@ hal_status_t HAL_ADC_MM_INJ_StartConv(hal_adc_handle_t *hadc)
 /**
   * @brief  Multimode operation: Start conversion on multimode ADC instances group injected with interruption: default
   *         interruptions.
-  *         Default interruptions used: end of unitary conversion, overrun. To use other interruptions,
+  *         Default interruptions used: end of unitary conversion. To use other interruptions,
   *         refer to HAL_ADC_MM_INJ_StartConv_IT_Opt().
   * @param  hadc Pointer to a hal_adc_handle_t structure. Must be the handle of ADC master.
   * @note   Callback functions "HAL_ADC_INJ_...Callback()" (corresponding to these interruptions) will be triggered.
@@ -5896,6 +6177,16 @@ static hal_status_t adc_activate(hal_adc_handle_t *hadc)
       enabled_internal_channel = LL_ADC_GetCommonPathInternalCh(ADC_COMMON_INSTANCE(p_instance));
       if ((enabled_internal_channel & (LL_ADC_PATH_INTERNAL_VREFINT | LL_ADC_PATH_INTERNAL_TEMPSENSOR)) != 0UL)
       {
+#if defined(ADC3)
+        /* Specific STM32C59xx/STM32C5Axx/STM32C5Jxx/C5Kxx/C5Pxx/C5Qxx devices, for use case ADC3 conversion of VrefInt:
+           path VrefInt must be enabled from ADC common instance ADC12_COMMON. */
+        if (p_instance == ADC3)
+        {
+          LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_ADC12);
+          LL_ADC_SetCommonPathInternalChAdd(ADC12_COMMON, LL_ADC_CHANNEL_VREFINT);
+        }
+#endif /* ADC3 */
+
         if ((enabled_internal_channel & LL_ADC_PATH_INTERNAL_TEMPSENSOR) != 0UL)
         {
           /* Case single internal channel enabled (temperature sensor) or multiple internal channels */

@@ -30,6 +30,7 @@ extern "C" {
 /** @addtogroup STM32C5xx_HAL_Driver
   * @{
   */
+#if defined(SPI1) || defined(SPI2) || defined(SPI3)
 
 /** @defgroup I2S I2S
   * @{
@@ -323,6 +324,8 @@ typedef enum
   */
 hal_status_t HAL_I2S_Init(hal_i2s_handle_t *hi2s, hal_i2s_t instance);
 void HAL_I2S_DeInit(hal_i2s_handle_t *hi2s);
+hal_i2s_t HAL_I2S_GetInstance(const hal_i2s_handle_t *hi2s);
+SPI_TypeDef *HAL_I2S_GetLLInstance(const hal_i2s_handle_t *hi2s);
 /**
   * @}
   */
@@ -512,6 +515,7 @@ const void *HAL_I2S_GetUserData(const hal_i2s_handle_t *hi2s);
   */
 /* Private macros ------------------------------------------------------------*/
 
+#endif /* SPI1 || SPI2 || SPI3 */
 #ifdef __cplusplus
 }
 #endif

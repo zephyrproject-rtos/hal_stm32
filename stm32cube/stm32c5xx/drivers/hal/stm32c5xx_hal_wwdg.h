@@ -117,8 +117,11 @@ struct hal_wwdg_handle_s
 /** @defgroup WWDG_Exported_Functions_Group1 Initialization and Start functions
   * @{
   */
-hal_status_t HAL_WWDG_Init(hal_wwdg_handle_t *hwwdg, hal_wwdg_t instance);
-hal_status_t HAL_WWDG_Start(hal_wwdg_handle_t *hwwdg, uint32_t min_time, uint32_t max_time, uint32_t ewi_status);
+hal_status_t  HAL_WWDG_Init(hal_wwdg_handle_t *hwwdg, hal_wwdg_t instance);
+hal_status_t  HAL_WWDG_Start(hal_wwdg_handle_t *hwwdg, uint32_t min_time, uint32_t max_time,
+                             uint32_t ewi_status);
+hal_wwdg_t    HAL_WWDG_GetInstance(const hal_wwdg_handle_t *hwwdg);
+WWDG_TypeDef *HAL_WWDG_GetLLInstance(const hal_wwdg_handle_t *hwwdg);
 /**
   * @}
   */

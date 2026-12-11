@@ -226,7 +226,7 @@
   *                          @arg @ref PWR_REGULATOR_VOLTAGE_SCALE2 : Regulator voltage output range 2.
   *                                                                   Used when system clock frequency is up to 48 MHz.
   * @note   Before moving to voltage scaling 2, it is mandatory to ensure that
-  *         the system frequency is equal or below 16 MHz.
+  *         the system frequency is equal or below 48 MHz.
   * @retval HAL Status.
   */
 HAL_StatusTypeDef HAL_PWREx_ControlVoltageScaling(uint32_t VoltageScaling)

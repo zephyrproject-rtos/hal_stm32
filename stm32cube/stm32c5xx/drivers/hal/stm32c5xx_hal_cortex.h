@@ -303,6 +303,9 @@ __NO_RETURN void HAL_CORTEX_NVIC_SystemReset(void);
   */
 hal_status_t HAL_CORTEX_SYSTICK_SetFreq(uint32_t ticks_freq);
 void         HAL_CORTEX_SYSTICK_SetClkSource(hal_cortex_systick_clk_src_t clk_src);
+void         HAL_CORTEX_SYSTICK_Enable(void);
+void         HAL_CORTEX_SYSTICK_Enable_IT(void);
+void         HAL_CORTEX_SYSTICK_Disable(void);
 void         HAL_CORTEX_SYSTICK_Suspend(void);
 void         HAL_CORTEX_SYSTICK_Resume(void);
 void         HAL_CORTEX_SYSTICK_IRQHandler(void);
@@ -316,11 +319,14 @@ void         HAL_CORTEX_SYSTICK_Callback(void);
   * @defgroup CORTEX_Exported_Functions_Group3 MPU management functions
   * @{
   */
-/* MPU Enable/Disable functions */
+/* MPU config functions */
 void                    HAL_CORTEX_MPU_Enable(hal_cortex_mpu_hardfault_nmi_state_t fault_state,
                                               hal_cortex_mpu_unmapped_addr_fault_t priv_default_state);
 void                    HAL_CORTEX_MPU_Disable(void);
 hal_cortex_mpu_status_t HAL_CORTEX_MPU_IsEnabled(void);
+void                    HAL_CORTEX_MPU_GetConfig(hal_cortex_mpu_hardfault_nmi_state_t *p_fault_state,
+                                                 hal_cortex_mpu_unmapped_addr_fault_t *p_priv_default_state);
+uint32_t                HAL_CORTEX_MPU_GetRegionCount(void);
 
 /* MPU memory attributes functions */
 void                             HAL_CORTEX_MPU_SetDeviceMemAttr(hal_cortex_mpu_mem_attr_idx_t attr_idx,
@@ -353,6 +359,16 @@ void HAL_CORTEX_SCB_GetInfo(hal_cortex_scb_cpuid_info_t *p_info);
 /* SCB Cortex Fault management functions */
 void HAL_CORTEX_SCB_EnableHardFaultEscalation(uint32_t faults);
 void HAL_CORTEX_SCB_DisableHardFaultEscalation(uint32_t faults);
+/**
+  * @}
+  */
+
+/**
+  * @defgroup CORTEX_Exported_Functions_Group5 DCB management functions
+  * @{
+  */
+void HAL_CORTEX_DCB_EnableDebugMonitor(void);
+void HAL_CORTEX_DCB_DisableDebugMonitor(void);
 /**
   * @}
   */

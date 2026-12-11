@@ -30,7 +30,7 @@ extern "C" {
   * @{
   */
 
-#if defined(COMP1) || defined(COMP2)
+#if defined(COMP1) || defined(COMP2) || defined(COMP3) || defined(COMP4)
 
 /** @defgroup COMP_LL COMP
   * @{
@@ -42,7 +42,38 @@ extern "C" {
 /** @defgroup COMP_LL_Private_Constants COMP Private Constants
   * @{
   */
+#if defined(COMP_CSR_EN)
+/* Aliases for comparators peripherals versions diversity in devices within STM32C5 series. */
+#define LL_COMP_REG(__COMP__) ((__COMP__)->CSR)
+#define COMP_CFGR1_PWRMODE        COMP_CSR_PWRMODE
+#define COMP_CFGR1_PWRMODE_0      COMP_CSR_PWRMODE_0
+#define COMP_CFGR1_PWRMODE_1      COMP_CSR_PWRMODE_1
+#define COMP_CFGR1_INPSEL         COMP_CSR_INPSEL
+#define COMP_CFGR1_INPSEL_0       COMP_CSR_INPSEL_0
+#define COMP_CFGR1_INPSEL_1       COMP_CSR_INPSEL_1
+#define COMP_CFGR1_INPSEL_2       COMP_CSR_INPSEL_2
+#define COMP_CFGR1_INPSEL_3       COMP_CSR_INPSEL_3
+#define COMP_CFGR1_INMSEL         COMP_CSR_INMSEL
+#define COMP_CFGR1_INMSEL_0       COMP_CSR_INMSEL_0
+#define COMP_CFGR1_INMSEL_1       COMP_CSR_INMSEL_1
+#define COMP_CFGR1_INMSEL_2       COMP_CSR_INMSEL_2
+#define COMP_CFGR1_INMSEL_3       COMP_CSR_INMSEL_3
+#define COMP_CFGR1_SCALEN         COMP_CSR_SCALEN
+#define COMP_CFGR1_BRGEN          COMP_CSR_BRGEN
+#define COMP_CFGR1_HYST           COMP_CSR_HYST
+#define COMP_CFGR1_HYST_0         COMP_CSR_HYST_0
+#define COMP_CFGR1_HYST_1         COMP_CSR_HYST_1
+#define COMP_CFGR1_POLARITY       COMP_CSR_POLARITY
+#define COMP_CFGR1_BLANKING       COMP_CSR_BLANKING
+#define COMP_CFGR1_BLANKING_0     COMP_CSR_BLANKING_0
+#define COMP_CFGR1_BLANKING_1     COMP_CSR_BLANKING_1
+#define COMP_CFGR1_BLANKING_2     COMP_CSR_BLANKING_2
+#define COMP_CFGR1_BLANKING_3     COMP_CSR_BLANKING_3
+#define COMP_CFGR1_EN             COMP_CSR_EN
+#define COMP_CFGR1_LOCK           COMP_CSR_LOCK
+#else
 #define LL_COMP_REG(__COMP__) ((__COMP__)->CFGR1)
+#endif /* COMP_CSR_EN */
 
 /* Internal masks and bitfields for pair of comparators instances window mode
 To select into literals LL_COMP_WINDOW_x the relevant bits for (concatenation of multiple bits used in different
@@ -60,7 +91,7 @@ registers):
 #define LL_COMP_WINDOW_OUT_SETTING_MASK (COMP_CFGR1_WINOUT) /* Bitfield to select window output */
 #define LL_COMP_WINDOW_OUT_XOR_BOTH_MASK (COMP_CFGR1_WINOUT << 1UL) /* Differentiator of window output settings */
 #else
-#define LL_COMP_WINDOW_COMP_X_SETTING_MASK (COMP_CSR_INPSEL)  /* Bitfield to select window mode */
+#define LL_COMP_WINDOW_COMP_X_SETTING_MASK (COMP_CSR_INPSEL) /* Bitfield to select window mode */
 #define LL_COMP_WINDOW_OUT_SETTING_MASK (COMP_CSR_WINOUT) /* Bitfield to select window output */
 #define LL_COMP_WINDOW_OUT_XOR_BOTH_MASK (COMP_CSR_WINOUT << 1UL) /* Differentiator of window output settings */
 #endif /* COMP_CFGR1_WINMODE */
@@ -92,6 +123,7 @@ registers):
   */
 #define LL_COMP_PTR_REG_OFFSET(__REG__, __REG_OFFFSET__) \
   ((__IO uint32_t *)((uint32_t) ((uint32_t)(&(__REG__)) + ((__REG_OFFFSET__) << 2UL))))
+
 
 /**
   * @}
@@ -237,6 +269,25 @@ registers):
                                         (for GPIO mapping, refer to the datasheet parameters "COMPx_INP2"). */
 #define LL_COMP_INPUT_PLUS_IO3          (COMP_CFGR1_INPSEL_1) /*!< Comparator input plus connected to IO3
                                         (for GPIO mapping, refer to the datasheet parameters "COMPx_INP3"). */
+#if defined(COMP_CSR_CVAL)
+#define LL_COMP_INPUT_PLUS_OPAMP1_OUT   (COMP_CFGR1_INPSEL_1) /*!< Comparator input plus connected to
+                                        OPAMP1 output. Specific to COMP instances: COMP1. */
+#define LL_COMP_INPUT_PLUS_OPAMP2_OUT   (COMP_CFGR1_INPSEL_1 | COMP_CFGR1_INPSEL_0) /*!< Comparator input plus connected
+                                        to OPAMP2 output. Specific to COMP instances: COMP2. */
+#define LL_COMP_INPUT_PLUS_OPAMP3_OUT   (COMP_CFGR1_INPSEL_1 | COMP_CFGR1_INPSEL_0) /*!< Comparator input plus connected
+                                        to OPAMP3 output. Specific to COMP instances: COMP3. */
+#if defined(COMP_CFGR1_WINMODE)
+#define LL_COMP_INPUT_PLUS_DAC2_CH1     (COMP_CFGR1_INPSEL_3) /*!< Comparator input plus connected to
+                                        DAC2 channel 1. Specific to COMP instances: COMP1 and COMP2. */
+#define LL_COMP_INPUT_PLUS_DAC2_CH2     (COMP_CFGR1_INPSEL_3) /*!< Comparator input plus connected to
+                                        DAC2 channel 2. Specific to COMP instances: COMP3 and COMP4. */
+#else
+#define LL_COMP_INPUT_PLUS_DAC2_CH1     (COMP_CFGR1_INPSEL_2) /*!< Comparator input plus connected to
+                                        DAC2 channel 1. Specific to COMP instances: COMP1 and COMP2. */
+#define LL_COMP_INPUT_PLUS_DAC2_CH2     (COMP_CFGR1_INPSEL_2) /*!< Comparator input plus connected to
+                                        DAC2 channel 2. Specific to COMP instances: COMP3 and COMP4. */
+#endif /* COMP_CFGR1_WINMODE */
+#else
 #define LL_COMP_INPUT_PLUS_DAC1_CH1     (COMP_CFGR1_INPSEL_1 | COMP_CFGR1_INPSEL_0) /*!< Comparator input plus
                                         connected to DAC1 channel 1.
                                         Specific to COMP instance: COMP1. */
@@ -245,6 +296,7 @@ registers):
                                         connected to DAC1 channel 2.
                                         Specific to COMP instance: COMP2 (available on devices STM32C53xx/54xx). */
 #endif /* COMP2 */
+#endif /* COMP_CSR_CVAL */
 /**
   * @}
   */
@@ -272,6 +324,16 @@ registers):
 #define LL_COMP_INPUT_MINUS_IO3         (COMP_CFGR1_INMSEL_2 | COMP_CFGR1_INMSEL_1 \
                                          | COMP_CFGR1_INMSEL_0) /*!< Comparator input minus connected to IO3
                                         (for GPIO mapping, refer to the datasheet parameters "COMPx_INM3"). */
+#if defined(COMP_CSR_CVAL)
+#define LL_COMP_INPUT_MINUS_DAC2_CH1    (COMP_CFGR1_INMSEL_2) /*!< Comparator input minus connected
+                                        to DAC2 channel 1.*/
+#define LL_COMP_INPUT_MINUS_DAC1_CH1    (COMP_CFGR1_INMSEL_3) /*!< Comparator input minus connected
+                                        to DAC1 channel 1. Specific to COMP instances: COMP2, COMP3 and COMP4. */
+#if (DAC_CR_EN2)
+#define LL_COMP_INPUT_MINUS_DAC2_CH2    (COMP_CFGR1_INMSEL_3 | COMP_CFGR1_INMSEL_0) /*!< Comparator input minus
+                                        connected to DAC2 channel 2 */
+#endif /* DAC_CR_EN2 */
+#else
 #define LL_COMP_INPUT_MINUS_DAC1_CH1    (COMP_CFGR1_INMSEL_2) /*!< Comparator input minus connected
                                         to DAC1 channel 1.
                                         Specific to COMP instances: COMP1. */
@@ -283,6 +345,7 @@ registers):
                                         to OPAMP1 output.
                                         Specific to COMP instance: COMP2 (available on devices STM32C53xx/54xx). */
 #endif /* COMP2 */
+#endif /* COMP_CSR_CVAL */
 #define LL_COMP_INPUT_MINUS_TEMPSENSOR  (COMP_CFGR1_INMSEL_3) /*!< Comparator input minus connected
                                         to the internal temperature sensor (also accessible through the ADC
                                         peripheral).
@@ -327,12 +390,27 @@ registers):
 #define LL_COMP_BLANKINGSRC_TIM5_OC4    (COMP_CFGR1_BLANKING_2)   /*!< Comparator output blanking source TIM5 OC4. */
 #define LL_COMP_BLANKINGSRC_TIM8_OC5    (COMP_CFGR1_BLANKING_2 \
                                          | COMP_CFGR1_BLANKING_0) /*!< Comparator output blanking source TIM8 OC5. */
+#if defined(COMP_CSR_CVAL)
+#define LL_COMP_BLANKINGSRC_TIM2_OC4    (COMP_CFGR1_BLANKING_1)   /*!< Comparator output blanking source TIM2 OC4. */
+#define LL_COMP_BLANKINGSRC_TIM3_OC3    (COMP_CFGR1_BLANKING_0 \
+                                         | COMP_CFGR1_BLANKING_1) /*!< Comparator output blanking source TIM3 OC3. */
+#define LL_COMP_BLANKINGSRC_TIM3_OC4    (COMP_CFGR1_BLANKING_2)   /*!< Comparator output blanking source TIM3 OC4. */
+#define LL_COMP_BLANKINGSRC_TIM8_OC6    (COMP_CFGR1_BLANKING_2 \
+                                         | COMP_CFGR1_BLANKING_0) /*!< Comparator output blanking source TIM8 OC6. */
+#if defined(PLAY1)
+#define LL_COMP_BLANKINGSRC_PLAY1_OUT6  (COMP_CFGR1_BLANKING_2 \
+                                         | COMP_CFGR1_BLANKING_1) /*!< Comparator output blanking source PLAY_OUT6. */
+#define LL_COMP_BLANKINGSRC_PLAY1_OUT7  (COMP_CFGR1_BLANKING_2 \
+                                         | COMP_CFGR1_BLANKING_1) /*!< Comparator output blanking source PLAY_OUT7. */
+#endif /* PLAY1 */
+#else
 #define LL_COMP_BLANKINGSRC_TIM15_OC2   (COMP_CFGR1_BLANKING_2 \
                                          | COMP_CFGR1_BLANKING_1) /*!< Comparator output blanking source TIM15 OC2. */
 #define LL_COMP_BLANKINGSRC_LPTIM1_OC1  (COMP_CFGR1_BLANKING_2 \
                                          | COMP_CFGR1_BLANKING_1 \
                                          | COMP_CFGR1_BLANKING_0) /*!< Comparator output blanking source LPTIM1 OC1,
                                         specific to instance: COMP2. */
+#endif /* COMP_CSR_CVAL */
 /**
   * @}
   */
@@ -428,7 +506,16 @@ registers):
   *         Refer to functions having argument "p_comp_common" as parameter.
   * @retval COMP common instance or value "0" if there is no COMP common instance.
   */
+#if defined(COMP3) || defined(COMP4)
+#define LL_COMP_COMMON_INSTANCE(instance)                                      \
+  ((((instance) == COMP1) || ((instance) == COMP2))                            \
+   ? ((COMP12_COMMON))                                                         \
+   :                                                                           \
+   ((COMP34_COMMON))                                                           \
+  )
+#else
 #define LL_COMP_COMMON_INSTANCE(instance) (COMP12_COMMON)
+#endif /* COMP3 || COMP4 */
 
 /**
   * @brief  Helper macro to define comparator instance position generic identification (odd or even)
@@ -436,12 +523,21 @@ registers):
   * @param  instance Comparator instance.
   * @retval Comparator common instance or value "0" if there is no COMP common instance.
   */
+#if defined(COMP3) && defined(COMP4)
+#define LL_COMP_WINDOW_INST_POS_ID(instance)                                   \
+  ((((instance) == COMP1) || ((instance) == COMP3))                             \
+   ? ((LL_COMP_WINDOW_COMP_ODD))                                               \
+   :                                                                           \
+   ((LL_COMP_WINDOW_COMP_EVEN))                                                \
+  )
+#else
 #define LL_COMP_WINDOW_INST_POS_ID(instance)                                   \
   ((((instance) == COMP1))                                                     \
    ? ((LL_COMP_WINDOW_COMP_ODD))                                               \
    :                                                                           \
    ((LL_COMP_WINDOW_COMP_EVEN))                                                \
   )
+#endif /* COMP3 && COMP4 */
 
 /**
   * @brief  Helper macro to select literal LL_COMP_WINDOW_INPUT_PLUS_x with suffix odd or even
@@ -494,7 +590,7 @@ registers):
   *         (2 consecutive COMP instances COMP<x> and COMP<x+1>).
   * @rmtoll
   *  CFGR1    WINMODE        LL_COMP_SetCommonWindowMode
-  * @param  p_comp_common Comparator common instance
+  * @param  p_comp_common Pointer to comparator common instance
   *         (can be set directly from CMSIS definition or by using helper macro @ref LL_COMP_COMMON_INSTANCE() )
   * @param  window_mode This parameter can be one of the following values:
   *         @arg @ref LL_COMP_WINDOW_DISABLE
@@ -535,7 +631,7 @@ __STATIC_INLINE void LL_COMP_SetCommonWindowMode(COMP_Common_TypeDef *p_comp_com
   *         (2 consecutive COMP instances COMP<x> and COMP<x+1>).
   * @rmtoll
   *  CFGR1    WINMODE        LL_COMP_GetCommonWindowMode
-  * @param  p_comp_common Comparator common instance
+  * @param  p_comp_common Pointer to comparator common instance
   *         (can be set directly from CMSIS definition or by using helper macro @ref LL_COMP_COMMON_INSTANCE() ).
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_COMP_WINDOW_DISABLE
@@ -571,7 +667,7 @@ __STATIC_INLINE uint32_t LL_COMP_GetCommonWindowMode(const COMP_Common_TypeDef *
   *         (2 consecutive COMP instances COMP<x> and COMP<x+1>).
   * @rmtoll
   *  CFGR1    WINOUT         LL_COMP_SetCommonWindowOutput
-  * @param  p_comp_common Comparator common instance
+  * @param  p_comp_common Pointer to comparator common instance
   *         (can be set directly from CMSIS definition or by using helper macro @ref LL_COMP_COMMON_INSTANCE() ).
   * @param  window_output This parameter can be one of the following values:
   *         @arg @ref LL_COMP_WINDOW_OUTPUT_INDEPT
@@ -635,7 +731,7 @@ __STATIC_INLINE void LL_COMP_SetCommonWindowOutput(COMP_Common_TypeDef *p_comp_c
   *         (2 consecutive COMP instances COMP<x> and COMP<x+1>).
   * @rmtoll
   *  CFGR1    WINOUT         LL_COMP_GetCommonWindowOutput
-  * @param  p_comp_common Comparator common instance
+  * @param  p_comp_common Pointer to comparator common instance
   *         (can be set directly from CMSIS definition or by using helper macro @ref LL_COMP_COMMON_INSTANCE() ).
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_COMP_WINDOW_OUTPUT_INDEPT
@@ -680,7 +776,7 @@ __STATIC_INLINE uint32_t LL_COMP_GetCommonWindowOutput(const COMP_Common_TypeDef
   * @brief  Set comparator instance operating mode to adjust power and speed.
   * @rmtoll
   *  CFGR1    PWRMODE        LL_COMP_SetPowerMode
-  * @param  p_comp Comparator instance.
+  * @param  p_comp Pointer to comparator instance.
   * @param  power_mode This parameter can be one of the following values:
   *         @arg @ref LL_COMP_POWER_MODE_HIGH_SPEED
   *         @arg @ref LL_COMP_POWER_MODE_MEDIUM_SPEED
@@ -695,7 +791,7 @@ __STATIC_INLINE void LL_COMP_SetPowerMode(COMP_TypeDef *p_comp, uint32_t power_m
   * @brief  Get comparator instance operating mode to adjust power and speed.
   * @rmtoll
   *  CFGR1    PWRMODE        LL_COMP_GetPowerMode
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_COMP_POWER_MODE_HIGH_SPEED
   *         @arg @ref LL_COMP_POWER_MODE_MEDIUM_SPEED
@@ -721,7 +817,7 @@ __STATIC_INLINE uint32_t LL_COMP_GetPowerMode(const COMP_TypeDef *p_comp)
   *  CFGR1    INMSEL         LL_COMP_ConfigInputs \n
   *  CFGR1    BRGEN          LL_COMP_ConfigInputs \n
   *  CFGR1    SCALEN         LL_COMP_ConfigInputs
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @param  input_minus This parameter can be one of the following values:
   *         @arg @ref LL_COMP_INPUT_MINUS_1_4VREFINT
   *         @arg @ref LL_COMP_INPUT_MINUS_1_2VREFINT
@@ -790,7 +886,7 @@ __STATIC_INLINE void LL_COMP_ConfigInputs(COMP_TypeDef *p_comp, uint32_t input_m
   * @brief  Set comparator input plus.
   * @rmtoll
   *  CFGR1    INPSEL         LL_COMP_SetInputPlus
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @param  input_plus This parameter can be one of the following values:
   *         @arg @ref LL_COMP_INPUT_PLUS_IO1
   *         @arg @ref LL_COMP_INPUT_PLUS_IO2
@@ -825,7 +921,7 @@ __STATIC_INLINE void LL_COMP_SetInputPlus(COMP_TypeDef *p_comp, uint32_t input_p
   * @brief  Get comparator input plus.
   * @rmtoll
   *  CFGR1    INPSEL         LL_COMP_GetInputPlus
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   In case of comparator input selected to be connected to IO:
   *         GPIO pins are specific to each comparator instance.
   *         Refer to description of parameters or to reference manual.
@@ -862,7 +958,7 @@ __STATIC_INLINE uint32_t LL_COMP_GetInputPlus(const COMP_TypeDef *p_comp)
   *  CFGR1    INMSEL         LL_COMP_SetInputMinus \n
   *  CFGR1    BRGEN          LL_COMP_SetInputMinus \n
   *  CFGR1    SCALEN         LL_COMP_SetInputMinus
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @param  input_minus This parameter can be one of the following values:
   *         @arg @ref LL_COMP_INPUT_MINUS_1_4VREFINT
   *         @arg @ref LL_COMP_INPUT_MINUS_1_2VREFINT
@@ -905,7 +1001,7 @@ __STATIC_INLINE void LL_COMP_SetInputMinus(COMP_TypeDef *p_comp, uint32_t input_
   *  CFGR1    INMSEL         LL_COMP_GetInputMinus \n
   *  CFGR1    BRGEN          LL_COMP_GetInputMinus \n
   *  CFGR1    SCALEN         LL_COMP_GetInputMinus
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   In case of comparator input selected to be connected to IO:
   *         GPIO pins are specific to each comparator instance.
   *         Refer to description of parameters or to reference manual.
@@ -944,7 +1040,7 @@ __STATIC_INLINE uint32_t LL_COMP_GetInputMinus(const COMP_TypeDef *p_comp)
   * @rmtoll
   *  CFGR1    BRGEN          LL_COMP_IsInputScalerEnabled \n
   *  CFGR1    SCALEN         LL_COMP_IsInputScalerEnabled
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   Voltage scaler is used when selecting comparator input based on VrefInt (VrefInt or subdivision of VrefInt).
   *         In this case, specific delay must be fulfilled for voltage stabilization when enabling comparator,
   *         refer to LL_COMP_DELAY_VOLTAGE_SCALER_STAB_US.
@@ -960,7 +1056,7 @@ __STATIC_INLINE uint32_t LL_COMP_IsInputScalerEnabled(const COMP_TypeDef *p_comp
   * @rmtoll
   *  RCC_AHB2ENR AHB2ENR     LL_COMP_EnableInputTempSensorBuffer \n
   *  ADC_CCR     TSEN        LL_COMP_EnableInputTempSensorBuffer
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   Specific configuration with bitfields out of comparator registers
   *         due to temperature sensor buffer controlled by ADC clock domain.
   *         Caution: ADC clock domain reset or disable impacts temperature sensor.
@@ -982,7 +1078,7 @@ __STATIC_INLINE void LL_COMP_EnableInputTempSensorBuffer(COMP_TypeDef *p_comp)
   * @brief  Disable comparator input temperature sensor buffer.
   * @rmtoll
   *  ADC_CCR     TSEN        LL_COMP_DisableInputTempSensorBuffer
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   Specific configuration with bitfields out of comparator registers
   *         due to temperature sensor buffer controlled by ADC clock domain.
   *         Clock domain of ADC not reset to not interfere with potential ADC operation.
@@ -1001,7 +1097,7 @@ __STATIC_INLINE void LL_COMP_DisableInputTempSensorBuffer(COMP_TypeDef *p_comp)
   * @brief  Get comparator input temperature sensor buffer configuration.
   * @rmtoll
   *  ADC_CCR     TSEN        LL_COMP_IsInputTempSensorBufferEnabled
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   Specific configuration with bitfields out of comparator registers
   *         due to temperature sensor buffer controlled by ADC clock domain.
   */
@@ -1017,7 +1113,7 @@ __STATIC_INLINE uint32_t LL_COMP_IsInputTempSensorBufferEnabled(COMP_TypeDef *p_
   * @brief  Set comparator input hysteresis.
   * @rmtoll
   *  CFGR1    HYST           LL_COMP_SetInputHysteresis
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @param  input_hysteresis This parameter can be one of the following values:
   *         @arg @ref LL_COMP_HYSTERESIS_NONE
   *         @arg @ref LL_COMP_HYSTERESIS_LOW
@@ -1034,7 +1130,7 @@ __STATIC_INLINE void LL_COMP_SetInputHysteresis(COMP_TypeDef *p_comp, uint32_t i
   * @brief  Get comparator instance hysteresis mode of the minus (inverting) input.
   * @rmtoll
   *  CFGR1    HYST           LL_COMP_GetInputHysteresis
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_COMP_HYSTERESIS_NONE
   *         @arg @ref LL_COMP_HYSTERESIS_LOW
@@ -1054,7 +1150,7 @@ __STATIC_INLINE uint32_t LL_COMP_GetInputHysteresis(const COMP_TypeDef *p_comp)
   * @brief  Set comparator instance output polarity.
   * @rmtoll
   *  CFGR1    POLARITY       LL_COMP_SetOutputPolarity
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @param  output_polarity This parameter can be one of the following values:
   *         @arg @ref LL_COMP_OUTPUTPOL_NONINVERTED
   *         @arg @ref LL_COMP_OUTPUTPOL_INVERTED
@@ -1068,7 +1164,7 @@ __STATIC_INLINE void LL_COMP_SetOutputPolarity(COMP_TypeDef *p_comp, uint32_t ou
   * @brief  Get comparator instance output polarity.
   * @rmtoll
   *  CFGR1    POLARITY       LL_COMP_GetOutputPolarity
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_COMP_OUTPUTPOL_NONINVERTED
   *         @arg @ref LL_COMP_OUTPUTPOL_INVERTED
@@ -1082,7 +1178,7 @@ __STATIC_INLINE uint32_t LL_COMP_GetOutputPolarity(const COMP_TypeDef *p_comp)
   * @brief  Set comparator instance blanking source.
   * @rmtoll
   *  CFGR     BLANKING       LL_COMP_SetOutputBlankingSource
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @param  blanking_source This parameter can be one of the following values:
   *         @arg @ref LL_COMP_BLANKINGSRC_NONE
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM1_OC5 (1)
@@ -1094,12 +1190,12 @@ __STATIC_INLINE uint32_t LL_COMP_GetOutputPolarity(const COMP_TypeDef *p_comp)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM15_OC2
   *         @arg @ref LL_COMP_BLANKINGSRC_LPTIM1_OC1 (2)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM8_OC6 (3)
-  *         @arg @ref LL_COMP_BLANKINGSRC_PLAY_OUT6 (3)
+  *         @arg @ref LL_COMP_BLANKINGSRC_PLAY1_OUT6 (3)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM1_OC6 (3)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM2_OC4 (3)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM3_OC3 (3)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM3_OC4 (3)
-  *         @arg @ref LL_COMP_BLANKINGSRC_PLAY_OUT7 (3)
+  *         @arg @ref LL_COMP_BLANKINGSRC_PLAY1_OUT7 (3)
   *
   *         (1) On STM32C5, parameter available only on COMP instance: COMP1.
   *         (2) On STM32C5, parameter available only on COMP instance: COMP2.
@@ -1119,7 +1215,7 @@ __STATIC_INLINE void LL_COMP_SetOutputBlankingSource(COMP_TypeDef *p_comp, uint3
   * @brief  Get comparator instance blanking source.
   * @rmtoll
   *  CFGR     BLANKING       LL_COMP_GetOutputBlankingSource
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   Availability of parameters of blanking source from peripherals
   *         depends on their availability on the selected device.
   * @note   Blanking source can be specific to each comparator instance.
@@ -1135,12 +1231,12 @@ __STATIC_INLINE void LL_COMP_SetOutputBlankingSource(COMP_TypeDef *p_comp, uint3
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM15_OC2
   *         @arg @ref LL_COMP_BLANKINGSRC_LPTIM1_OC1 (2)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM8_OC6 (3)
-  *         @arg @ref LL_COMP_BLANKINGSRC_PLAY_OUT6 (3)
+  *         @arg @ref LL_COMP_BLANKINGSRC_PLAY1_OUT6 (3)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM1_OC6 (3)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM2_OC4 (3)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM3_OC3 (3)
   *         @arg @ref LL_COMP_BLANKINGSRC_TIM3_OC4 (3)
-  *         @arg @ref LL_COMP_BLANKINGSRC_PLAY_OUT7 (3)
+  *         @arg @ref LL_COMP_BLANKINGSRC_PLAY1_OUT7 (3)
   *
   *         (1) On STM32C5, parameter available only on COMP instance: COMP1.
   *         (2) On STM32C5, parameter available only on COMP instance: COMP2.
@@ -1164,7 +1260,7 @@ __STATIC_INLINE uint32_t LL_COMP_GetOutputBlankingSource(const COMP_TypeDef *p_c
   * @brief  Enable comparator instance.
   * @rmtoll
   *  CFGR1    EN             LL_COMP_Enable
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   After enable, comparator requires a delay to reach reach propagation delay specification,
   *         refer to LL_COMP_DELAY_STARTUP_US.
   * @note   Voltage scaler is used when selecting comparator input based on VrefInt (VrefInt or subdivision of VrefInt).
@@ -1181,7 +1277,7 @@ __STATIC_INLINE void LL_COMP_Enable(COMP_TypeDef *p_comp)
   * @brief  Disable comparator instance.
   * @rmtoll
   *  CFGR1    EN             LL_COMP_Disable
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   */
 __STATIC_INLINE void LL_COMP_Disable(COMP_TypeDef *p_comp)
 {
@@ -1192,7 +1288,7 @@ __STATIC_INLINE void LL_COMP_Disable(COMP_TypeDef *p_comp)
   * @brief  Get comparator enable state.
   * @rmtoll
   *  CFGR1    EN             LL_COMP_IsEnabled
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @retval Value "0" for comparator disabled, value "1" for comparator enabled.
   */
 __STATIC_INLINE uint32_t LL_COMP_IsEnabled(const COMP_TypeDef *p_comp)
@@ -1204,7 +1300,7 @@ __STATIC_INLINE uint32_t LL_COMP_IsEnabled(const COMP_TypeDef *p_comp)
   * @brief  Lock comparator instance.
   * @rmtoll
   *  CFGR1    LOCK           LL_COMP_Lock
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   Once locked, comparator configuration can be accessed in read-only.
   * @note   The only way to unlock the comparator is a device system reset.
   */
@@ -1217,7 +1313,7 @@ __STATIC_INLINE void LL_COMP_Lock(COMP_TypeDef *p_comp)
   * @brief  Get comparator lock state.
   * @rmtoll
   *  CFGR1    LOCK           LL_COMP_IsLocked
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   Once locked, comparator configuration can be accessed in read-only.
   * @note   The only way to unlock the comparator is a device system reset.
   * @retval Value "0" for comparator unlocked, value "1" for comparator locked.
@@ -1234,7 +1330,7 @@ __STATIC_INLINE uint32_t LL_COMP_IsLocked(const COMP_TypeDef *p_comp)
   * @if COMP2
   *  SR       C2VAL          LL_COMP_ReadOutputLevel
   * @endif
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @note   The comparator output level depends on the selected polarity
   *         (Refer to function @ref LL_COMP_SetOutputPolarity()).
   *         If the comparator polarity is not inverted:
@@ -1253,22 +1349,26 @@ __STATIC_INLINE uint32_t LL_COMP_IsLocked(const COMP_TypeDef *p_comp)
   */
 __STATIC_INLINE uint32_t LL_COMP_ReadOutputLevel(const COMP_TypeDef *p_comp)
 {
-#if defined(COMP_CSR_VALUE)
-  return (uint32_t)(STM32_READ_BIT(p_comp->CSR, COMP_CSR_VALUE) >> COMP_CSR_VALUE_Pos);
+  uint32_t output_level;
+
+#if defined(COMP_CSR_CVAL)
+  output_level = (uint32_t)(STM32_READ_BIT(p_comp->CSR, COMP_CSR_CVAL) >> COMP_CSR_CVAL_Pos);
 #else
 #if defined(COMP2)
   if (p_comp == COMP1)
   {
-    return (uint32_t)(STM32_READ_BIT(COMP12_COMMON->SR, COMP_SR_C1VAL));
+    output_level = (uint32_t)(STM32_READ_BIT(COMP12_COMMON->SR, COMP_SR_C1VAL));
   }
   else
   {
-    return (uint32_t)((STM32_READ_BIT(COMP12_COMMON->SR, COMP_SR_C2VAL)) >> COMP_SR_C2VAL_Pos);
+    output_level = (uint32_t)((STM32_READ_BIT(COMP12_COMMON->SR, COMP_SR_C2VAL)) >> COMP_SR_C2VAL_Pos);
   }
 #else
-  return (uint32_t)(STM32_READ_BIT(p_comp->SR, COMP_SR_C1VAL));
+  output_level = (uint32_t)(STM32_READ_BIT(p_comp->SR, COMP_SR_C1VAL));
 #endif
-#endif /* COMP_CSR_VALUE */
+#endif /* COMP_CSR_CVAL */
+
+  return output_level;
 }
 
 /**
@@ -1281,39 +1381,43 @@ __STATIC_INLINE uint32_t LL_COMP_ReadOutputLevel(const COMP_TypeDef *p_comp)
   */
 
 /**
-  * @brief  Get comparator output trigger flag (latched).
+  * @brief  Get comparator output triggered flag status (latched).
   * @rmtoll
   *  SR       C1IF           LL_COMP_IsActiveFlag_OutputTrig
   * @if COMP2
   *  SR       C2IF           LL_COMP_IsActiveFlag_OutputTrig
   * @endif
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @retval State of bit (1 or 0).
   */
 __STATIC_INLINE uint32_t LL_COMP_IsActiveFlag_OutputTrig(const COMP_TypeDef *p_comp)
 {
+  uint32_t flag_state;
+
 #if defined(COMP2)
   if (p_comp == COMP1)
   {
-    return ((STM32_READ_BIT(COMP12_COMMON->SR, COMP_SR_C1IF) == (COMP_SR_C1IF)) ? 1UL : 0UL);
+    flag_state = ((STM32_READ_BIT(COMP12_COMMON->SR, COMP_SR_C1IF) == (COMP_SR_C1IF)) ? 1UL : 0UL);
   }
   else
   {
-    return ((STM32_READ_BIT(COMP12_COMMON->SR, COMP_SR_C2IF) == (COMP_SR_C2IF)) ? 1UL : 0UL);
+    flag_state = ((STM32_READ_BIT(COMP12_COMMON->SR, COMP_SR_C2IF) == (COMP_SR_C2IF)) ? 1UL : 0UL);
   }
 #else
-  return ((STM32_READ_BIT(p_comp->SR, COMP_SR_C1IF) == (COMP_SR_C1IF)) ? 1UL : 0UL);
+  flag_state = ((STM32_READ_BIT(p_comp->SR, COMP_SR_C1IF) == (COMP_SR_C1IF)) ? 1UL : 0UL);
 #endif /* COMP2 */
+
+  return flag_state;
 }
 
 /**
-  * @brief  Clear comparator comparator output trigger flag (latched).
+  * @brief  Clear comparator output trigger flag (latched).
   * @rmtoll
   *  ICFR     CC1IF          LL_COMP_ClearFlag_OutputTrig
   * @if COMP2
   *  ICFR     CC12F          LL_COMP_ClearFlag_OutputTrig
   * @endif
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   */
 __STATIC_INLINE void LL_COMP_ClearFlag_OutputTrig(COMP_TypeDef *p_comp)
 {
@@ -1345,7 +1449,7 @@ __STATIC_INLINE void LL_COMP_ClearFlag_OutputTrig(COMP_TypeDef *p_comp)
   * @brief  Enable comparator output trigger interrupt.
   * @rmtoll
   *  CFGR1    ITEN           LL_COMP_EnableIT_OutputTrig
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   */
 __STATIC_INLINE void LL_COMP_EnableIT_OutputTrig(COMP_TypeDef *p_comp)
 {
@@ -1356,7 +1460,7 @@ __STATIC_INLINE void LL_COMP_EnableIT_OutputTrig(COMP_TypeDef *p_comp)
   * @brief  Disable comparator output trigger interrupt.
   * @rmtoll
   *  CFGR1    ITEN           LL_COMP_DisableIT_OutputTrig
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   */
 __STATIC_INLINE void LL_COMP_DisableIT_OutputTrig(COMP_TypeDef *p_comp)
 {
@@ -1367,7 +1471,7 @@ __STATIC_INLINE void LL_COMP_DisableIT_OutputTrig(COMP_TypeDef *p_comp)
   * @brief  Get comparator output trigger interrupt state.
   * @rmtoll
   *  CFGR1    ITEN           LL_COMP_IsEnabledIT_OutputTrig
-  * @param  p_comp Comparator instance
+  * @param  p_comp Pointer to comparator instance
   * @retval State of bit (1 or 0).
   */
 __STATIC_INLINE uint32_t LL_COMP_IsEnabledIT_OutputTrig(const COMP_TypeDef *p_comp)

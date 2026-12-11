@@ -122,6 +122,9 @@ typedef struct
 #define LL_EXTI_CONFIG_PORTC               EXTI_EXTICR1_EXTI0_1                         /*!< EXTI PORT C */
 #define LL_EXTI_CONFIG_PORTD               (EXTI_EXTICR1_EXTI0_0|EXTI_EXTICR1_EXTI0_1)  /*!< EXTI PORT D */
 #define LL_EXTI_CONFIG_PORTE               EXTI_EXTICR1_EXTI0_2                         /*!< EXTI PORT E */
+#if defined(GPIOF)
+#define LL_EXTI_CONFIG_PORTF               (EXTI_EXTICR1_EXTI0_2|EXTI_EXTICR1_EXTI0_0)  /*!< EXTI PORT F */
+#endif/* GPIOF */
 #define LL_EXTI_CONFIG_PORTG               (EXTI_EXTICR1_EXTI0_2|EXTI_EXTICR1_EXTI0_1)  /*!< EXTI PORT G */
 #define LL_EXTI_CONFIG_PORTH               (EXTI_EXTICR1_EXTI0_2|EXTI_EXTICR1_EXTI0_1|EXTI_EXTICR1_EXTI0_0) /*!< EXTI PORT H */
 /**

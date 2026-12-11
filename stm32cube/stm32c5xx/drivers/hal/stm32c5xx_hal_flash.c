@@ -668,6 +668,8 @@ This subsection provides a set of functions allowing programming and erasing of 
   * @param  p_data            Pointer to the data to be programmed.
   * @param  size_byte         Size of the data to be programmed (in bytes).
   * @param  timeout_ms        Timeout value for programming.
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
   * @retval HAL_ERROR         Returned when the FLASH access registers locked.
   * @retval HAL_TIMEOUT       Internal processing exceeded the timeout.
@@ -712,6 +714,8 @@ hal_status_t HAL_FLASH_ProgramByAddr(hal_flash_handle_t *hflash,
   * @param  flash_addr        Start address of flash to be programmed.
   * @param  p_data            Pointer to the data to be programmed.
   * @param  size_byte         Size of the data to be programmed (in bytes).
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
   * @retval HAL_ERROR         Returned when the FLASH access registers locked.
   * @retval HAL_BUSY          Returned when the FLASH is busy and cannot start a new programming operation.
@@ -755,6 +759,8 @@ hal_status_t HAL_FLASH_ProgramByAddr_IT(hal_flash_handle_t *hflash,
   * @param  p_data            Pointer to the data to be programmed.
   * @param  size_byte         Size of the data to be programmed (in bytes).
   * @param  timeout_ms        Timeout value for programming.
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @note   The adaptive mode optimizes FLASH programming access based on the remaining data size,
   *         ignoring the programming mode selected by the HAL_FLASH_SetProgrammingMode() API.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
@@ -800,6 +806,8 @@ hal_status_t HAL_FLASH_ProgramByAddrAdapt(hal_flash_handle_t *hflash,
   * @param  flash_addr        Start address of flash to be programmed.
   * @param  p_data            Pointer to the data to be programmed.
   * @param  size_byte         Size of the data to be programmed (in bytes).
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @note   The adaptive mode optimizes FLASH programming access based on the remaining data size,
   *         ignoring the programming mode selected by the HAL_FLASH_SetProgrammingMode() API.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
@@ -1019,6 +1027,8 @@ hal_status_t HAL_FLASH_OTP_ProgramByAddrAdapt_IT(hal_flash_handle_t *hflash,
   * @param  p_data            Pointer to the data to be programmed.
   * @param  size_byte         Size of the data to be programmed (in bytes).
   * @param  timeout_ms        Timeout value for programming.
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
   * @retval HAL_ERROR         Returned when the FLASH access registers locked.
   * @retval HAL_TIMEOUT       Internal processing exceeded the timeout.
@@ -1064,6 +1074,8 @@ hal_status_t HAL_FLASH_EDATA_ProgramByAddr(hal_flash_handle_t *hflash,
   * @param  flash_addr        FLASH EDATA address.
   * @param  p_data            Pointer to the data to be programmed.
   * @param  size_byte         Size of the data to be programmed (in bytes).
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
   * @retval HAL_ERROR         Returned when the FLASH access registers locked.
   * @retval HAL_BUSY          Returned when the FLASH is busy and cannot start a new programming operation.
@@ -1108,6 +1120,8 @@ hal_status_t HAL_FLASH_EDATA_ProgramByAddr_IT(hal_flash_handle_t *hflash,
   * @param  p_data            Pointer to the data to be programmed.
   * @param  size_byte         Size of the data to be programmed (in bytes).
   * @param  timeout_ms        Timeout value for programming.
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @note   The adaptive mode optimizes FLASH programming access based on the remaining data size,
   *         ignoring the programming mode selected by the HAL_FLASH_SetProgrammingMode() API.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
@@ -1153,6 +1167,8 @@ hal_status_t HAL_FLASH_EDATA_ProgramByAddrAdapt(hal_flash_handle_t *hflash,
   * @param  flash_addr        FLASH EDATA address.
   * @param  p_data            Pointer to the data to be programmed.
   * @param  size_byte         Size of the data to be programmed (in bytes).
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @note   The adaptive mode optimizes FLASH programming access based on the remaining data size,
   *         ignoring the programming mode selected by the HAL_FLASH_SetProgrammingMode() API.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
@@ -1206,6 +1222,8 @@ hal_status_t HAL_FLASH_EDATA_ProgramByAddrAdapt_IT(hal_flash_handle_t *hflash,
   *          defined by flash_addr and size_byte if these parameters do not represent an area aligned with the start
   *          and the end of flash pages.
   *
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
   * @retval HAL_ERROR         Returned when the FLASH access registers locked.
   * @retval HAL_TIMEOUT       Internal processing exceeded the timeout.
@@ -1259,6 +1277,8 @@ hal_status_t HAL_FLASH_EraseByAddr(hal_flash_handle_t *hflash,
   *          defined by flash_addr and size_byte if these parameters do not represent an area aligned with the start
   *          and the end of flash pages.
   *
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
   * @retval HAL_ERROR         Returned when the FLASH access registers locked.
   * @retval HAL_BUSY          Returned when the FLASH is busy and cannot start a new erase operation.
@@ -1304,6 +1324,8 @@ hal_status_t HAL_FLASH_EraseByAddr_IT(hal_flash_handle_t *hflash,
   *          defined by flash_addr and size_byte if these parameters do not represent an area aligned with the start
   *          and the end of flash pages.
   *
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
   * @retval HAL_ERROR         Returned when the FLASH access registers locked.
   * @retval HAL_TIMEOUT       Internal processing exceeded the timeout.
@@ -1349,6 +1371,8 @@ hal_status_t HAL_FLASH_EDATA_EraseByAddr(hal_flash_handle_t *hflash,
   *          defined by flash_addr and size_byte if these parameters do not represent an area aligned with the start
   *          and the end of flash pages.
   *
+  * @note   The address range covered by this function and defined by flash_addr and size_byte must be located on a
+  *         single bank, i.e. crossing from a bank to another is not allowed.
   * @retval HAL_INVALID_PARAM Returned when an invalid input parameter selected.
   * @retval HAL_ERROR         Returned when the FLASH access registers locked.
   * @retval HAL_BUSY          Returned when the FLASH is busy and cannot start a new erase operation.
@@ -1547,7 +1571,11 @@ hal_status_t HAL_FLASH_EraseBank(hal_flash_handle_t *hflash, hal_flash_bank_t ba
 
     LL_FLASH_DisableBankErase(FLASH_GET_INSTANCE(hflash), FLASH_GET_ERASE_BANK(bank));
 
-    hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    if (status == HAL_OK)
+    {
+      hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    }
+
     hflash->global_state = HAL_FLASH_STATE_IDLE;
   }
 
@@ -1633,7 +1661,10 @@ hal_status_t HAL_FLASH_MassErase(hal_flash_handle_t *hflash, uint32_t timeout_ms
 
     LL_FLASH_DisableMassErase(FLASH_GET_INSTANCE(hflash));
 
-    hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    if (status == HAL_OK)
+    {
+      hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    }
     hflash->global_state = HAL_FLASH_STATE_IDLE;
   }
 
@@ -3490,7 +3521,10 @@ static hal_status_t FLASH_Program(hal_flash_handle_t *hflash,
 
     LL_FLASH_DisableProgramming(FLASH_GET_INSTANCE(hflash));
 
-    hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    if (status == HAL_OK)
+    {
+      hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    }
     hflash->global_state = HAL_FLASH_STATE_IDLE;
   }
 
@@ -3778,7 +3812,10 @@ static hal_status_t FLASH_EraseAddr(hal_flash_handle_t *hflash,
 
     LL_FLASH_DisablePageErase(FLASH_GET_INSTANCE(hflash));
 
-    hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    if (status == HAL_OK)
+    {
+      hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    }
     hflash->global_state = HAL_FLASH_STATE_IDLE;
   }
 
@@ -3895,7 +3932,10 @@ static hal_status_t FLASH_ErasePage(hal_flash_handle_t *hflash,
 
     LL_FLASH_DisablePageErase(FLASH_GET_INSTANCE(hflash));
 
-    hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    if (status == HAL_OK)
+    {
+      hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
+    }
     hflash->global_state = HAL_FLASH_STATE_IDLE;
   }
 
@@ -4059,7 +4099,7 @@ static uint32_t FLASH_IsFlashUSERAddr(uint32_t flash_addr, uint8_t check_program
 static uint32_t FLASH_IsFlashEDATAAddr(uint32_t flash_addr, uint8_t check_program_alignment)
 {
   return (((flash_addr >= FLASH_EDATA_BASE) && (flash_addr < (FLASH_EDATA_BASE + FLASH_EDATA_SIZE)) \
-           && (check_program_alignment == 0U)) || ((flash_addr & 1U) == 0U)) ? 1U : 0U;
+           && ((check_program_alignment == 0U) || ((flash_addr & 1U) == 0U))) ? 1U : 0U);
 }
 #endif /* USE_HAL_FLASH_OB_EDATA && (USE_ASSERT_DBG_PARAM || (USE_HAL_CHECK_PARAM)) */
 #endif /* USE_HAL_FLASH_PROGRAM_BY_ADDR || USE_HAL_FLASH_ERASE_BY_ADDR */
@@ -4084,8 +4124,6 @@ static void FLASH_HandleErrorIT(hal_flash_handle_t *hflash, hal_flash_bank_t ban
   LL_FLASH_ClearFlag(FLASH_GET_INSTANCE(hflash), LL_FLASH_FLAG_ERRORS_ALL);
 
   hflash->global_state = HAL_FLASH_STATE_IDLE;
-
-  hflash->ongoing_operation = HAL_FLASH_NO_OPERATION;
 
 #if defined (USE_HAL_FLASH_REGISTER_CALLBACKS) && (USE_HAL_FLASH_REGISTER_CALLBACKS == 1)
   hflash->p_error_cb(hflash, bank);

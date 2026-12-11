@@ -173,7 +173,7 @@
            (+@) ADC12 / DAC : Kernel clock can be HCLK, HSE or MSIK. Selected clock can be then divided by 2^x
                               (x = 0 to 9).
            (+@) DAC1SH : Kernel clock can be LSE or LSI.
-           (+@) OCTOSPI1 : Kernel clock can be SYSCLK or MSIK.
+           (+@) OCTOSPI1 or OCTOSPI12 if available: Kernel clock can be SYSCLK or MSIK.
            (+@) LPUART1 : Kernel clock can be PCLK3, HSI, LSE or MSIK.
            (+@) RTC : Kernel clock can be LSI, LSE or HSE clock divided by 32.
 

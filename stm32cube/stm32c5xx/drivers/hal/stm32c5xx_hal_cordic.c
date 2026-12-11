@@ -346,12 +346,12 @@ static inline uint32_t CORDIC_CheckPrecision(hal_cordic_function_t function, hal
 static inline uint32_t CORDIC_CheckScalingFactor(hal_cordic_function_t function,
                                                  hal_cordic_scaling_factor_t scaling_factor);
 #endif /* USE_HAL_CHECK_PARAM */
-static uint32_t CORDIC_ValidateWriteNumber(const hal_cordic_handle_t *hcordic,
-                                           const hal_cordic_buffer_desc_t *p_input_buffer_desc);
-static uint32_t CORDIC_ValidateReadNumber(const hal_cordic_handle_t *hcordic,
-                                          const hal_cordic_buffer_desc_t *p_output_buffer_desc);
-static void CORDIC_WriteDataAndIncPtr_1(const hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer);
-static void CORDIC_WriteDataAndIncPtr_2(const hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer);
+static uint32_t CORDIC_DetermineComputationCount(const hal_cordic_handle_t *hcordic,
+                                                 const hal_cordic_buffer_desc_t *p_input_buffer_desc);
+static uint32_t CORDIC_DetermineResultCount(const hal_cordic_handle_t *hcordic,
+                                            const hal_cordic_buffer_desc_t *p_output_buffer_desc);
+static void CORDIC_WriteDataAndIncPtr_1(hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer);
+static void CORDIC_WriteDataAndIncPtr_2(hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer);
 static void CORDIC_ReadDataAndIncPtr_1(const hal_cordic_handle_t *hcordic, int32_t **pp_output_buffer);
 static void CORDIC_ReadDataAndIncPtr_2(const hal_cordic_handle_t *hcordic, int32_t **pp_output_buffer);
 static hal_status_t CORDIC_Abort(hal_cordic_handle_t *hcordic);
@@ -542,6 +542,11 @@ hal_status_t HAL_CORDIC_SetConfig(hal_cordic_handle_t *hcordic, const hal_cordic
 #endif /* USE_HAL_CHECK_PARAM */
 
   p_cordic = CORDIC_GET_INSTANCE(hcordic);
+
+  /* Flush any pending implicit argument from the previous configuration before
+    applying a new one, especially when switching to a 2-argument function
+    used with only Arg1 provided. */
+  CORDIC_ResetArguments(hcordic);
 
   /* Apply all configuration parameters in CORDIC control register */
   LL_CORDIC_Config(p_cordic, (uint32_t)(p_config->function), (uint32_t)(p_config->precision),
@@ -1040,9 +1045,8 @@ hal_status_t HAL_CORDIC_Calculate(hal_cordic_handle_t *hcordic, const hal_cordic
                                   const hal_cordic_buffer_desc_t *p_out_buff, uint32_t timeout_ms)
 {
   CORDIC_TypeDef *p_cordic;
-  uint32_t nb_write;
+  uint32_t nb_computation;
   uint32_t tickstart;
-  uint32_t index;
   const int32_t *p_tmp_in_buff;
   int32_t *p_tmp_out_buff;
 
@@ -1064,18 +1068,19 @@ hal_status_t HAL_CORDIC_Calculate(hal_cordic_handle_t *hcordic, const hal_cordic
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  nb_write = CORDIC_ValidateWriteNumber(hcordic, p_in_buff);
+  nb_computation = CORDIC_DetermineComputationCount(hcordic, p_in_buff);
 
 #if defined(USE_ASSERT_DBG_PARAM)
-  uint32_t nb_read = CORDIC_ValidateReadNumber(hcordic, p_out_buff);
+  uint32_t nb_read = CORDIC_DetermineResultCount(hcordic, p_out_buff);
 #endif /* USE_ASSERT_DBG_PARAM */
 
-  ASSERT_DBG_PARAM((nb_write <= nb_read));
+  ASSERT_DBG_PARAM((nb_computation <= nb_read));
 
   HAL_CHECK_UPDATE_STATE(hcordic, global_state, HAL_CORDIC_STATE_IDLE, HAL_CORDIC_STATE_ACTIVE);
 
   p_cordic = CORDIC_GET_INSTANCE(hcordic);
 
+  hcordic->computation_nb = nb_computation;
   hcordic->p_wr_arg = CORDIC_WriteDataAndIncPtr_1;
   if (LL_CORDIC_GetNbWrite(p_cordic) == (uint32_t)HAL_CORDIC_NB_ARG_2)
   {
@@ -1098,22 +1103,18 @@ hal_status_t HAL_CORDIC_Calculate(hal_cordic_handle_t *hcordic, const hal_cordic
   /* Init tick_start for timeout management */
   tickstart = HAL_GetTick();
 
-  /* Write of input data in Write Data register, and increment input buffer pointer */
-  hcordic->p_wr_arg(hcordic, &p_tmp_in_buff);
-  index = (nb_write - 1U);
-  /* Calculation is started.
-     Provide next set of input data, until number of calculation is achieved */
+  /* Each complete write triggers one calculation. Consume the matching result
+     before launching the next write sequence. */
   do
   {
     /* Write of input data in Write Data register, and increment input buffer pointer */
     hcordic->p_wr_arg(hcordic, &p_tmp_in_buff);
-    index--;
     /* Wait for output results to be available */
-    do
+    while (LL_CORDIC_IsActiveFlag_RRDY(p_cordic) == CORDIC_FLAG_NOT_ACTIVE)
     {
       if (timeout_ms != HAL_MAX_DELAY)
       {
-        if ((HAL_GetTick() - tickstart) > timeout_ms)
+        if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
         {
           if (LL_CORDIC_IsActiveFlag_RRDY(p_cordic) == CORDIC_FLAG_NOT_ACTIVE)
           {
@@ -1122,13 +1123,11 @@ hal_status_t HAL_CORDIC_Calculate(hal_cordic_handle_t *hcordic, const hal_cordic
           }
         }
       }
-    } while (LL_CORDIC_IsActiveFlag_RRDY(p_cordic) == CORDIC_FLAG_NOT_ACTIVE);
+    }
+
     /* Read output data from Read Data register, and increment output buffer pointer */
     hcordic->p_rd_result(hcordic, &p_tmp_out_buff);
-  } while (index > 0U);
-
-  /* Read output data from Read Data register, and increment output buffer pointer */
-  hcordic->p_rd_result(hcordic, &p_tmp_out_buff);
+  } while (hcordic->computation_nb > 0U);
 
   hcordic->global_state = HAL_CORDIC_STATE_IDLE;
 
@@ -1153,7 +1152,7 @@ hal_status_t HAL_CORDIC_CalculateZeroOverhead(hal_cordic_handle_t *hcordic,
   const CORDIC_TypeDef *p_cordic;
   const int32_t *p_tmp_in_buff;
   int32_t *p_tmp_out_buff;
-  uint32_t nb_write;
+  uint32_t nb_computation;
   uint32_t tickstart;
 
   ASSERT_DBG_PARAM((hcordic != NULL));
@@ -1174,17 +1173,18 @@ hal_status_t HAL_CORDIC_CalculateZeroOverhead(hal_cordic_handle_t *hcordic,
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  nb_write = CORDIC_ValidateWriteNumber(hcordic, p_in_buff);
+  nb_computation = CORDIC_DetermineComputationCount(hcordic, p_in_buff);
 #if defined(USE_ASSERT_DBG_PARAM)
-  uint32_t nb_read = CORDIC_ValidateReadNumber(hcordic, p_out_buff);
+  uint32_t nb_read = CORDIC_DetermineResultCount(hcordic, p_out_buff);
 #endif /* USE_ASSERT_DBG_PARAM */
 
-  ASSERT_DBG_PARAM((nb_write <= nb_read));
+  ASSERT_DBG_PARAM((nb_computation <= nb_read));
 
   HAL_CHECK_UPDATE_STATE(hcordic, global_state, HAL_CORDIC_STATE_IDLE, HAL_CORDIC_STATE_ACTIVE);
 
   p_cordic = CORDIC_GET_INSTANCE(hcordic);
 
+  hcordic->computation_nb = nb_computation;
   hcordic->p_wr_arg = CORDIC_WriteDataAndIncPtr_1;
   if (LL_CORDIC_GetNbWrite(p_cordic) == (uint32_t)HAL_CORDIC_NB_ARG_2)
   {
@@ -1207,30 +1207,28 @@ hal_status_t HAL_CORDIC_CalculateZeroOverhead(hal_cordic_handle_t *hcordic,
   /* Init tick_start for timeout management */
   tickstart = HAL_GetTick();
 
-  /* Write of input data in Write Data register, and increment input buffer pointer */
-  hcordic->p_wr_arg(hcordic, &p_tmp_in_buff);
   /* Calculation is started. Provide next set of input data, until number of calculation is achieved */
   do
   {
     /* Write of input data in Write Data register, and increment input buffer pointer */
     hcordic->p_wr_arg(hcordic, &p_tmp_in_buff);
-    nb_write--;
+
     /* Read output data from Read Data register, and increment output buffer pointer
        Reading is performed in Zero-Overhead mode: No Result Ready flag, only bus wait insertion. */
     hcordic->p_rd_result(hcordic, &p_tmp_out_buff);
 
     if (timeout_ms != HAL_MAX_DELAY)
     {
-      if ((HAL_GetTick() - tickstart) > timeout_ms)
+      if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
       {
-        if (LL_CORDIC_IsActiveFlag_RRDY(p_cordic) == CORDIC_FLAG_NOT_ACTIVE)
+        if (hcordic->computation_nb > 0U)
         {
           hcordic->global_state = HAL_CORDIC_STATE_IDLE;
           return HAL_TIMEOUT;
         }
       }
     }
-  } while (nb_write > 0U);
+  } while (hcordic->computation_nb > 0U);
 
   /* Read output data from Read Data register, and increment output buffer pointer.
      The reading is performed in Zero-Overhead mode, reading is done immediately without waiting result ready flag */
@@ -1254,7 +1252,7 @@ hal_status_t HAL_CORDIC_Calculate_IT(hal_cordic_handle_t *hcordic, const hal_cor
 {
   CORDIC_TypeDef *p_cordic;
   const int32_t *tmp_pInBuff;
-  uint32_t nb_write;
+  uint32_t nb_computation;
   uint32_t nb_read;
 
   ASSERT_DBG_PARAM((hcordic != NULL));
@@ -1275,10 +1273,10 @@ hal_status_t HAL_CORDIC_Calculate_IT(hal_cordic_handle_t *hcordic, const hal_cor
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  nb_write = CORDIC_ValidateWriteNumber(hcordic, p_in_buff);
-  nb_read = CORDIC_ValidateReadNumber(hcordic, p_out_buff);
+  nb_computation = CORDIC_DetermineComputationCount(hcordic, p_in_buff);
+  nb_read = CORDIC_DetermineResultCount(hcordic, p_out_buff);
 
-  ASSERT_DBG_PARAM((nb_write <= nb_read));
+  ASSERT_DBG_PARAM((nb_computation <= nb_read));
 
   HAL_CHECK_UPDATE_STATE(hcordic, global_state, HAL_CORDIC_STATE_IDLE, HAL_CORDIC_STATE_ACTIVE);
 
@@ -1305,14 +1303,14 @@ hal_status_t HAL_CORDIC_Calculate_IT(hal_cordic_handle_t *hcordic, const hal_cor
 
   hcordic->p_input_buffer  = tmp_pInBuff;
   hcordic->p_output_buffer = p_out_buff->p_data;
-  hcordic->computation_nb  = nb_write - 1U;
+  hcordic->computation_nb  = nb_computation;
   hcordic->result_nb       = nb_read;
 
+  /* The CORDIC interrupt must be enabled before to write the first samples, therefore the IT will be not triggered */
   LL_CORDIC_EnableIT(p_cordic);
 
+  /* Write of input data in the Write Data register, and increment input buffer pointer */
   tmp_pInBuff = p_in_buff->p_data;
-
-  /*write of input data in the Write Data register, and increment input buffer pointer */
   hcordic->p_wr_arg(hcordic, &tmp_pInBuff);
 
   return HAL_OK;
@@ -1737,7 +1735,6 @@ void HAL_CORDIC_IRQHandler(hal_cordic_handle_t *hcordic)
       /* Check if calculations are still to be done */
       if (hcordic->computation_nb > 0U)
       {
-        hcordic->computation_nb--;
         /* Continue the processing by providing another write of input data
            in the Write Data register, and increment input buffer pointer */
         hcordic->p_wr_arg(hcordic, &(hcordic->p_input_buffer));
@@ -2116,16 +2113,16 @@ CORDIC_TypeDef *HAL_CORDIC_GetLLInstance(const hal_cordic_handle_t *hcordic)
 
 
 /**
-  * @brief Calculate and Validate the number of computation to be performed.
-  * @param  hcordic              Pointer to a \ref hal_cordic_handle_t.
+  * @brief Compute the number of executable computations from the configured input format.
+  * @param  hcordic             Pointer to a \ref hal_cordic_handle_t.
   * @param  p_input_buffer_desc Pointer to the input buffer descriptor.
-  * @note   This function calculates the number of computation using:
-  *             - The buffer size
-  *             - The computation configuration (number of arguments and size of arguments).
-  * @retval  computed_number_write the number of write given the set parameters and the input buffer size.
+  * @note   The computation count is derived from:
+  *           - Input buffer size (in 32-bit words)
+  *           - Current input configuration (number of arguments and input width)
+  * @retval computed_number_write Number of executable computations for the provided buffer and configuration.
   */
-static uint32_t CORDIC_ValidateWriteNumber(const hal_cordic_handle_t *hcordic,
-                                           const hal_cordic_buffer_desc_t *p_input_buffer_desc)
+static uint32_t CORDIC_DetermineComputationCount(const hal_cordic_handle_t *hcordic,
+                                                 const hal_cordic_buffer_desc_t *p_input_buffer_desc)
 {
   /* number of word per computation given the function configuration */
   /*                   \NARGS |  (1)  |   (2)                     */
@@ -2142,10 +2139,11 @@ static uint32_t CORDIC_ValidateWriteNumber(const hal_cordic_handle_t *hcordic,
   hal_cordic_in_width_t arg_width = (hal_cordic_in_width_t)LL_CORDIC_GetInWidth(p_cordic);
   hal_cordic_nb_arg_t arg_number = (hal_cordic_nb_arg_t)LL_CORDIC_GetNbWrite(p_cordic);
 
-  /* Initialize computed_number_write with the size of the input buffer */
+  /* Start from the number of 32-bit words available in the input buffer. */
   uint32_t computed_number_write = p_input_buffer_desc->size_word;
 
-  /* Adjust computed_number_write based on argument size and number of arguments */
+  /* Convert word count to computation count.
+     Example: a sine/cosine with modulus uses 2 x 32-bit writes for 1 computation. */
   if ((arg_width == HAL_CORDIC_IN_WIDTH_32_BIT) && (arg_number == HAL_CORDIC_NB_ARG_2))
   {
     computed_number_write >>= 1; /* Equivalent to dividing by 2 */
@@ -2155,16 +2153,16 @@ static uint32_t CORDIC_ValidateWriteNumber(const hal_cordic_handle_t *hcordic,
 }
 
 /**
-  * @brief Calculate and Validate the number of computation to read.
+  * @brief Compute the number of readable results from the configured output format.
   * @param  hcordic              Pointer to a \ref hal_cordic_handle_t.
   * @param  p_output_buffer_desc Pointer to the output buffer descriptor.
-  * @note   This function calculates the number of computation using:
-  *           - The buffer size
-  *           - The computation configuration (number of results and size of results).
-  * @retval  computed_number_read the number of results given the set parameters and the output buffer size.
+  * @note   The result count is derived from:
+  *           - Output buffer size (in 32-bit words)
+  *           - Current output configuration (number of results and output width)
+  * @retval computed_number_read Number of readable results for the provided buffer and configuration.
   */
-static uint32_t CORDIC_ValidateReadNumber(const hal_cordic_handle_t *hcordic,
-                                          const hal_cordic_buffer_desc_t *p_output_buffer_desc)
+static uint32_t CORDIC_DetermineResultCount(const hal_cordic_handle_t *hcordic,
+                                            const hal_cordic_buffer_desc_t *p_output_buffer_desc)
 {
   /* number of word per computation given the function configuration */
   /*                   \NARGS |  (1)  |   (2)                     */
@@ -2331,9 +2329,12 @@ static inline uint32_t CORDIC_CheckScalingFactor(hal_cordic_function_t function,
   * @param  hcordic Pointer to a \ref hal_cordic_handle_t.
   * @param  pp_input_buffer Pointer to pointer to input buffer.
   */
-static void CORDIC_WriteDataAndIncPtr_1(const hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer)
+static void CORDIC_WriteDataAndIncPtr_1(hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer)
 {
   CORDIC_TypeDef *p_cordic = CORDIC_GET_INSTANCE(hcordic);
+
+  /* Decrement the counter before writing the samples otherwise the counter might not be updated in time for IT mode. */
+  hcordic->computation_nb--;
 
   /* Write input data to the Write Data register and increment the pointer */
   LL_CORDIC_WriteData(p_cordic, (uint32_t) **pp_input_buffer);
@@ -2345,9 +2346,12 @@ static void CORDIC_WriteDataAndIncPtr_1(const hal_cordic_handle_t *hcordic, cons
   * @param  hcordic Pointer to a \ref hal_cordic_handle_t.
   * @param  pp_input_buffer Pointer to pointer to input buffer.
   */
-static void CORDIC_WriteDataAndIncPtr_2(const hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer)
+static void CORDIC_WriteDataAndIncPtr_2(hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer)
 {
   CORDIC_TypeDef *p_cordic = CORDIC_GET_INSTANCE(hcordic);
+
+  /* Decrement the counter before writing the samples otherwise the counter might not be updated in time for IT mode. */
+  hcordic->computation_nb--;
 
   /* Write input data to the Write Data register and increment the pointer */
   LL_CORDIC_WriteData(p_cordic, (uint32_t) **pp_input_buffer);
@@ -2457,15 +2461,15 @@ static hal_status_t CORDIC_Write_DMA_opt(hal_cordic_handle_t *hcordic, const hal
 {
   CORDIC_TypeDef *p_cordic;
   uint32_t size_input_buffer;
-  uint32_t nb_write;
+  uint32_t nb_computation;
 
   p_cordic = CORDIC_GET_INSTANCE(hcordic);
 
-  nb_write = CORDIC_ValidateWriteNumber(hcordic, p_in_buff);
+  nb_computation = CORDIC_DetermineComputationCount(hcordic, p_in_buff);
 
-  /* Check number of input data expected for each calculation, to retrieve the size of input data buffer */
+  /* Convert computation count back to word count for the DMA transfer size. */
   size_input_buffer = ((LL_CORDIC_GetNbWrite(p_cordic) == (uint32_t)(HAL_CORDIC_NB_ARG_2))
-                       ? (2U * nb_write) : nb_write);
+                       ? (2U * nb_computation) : nb_computation);
 
 #if defined(USE_HAL_CORDIC_GET_LAST_ERRORS) && (USE_HAL_CORDIC_GET_LAST_ERRORS == 1)
   hcordic->last_error_codes = HAL_CORDIC_ERROR_NONE;
@@ -2513,7 +2517,7 @@ static hal_status_t CORDIC_Read_DMA_opt(hal_cordic_handle_t *hcordic, hal_cordic
 
   p_cordic = CORDIC_GET_INSTANCE(hcordic);
 
-  nb_read = CORDIC_ValidateReadNumber(hcordic, p_out_buff);
+  nb_read = CORDIC_DetermineResultCount(hcordic, p_out_buff);
 
   /* Check number of input data expected for each calculation, to retrieve the size of input data buffer */
   size_output_buffer = ((LL_CORDIC_GetNbRead(p_cordic) == (uint32_t)(HAL_CORDIC_NB_RESULT_2))

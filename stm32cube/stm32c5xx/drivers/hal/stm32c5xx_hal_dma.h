@@ -292,6 +292,21 @@ typedef enum
 #if defined(XSPI1)
   HAL_LPDMA1_REQUEST_XSPI1         = LL_LPDMA1_REQUEST_XSPI1,        /*!< LPDMA1 HW request is XSPI1        */
 #endif /* XSPI1 */
+#if defined(TIM20)
+  HAL_LPDMA1_REQUEST_TIM20_CC1     = LL_LPDMA1_REQUEST_TIM20_CC1,    /*!< LPDMA1 HW Request is TIM20_CC1    */
+  HAL_LPDMA1_REQUEST_TIM20_CC2     = LL_LPDMA1_REQUEST_TIM20_CC2,    /*!< LPDMA1 HW Request is TIM20_CC2    */
+  HAL_LPDMA1_REQUEST_TIM20_CC3     = LL_LPDMA1_REQUEST_TIM20_CC3,    /*!< LPDMA1 HW Request is TIM20_CC3    */
+  HAL_LPDMA1_REQUEST_TIM20_CC4     = LL_LPDMA1_REQUEST_TIM20_CC4,    /*!< LPDMA1 HW Request is TIM20_CC4    */
+  HAL_LPDMA1_REQUEST_TIM20_UPD     = LL_LPDMA1_REQUEST_TIM20_UPD,    /*!< LPDMA1 HW Request is TIM20_UPD    */
+  HAL_LPDMA1_REQUEST_TIM20_TRGI    = LL_LPDMA1_REQUEST_TIM20_TRGI,   /*!< LPDMA1 HW Request is TIM20_TRGI   */
+  HAL_LPDMA1_REQUEST_TIM20_COM     = LL_LPDMA1_REQUEST_TIM20_COM,    /*!< LPDMA1 HW Request is TIM20_COM    */
+#endif /* TIM20 */
+#if defined(DAC2)
+  HAL_LPDMA1_REQUEST_DAC2_CH1      = LL_LPDMA1_REQUEST_DAC2_CH1,    /*!< LPDMA1 HW Request is DAC2_CH1      */
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2UL)
+  HAL_LPDMA1_REQUEST_DAC2_CH2      = LL_LPDMA1_REQUEST_DAC2_CH2,    /*!< LPDMA1 HW Request is DAC2_CH2      */
+#endif /* DAC_NB_OF_CHANNEL == 2UL */
+#endif /* DAC2 */
 
 #if defined(LPDMA2)
   /* LPDMA2 requests */
@@ -422,6 +437,21 @@ typedef enum
 #if defined(XSPI1)
   HAL_LPDMA2_REQUEST_XSPI1         = LL_LPDMA2_REQUEST_XSPI1,        /*!< LPDMA2 HW request is XSPI1        */
 #endif /* XSPI1 */
+#if defined(TIM20)
+  HAL_LPDMA2_REQUEST_TIM20_CC1     = LL_LPDMA2_REQUEST_TIM20_CC1,    /*!< LPDMA2 HW Request is TIM20_CC1    */
+  HAL_LPDMA2_REQUEST_TIM20_CC2     = LL_LPDMA2_REQUEST_TIM20_CC2,    /*!< LPDMA2 HW Request is TIM20_CC2    */
+  HAL_LPDMA2_REQUEST_TIM20_CC3     = LL_LPDMA2_REQUEST_TIM20_CC3,    /*!< LPDMA2 HW Request is TIM20_CC3    */
+  HAL_LPDMA2_REQUEST_TIM20_CC4     = LL_LPDMA2_REQUEST_TIM20_CC4,    /*!< LPDMA2 HW Request is TIM20_CC4    */
+  HAL_LPDMA2_REQUEST_TIM20_UPD     = LL_LPDMA2_REQUEST_TIM20_UPD,    /*!< LPDMA2 HW Request is TIM20_UPD    */
+  HAL_LPDMA2_REQUEST_TIM20_TRGI    = LL_LPDMA2_REQUEST_TIM20_TRGI,   /*!< LPDMA2 HW Request is TIM20_TRGI   */
+  HAL_LPDMA2_REQUEST_TIM20_COM     = LL_LPDMA2_REQUEST_TIM20_COM,    /*!< LPDMA2 HW Request is TIM20_COM    */
+#endif /* TIM20 */
+#if defined(DAC2)
+  HAL_LPDMA2_REQUEST_DAC2_CH1      = LL_LPDMA2_REQUEST_DAC2_CH1,    /*!< LPDMA2 HW Request is DAC2_CH1      */
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2UL)
+  HAL_LPDMA2_REQUEST_DAC2_CH2      = LL_LPDMA2_REQUEST_DAC2_CH2,    /*!< LPDMA2 HW Request is DAC2_CH2      */
+#endif /* DAC_NB_OF_CHANNEL == 2UL */
+#endif /* DAC2 */
 #endif /* LPDMA2 */
 
   /* Software request */
@@ -564,6 +594,15 @@ typedef enum
 #if defined(COMP2)
   HAL_LPDMA1_TRIGGER_COMP2_OUT     = LL_LPDMA1_TRIGGER_COMP2_OUT,      /*!< LPDMA1 HW Trigger is COMP2_OUT     */
 #endif /* COMP2 */
+#if defined(COMP3)
+  HAL_LPDMA1_TRIGGER_COMP3_OUT     = LL_LPDMA1_TRIGGER_COMP3_OUT,      /*!< LPDMA1 HW Trigger is COMP3_OUT     */
+#endif /* COMP3 */
+#if defined(COMP4)
+  HAL_LPDMA1_TRIGGER_COMP4_OUT     = LL_LPDMA1_TRIGGER_COMP4_OUT,      /*!< LPDMA1 HW Trigger is COMP4_OUT     */
+#endif /* COMP4 */
+#if defined(PLAY1)
+  HAL_LPDMA1_TRIGGER_PLAY_OUT3     = LL_LPDMA1_TRIGGER_PLAY_OUT3,      /*!< LPDMA1 HW Trigger is PLAY_OUT3     */
+#endif /* PLAY1 */
 
 #if defined(LPDMA2)
   /* LPDMA2 triggers */
@@ -624,6 +663,15 @@ typedef enum
 #if defined(COMP2)
   HAL_LPDMA2_TRIGGER_COMP2_OUT     = LL_LPDMA2_TRIGGER_COMP2_OUT,      /*!< LPDMA2 HW Trigger is COMP2_OUT     */
 #endif /* COMP2 */
+#if defined(COMP3)
+  HAL_LPDMA2_TRIGGER_COMP3_OUT     = LL_LPDMA2_TRIGGER_COMP3_OUT,      /*!< LPDMA2 HW Trigger is COMP3_OUT     */
+#endif /* COMP3 */
+#if defined(COMP4)
+  HAL_LPDMA2_TRIGGER_COMP4_OUT     = LL_LPDMA2_TRIGGER_COMP4_OUT,      /*!< LPDMA2 HW Trigger is COMP4_OUT     */
+#endif /* COMP4 */
+#if defined(PLAY1)
+  HAL_LPDMA2_TRIGGER_PLAY_OUT15    = LL_LPDMA2_TRIGGER_PLAY_OUT15,     /*!< LPDMA2 HW Trigger is PLAY_OUT15    */
+#endif /* PLAY1 */
 #endif /* LPDMA2 */
 } hal_dma_trigger_source_t;
 

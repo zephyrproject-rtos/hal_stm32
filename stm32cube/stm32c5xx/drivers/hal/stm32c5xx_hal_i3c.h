@@ -27,11 +27,10 @@ extern "C" {
 #include "stm32c5xx_hal_def.h"
 #include "stm32c5xx_ll_i3c.h"
 
+#if defined(I3C1)
 /** @addtogroup STM32C5xx_HAL_Driver
   * @{
   */
-
-#if defined (I3C1)
 
 /** @defgroup I3C I3C
   * @{
@@ -45,75 +44,31 @@ extern "C" {
 /** @defgroup I3C_ERROR_CODE_DEFINITION Error code definition
   * @{
   */
-#define HAL_I3C_ERROR_NONE            (0x00000000U) /*!< 0x0
-                                      No error */
-
-#define HAL_I3C_CTRL_ERROR_0          (LL_I3C_CONTROLLER_ERROR_CE0 | I3C_SER_PERR) /*!< 0x10 \
-                                      Controller detected an illegally formatted CCC */
-
-#define HAL_I3C_CTRL_ERROR_1          (LL_I3C_CONTROLLER_ERROR_CE1 | I3C_SER_PERR) /*!< 0x11 \
-                                      Controller detected that transmitted data on the bus is different from expected */
-
-#define HAL_I3C_CTRL_ERROR_2          (LL_I3C_CONTROLLER_ERROR_CE2 | I3C_SER_PERR) /*!< 0x12 \
-                                      Controller detected an unacknowledged broadcast address 7'h7E  */
-
-#define HAL_I3C_CTRL_ERROR_3          (LL_I3C_CONTROLLER_ERROR_CE3 | I3C_SER_PERR) /*!< 0x13
-                                      Controller detected the new controller did not drive bus after controller-role
-                                      hand-off */
-
-#define HAL_I3C_TGT_ERROR_0           (LL_I3C_TARGET_ERROR_TE0 | I3C_SER_PERR) /*!< 0x18 \
-                                      Target detected an invalid broadcast address 7'h7E + W */
-
-#define HAL_I3C_TGT_ERROR_1           (LL_I3C_TARGET_ERROR_TE1 | I3C_SER_PERR) /*!< 0x19 \
-                                      Target detected a parity error on a CCC code via a parity check (vs. T bit) */
-
-#define HAL_I3C_TGT_ERROR_2           (LL_I3C_TARGET_ERROR_TE2 | I3C_SER_PERR) /*!< 0x1A \
-                                      Target detected a parity error on a write data via a parity check (vs. T bit) */
-
-#define HAL_I3C_TGT_ERROR_3           (LL_I3C_TARGET_ERROR_TE3 | I3C_SER_PERR) /*!< 0x1B \
-                                      Target detected a parity error on the assigned address during dynamic address \
-                                      arbitration via a parity check (vs. PAR bit) */
-
-#define HAL_I3C_TGT_ERROR_4           (LL_I3C_TARGET_ERROR_TE4 | I3C_SER_PERR) /*!< 0x1C \
-                                      Target detected a 7'h7E + R missing after Sr during dynamic address arbitration */
-
-#define HAL_I3C_TGT_ERROR_5           (LL_I3C_TARGET_ERROR_TE5 | I3C_SER_PERR) /*!< 0x1D \
-                                      Target detected an illegally formatted CCC */
-
-#define HAL_I3C_TGT_ERROR_6           (LL_I3C_TARGET_ERROR_TE6 | I3C_SER_PERR) /*!< 0x1E \
-                                      Target detected that transmitted data on the bus is different from expected */
-
-#define HAL_I3C_TGT_ERROR_STALL       LL_I3C_SER_STALL /*!< 0x20 \
-                                      Target detected that SCL was stable for more than 125 microsecond during \
-                                      an I3C SDR data read (during a direct CCC read, a private read, or an IB) */
-
-#define HAL_I3C_ERROR_DOVR            LL_I3C_SER_DOVR /*!< 0x40 \
-                                      Rx FIFO over-run or Tx FIFO under-run */
-
-#define HAL_I3C_ERROR_COVR            LL_I3C_SER_COVR /*!< 0x80 \
-                                      S FIFO over-run or C FIFO under-run */
-
-#define HAL_I3C_ERROR_ADDRESS_NACK    LL_I3C_SER_ANACK /*!< 0x100 \
-                                      Address not acknowledged */
-
-#define HAL_I3C_ERROR_DATA_NACK       LL_I3C_SER_DNACK /*!< 0x200 \
-                                      Data not acknowledged */
-
-#define HAL_I3C_ERROR_DATA_HAND_OFF   LL_I3C_SER_DERR /*!< 0x400 \
-                                      Data error during Controller-Role hand-off. Active controller keeps \
-                                      controller-role */
-
+#define HAL_I3C_ERROR_NONE            (0x00000000U)                                /*!< 0x0 No error */
+#define HAL_I3C_CTRL_ERROR_0          (LL_I3C_CONTROLLER_ERROR_CE0 | I3C_SER_PERR) /*!< 0x10 Controller detected an illegally formatted CCC */
+#define HAL_I3C_CTRL_ERROR_1          (LL_I3C_CONTROLLER_ERROR_CE1 | I3C_SER_PERR) /*!< 0x11 Controller detected that transmitted data on the bus is different from expected */
+#define HAL_I3C_CTRL_ERROR_2          (LL_I3C_CONTROLLER_ERROR_CE2 | I3C_SER_PERR) /*!< 0x12 Controller detected an unacknowledged broadcast address 7'h7E  */
+#define HAL_I3C_CTRL_ERROR_3          (LL_I3C_CONTROLLER_ERROR_CE3 | I3C_SER_PERR) /*!< 0x13 Controller detected the new controller did not drive bus after controller-role hand-off */
+#define HAL_I3C_TGT_ERROR_0           (LL_I3C_TARGET_ERROR_TE0 | I3C_SER_PERR)     /*!< 0x18 Target detected an invalid broadcast address 7'h7E + W */
+#define HAL_I3C_TGT_ERROR_1           (LL_I3C_TARGET_ERROR_TE1 | I3C_SER_PERR)     /*!< 0x19 Target detected a parity error on a CCC code via a parity check (vs. T bit) */
+#define HAL_I3C_TGT_ERROR_2           (LL_I3C_TARGET_ERROR_TE2 | I3C_SER_PERR)     /*!< 0x1A Target detected a parity error on a write data via a parity check (vs. T bit) */
+#define HAL_I3C_TGT_ERROR_3           (LL_I3C_TARGET_ERROR_TE3 | I3C_SER_PERR)     /*!< 0x1B Target detected a parity error on the assigned address during dynamic address arbitration via a parity check (vs. PAR bit) */
+#define HAL_I3C_TGT_ERROR_4           (LL_I3C_TARGET_ERROR_TE4 | I3C_SER_PERR)     /*!< 0x1C Target detected a 7'h7E + R missing after Sr during dynamic address arbitration */
+#define HAL_I3C_TGT_ERROR_5           (LL_I3C_TARGET_ERROR_TE5 | I3C_SER_PERR)     /*!< 0x1D Target detected an illegally formatted CCC */
+#define HAL_I3C_TGT_ERROR_6           (LL_I3C_TARGET_ERROR_TE6 | I3C_SER_PERR)     /*!< 0x1E Target detected that transmitted data on the bus is different from expected */
+#define HAL_I3C_TGT_ERROR_STALL       LL_I3C_SER_STALL                             /*!< 0x20 Target detected that SCL was stable for more than 125 microsecond during an I3C SDR data read (during a direct CCC read, a private read, or an IB) */
+#define HAL_I3C_ERROR_DOVR            LL_I3C_SER_DOVR                              /*!< 0x40 Rx FIFO over-run or Tx FIFO under-run */
+#define HAL_I3C_ERROR_COVR            LL_I3C_SER_COVR                              /*!< 0x80 S FIFO over-run or C FIFO under-run */
+#define HAL_I3C_ERROR_ADDRESS_NACK    LL_I3C_SER_ANACK                             /*!< 0x100 Address is not acknowledged */
+#define HAL_I3C_ERROR_DATA_NACK       LL_I3C_SER_DNACK                             /*!< 0x200 Data are not acknowledged */
+#define HAL_I3C_ERROR_DATA_HAND_OFF   LL_I3C_SER_DERR                              /*!< 0x400 Data error during Controller-Role hand-off. Active controller keeps controller-role */
 #if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
-#define HAL_I3C_ERROR_DMA             0x00010000U /*!< 0x10000 \
-                                      DMA transfer error */
+#define HAL_I3C_ERROR_DMA             0x00010000U                                  /*!< 0x10000 DMA transfer error */
 #endif /* USE_HAL_I3C_DMA */
-
-#define HAL_I3C_ERROR_DYNAMIC_ADDR    0x00020000U /*!< 0x20000 \
-                                      Dynamic address error */
+#define HAL_I3C_ERROR_DYNAMIC_ADDR    0x00020000U                                  /*!< 0x20000 Dynamic address error */
 /**
   * @}
   */
-
 
 /** @defgroup I3C_CTRL_STALL_FEATURE_DEFINITION Stall feature definition
   * @brief    Optional controller clock stall insertion points on the I3C/I2C bus.
@@ -194,7 +149,7 @@ typedef enum
 #define HAL_I3C_CTRL_NOTIFICATION_IBI  LL_I3C_IER_IBIIE    /*!< Receive IBI */
 #define HAL_I3C_CTRL_NOTIFICATION_CR   LL_I3C_IER_CRIE     /*!< Controller-Role request */
 #define HAL_I3C_CTRL_NOTIFICATION_HJ   LL_I3C_IER_HJIE     /*!< Hot-Join */
-#define HAL_I3C_CTRL_NOTIFICATION_ALL (LL_I3C_IER_IBIIE | LL_I3C_IER_CRIE | LL_I3C_IER_HJIE) /*!< All notif */
+#define HAL_I3C_CTRL_NOTIFICATION_ALL (LL_I3C_IER_IBIIE | LL_I3C_IER_CRIE | LL_I3C_IER_HJIE) /*!< All notifications */
 /**
   * @}
   */
@@ -205,8 +160,9 @@ typedef enum
 #define HAL_I3C_TGT_NOTIFICATION_GETACCCR   LL_I3C_IER_CRUPDIE  /*!< Controller-Role hand-off, direct GETACCR CCC */
 #define HAL_I3C_TGT_NOTIFICATION_IBIEND     LL_I3C_IER_IBIENDIE /*!< IBI end process */
 #define HAL_I3C_TGT_NOTIFICATION_DAU        LL_I3C_IER_DAUPDIE  /*!< Dynamic Address Update: ENTDAA, RSTDAA or SETNEWDA.
-  To discriminate RSTDAA from other CCC, call HAL_I3C_GetCCCInfo() and check the field dynamic_addr_valid of
-        hal_i3c_ccc_info_t structure */
+        To discriminate RSTDAA from other CCC, call HAL_I3C_GetCCCInfo()
+        and check the field dynamic_addr_valid of hal_i3c_ccc_info_t structure */
+
 #define HAL_I3C_TGT_NOTIFICATION_GET_X      LL_I3C_IER_GETIE    /*!< Any direct GETxxx CCC */
 #define HAL_I3C_TGT_NOTIFICATION_GET_STATUS LL_I3C_IER_STAIE    /*!< Get status command, direct GETstatus CCC */
 #define HAL_I3C_TGT_NOTIFICATION_SETMWL     LL_I3C_IER_MWLUPDIE /*!< Max write length update, direct SETMWL CCC */
@@ -216,8 +172,7 @@ typedef enum
 #define HAL_I3C_TGT_NOTIFICATION_ENEC_DISEC LL_I3C_IER_INTUPDIE /*!< Receive a direct or broadcast ENEC/DISEC CCC */
 #define HAL_I3C_TGT_NOTIFICATION_WKP        LL_I3C_IER_WKPIE    /*!< Wakeup */
 #define HAL_I3C_TGT_NOTIFICATION_DEFTGTS    (LL_I3C_IER_DEFIE | LL_I3C_IER_RXFNEIE) /*!< Broadcast  DEFTGTS CCC */
-#define HAL_I3C_TGT_NOTIFICATION_DEFGRPA    (LL_I3C_IER_GRPIE | LL_I3C_IER_RXFNEIE) /*!< Group addressing, broadcast
-                                                                                         DEFGRPA CCC */
+#define HAL_I3C_TGT_NOTIFICATION_DEFGRPA    (LL_I3C_IER_GRPIE | LL_I3C_IER_RXFNEIE) /*!< Group addressing, broadcast DEFGRPA CCC */
 #define HAL_I3C_TGT_NOTIFICATION_ALL  ( \
                                         HAL_I3C_TGT_NOTIFICATION_GETACCCR   | \
                                         HAL_I3C_TGT_NOTIFICATION_IBIEND     | \
@@ -258,54 +213,67 @@ typedef enum
     */
 typedef enum
 {
-  HAL_I3C_PRIVATE_WITH_ARB_RESTART = (LL_I3C_GENERATE_STOP), /*!<  Restart between each I3C private message then Stop
-  request for last message. */
+  HAL_I3C_PRIVATE_WITH_ARB_RESTART              = (LL_I3C_GENERATE_STOP),  /*!<
+  Restart between each I3C private message then Stop request for last message. */
 
-  HAL_I3C_PRIVATE_WITH_ARB_STOP = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_PRIVATE), /*!<  Stop between each I3C
-  private message. Each message start with an arbitration header after start bit condition. */
+  HAL_I3C_PRIVATE_WITH_ARB_STOP                 = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_PRIVATE), /*!<
+  Stop between each I3C private message.
+  Each message start with an arbitration header after start bit condition. */
 
-  HAL_I3C_PRIVATE_WITHOUT_ARB_RESTART = (LL_I3C_CONTROLLER_MTYPE_PRIVATE | I3C_CFGR_NOARBH), /*!<  Restart between each
-  I3C message then stop request for last message. Each message start with target address after start bit condition. */
+  HAL_I3C_PRIVATE_WITHOUT_ARB_RESTART           = (LL_I3C_CONTROLLER_MTYPE_PRIVATE | I3C_CFGR_NOARBH), /*!<
+  Restart between each I3C message then stop request for last message.
+  Each message start with target address after start bit condition. */
 
-  HAL_I3C_PRIVATE_WITHOUT_ARB_STOP = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_PRIVATE | I3C_CFGR_NOARBH), /*!<
-  Stop between each I3C private message. Each message start with target address after start bit condition. */
+  HAL_I3C_PRIVATE_WITHOUT_ARB_STOP              = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_PRIVATE | I3C_CFGR_NOARBH), /*!<
+  Stop between each I3C private message.
+  Each message start with target address after start bit condition. */
 
-  HAL_I2C_PRIVATE_WITH_ARB_RESTART = (LL_I3C_CONTROLLER_MTYPE_LEGACY_I2C), /*!<  Restart between each I2C private
-  message then stop request for last message. Each message start with an arbitration header after start bit condition.*/
+  HAL_I2C_PRIVATE_WITH_ARB_RESTART              = (LL_I3C_CONTROLLER_MTYPE_LEGACY_I2C), /*!<
+  Restart between each I2C private message then stop request for last message.
+  Each message start with an arbitration header after start bit condition. */
 
-  HAL_I2C_PRIVATE_WITH_ARB_STOP = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_LEGACY_I2C), /*!<  Stop between each
-  I2C private message. Each message start with an arbitration header after start bit condition. */
+  HAL_I2C_PRIVATE_WITH_ARB_STOP                 = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_LEGACY_I2C), /*!<
+  Stop between each  I2C private message.
+  Each message start with an arbitration header after start bit condition. */
 
-  HAL_I2C_PRIVATE_WITHOUT_ARB_RESTART = (LL_I3C_CONTROLLER_MTYPE_LEGACY_I2C | I3C_CFGR_NOARBH), /*!<  Restart between
-  each I2C message then stop request for last message. Each message start with target address after start bit condition.
-  */
+  HAL_I2C_PRIVATE_WITHOUT_ARB_RESTART           = (LL_I3C_CONTROLLER_MTYPE_LEGACY_I2C | I3C_CFGR_NOARBH), /*!<
+  Restart between each I2C message then stop request for last message.
+  Each message start with target address after start bit condition. */
 
-  HAL_I2C_PRIVATE_WITHOUT_ARB_STOP = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_LEGACY_I2C | I3C_CFGR_NOARBH), /*!<
-  Stop between each I2C private message. Each message start with target address after start bit condition. */
+  HAL_I2C_PRIVATE_WITHOUT_ARB_STOP              = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_LEGACY_I2C | I3C_CFGR_NOARBH), /*!<
+  Stop between each I2C private message.
+  Each message start with target address after start bit condition. */
 
-  HAL_I3C_CCC_DIRECT_WITH_DEFBYTE_RESTART = (LL_I3C_CONTROLLER_MTYPE_DIRECT | LL_I3C_DEFINE_BYTE), /*!< Restart
-  between each direct command then stop request for last command. Each command has an associated defining byte */
+  HAL_I3C_CCC_DIRECT_WITH_DEFBYTE_RESTART       = (LL_I3C_CONTROLLER_MTYPE_DIRECT | LL_I3C_DEFINE_BYTE), /*!<
+  Restart between each direct command then stop request for last command.
+  Each command has an associated defining byte. */
 
-  HAL_I3C_CCC_DIRECT_WITH_DEFBYTE_STOP = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_DIRECT  | LL_I3C_DEFINE_BYTE),
-  /*!< Stop between each direct command.  Each command has an associated defining byte. */
+  HAL_I3C_CCC_DIRECT_WITH_DEFBYTE_STOP          = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_DIRECT  | LL_I3C_DEFINE_BYTE), /*!<
+  Stop between each direct command.
+  Each command has an associated defining byte. */
+  HAL_I3C_CCC_DIRECT_WITHOUT_DEFBYTE_RESTART    = (LL_I3C_CONTROLLER_MTYPE_DIRECT), /*!<
+  Restart between each direct command then stop request for last command.
+  Each command does not have an associated defining byte. */
 
-  HAL_I3C_CCC_DIRECT_WITHOUT_DEFBYTE_RESTART = (LL_I3C_CONTROLLER_MTYPE_DIRECT), /*!< Restart between each direct
-  command then stop request for last command. Each command does not have an associated defining byte. */
+  HAL_I3C_CCC_DIRECT_WITHOUT_DEFBYTE_STOP       = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_DIRECT), /*!<
+  Stop  between each direct command.
+  Each command does not have an associated defining byte. */
 
-  HAL_I3C_CCC_DIRECT_WITHOUT_DEFBYTE_STOP = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_DIRECT), /*!< Stop
-  between each direct command. Each command does not have an associated defining byte. */
+  HAL_I3C_CCC_BROADCAST_WITH_DEFBYTE_RESTART    = (LL_I3C_CONTROLLER_MTYPE_CCC | LL_I3C_DEFINE_BYTE), /*!<
+  Restart between  each broadcast command then stop request for last command.
+  Each command has an associated defining byte. */
 
-  HAL_I3C_CCC_BROADCAST_WITH_DEFBYTE_RESTART = (LL_I3C_CONTROLLER_MTYPE_CCC | LL_I3C_DEFINE_BYTE), /*!< Restart between
-  each broadcast command then stop request for last command. Each command has an associated defining byte. */
+  HAL_I3C_CCC_BROADCAST_WITH_DEFBYTE_STOP       = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_CCC | LL_I3C_DEFINE_BYTE), /*!<
+  Stop between each broadcast command.
+  Each command has an associated defining byte. */
 
-  HAL_I3C_CCC_BROADCAST_WITH_DEFBYTE_STOP = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_CCC | LL_I3C_DEFINE_BYTE),
-  /*!< Stop between each broadcast command. Each command has an associated defining byte. */
+  HAL_I3C_CCC_BROADCAST_WITHOUT_DEFBYTE_RESTART = (LL_I3C_CONTROLLER_MTYPE_CCC), /*!<
+  Restart between each broadcast command then stop request for last command.
+  Each command does not have an associated defining byte. */
 
-  HAL_I3C_CCC_BROADCAST_WITHOUT_DEFBYTE_RESTART = (LL_I3C_CONTROLLER_MTYPE_CCC), /*!< Restart between each broadcast
-  command then stop request for last command. Each command does not have an associated defining byte. */
-
-  HAL_I3C_CCC_BROADCAST_WITHOUT_DEFBYTE_STOP = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_CCC) /*!< Stop between
-  each broadcast command. Each command does not have an associated defining byte. */
+  HAL_I3C_CCC_BROADCAST_WITHOUT_DEFBYTE_STOP    = (LL_I3C_GENERATE_STOP | LL_I3C_CONTROLLER_MTYPE_CCC), /*!<
+  Stop between each broadcast command.
+  Each command does not have an associated defining byte. */
 } hal_i3c_transfer_mode_t;
 
 /**
@@ -359,13 +327,8 @@ typedef enum
   */
 typedef enum
 {
-  HAL_I3C_RX_FIFO_THRESHOLD_1_8 = LL_I3C_RXFIFO_THRESHOLD_1_8, /*!< 1 byte threshold / 8 bytes FIFO.
-                                                                    Software/DMA reads byte while Rx FIFO is not
-                                                                    empty. */
-
-  HAL_I3C_RX_FIFO_THRESHOLD_1_2 = LL_I3C_RXFIFO_THRESHOLD_1_2, /*!< 1 word threshold / 2 words FIFO.
-                                                                    Software/DMA reads word while Rx FIFO is not
-                                                                    empty. */
+  HAL_I3C_RX_FIFO_THRESHOLD_1_8 = LL_I3C_RXFIFO_THRESHOLD_1_8, /*!< 1 byte threshold / 8 bytes FIFO.Software/DMA reads byte while Rx FIFO is not empty. */
+  HAL_I3C_RX_FIFO_THRESHOLD_1_2 = LL_I3C_RXFIFO_THRESHOLD_1_2, /*!< 1 word threshold / 2 words FIFO. Software/DMA reads word while Rx FIFO is not empty. */
 } hal_i3c_rx_fifo_threshold_t;
 
 /**
@@ -381,13 +344,8 @@ typedef enum
   */
 typedef enum
 {
-  HAL_I3C_TX_FIFO_THRESHOLD_1_8 = LL_I3C_TXFIFO_THRESHOLD_1_8, /*!< 1 byte threshold / 8 bytes FIFO.
-                                                                    Software/DMA writes byte while Tx FIFO is not
-                                                                    full. */
-
-  HAL_I3C_TX_FIFO_THRESHOLD_1_2 = LL_I3C_TXFIFO_THRESHOLD_1_2, /*!< 1 word threshold / 2 words FIFO.
-                                                                    Software/DMA writes word while Tx FIFO is not
-                                                                    full. */
+  HAL_I3C_TX_FIFO_THRESHOLD_1_8 = LL_I3C_TXFIFO_THRESHOLD_1_8, /*!< 1 byte threshold / 8 bytes FIFO. Software/DMA writes byte while Tx FIFO is not full. */
+  HAL_I3C_TX_FIFO_THRESHOLD_1_2 = LL_I3C_TXFIFO_THRESHOLD_1_2, /*!< 1 word threshold / 2 words FIFO. Software/DMA writes word while Tx FIFO is not full. */
 } hal_i3c_tx_fifo_threshold_t;
 
 /**
@@ -395,15 +353,9 @@ typedef enum
   */
 typedef enum
 {
-  HAL_I3C_CTRL_FIFO_NONE         = LL_I3C_CTRL_FIFO_NONE,         /*!< Transmit Control (TC) and Receive Status (RS)
-                                                                       FIFOs are disabled */
-
-  HAL_I3C_CTRL_FIFO_CONTROL_ONLY = LL_I3C_CTRL_FIFO_CONTROL_ONLY, /*!< Enable Transmit Control (TC) to queue control
-                                                                       words to be transmitted */
-
-  HAL_I3C_CTRL_FIFO_STATUS_ONLY  = LL_I3C_CTRL_FIFO_STATUS_ONLY,  /*!< Enable Receive Status (RS) FIFO to capture
-                                                                       status words received */
-
+  HAL_I3C_CTRL_FIFO_NONE         = LL_I3C_CTRL_FIFO_NONE,         /*!< Transmit Control (TC) and Receive Status (RS) FIFOs are disabled */
+  HAL_I3C_CTRL_FIFO_CONTROL_ONLY = LL_I3C_CTRL_FIFO_CONTROL_ONLY, /*!< Enable Transmit Control (TC) to queue control words to be transmitted */
+  HAL_I3C_CTRL_FIFO_STATUS_ONLY  = LL_I3C_CTRL_FIFO_STATUS_ONLY,  /*!< Enable Receive Status (RS) FIFO to capture status words received */
   HAL_I3C_CTRL_FIFO_ALL          = LL_I3C_CTRL_FIFO_ALL           /*!< Both TC and RS FIFOs are enabled */
 } hal_i3c_ctrl_fifo_t;
 
@@ -488,10 +440,8 @@ typedef enum
   */
 typedef enum
 {
-  HAL_I3C_TURNAROUND_TIME_TSCO_LESS_12NS    = LL_I3C_TURNAROUND_TIME_TSCO_LESS_12NS,   /*!< clock-to-data turnaround
-                                                                                            time tSCO <= 12ns */
-  HAL_I3C_TURNAROUND_TIME_TSCO_GREATER_12NS = LL_I3C_TURNAROUND_TIME_TSCO_GREATER_12NS /*!< clock-to-data turnaround
-                                                                                            time tSCO > 12ns  */
+  HAL_I3C_TURNAROUND_TIME_TSCO_LESS_12NS    = LL_I3C_TURNAROUND_TIME_TSCO_LESS_12NS,   /*!< clock-to-data turnaround time tSCO <= 12ns */
+  HAL_I3C_TURNAROUND_TIME_TSCO_GREATER_12NS = LL_I3C_TURNAROUND_TIME_TSCO_GREATER_12NS /*!< clock-to-data turnaround time tSCO > 12ns  */
 } hal_i3c_turnaround_time_tsco_t;
 
 
@@ -554,10 +504,8 @@ typedef enum
   */
 typedef enum
 {
-  HAL_I3C_CTRL_ROLE_DISABLED = LL_I3C_DEVICE_ROLE_AS_TARGET,    /*!< BCR[6]=0: Target device must not request
-                                                                     Controller-Role handoff */
-  HAL_I3C_CTRL_ROLE_ENABLED  = LL_I3C_DEVICE_ROLE_AS_CONTROLLER /*!< BCR[6]=1:Target device can request
-                                                                     Controller-Role handoff */
+  HAL_I3C_CTRL_ROLE_DISABLED = LL_I3C_DEVICE_ROLE_AS_TARGET,    /*!< BCR[6]=0: Target device must not request Controller-Role handoff */
+  HAL_I3C_CTRL_ROLE_ENABLED  = LL_I3C_DEVICE_ROLE_AS_CONTROLLER /*!< BCR[6]=1: Target device can request Controller-Role handoff */
 } hal_i3c_ctrl_role_status_t;
 
 
@@ -575,10 +523,8 @@ typedef enum
   */
 typedef enum
 {
-  HAL_I3C_CTRL_ROLE_ACK_DISABLED = LL_I3C_CR_NO_CAPABILITY, /*!< Controller NACK when receiving a Controller-Role
-                                                                 request from the target device */
-  HAL_I3C_CTRL_ROLE_ACK_ENABLED  = LL_I3C_CR_CAPABILITY     /*!< Controller ACK when receiving a Controller-Role
-                                                                 request from the target device */
+  HAL_I3C_CTRL_ROLE_ACK_DISABLED = LL_I3C_CR_NO_CAPABILITY, /*!< Controller NACK when receiving a Controller-Role request from the target device */
+  HAL_I3C_CTRL_ROLE_ACK_ENABLED  = LL_I3C_CR_CAPABILITY     /*!< Controller ACK when receiving a Controller-Role request from the target device */
 } hal_i3c_ctrl_role_ack_status_t;
 
 
@@ -655,7 +601,7 @@ typedef enum
 
   HAL_I3C_GETMXDS_FORMAT_2_LSB = LL_I3C_GETMXDS_FORMAT_2_LSB, /*!< (<256 us) Target maximum read turnaround byte
                                                   (RDTURN[7:0]) placed in the least-significant byte of the 3-byte
-                                                  MaxRdTurn (middle & MSB = 0)  */
+                                                  MaxRdTurn (middle & MSB = 0).  */
 
   HAL_I3C_GETMXDS_FORMAT_2_MID = LL_I3C_GETMXDS_FORMAT_2_MID, /*!< (256 us to 65 ms) Target maximum read turnaround byte
                                                   (RDTURN[7:0]) placed in the middle byte of the 3-byte
@@ -663,7 +609,7 @@ typedef enum
 
   HAL_I3C_GETMXDS_FORMAT_2_MSB = LL_I3C_GETMXDS_FORMAT_2_MSB /*!< (65 ms to 16 s) Target maximum read turnaround byte
                                                   (RDTURN[7:0]) placed in the most-significant byte of the 3-byte
-                                                  MaxRdTurn (LSB & MID = 0)   */
+                                                  MaxRdTurn (LSB & MID = 0).   */
 } hal_i3c_getmxds_format_t;
 
 /**
@@ -698,10 +644,8 @@ typedef enum
   */
 typedef enum
 {
-  HAL_I3C_PENDING_READ_MDB_DISABLED = LL_I3C_MDB_NO_PENDING_READ_NOTIFICATION, /*!< Pending read mandatory data bytes
-                                                                                    is disabled */
-  HAL_I3C_PENDING_READ_MDB_ENABLED  = LL_I3C_MDB_PENDING_READ_NOTIFICATION     /*!< Pending read mandatory data bytes
-                                                                                    is enabled */
+  HAL_I3C_PENDING_READ_MDB_DISABLED = LL_I3C_MDB_NO_PENDING_READ_NOTIFICATION, /*!< Pending read mandatory data bytes is disabled */
+  HAL_I3C_PENDING_READ_MDB_ENABLED  = LL_I3C_MDB_PENDING_READ_NOTIFICATION     /*!< Pending read mandatory data bytes is enabled */
 } hal_i3c_tgt_read_mdb_status_t;
 
 /**
@@ -730,36 +674,31 @@ typedef struct
 typedef struct
 {
   hal_i3c_max_speed_limitation_status_t max_data_speed_limitation;  /*!<
-                                        HAL_I3C_MAX_SPEED_LIMITATION_ENABLED => target cannot operate at highest
-                                        bus speed.
-                                        HAL_I3C_MAX_SPEED_LIMITATION_DISABLED => no speed limitation declared. */
+                                        HAL_I3C_MAX_SPEED_LIMITATION_ENABLED: target cannot operate at highest speed.
+                                        HAL_I3C_MAX_SPEED_LIMITATION_DISABLED:no speed limitation declared. */
 
   hal_i3c_ibi_req_status_t              ibi_request_capable; /*!<
-                                        HAL_I3C_IBI_REQ_ENABLED => target can initiate an In-Band Interrupt (IBI)
-                                        to request service.
-                                        HAL_I3C_IBI_REQ_DISABLED => target never issues IBI requests. */
+                                        HAL_I3C_IBI_REQ_ENABLED: target can initiate an In-Band Interrupt request.
+                                        HAL_I3C_IBI_REQ_DISABLED: target never issues In-Band Interrupt request. */
 
-  hal_i3c_ibi_payload_status_t          ibi_payload; /*!<
-                                        Capability to append one data byte (or more depending on config)
-                                        after IBI acceptance to qualify the interrupt source. */
+  hal_i3c_ibi_payload_status_t          ibi_payload; /*!< Capability to append one data byte (or more depending on config) after
+                                        IBI acceptance to qualify the interrupt source. */
 
   hal_i3c_offline_capable_status_t      offline_capable;  /*!< Target can temporarily not respond to bus commands.
-                                        HAL_I3C_OFFLINE_CAPABLE_ENABLED => controller must tolerate silent periods.
-                                        HAL_I3C_OFFLINE_CAPABLE_DISABLED => target expected to respond consistently. */
+                                        HAL_I3C_OFFLINE_CAPABLE_ENABLED: controller must tolerate silent periods.
+                                        HAL_I3C_OFFLINE_CAPABLE_DISABLED: target expected to respond consistently. */
 
   hal_i3c_virtual_tgt_status_t          virtual_target_support;
-  /*!< Identifies a virtual (composite / logical) target rather than a
-  discrete physical device. */
+  /*!< Identifies a virtual (composite / logical) target rather than a discrete physical device. */
 
-  hal_i3c_adv_capabilities_status_t     advanced_capabilities; /*!< Target implements optional advanced I3C
-                                        capabilities beyond the baseline feature set (e.g. controller role
-                                        hand-off readiness). */
+  hal_i3c_adv_capabilities_status_t     advanced_capabilities; /*!< Target implements optional advanced I3C capabilities beyond
+                                        the baseline feature set (e.g. controller role hand-off readiness). */
 
   hal_i3c_ctrl_role_status_t            ctrl_role; /*!< Target Controller-Role.
-                                        HAL_I3C_CTRL_ROLE_ENABLED => target can request a Controller-Role
+                                        HAL_I3C_CTRL_ROLE_ENABLED: target can request a Controller-Role
                                         handoff during Dynamic Address Assignment (DAA) or via a Controller-Role (CR)
                                         request sequence.
-                                        HAL_I3C_CTRL_ROLE_DISABLED => target cannot request a Controller-Role
+                                        HAL_I3C_CTRL_ROLE_DISABLED: target cannot request a Controller-Role
                                         handoff and any such attempt is ignored by higher-level policy. */
 } hal_i3c_bcr_t;
 
@@ -794,21 +733,27 @@ typedef struct
   */
 typedef struct
 {
-  uint32_t *p_tc_data;      /*!< Pointer to transmit control descriptor words populated by
-                                 @ref HAL_I3C_CTRL_BuildTransferCtxPrivate or
-                                 @ref HAL_I3C_CTRL_BuildTransferCtxCCC */
+  uint32_t *p_tc_data;      /*!< Pointer to buffer concatenating transfer description word sent to I3C_CR. Populated by
+                                 @ref HAL_I3C_CTRL_BuildTransferCtxPrivate or @ref HAL_I3C_CTRL_BuildTransferCtxCCC */
 
-  uint32_t tc_size_word;    /*!< Control buffer size depends on the transfer mode and the number of aggregated frames.
+  uint32_t tc_size_word;    /*!< TC buffer size. It depends on the transfer mode and the number of aggregated frames.
                                  The helper @ref HAL_I3C_GET_CTRL_BUFFER_SIZE_WORD can be used to get it. */
 
-  const uint8_t *p_tx_data; /*!< Pointer to concatenated transmit payload(s) for all frames needing TX phase.
-                                 Frames reference offsets implicitly in the order they are executed. */
+  uint32_t *p_rs_data;      /*!< Pointer to buffer receiving raw I3C_SR status words.
+                                 It is optional and can be NULL when the status FIFO is disabled without affecting
+                                 transfer functionality.
+                                 It must be provided (non-NULL) when the status FIFO is enabled.
+                                 This buffer must have the same size as p_tc_data: tc_size_word words.*/
 
-  uint32_t tx_size_byte;    /*!< Total number of transmit bytes across all frames. Set to 0 if no TX phase. */
+  uint32_t rs_size_word;    /*!< RS buffer size in words. When p_rs_data is not NULL it must be equal to tc_size_word */
 
-  uint8_t *p_rx_data;       /*!< Pointer to receive buffer storing concatenated RX data of frames with read phase. */
+  const uint8_t *p_tx_data; /*!< Pointer to buffer concatenating TX data of frames in the order they are executed. */
 
-  uint32_t rx_size_byte;    /*!< Total expected receive bytes across all frames. Set to 0 if no RX phase. */
+  uint32_t tx_size_byte;    /*!< Total number of transmitted bytes across all frames. Set to 0 if no TX phase. */
+
+  uint8_t *p_rx_data;       /*!< Pointer to buffer concatenating RX data of frames in the order they are executed. */
+
+  uint32_t rx_size_byte;    /*!< Total number of received bytes across all frames. Set to 0 if no RX phase. */
 
   hal_i3c_transfer_mode_t transfer_mode; /*!< Transfer mode bitfield (HAL_I3C_PRIVATE_xxx or HAL_I3C_CCC_xxx) governing
                                               arbitration, stop/restart behavior, and message type. */
@@ -837,8 +782,7 @@ typedef struct
   */
 typedef struct
 {
-  uint32_t timing_reg1;   /*!< Encoded I3C_TIMINGR1 register value used when peripheral operates as target
-                               to meet bus timing constraints. */
+  uint32_t timing_reg1; /*!< Encoded I3C_TIMINGR1 register value used when peripheral operates as target to meet bus timing constraints. */
 } hal_i3c_tgt_config_t;
 
 /**
@@ -846,14 +790,16 @@ typedef struct
   */
 typedef struct
 {
-  uint8_t identifier;      /*!< Target characteristic ID (MIPI named reference DCR). This parameter must be a number
-                                between Min_Data=0x00 and Max_Data=0xFF. */
+  uint8_t identifier; /*!< Target characteristic ID (MIPI named reference DCR).
+  This parameter must be a number between Min_Data=0x00 and Max_Data=0xFF. */
 
   uint8_t mipi_identifier; /*!< Bits [12-15] of the 48 bit provisioned ID (MIPI named reference PID).
-                                This parameter must be a number between Min_Data=0x0 and Max_Data=0xF. */
+  This parameter must be a number between Min_Data=0x0 and Max_Data=0xF. */
 
-  hal_i3c_ctrl_role_status_t            ctrl_role; /*!< Target can request Controller-Role handoff (BCR bit) */
-  hal_i3c_ibi_payload_status_t          ibi_payload; /*!< Target can send data after an acknowledged IBI (BCR bit) */
+  hal_i3c_ctrl_role_status_t ctrl_role; /*!< Target can request Controller-Role handoff (BCR bit) */
+
+  hal_i3c_ibi_payload_status_t ibi_payload; /*!< Target can send data after an acknowledged IBI (BCR bit) */
+
   hal_i3c_max_speed_limitation_status_t max_data_speed_limitation; /*!< Target max data speed limitation (BCR bit) */
 } hal_i3c_tgt_config_payload_entdaa_t;
 
@@ -895,7 +841,7 @@ typedef struct
   hal_i3c_handoff_activity_state_t  ctrl_handoff_activity;    /*!< I3C Target activity when becoming controller */
   hal_i3c_turnaround_time_tsco_t    data_turnaround_duration; /*!< I3C target clock-to-data turnaround time */
   uint8_t max_read_turnaround;  /*!< Target maximum read turnaround byte (RDTURN[7:0]). This parameter must be a number
-                                     between Min_Data=0x00 and Max_Data=0xFF*/
+                                     between Min_Data=0x00 and Max_Data=0xFF. */
 } hal_i3c_tgt_getmxds_config_t;
 
 /**
@@ -909,18 +855,14 @@ typedef struct
   uint8_t tgt_dynamic_addr; /*!< Dynamic address of the target device.
                                  This parameter must be a number between Min_Data=0x00 and Max_Data=0x7F */
 
-  hal_i3c_ctrl_ibi_ack_status_t        ibi_ack;            /*!< Controller ack when receiving an IBI from the target
-                                                                device */
+  hal_i3c_ctrl_ibi_ack_status_t        ibi_ack; /*!< Controller acknowledges when receiving an IBI from the target device. */
 
-  hal_i3c_ctrl_ibi_payload_status_t    ibi_payload;        /*!< Target IBI payload after an IBI. Information retrieved
-                                                                from the target device during broadcast ENTDAA or
-                                                                direct GETBCR CCC */
+  hal_i3c_ctrl_ibi_payload_status_t    ibi_payload; /*!< Target IBI payload after an IBI. Information retrieved from the target device
+                                       during broadcast ENTDAA or direct GETBCR CCC. */
 
-  hal_i3c_ctrl_role_ack_status_t       ctrl_role_req_ack;  /*!< Controller ack when receiving a Controller-Role request
-                                                                from the target device */
+  hal_i3c_ctrl_role_ack_status_t       ctrl_role_req_ack;  /*!< Controller acknowledges when receiving a Controller-Role request from the target device. */
 
-  hal_i3c_ctrl_stop_transfer_status_t  ctrl_stop_transfer; /*!< Controller stops transfer after receiving an IBI
-                                                                from the target device */
+  hal_i3c_ctrl_stop_transfer_status_t  ctrl_stop_transfer; /*!< Controller stops transfer after receiving an IBI from the target device. */
 } hal_i3c_ctrl_device_config_t;
 
 /**
@@ -948,45 +890,45 @@ typedef struct
   */
 typedef struct
 {
-  uint32_t dynamic_addr_valid; /*!< I3C target dynamic address validity (updated during ENTDAA/RSTDAA/SETNEWDA CCC)
-                                    This parameter=1U after an ENTDAA or a SETNEWDA
-                                    This parameter=0U after a RSTDAA */
+  uint32_t dynamic_addr_valid; /*!< I3C target dynamic address validity (updated during ENTDAA/RSTDAA/SETNEWDA CCC).
+                                    This parameter=1U after an ENTDAA or a SETNEWDA.
+                                    This parameter=0U after a RSTDAA. */
 
-  uint32_t dynamic_addr;       /*!< I3C target dynamic address (updated during ENTDAA/RSTDAA/SETNEWDA CCC)
+  uint32_t dynamic_addr;       /*!< I3C target dynamic address (updated during ENTDAA/RSTDAA/SETNEWDA CCC).
                                     This parameter can be between Min_Data=0 and Max_Data=0x7F. */
 
-  uint32_t  max_read_data_size_byte; /*!< Maximum read data length (in byte) that the target advertises to the
-                                          Controller. Updated during SETMWL CCC.
-                                          This parameter can be between Min_Data=0 and Max_Data=0xFFFF. */
-
-  uint32_t  max_write_data_size_byte; /*!< Maximum write data length (in byte) that the target guarantees it
-                                           can accept. Updated during SETMRL CCC.
+  uint32_t  max_read_data_size_byte;  /*!< Maximum read data length (in byte) that the target advertises to the Controller.
+                                           Updated during SETMWL CCC.
                                            This parameter can be between Min_Data=0 and Max_Data=0xFFFF. */
 
-  hal_i3c_reset_action_t reset_action;  /*!< I3C target reset action level (updated during RSTACT CCC) */
+  uint32_t  max_write_data_size_byte; /*!< Maximum write data length (in byte) that the target guarantees it can accept.
+                                           Updated during SETMRL CCC.
+                                           This parameter can be between Min_Data=0 and Max_Data=0xFFFF. */
 
-  hal_i3c_activity_state_t  activity_state;  /*!< I3C target activity state (updated during ENTASx CCC) */
+  hal_i3c_reset_action_t reset_action;  /*!< I3C target reset action level (updated during RSTACT CCC). */
 
-  uint32_t hot_join_allowed;   /*!< I3C target Hot-Join (updated during ENEC/DISEC CCC)
-                                    This parameter can be allowed=1U or not allowed=0U */
+  hal_i3c_activity_state_t  activity_state;  /*!< I3C target activity state (updated during ENTASx CCC). */
 
-  uint32_t in_band_allowed;    /*!< I3C target in-band interrupt (updated during ENEC/DISEC CCC)
-                                    This parameter can be allowed=1U or not allowed=0U */
+  uint32_t hot_join_allowed;   /*!< I3C target Hot-Join (updated during ENEC/DISEC CCC).
+                                    This parameter can be allowed=1U or not allowed=0U. */
+
+  uint32_t in_band_allowed;    /*!< I3C target in-band interrupt (updated during ENEC/DISEC CCC).
+                                    This parameter can be allowed=1U or not allowed=0U. */
 
   uint32_t ctrl_role_allowed;  /*!< I3C Target Controller-Role request permission (updated during ENEC/DISEC CCC).
                                     Value 1U => Target can request Controller role; 0U => not permitted. */
 
-  uint32_t ibi_cr_tgt_addr;    /*!< I3C controller receives target address during IBI or Controller-Role request event
-                                    This parameter can be between Min_Data=0 to Max_Data=0x3F */
+  uint32_t ibi_cr_tgt_addr;    /*!< I3C controller receives target address during IBI or Controller-Role request event.
+                                    This parameter can be between Min_Data=0 to Max_Data=0x3F. */
 
-  uint32_t ibi_tgt_nb_payload; /*!< I3C controller gets the number of data payload bytes after an IBI event
-                                    This parameter can be between Min_Data=0 to Max_Data=0x7 */
+  uint32_t ibi_tgt_nb_payload; /*!< I3C controller gets the number of data payload bytes after an IBI event.
+                                    This parameter can be between Min_Data=0 to Max_Data=0x7. */
 
-  uint32_t ibi_tgt_payload;    /*!< I3C controller receives IBI payload after an IBI event
+  uint32_t ibi_tgt_payload;    /*!< I3C controller receives IBI payload after an IBI event.
                                     Content of register is filled in Little Endian:
-                                     - The MSB corresponds to the last IBI data byte,
+                                     - The MSB corresponds to the last IBI data byte.
                                      - LSB corresponds to first IBI data byte.
-                                    This parameter can be between  Min_Data=0 to Max_Data=0xFFFFFFFF  */
+                                    This parameter can be between  Min_Data=0 to Max_Data=0xFFFFFFFF.  */
 } hal_i3c_ccc_info_t;
 
 /**
@@ -1034,30 +976,31 @@ struct hal_i3c_handle_s
   volatile hal_i3c_state_t global_state;  /*!< Communication state */
 #if (defined(USE_HAL_I3C_GET_LAST_ERRORS) && (USE_HAL_I3C_GET_LAST_ERRORS == 1)) \
     || (defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1))
-  volatile uint32_t last_error_codes;  /*!< Errors limited to the last process
-                                            This parameter can be a combination of @ref I3C_ERROR_CODE_DEFINITION */
+  volatile uint32_t last_error_codes;  /*!< Errors limited to the last process This parameter can be a combination of @ref I3C_ERROR_CODE_DEFINITION */
 #endif /* USE_HAL_I3C_GET_LAST_ERRORS || USE_HAL_I3C_DMA */
-  const uint32_t *p_tc_data;  /*!< Transmit Control descriptor buffer */
+  const uint32_t *p_tc_data;  /*!< Transmit Control buffer */
+  uint32_t *p_rs_data;        /*!< Receive Status buffer  */
   const uint8_t *p_tx_data;   /*!< Transmit data buffer */
   uint8_t *p_rx_data;         /*!< Receive data buffer */
   uint32_t tc_count_word;     /*!< Remaining control descriptor to transmit in word */
+  uint32_t rs_count_word;     /*!< Remaining raw status to receive in word */
   uint32_t data_size_byte;    /*!< Data size to transmit or receive in byte */
   uint32_t tx_count_byte;     /*!< Remaining data to transmit in byte */
   uint32_t rx_count_byte;     /*!< Remaining data to receive in byte */
-  hal_status_t(*p_isr_func)(hal_i3c_handle_t *hi3c, uint32_t it_masks); /*!< Dynamically selected IRQ handler for
-                                   the current transfer/use case. Updated at operation start to route interrupts
-                                   to the appropriate optimized routine */
+  hal_status_t(*p_isr_func)(hal_i3c_handle_t *hi3c, uint32_t it_masks); /*!< Dynamically selected IRQ handler for the current transfer/use case.
+                              Updated at operation start to route interrupts to the appropriate optimized routine */
   void(*p_tx_func)(hal_i3c_handle_t *hi3c);  /*!< Transmit function pointer */
   void(*p_rx_func)(hal_i3c_handle_t *hi3c);  /*!< Receive function pointer */
 
 #if defined(USE_HAL_I3C_DMA) && (USE_HAL_I3C_DMA == 1)
   hal_dma_handle_t *hdma_tc;  /*!< Transmit Control descriptor DMA handle (Controller side only) */
+  hal_dma_handle_t *hdma_rs;  /*!< Receive Status descriptor DMA handle (Controller side only) */
   hal_dma_handle_t *hdma_tx;  /*!< Transmit data DMA handle */
   hal_dma_handle_t *hdma_rx;  /*!< Receive data DMA handle */
 #endif /* USE_HAL_I3C_DMA */
 
 #if defined(USE_HAL_I3C_USER_DATA) && (USE_HAL_I3C_USER_DATA == 1)
-  const void *p_user_data;  /*!< User data pointer */
+  const void *p_user_data;    /*!< User data pointer */
 #endif /* USE_HAL_I3C_USER_DATA */
 
 #if defined(USE_HAL_MUTEX) && (USE_HAL_MUTEX == 1)
@@ -1065,17 +1008,15 @@ struct hal_i3c_handle_s
 #endif /* USE_HAL_MUTEX */
 
 #if defined(USE_HAL_I3C_REGISTER_CALLBACKS) && (USE_HAL_I3C_REGISTER_CALLBACKS == 1U)
-  hal_i3c_notify_cb_t       p_notify_cb;         /*!< Target/Controller asynchronous events callback */
-  hal_i3c_cb_t              p_error_cb;          /*!< Target/Controller error callback */
-  hal_i3c_cb_t              p_abort_cplt_cb;     /*!< Target/Controller abort complete callback */
-  hal_i3c_cb_t              p_ctrl_daa_cplt_cb;  /*!< Controller Dynamic Address Assignment completed callback */
-  hal_i3c_cb_t              p_ctrl_transfer_cplt_cb; /*!< Controller multiple direct CCC, I3C private or I2C transfer
-                                                      completed callback */
-  hal_i3c_req_dyn_addr_cb_t p_ctrl_tgt_req_dyn_addr_cb; /*!< Controller gets target dynamic address request
-                                                      during DAA process */
-  hal_i3c_cb_t              p_tgt_tx_cplt_cb;    /*!< Target private data transmit transfer completed callback */
-  hal_i3c_cb_t              p_tgt_rx_cplt_cb;    /*!< Target private data receive transfer completed callback */
-  hal_i3c_tgt_hot_join_cb_t p_tgt_hot_join_cb;   /*!< Target Hot-Join callback */
+  hal_i3c_notify_cb_t       p_notify_cb;                /*!< Target/Controller asynchronous events callback */
+  hal_i3c_cb_t              p_error_cb;                 /*!< Target/Controller error callback */
+  hal_i3c_cb_t              p_abort_cplt_cb;            /*!< Target/Controller abort complete callback */
+  hal_i3c_cb_t              p_ctrl_daa_cplt_cb;         /*!< Controller Dynamic Address Assignment completed callback */
+  hal_i3c_cb_t              p_ctrl_transfer_cplt_cb;    /*!< Controller multiple direct CCC, I3C private or I2C transfer completed callback */
+  hal_i3c_req_dyn_addr_cb_t p_ctrl_tgt_req_dyn_addr_cb; /*!< Controller gets target dynamic address request during DAA process */
+  hal_i3c_cb_t              p_tgt_tx_cplt_cb;           /*!< Target private data transmit transfer completed callback */
+  hal_i3c_cb_t              p_tgt_rx_cplt_cb;           /*!< Target private data receive transfer completed callback */
+  hal_i3c_tgt_hot_join_cb_t p_tgt_hot_join_cb;          /*!< Target Hot-Join callback */
 #endif  /* USE_HAL_I3C_REGISTER_CALLBACKS */
 };
 
@@ -1197,7 +1138,7 @@ struct hal_i3c_handle_s
   */
 #define HAL_I3C_GET_CTRL_ROLE_CAPABLE(BCR) ((hal_i3c_ctrl_role_status_t)(uint32_t)((BCR) & LL_I3C_BCR_BCR6_MSK))
 
-/** @brief  Change uint32_t variable form big endian to little endian.
+/** @brief  Change uint32_t variable from big endian to little endian.
   * @param  DATA uint32_t variable in big endian
   *         This parameter must be a number between Min_Data=0x00(uint32_t) and Max_Data=0xFFFFFFFF
   * @return uint32_t variable in little endian
@@ -1212,15 +1153,17 @@ struct hal_i3c_handle_s
   */
 
 /* Exported functions ------------------------------------------------------------------------------------------------*/
-/** @addtogroup I3C_Exported_Functions HAL I3C Functions
+/** @defgroup I3C_Exported_Functions HAL I3C Functions
   * @{
   */
 
-/** @addtogroup I3C_Exported_Functions_Group1 Initialization and de-initialization functions
+/** @defgroup I3C_Exported_Functions_Group1 Initialization and de-initialization functions
   * @{
   */
 hal_status_t HAL_I3C_Init(hal_i3c_handle_t *hi3c, hal_i3c_t instance);
 void HAL_I3C_DeInit(hal_i3c_handle_t *hi3c);
+hal_i3c_t HAL_I3C_GetInstance(const hal_i3c_handle_t *hi3c);
+I3C_TypeDef *HAL_I3C_GetLLInstance(const hal_i3c_handle_t *hi3c);
 /**
   * @}
   */
@@ -1325,7 +1268,7 @@ hal_status_t HAL_I3C_TGT_SetConfigCtrlHandOffActivity(const hal_i3c_handle_t *hi
                                                       hal_i3c_handoff_activity_state_t state);
 hal_i3c_handoff_activity_state_t HAL_I3C_TGT_GetConfigCtrlHandOffActivity(const hal_i3c_handle_t *hi3c);
 
-/* Bus device configuration configuration (controller) */
+/* Bus device configuration (controller) */
 hal_status_t HAL_I3C_CTRL_SetConfigBusDevices(const hal_i3c_handle_t *hi3c, const hal_i3c_ctrl_device_config_t *p_desc,
                                               uint32_t nb_device);
 void HAL_I3C_CTRL_GetConfigBusDevices(const hal_i3c_handle_t *hi3c, hal_i3c_ctrl_device_config_t *p_desc,
@@ -1354,12 +1297,13 @@ hal_status_t HAL_I3C_RegisterErrorCallback(hal_i3c_handle_t *hi3c, hal_i3c_cb_t 
 hal_status_t HAL_I3C_SetTxDMA(hal_i3c_handle_t *hi3c, hal_dma_handle_t *hdma);
 hal_status_t HAL_I3C_SetRxDMA(hal_i3c_handle_t *hi3c, hal_dma_handle_t *hdma);
 hal_status_t HAL_I3C_SetTcDMA(hal_i3c_handle_t *hi3c, hal_dma_handle_t *hdma);
+hal_status_t HAL_I3C_SetRsDMA(hal_i3c_handle_t *hi3c, hal_dma_handle_t *hdma);
 #endif /* USE_HAL_I3C_DMA */
 /**
   * @}
   */
 
-/** @addtogroup I3C_Exported_Functions_Group3 Interrupt and callback functions
+/** @defgroup I3C_Exported_Functions_Group3 Interrupt and callback functions
   * @{
   */
 hal_status_t HAL_I3C_CTRL_ActivateNotification(hal_i3c_handle_t *hi3c, uint32_t notifications);
@@ -1398,6 +1342,8 @@ hal_status_t HAL_I3C_CTRL_FlushStatusFifo(const hal_i3c_handle_t *hi3c);
 /* Controller transfer operation */
 hal_status_t HAL_I3C_CTRL_ResetTransferCtx(hal_i3c_transfer_ctx_t *p_ctx);
 hal_status_t HAL_I3C_CTRL_InitTransferCtxTc(hal_i3c_transfer_ctx_t *p_ctx, uint32_t *p_ctrl_buf,
+                                            uint32_t size_word);
+hal_status_t HAL_I3C_CTRL_InitTransferCtxRs(hal_i3c_transfer_ctx_t *p_ctx, uint32_t *p_rs_data,
                                             uint32_t size_word);
 hal_status_t HAL_I3C_CTRL_InitTransferCtxTx(hal_i3c_transfer_ctx_t *p_ctx, const uint8_t *p_tx_data,
                                             uint32_t size_byte);

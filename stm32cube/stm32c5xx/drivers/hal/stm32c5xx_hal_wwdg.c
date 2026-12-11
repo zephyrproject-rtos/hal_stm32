@@ -183,7 +183,8 @@ Note:\n
 
 /** @defgroup WWDG_Configuration_Table WWDG Configuration Table
   * @{
-## Configuration inside the WWDG driver:
+
+# Configuration inside the WWDG driver:
 
  |Config defines                 |Where           |Default value        |Note                                          |
  |-------------------------------|----------------|---------------------|----------------------------------------------|
@@ -305,6 +306,8 @@ static uint32_t WWDG_CalculateMinTime(const hal_wwdg_handle_t *hwwdg, uint8_t pr
 This subsection provides a set of functions to initialize and start the WWDG peripheral:
   - Call the function HAL_WWDG_Init() to initialize the WWDG handle and associate an instance.
   - Call the function HAL_WWDG_Start() to start the WWDG with the provided parameters.
+  - Call the function HAL_WWDG_GetInstance() to retrieve the HAL WWDG instance from the handle.
+  - Call the function HAL_WWDG_GetLLInstance() to retrieve the LL WWDG instance.
   */
 
 /**
@@ -422,6 +425,32 @@ hal_status_t HAL_WWDG_Start(hal_wwdg_handle_t *hwwdg, uint32_t min_time, uint32_
                     ((uint32_t)window << WWDG_CFR_W_Pos));
 
   return HAL_OK;
+}
+
+/**
+  * @brief  Return the HAL WWDG instance from the handle.
+  * @param  hwwdg Pointer to a hal_wwdg_handle_t.
+  * @return HAL WWDG instance.
+  */
+hal_wwdg_t HAL_WWDG_GetInstance(const hal_wwdg_handle_t *hwwdg)
+{
+  ASSERT_DBG_PARAM(hwwdg != NULL);
+  ASSERT_DBG_PARAM(IS_WWDG_ALL_INSTANCE(WWDG_GET_INSTANCE(hwwdg)));
+
+  return hwwdg->instance;
+}
+
+/**
+  * @brief  Return the LL WWDG instance.
+  * @param  hwwdg Pointer to a hal_wwdg_handle_t.
+  * @return LL WWDG instance.
+  */
+WWDG_TypeDef *HAL_WWDG_GetLLInstance(const hal_wwdg_handle_t *hwwdg)
+{
+  ASSERT_DBG_PARAM(hwwdg != NULL);
+  ASSERT_DBG_PARAM(IS_WWDG_ALL_INSTANCE(WWDG_GET_INSTANCE(hwwdg)));
+
+  return WWDG_GET_INSTANCE(hwwdg);
 }
 /**
   * @}

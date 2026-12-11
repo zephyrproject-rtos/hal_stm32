@@ -26,7 +26,7 @@ extern "C" {
 /* Includes ------------------------------------------------------------------*/
 #include "stm32c5xx.h"
 
-/** @addtogroup STM32C5xx_LL_Driver
+/** @addtogroup STM32C5XX_LL_Driver
   * @{
   */
 
@@ -130,6 +130,17 @@ extern "C" {
   * @}
   */
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/** @defgroup RCC_LL_EC_LSCO_OUTPUT  LSCO Output Selection, only available on some device and some package.
+  * @{
+  */
+#define LL_RCC_LSCO_OUTPUT_PB0            0U                       /*!< Low speed clock output on PB0 (default pin) */
+#define LL_RCC_LSCO_OUTPUT_PB2            RCC_RTCCR_LSCOSEL2       /*!< Low speed clock output on PB2  */
+/**
+  * @}
+  */
+
+#endif /* RCC_CR1_HSIDIV4ON */
 /** @defgroup RCC_LL_EC_HSIK HSI kernel clock out divider factor
   * @{
   */
@@ -177,9 +188,16 @@ extern "C" {
 /** @defgroup RCC_LL_EC_PSIFREQ PSI target frequency configuration
   * @{
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_RCC_PSIFREQ_200MHZ              0U                                           /*!< PSI output frequency is 200 MHz */
+#define LL_RCC_PSIFREQ_144MHZ              RCC_CR2_PSIFREQ_0                            /*!< PSI output frequency is 144 MHz */
+#define LL_RCC_PSIFREQ_160MHZ              RCC_CR2_PSIFREQ_1                            /*!< PSI output frequency is 160 MHz */
+#define LL_RCC_PSIFREQ_192MHZ              (RCC_CR2_PSIFREQ_1 | RCC_CR2_PSIFREQ_0)      /*!< PSI output frequency is 192 MHz */
+#else
 #define LL_RCC_PSIFREQ_100MHZ              0U                                           /*!< PSI output frequency is 100 MHz */
 #define LL_RCC_PSIFREQ_144MHZ              RCC_CR2_PSIFREQ_0                            /*!< PSI output frequency is 144 MHz */
 #define LL_RCC_PSIFREQ_160MHZ              RCC_CR2_PSIFREQ_1                            /*!< PSI output frequency is 160 MHz */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */
@@ -204,7 +222,11 @@ extern "C" {
   */
 #define LL_RCC_PSISOURCE_HSE              0U                       /*!< PSI source is HSE */
 #define LL_RCC_PSISOURCE_LSE              RCC_CR2_PSIREFSRC_0      /*!< PSI source is LSE */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_RCC_PSISOURCE_HSIDIV24         RCC_CR2_PSIREFSRC_1      /*!< PSI source is HSI divided by 24 */
+#else
 #define LL_RCC_PSISOURCE_HSIDIV18         RCC_CR2_PSIREFSRC_1      /*!< PSI source is HSI divided by 18 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */
@@ -212,7 +234,11 @@ extern "C" {
 /** @defgroup RCC_LL_EC_SYS_CLKSOURCE  System clock switch
   * @{
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_RCC_SYS_CLKSOURCE_HSIDIV4      0U                       /*!< HSI DIV4 clock selection as system clock */
+#else
 #define LL_RCC_SYS_CLKSOURCE_HSIDIV3      0U                       /*!< HSI DIV3 clock selection as system clock */
+#endif /* RCC_CR1_HSIDIV4ON */
 #define LL_RCC_SYS_CLKSOURCE_HSIS         RCC_CFGR1_SW_0           /*!< HSIS clock selection as system clock     */
 #define LL_RCC_SYS_CLKSOURCE_HSE          RCC_CFGR1_SW_1           /*!< HSE oscillator selection as system clock */
 #define LL_RCC_SYS_CLKSOURCE_PSIS         RCC_CFGR1_SW             /*!< PSIS clock selection as system clock     */
@@ -223,7 +249,11 @@ extern "C" {
 /** @defgroup RCC_LL_EC_SYS_CLKSOURCE_STATUS  System clock switch status
   * @{
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV4 0U                     /*!< HSI DIV4 clock used as system clock */
+#else
 #define LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV3 0U                     /*!< HSI DIV3 clock used as system clock */
+#endif /* RCC_CR1_HSIDIV4ON */
 #define LL_RCC_SYS_CLKSOURCE_STATUS_HSIS    RCC_CFGR1_SWS_0        /*!< HSIS clock used as system clock     */
 #define LL_RCC_SYS_CLKSOURCE_STATUS_HSE     RCC_CFGR1_SWS_1        /*!< HSE oscillator used as system clock */
 #define LL_RCC_SYS_CLKSOURCE_STATUS_PSIS    RCC_CFGR1_SWS          /*!< PSIS clock used as system clock     */
@@ -294,15 +324,21 @@ extern "C" {
   * @}
   */
 
+#if defined(RCC_CFGR1_STOPWUCK)
 /** @defgroup RCC_LL_EC_STOP_WAKEUPCLOCK  System clock selection after a wakeup from system Stop
   * @{
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_RCC_STOP_WAKEUPCLOCK_HSIDIV4      0U                      /*!< HSIDIV4 selection after wake-up from STOP */
+#else
 #define LL_RCC_STOP_WAKEUPCLOCK_HSIDIV3      0U                      /*!< HSIDIV3 selection after wake-up from STOP */
+#endif /* RCC_CR1_HSIDIV4ON */
 #define LL_RCC_STOP_WAKEUPCLOCK_HSIS         RCC_CFGR1_STOPWUCK      /*!< HSIS selection after wake-up from STOP    */
 /**
   * @}
   */
 
+#endif /* RCC_CFGR1_STOPWUCK */
 /** @defgroup RCC_LL_EC_MCO1SOURCE  MCO1 SOURCE selection
   * @{
   */
@@ -327,8 +363,13 @@ extern "C" {
 #define LL_RCC_MCO2SOURCE_LSI                (uint32_t)((RCC_CFGR1_MCO2SEL>>16U) | RCC_CFGR1_MCO2SEL_1| RCC_CFGR1_MCO2SEL_0)                          /*!< LSI selection as MCO2 source              */
 #define LL_RCC_MCO2SOURCE_PSIK               (uint32_t)((RCC_CFGR1_MCO2SEL>>16U) | RCC_CFGR1_MCO2SEL_2)                                               /*!< PSI kernel clock selection as MCO2 source */
 #define LL_RCC_MCO2SOURCE_HSIK               (uint32_t)((RCC_CFGR1_MCO2SEL>>16U) | RCC_CFGR1_MCO2SEL_2 | RCC_CFGR1_MCO2SEL_0)                         /*!< HSI kernel clock selection as MCO2 source */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_RCC_MCO2SOURCE_PSIDIV4            (uint32_t)((RCC_CFGR1_MCO2SEL>>16U) | RCC_CFGR1_MCO2SEL_2 | RCC_CFGR1_MCO2SEL_1)                         /*!< PSI DIV 4 selection as MCO2 source        */
+#define LL_RCC_MCO2SOURCE_HSIDIV4            (uint32_t)((RCC_CFGR1_MCO2SEL>>16U) | RCC_CFGR1_MCO2SEL_2 | RCC_CFGR1_MCO2SEL_1 | RCC_CFGR1_MCO2SEL_0 )  /*!< HSI DIV 4 selection as MCO2 source        */
+#else
 #define LL_RCC_MCO2SOURCE_PSIDIV3            (uint32_t)((RCC_CFGR1_MCO2SEL>>16U) | RCC_CFGR1_MCO2SEL_2 | RCC_CFGR1_MCO2SEL_1)                         /*!< PSI DIV 3 selection as MCO2 source        */
 #define LL_RCC_MCO2SOURCE_HSIDIV3            (uint32_t)((RCC_CFGR1_MCO2SEL>>16U) | RCC_CFGR1_MCO2SEL_2 | RCC_CFGR1_MCO2SEL_1 | RCC_CFGR1_MCO2SEL_0 )  /*!< HSI DIV 3 selection as MCO2 source        */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @}
   */
@@ -497,10 +538,13 @@ extern "C" {
 #define LL_RCC_I2C1_CLKSOURCE_PCLK1          LL_CLKSOURCE(RCC_OFFSET_CCIPR2, (uint32_t)RCC_CCIPR2_I2C1SEL_Pos, RCC_CCIPR2_I2C1SEL, 0UL)                  /*!< PCLK1 clock used as I2C1 clock source */
 #define LL_RCC_I2C1_CLKSOURCE_PSIK           LL_CLKSOURCE(RCC_OFFSET_CCIPR2, (uint32_t)RCC_CCIPR2_I2C1SEL_Pos, RCC_CCIPR2_I2C1SEL, RCC_CCIPR2_I2C1SEL_0) /*!< PSIK clock used as I2C1 clock source  */
 #define LL_RCC_I2C1_CLKSOURCE_HSIK           LL_CLKSOURCE(RCC_OFFSET_CCIPR2, (uint32_t)RCC_CCIPR2_I2C1SEL_Pos, RCC_CCIPR2_I2C1SEL, RCC_CCIPR2_I2C1SEL_1) /*!< HSIK clock used as I2C1 clock source  */
+#define LL_RCC_I2C1_CLKSOURCE_NONE           LL_CLKSOURCE(RCC_OFFSET_CCIPR2, (uint32_t)RCC_CCIPR2_I2C1SEL_Pos, RCC_CCIPR2_I2C1SEL, RCC_CCIPR2_I2C1SEL)   /*!< I2C1 kernel clock is disabled */
+
 #if defined(I2C2)
 #define LL_RCC_I2C2_CLKSOURCE_PCLK1          LL_CLKSOURCE(RCC_OFFSET_CCIPR2, (uint32_t)RCC_CCIPR2_I2C2SEL_Pos, RCC_CCIPR2_I2C2SEL, 0UL)                   /*!< PCLK1 clock used as I2C2 clock source */
 #define LL_RCC_I2C2_CLKSOURCE_PSIK           LL_CLKSOURCE(RCC_OFFSET_CCIPR2, (uint32_t)RCC_CCIPR2_I2C2SEL_Pos, RCC_CCIPR2_I2C2SEL,  RCC_CCIPR2_I2C2SEL_0) /*!< PSIK clock used as I2C2 clock source  */
 #define LL_RCC_I2C2_CLKSOURCE_HSIK           LL_CLKSOURCE(RCC_OFFSET_CCIPR2, (uint32_t)RCC_CCIPR2_I2C2SEL_Pos, RCC_CCIPR2_I2C2SEL,  RCC_CCIPR2_I2C2SEL_1) /*!< HSIK clock used as I2C2 clock source  */
+#define LL_RCC_I2C2_CLKSOURCE_NONE           LL_CLKSOURCE(RCC_OFFSET_CCIPR2, (uint32_t)RCC_CCIPR2_I2C2SEL_Pos, RCC_CCIPR2_I2C2SEL,  RCC_CCIPR2_I2C2SEL)   /*!< I2C2 kernel clock is disabled */
 
 #endif /* I2C2 */
 /**
@@ -513,6 +557,7 @@ extern "C" {
 #define LL_RCC_I3C1_CLKSOURCE_PCLK1          0U                   /*!< PCLK1 clock used as I3C1 clock source */
 #define LL_RCC_I3C1_CLKSOURCE_PSIK           RCC_CCIPR2_I3C1SEL_0 /*!< PSIK clock used as I3C1 clock source  */
 #define LL_RCC_I3C1_CLKSOURCE_HSIK           RCC_CCIPR2_I3C1SEL_1 /*!< HSIK clock used as I3C1 clock source  */
+#define LL_RCC_I3C1_CLKSOURCE_NONE           RCC_CCIPR2_I3C1SEL   /*!< I3C1 kernel clock is disabled */
 /**
   * @}
   */ /* End of RCC_LL_EC_I3C_CLKSOURCE */
@@ -541,21 +586,25 @@ extern "C" {
 #define LL_RCC_ADCDAC_PRESCALER_64              (RCC_CCIPR2_ADCDACPRE_2 | RCC_CCIPR2_ADCDACPRE_1)                               /*!< ADC and DAC kernel clock divided by 64  */
 #define LL_RCC_ADCDAC_PRESCALER_128             (RCC_CCIPR2_ADCDACPRE_2 | RCC_CCIPR2_ADCDACPRE_1 | RCC_CCIPR2_ADCDACPRE_0)      /*!< ADC and DAC kernel clock divided by 128 */
 
-#endif /* RCC_CR1_HSIDIV3ON */
 /**
   * @}
   */ /* End of RCC_LL_EC_ADCDAC_PRESCALER */
+#endif /* RCC_CR1_HSIDIV3ON */
 
-/** @defgroup RCC_LL_EC_DAC1SH_CLKSOURCE  DAC1 Sample and hold clock source selection
+/** @defgroup RCC_LL_EC_DAC1SH_CLKSOURCE  DAC1/DAC2  Sample and hold clock source selection
   * @{
   */
-#define LL_RCC_DAC1SH_CLKSOURCE_LSE           0U                     /*!< LSE clock used as DAC1 clock source */
-#define LL_RCC_DAC1SH_CLKSOURCE_LSI           RCC_CCIPR2_DACSEL      /*!< LSI clock used as DAC1 clock source */
-
+#define LL_RCC_DAC1SH_CLKSOURCE_LSE  0U                          /*!< LSE clock used as DAC1/DAC2  clock source */
+#define LL_RCC_DAC1SH_CLKSOURCE_LSI  RCC_CCIPR2_DACSEL           /*!< LSI clock used as DAC1/DAC2  clock source */
+#if defined (DAC2)
+#define LL_RCC_DAC12SH_CLKSOURCE_LSE LL_RCC_DAC1SH_CLKSOURCE_LSE /*!< LSE clock used as DAC1/DAC2  clock source */
+#define LL_RCC_DAC12SH_CLKSOURCE_LSI LL_RCC_DAC1SH_CLKSOURCE_LSI /*!< LSI clock used as DAC1/DAC2  clock source */
+#endif /* DAC2 */
 /**
   * @}
   */
 
+#if defined(LPTIM1)
 /** @defgroup RCC_LL_EC_LPTIM_CLKSOURCE  Peripheral LPTIM clock source selection
   * @{
   */
@@ -566,43 +615,91 @@ extern "C" {
 /**
   * @}
   */ /* End of RCC_LL_EC_LPTIM_CLKSOURCE */
+#endif /* LPTIM1 */
 
 /** @defgroup RCC_LL_EC_CK_CLKSOURCE  Peripheral USBFS (48MHz) clock source selection
   * @{
   */
-#define LL_RCC_CK48_NONE                     0U                     /*!< CK48 clock source disable                 */
-#define LL_RCC_CK48_CLKSOURCE_PSIDIV3       RCC_CCIPR2_CK48SEL_0    /*!< PSI_DIV_3 clock used as CK48 clock source */
-#define LL_RCC_CK48_CLKSOURCE_HSIDIV3       RCC_CCIPR2_CK48SEL_1    /*!< HSI_DIV_3 clock used as CK48 clock source */
-#define LL_RCC_CK48_CLKSOURCE_HSE            RCC_CCIPR2_CK48SEL     /*!< HSE clock used as CK48 clock source       */
+#define LL_RCC_CK48_NONE     0U                                     /*!< CK48 clock source is disabled             */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_RCC_CK48_CLKSOURCE_PSIDIV4  RCC_CCIPR2_CK48SEL_0         /*!< PSI_DIV_4 clock used as CK48 clock source */
+#define LL_RCC_CK48_CLKSOURCE_HSIDIV4  RCC_CCIPR2_CK48SEL_1         /*!< HSI_DIV_4 clock used as CK48 clock source */
+#else
+#define LL_RCC_CK48_CLKSOURCE_PSIDIV3  RCC_CCIPR2_CK48SEL_0         /*!< PSI_DIV_3 clock used as CK48 clock source */
+#define LL_RCC_CK48_CLKSOURCE_HSIDIV3  RCC_CCIPR2_CK48SEL_1         /*!< HSI_DIV_3 clock used as CK48 clock source */
+#endif /* RCC_CR1_HSIDIV4ON */
+#define LL_RCC_CK48_CLKSOURCE_HSE      RCC_CCIPR2_CK48SEL           /*!< HSE clock used as CK48 clock source       */
+
 /**
   * @}
   */ /* End of RCC_LL_EC_CK_CLKSOURCE */
-#if defined(XSPI1)
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 /** @defgroup RCC_LL_EC_XSPI_CLKSOURCE  Peripheral XSPI clock source selection
   * @{
   */
 #define LL_RCC_XSPI1_CLKSOURCE_HCLK        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_XSPI1SEL_Pos, RCC_CCIPR3_XSPI1SEL, 0UL)                       /*!< HCLK clock used as XSPI1 clock source */
 #define LL_RCC_XSPI1_CLKSOURCE_PSIK        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_XSPI1SEL_Pos, RCC_CCIPR3_XSPI1SEL, RCC_CCIPR3_XSPI1SEL_0)     /*!< PSIK clock used as XSPI1 clock source */
 #define LL_RCC_XSPI1_CLKSOURCE_HSIK        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_XSPI1SEL_Pos, RCC_CCIPR3_XSPI1SEL, RCC_CCIPR3_XSPI1SEL_1)     /*!< HSIK clock used as XSPI1 clock source */
+#define LL_RCC_XSPI1_CLKSOURCE_NONE        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_XSPI1SEL_Pos, RCC_CCIPR3_XSPI1SEL, RCC_CCIPR3_XSPI1SEL)       /*!< XSPI1 clock source is disabled        */
 
 /**
   * @}
   */ /* End of RCC_LL_EC_XSPI_CLKSOURCE */
-#endif /* XSPI1*/
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 
+#if defined(PLAY1)
+/** @defgroup RCC_LL_EC_PLAY_CLKSOURCE  Peripheral PLAY clock source selection
+  * @{
+  */
+#define LL_RCC_PLAY1_CLKSOURCE_LSE        0U                                               /*!< LSE clock used as PLAY1 clock source     */
+#define LL_RCC_PLAY1_CLKSOURCE_LSI        RCC_CCIPR3_PLAY1SEL_0                            /*!< LSI clock used as PLAY1 clock source     */
+#define LL_RCC_PLAY1_CLKSOURCE_PCLK2      RCC_CCIPR3_PLAY1SEL_1                            /*!< PCLK2 clock used as PLAY1 clock source   */
+#define LL_RCC_PLAY1_CLKSOURCE_HSE        (RCC_CCIPR3_PLAY1SEL_1 | RCC_CCIPR3_PLAY1SEL_0)  /*!< HSE clock used as PLAY1 clock source     */
+#define LL_RCC_PLAY1_CLKSOURCE_HSIK       RCC_CCIPR3_PLAY1SEL_2                            /*!< HSIK clock used as PLAY1 clock source    */
+#define LL_RCC_PLAY1_CLKSOURCE_HSIDIV4    (RCC_CCIPR3_PLAY1SEL_2 | RCC_CCIPR3_PLAY1SEL_0)  /*!< HSIDIV4 clock used as PLAY1 clock source */
+#define LL_RCC_PLAY1_CLKSOURCE_PSIK       (RCC_CCIPR3_PLAY1SEL_2 | RCC_CCIPR3_PLAY1SEL_1)  /*!< PSIK clock used as PLAY1 clock source    */
+#define LL_RCC_PLAY1_CLKSOURCE_NONE       (RCC_CCIPR3_PLAY1SEL)                            /*!< PLAY1 clock source is disabled           */
+/**
+  * @}
+  */ /* End of RCC_LL_EC_PLAY_CLKSOURCE */
+
+/** @defgroup RCC_LL_EC_PLAY1_DIV  PLAY1 divider
+  * @{
+  */
+#define LL_RCC_PLAY1_DIV_1               0U                                                                                               /*!< PLAY1 kernel clock not divided      */
+#define LL_RCC_PLAY1_DIV_2               RCC_CCIPR3_PLAY1DIV_0                                                                            /*!< PLAY1 kernel clock divided by 2     */
+#define LL_RCC_PLAY1_DIV_4               RCC_CCIPR3_PLAY1DIV_1                                                                            /*!< PLAY1 kernel clock divided by 4     */
+#define LL_RCC_PLAY1_DIV_8               (RCC_CCIPR3_PLAY1DIV_1 | RCC_CCIPR3_PLAY1DIV_0)                                                  /*!< PLAY1 kernel clock divided by 8     */
+#define LL_RCC_PLAY1_DIV_16              (RCC_CCIPR3_PLAY1DIV_2)                                                                          /*!< PLAY1 kernel clock divided by 16    */
+#define LL_RCC_PLAY1_DIV_32              (RCC_CCIPR3_PLAY1DIV_2 | RCC_CCIPR3_PLAY1DIV_0)                                                  /*!< PLAY1 kernel clock divided by 32    */
+#define LL_RCC_PLAY1_DIV_64              (RCC_CCIPR3_PLAY1DIV_2 | RCC_CCIPR3_PLAY1DIV_1)                                                  /*!< PLAY1 kernel clock divided by 64    */
+#define LL_RCC_PLAY1_DIV_128             (RCC_CCIPR3_PLAY1DIV_2 | RCC_CCIPR3_PLAY1DIV_1 | RCC_CCIPR3_PLAY1DIV_0)                          /*!< PLAY1 kernel clock divided by 128   */
+#define LL_RCC_PLAY1_DIV_256             RCC_CCIPR3_PLAY1DIV_3                                                                            /*!< PLAY1 kernel clock divided by 256   */
+#define LL_RCC_PLAY1_DIV_512             (RCC_CCIPR3_PLAY1DIV_3 | RCC_CCIPR3_PLAY1DIV_0)                                                  /*!< PLAY1 kernel clock divided by 512   */
+#define LL_RCC_PLAY1_DIV_1024            (RCC_CCIPR3_PLAY1DIV_3 | RCC_CCIPR3_PLAY1DIV_1)                                                  /*!< PLAY1 kernel clock divided by 1024  */
+#define LL_RCC_PLAY1_DIV_2048            (RCC_CCIPR3_PLAY1DIV_3 | RCC_CCIPR3_PLAY1DIV_1 | RCC_CCIPR3_PLAY1DIV_0)                          /*!< PLAY1 kernel clock divided by 2048  */
+#define LL_RCC_PLAY1_DIV_4096            (RCC_CCIPR3_PLAY1DIV_3 | RCC_CCIPR3_PLAY1DIV_2)                                                  /*!< PLAY1 kernel clock divided by 4096  */
+#define LL_RCC_PLAY1_DIV_8192            (RCC_CCIPR3_PLAY1DIV_3 | RCC_CCIPR3_PLAY1DIV_2 | RCC_CCIPR3_PLAY1DIV_0)                          /*!< PLAY1 kernel clock divided by 8192  */
+#define LL_RCC_PLAY1_DIV_16384           (RCC_CCIPR3_PLAY1DIV_3 | RCC_CCIPR3_PLAY1DIV_2 | RCC_CCIPR3_PLAY1DIV_1)                          /*!< PLAY1 kernel clock divided by 16384 */
+#define LL_RCC_PLAY1_DIV_32768           (RCC_CCIPR3_PLAY1DIV_3 | RCC_CCIPR3_PLAY1DIV_2 | RCC_CCIPR3_PLAY1DIV_1 | RCC_CCIPR3_PLAY1DIV_0)  /*!< PLAY1 kernel clock divided by 32768 */
+/**
+  * @}
+  */ /* End of RCC_LL_EC_PLAY1_DIV */
+
+#endif /* PLAY1*/
 #if defined(ETH1)
 /** @defgroup RCC_LL_EC_ETH1_CLKSOURCE  Peripheral ETH1 clock source selection
   * @{
   */
-#define LL_RCC_ETH1REF_CLKSOURCE_RMII        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1REFCLKSEL_Pos, RCC_CCIPR3_ETH1REFCLKSEL, 0UL)                         /*!< PHY clock used as ETH1 REF clock source      */
+#define LL_RCC_ETH1REF_CLKSOURCE_RMII        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1REFCLKSEL_Pos, RCC_CCIPR3_ETH1REFCLKSEL, 0UL)                          /*!< PHY clock used as ETH1 REF clock source      */
 #define LL_RCC_ETH1REF_CLKSOURCE_FB          LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1REFCLKSEL_Pos, RCC_CCIPR3_ETH1REFCLKSEL, RCC_CCIPR3_ETH1REFCLKSEL)     /*!< Feedback clock used as ETH1 REF clock source */
 
-#define LL_RCC_ETH1PTP_CLKSOURCE_NONE        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1PTPCLKSEL_Pos, RCC_CCIPR3_ETH1PTPCLKSEL, 0UL)                         /*!< ETH1 PTP clock source disable            */
+#define LL_RCC_ETH1PTP_CLKSOURCE_NONE        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1PTPCLKSEL_Pos, RCC_CCIPR3_ETH1PTPCLKSEL, 0UL)                          /*!< ETH1 PTP clock source is disabled        */
 #define LL_RCC_ETH1PTP_CLKSOURCE_HCLK        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1PTPCLKSEL_Pos, RCC_CCIPR3_ETH1PTPCLKSEL, RCC_CCIPR3_ETH1PTPCLKSEL_0)   /*!< HCLK clock used as ETH1 PTP clock source */
 #define LL_RCC_ETH1PTP_CLKSOURCE_PSIS        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1PTPCLKSEL_Pos, RCC_CCIPR3_ETH1PTPCLKSEL, RCC_CCIPR3_ETH1PTPCLKSEL_1)   /*!< PSIS clock used as ETH1 PTP clock source */
 #define LL_RCC_ETH1PTP_CLKSOURCE_PSIK        LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1PTPCLKSEL_Pos, RCC_CCIPR3_ETH1PTPCLKSEL, RCC_CCIPR3_ETH1PTPCLKSEL)     /*!< PSIK clock used as ETH1 PTP clock source */
 
-#define LL_RCC_ETH1_CLKSOURCE_NONE           LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1CLKSEL_Pos, RCC_CCIPR3_ETH1CLKSEL, 0UL)                               /*!< ETH1 clock source disable            */
+#define LL_RCC_ETH1_CLKSOURCE_NONE           LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1CLKSEL_Pos, RCC_CCIPR3_ETH1CLKSEL, 0UL)                                /*!< ETH1 clock source is disabled        */
 #define LL_RCC_ETH1_CLKSOURCE_PSIS           LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1CLKSEL_Pos, RCC_CCIPR3_ETH1CLKSEL, RCC_CCIPR3_ETH1CLKSEL_0)            /*!< PSIS clock used as ETH1 clock source */
 #define LL_RCC_ETH1_CLKSOURCE_PSIK           LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1CLKSEL_Pos, RCC_CCIPR3_ETH1CLKSEL, RCC_CCIPR3_ETH1CLKSEL_1)            /*!< PSIK clock used as ETH1 clock source */
 #define LL_RCC_ETH1_CLKSOURCE_HSE            LL_CLKSOURCE(RCC_OFFSET_CCIPR3, (uint32_t)RCC_CCIPR3_ETH1CLKSEL_Pos, RCC_CCIPR3_ETH1CLKSEL, RCC_CCIPR3_ETH1CLKSEL)              /*!< HSE clock used as ETH1 clock source  */
@@ -705,14 +802,21 @@ extern "C" {
   * @}
   */
 
-/** @defgroup RCC_LL_EC_DAC1  Peripheral DAC1SH get clock source
+/** @defgroup RCC_LL_EC_DAC1  Peripheral DACSH get clock source
   * @{
   */
 #define LL_RCC_DAC1SH_CLKSOURCE                 RCC_CCIPR2_DACSEL /*!< DAC1SH Clock source selection */
+#if defined (DAC2)
+
+#define LL_RCC_DAC12SH_CLKSOURCE LL_RCC_DAC1SH_CLKSOURCE
+
+#endif /* DAC2 */
 /**
   * @}
   */
 
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(LPTIM1)
 /** @defgroup RCC_LL_EC_LPTIM  Peripheral LPTIM get clock source
   * @{
   */
@@ -720,6 +824,16 @@ extern "C" {
 /**
   * @}
   */
+#endif /* LPTIM1 */
+#else
+/** @defgroup RCC_LL_EC_LPTIM  Peripheral LPTIM get clock source
+  * @{
+  */
+#define LL_RCC_LPTIM1_CLKSOURCE              RCC_CCIPR2_LPTIM1SEL /*!< LPTIM1 Clock source selection */
+/**
+  * @}
+  */
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /** @defgroup RCC_LL_EC_CK  Peripheral USBFS (48MHz) get clock source
   * @{
@@ -728,7 +842,7 @@ extern "C" {
 /**
   * @}
   */
-#if defined(XSPI1)
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 /** @defgroup RCC_LL_EC_XSPI  Peripheral XSPI1 get clock source
   * @{
   */
@@ -737,7 +851,7 @@ extern "C" {
   * @}
   */
 
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 /** @defgroup RCC_LL_EC_ETH1  Peripheral ETH1 get clock source
   * @{
@@ -750,14 +864,29 @@ extern "C" {
   */
 
 #endif /* ETH1 */
+#if defined(PLAY1)
+/** @defgroup RCC_LL_EC_PLAY1  Peripheral PLAY1 get clock source
+  * @{
+  */
+#define LL_RCC_PLAY1_CLKSOURCE              RCC_CCIPR3_PLAY1SEL /*!< PLAY1 Clock source selection */
+/**
+  * @}
+  */
+
+#endif /* PLAY1 */
 /** @defgroup RCC_LL_FLAGS RCC Flags
   * @{
   */
 #define LL_RCC_IT_LSIRDY     RCC_CIFR_LSIRDYF      /*!< LSI ready interrupt flag     */
 #define LL_RCC_IT_LSERDY     RCC_CIFR_LSERDYF      /*!< LSE ready interrupt flag     */
 #define LL_RCC_IT_HSIRDY     RCC_CIFR_HSISRDYF     /*!< HSIS ready interrupt flag    */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_RCC_IT_HSIDIV4RDY RCC_CIFR_HSIDIV4RDYF  /*!< HSIDIV4 ready interrupt flag */
+#define LL_RCC_IT_PSIDIV4RDY RCC_CIFR_PSIDIV4RDYF  /*!< PSIDIV4 ready interrupt flag */
+#else
 #define LL_RCC_IT_HSIDIV3RDY RCC_CIFR_HSIDIV3RDYF  /*!< HSIDIV3 ready interrupt flag */
 #define LL_RCC_IT_PSIDIV3RDY RCC_CIFR_PSIDIV3RDYF  /*!< PSIDIV3 ready interrupt flag */
+#endif /* RCC_CR1_HSIDIV4ON */
 #define LL_RCC_IT_HSIKRDY    RCC_CIFR_HSIKRDYF     /*!< HSIK ready interrupt flag    */
 #define LL_RCC_IT_PSIRDY     RCC_CIFR_PSISRDYF     /*!< PSIS ready interrupt flag    */
 #define LL_RCC_IT_PSIKRDY    RCC_CIFR_PSIKRDYF     /*!< PSIK ready interrupt flag    */
@@ -839,7 +968,7 @@ extern "C" {
                                                                          >>  RCC_CFGR2_HPRE_Pos])
 
 /**
-  * @brief  Helper macro to calculate the PCLK1 frequency (ABP1).
+  * @brief  Helper macro to calculate the PCLK1 frequency (APB1).
   * @param  hclk_freq HCLK frequency
   * @param  apb1_prescaler This parameter can be one of the following values:
   *         @arg @ref LL_RCC_APB1_PRESCALER_1
@@ -854,7 +983,7 @@ extern "C" {
                                                                            RCC_CFGR2_PPRE1) >>  RCC_CFGR2_PPRE1_Pos]))
 
 /**
-  * @brief  Helper macro to calculate the PCLK2 frequency (ABP2).
+  * @brief  Helper macro to calculate the PCLK2 frequency (APB2).
   * @param  hclk_freq HCLK frequency
   * @param  apb2_prescaler This parameter can be one of the following values:
   *         @arg @ref LL_RCC_APB2_PRESCALER_1
@@ -869,7 +998,7 @@ extern "C" {
                                                                            RCC_CFGR2_PPRE2) >>  RCC_CFGR2_PPRE2_Pos]))
 
 /**
-  * @brief  Helper macro to calculate the PCLK3 frequency (ABP3).
+  * @brief  Helper macro to calculate the PCLK3 frequency (APB3).
   * @param  hclk_freq HCLK frequency
   * @param  apb3_prescaler This parameter can be one of the following values:
   *         @arg @ref LL_RCC_APB3_PRESCALER_1
@@ -901,7 +1030,7 @@ extern "C" {
   */
 
 /**
-  * @brief  Enable LSI oscillator (LSI ON).
+  * @brief  Enable LSI oscillator.
   * @rmtoll
   *  RTCCR         LSION        LL_RCC_LSI_Enable
   */
@@ -911,7 +1040,7 @@ __STATIC_INLINE void LL_RCC_LSI_Enable(void)
 }
 
 /**
-  * @brief  Disable LSI oscillator (LSI ON).
+  * @brief  Disable LSI oscillator.
   * @rmtoll
   *  RTCCR         LSION        LL_RCC_LSI_Disable
   */
@@ -951,7 +1080,7 @@ __STATIC_INLINE uint32_t LL_RCC_LSI_IsEnabled(void)
   */
 
 /**
-  * @brief  Enable LSE oscillatord (LSE ON).
+  * @brief  Enable LSE oscillator.
   * @rmtoll
   *  RTCCR         LSEON        LL_RCC_LSE_Enable
   */
@@ -961,7 +1090,7 @@ __STATIC_INLINE void LL_RCC_LSE_Enable(void)
 }
 
 /**
-  * @brief  Disable LSE oscillatord (LSE ON).
+  * @brief  Disable LSE oscillator.
   * @rmtoll
   *  RTCCR         LSEON        LL_RCC_LSE_Disable
   */
@@ -1096,7 +1225,7 @@ __STATIC_INLINE uint32_t LL_RCC_LSE_GetDriveCapability(void)
 }
 
 /**
-  * @brief  Enable LSE clock security system (LSE CSSON).
+  * @brief  Enable LSE clock security system.
   * @rmtoll
   *  RTCCR         LSECSSON        LL_RCC_LSE_EnableCSS
   */
@@ -1106,7 +1235,7 @@ __STATIC_INLINE void LL_RCC_LSE_EnableCSS(void)
 }
 
 /**
-  * @brief  Disable LSE clock security system (LSE CSSON).
+  * @brief  Disable LSE clock security system.
   * @rmtoll
   *  RTCCR         LSECSSON        LL_RCC_LSE_DisableCSS
   */
@@ -1116,7 +1245,7 @@ __STATIC_INLINE void LL_RCC_LSE_DisableCSS(void)
 }
 
 /**
-  * @brief  Check if CSS on LSE failure Detection.
+  * @brief  Check if CSS on LSE failure is detected.
   * @rmtoll
   *  RTCCR         LSECSSD       LL_RCC_LSE_IsCSSDetected
   * @retval State of bit (1 or 0).
@@ -1134,7 +1263,7 @@ __STATIC_INLINE uint32_t LL_RCC_LSE_IsCSSDetected(void)
   * @{
   */
 /**
-  * @brief  Enable HSIS clock (HSIS ON).
+  * @brief  Enable HSIS clock.
   * @rmtoll
   *  CR1           HSISON        LL_RCC_HSIS_Enable
   */
@@ -1144,7 +1273,7 @@ __STATIC_INLINE void LL_RCC_HSIS_Enable(void)
 }
 
 /**
-  * @brief  Disable HSIS clock (HSIS ON).
+  * @brief  Disable HSIS clock.
   * @rmtoll
   *  CR1           HSISON        LL_RCC_HSIS_Disable
   */
@@ -1164,8 +1293,40 @@ __STATIC_INLINE uint32_t LL_RCC_HSIS_IsEnabled(void)
   return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_HSISON) == RCC_CR1_HSISON) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
-  * @brief  Enable HSIDIV3 clock (HSIDIV3 ON).
+  * @brief  Enable HSIDIV4 clock.
+  * @rmtoll
+  *  CR1           HSIDIV4ON        LL_RCC_HSIDIV4_Enable
+  */
+__STATIC_INLINE void LL_RCC_HSIDIV4_Enable(void)
+{
+  STM32_SET_BIT(RCC->CR1, RCC_CR1_HSIDIV4ON);
+}
+
+/**
+  * @brief  Disable HSIDIV4 clock.
+  * @rmtoll
+  *  CR1           HSIDIV4ON        LL_RCC_HSIDIV4_Disable
+  */
+__STATIC_INLINE void LL_RCC_HSIDIV4_Disable(void)
+{
+  STM32_CLEAR_BIT(RCC->CR1, RCC_CR1_HSIDIV4ON);
+}
+
+/**
+  * @brief  Check if HSIDIV4 clock is enabled.
+  * @rmtoll
+  *  CR1           HSIDIV4ON        LL_RCC_HSIDIV4_IsEnabled
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RCC_HSIDIV4_IsEnabled(void)
+{
+  return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_HSIDIV4ON) == RCC_CR1_HSIDIV4ON) ? 1UL : 0UL);
+}
+#else
+/**
+  * @brief  Enable HSIDIV3 clock.
   * @rmtoll
   *  CR1           HSIDIV3ON        LL_RCC_HSIDIV3_Enable
   */
@@ -1175,7 +1336,7 @@ __STATIC_INLINE void LL_RCC_HSIDIV3_Enable(void)
 }
 
 /**
-  * @brief  Disable HSIDIV3 clock (HSIDIV3 ON).
+  * @brief  Disable HSIDIV3 clock.
   * @rmtoll
   *  CR1           HSIDIV3ON        LL_RCC_HSIDIV3_Disable
   */
@@ -1185,7 +1346,7 @@ __STATIC_INLINE void LL_RCC_HSIDIV3_Disable(void)
 }
 
 /**
-  * @brief  Check if HSIDIV3 oscillator is enabled.
+  * @brief  Check if HSIDIV3 clock is enabled.
   * @rmtoll
   *  CR1           HSIDIV3ON        LL_RCC_HSIDIV3_IsEnabled
   * @retval State of bit (1 or 0).
@@ -1194,9 +1355,10 @@ __STATIC_INLINE uint32_t LL_RCC_HSIDIV3_IsEnabled(void)
 {
   return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_HSIDIV3ON) == RCC_CR1_HSIDIV3ON) ? 1UL : 0UL);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
-  * @brief  Enable HSIK clock (HSIK ON).
+  * @brief  Enable HSIK clock.
   * @rmtoll
   *  CR1           HSIKON        LL_RCC_HSIK_Enable
   */
@@ -1206,7 +1368,7 @@ __STATIC_INLINE void LL_RCC_HSIK_Enable(void)
 }
 
 /**
-  * @brief  Disable HSIK clock (HSIK ON).
+  * @brief  Disable HSIK clock.
   * @rmtoll
   *  CR1           HSIKON        LL_RCC_HSIK_Disable
   */
@@ -1216,7 +1378,7 @@ __STATIC_INLINE void LL_RCC_HSIK_Disable(void)
 }
 
 /**
-  * @brief  Check if HSIK oscillator is enabled.
+  * @brief  Check if HSIK clock is enabled.
   * @rmtoll
   *  CR1           HSIK        LL_RCC_HSIK_IsEnabled
   * @retval State of bit (1 or 0).
@@ -1227,7 +1389,7 @@ __STATIC_INLINE uint32_t LL_RCC_HSIK_IsEnabled(void)
 }
 
 /**
-  * @brief  Enable HSI clock used as kernel clock for peripheral in Stop mode.
+  * @brief  Enable HSI clock used as kernel clock for peripheral in stop mode.
   * @rmtoll
   *  CR1           HSIKERON        LL_RCC_HSI_EnableInStopMode
   */
@@ -1237,7 +1399,7 @@ __STATIC_INLINE void LL_RCC_HSI_EnableInStopMode(void)
 }
 
 /**
-  * @brief  Disable HSI clock used as kernel clock for peripheral in Stop mode.
+  * @brief  Disable HSI clock used as kernel clock for peripheral in stop mode.
   * @rmtoll
   *  CR1           HSIKERON        LL_RCC_HSI_DisableInStopMode
   */
@@ -1268,6 +1430,18 @@ __STATIC_INLINE uint32_t LL_RCC_HSIS_IsReady(void)
   return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_HSISRDY) == RCC_CR1_HSISRDY) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Check if HSIDIV4 clock is ready.
+  * @rmtoll
+  *  CR1         HSIDIV4RDY         LL_RCC_HSIDIV4_IsReady
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RCC_HSIDIV4_IsReady(void)
+{
+  return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_HSIDIV4RDY) == RCC_CR1_HSIDIV4RDY) ? 1UL : 0UL);
+}
+#else
 /**
   * @brief  Check if HSIDIV3 clock is ready.
   * @rmtoll
@@ -1278,6 +1452,7 @@ __STATIC_INLINE uint32_t LL_RCC_HSIDIV3_IsReady(void)
 {
   return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_HSIDIV3RDY) == RCC_CR1_HSIDIV3RDY) ? 1UL : 0UL);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Check if HSIK clock is ready.
@@ -1291,7 +1466,7 @@ __STATIC_INLINE uint32_t LL_RCC_HSIK_IsReady(void)
 }
 
 /**
-  * @brief  Set HSIK clock out divider factor (HSIK DIV).
+  * @brief  Set HSIK clock out divider factor.
   * @rmtoll
   *  CR2         HSIKDIV         LL_RCC_HSIK_SetDivider
   * @param  value This parameter can be one of the following values:
@@ -1317,7 +1492,7 @@ __STATIC_INLINE void LL_RCC_HSIK_SetDivider(uint32_t value)
 }
 
 /**
-  * @brief  Get HSIK clock out divider factor (HSIK DIV).
+  * @brief  Get HSIK clock out divider factor.
   * @rmtoll
   *  CR2         HSIKDIV         LL_RCC_HSIK_GetDivider
   * @retval Returned value can be one of the following values:
@@ -1350,7 +1525,7 @@ __STATIC_INLINE uint32_t LL_RCC_HSIK_GetDivider(void)
   * @{
   */
 /**
-  * @brief  Enable PSIS clock (PSIS ON).
+  * @brief  Enable PSIS clock.
   * @rmtoll
   *  CR1           PSISON        LL_RCC_PSIS_Enable
   */
@@ -1360,7 +1535,7 @@ __STATIC_INLINE void LL_RCC_PSIS_Enable(void)
 }
 
 /**
-  * @brief  Disable PSIS clock (PSIS ON).
+  * @brief  Disable PSIS clock.
   * @rmtoll
   *  CR1           PSISON        LL_RCC_PSIS_Disable
   */
@@ -1370,7 +1545,7 @@ __STATIC_INLINE void LL_RCC_PSIS_Disable(void)
 }
 
 /**
-  * @brief  Check if PSIS oscillator is enabled.
+  * @brief  Check if PSIS clock is enabled.
   * @rmtoll
   *  CR1           PSISON        LL_RCC_PSIS_IsEnabled
   * @retval State of bit (1 or 0).
@@ -1380,8 +1555,40 @@ __STATIC_INLINE uint32_t LL_RCC_PSIS_IsEnabled(void)
   return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_PSISON) == RCC_CR1_PSISON) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
-  * @brief  Enable PSIDIV3 clock (PSIDIV3 ON).
+  * @brief  Enable PSIDIV4 clock.
+  * @rmtoll
+  *  CR1           PSIDIV4ON        LL_RCC_PSIDIV4_Enable
+  */
+__STATIC_INLINE void LL_RCC_PSIDIV4_Enable(void)
+{
+  STM32_SET_BIT(RCC->CR1, RCC_CR1_PSIDIV4ON);
+}
+
+/**
+  * @brief  Disable PSIDIV4 clock.
+  * @rmtoll
+  *  CR1           PSIDIV4ON        LL_RCC_PSIDIV4_Disable
+  */
+__STATIC_INLINE void LL_RCC_PSIDIV4_Disable(void)
+{
+  STM32_CLEAR_BIT(RCC->CR1, RCC_CR1_PSIDIV4ON);
+}
+
+/**
+  * @brief  Check if PSIDIV4 clock is enabled.
+  * @rmtoll
+  *  CR1           PSIDIV4ON        LL_RCC_PSIDIV4_IsEnabled
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RCC_PSIDIV4_IsEnabled(void)
+{
+  return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_PSIDIV4ON) == RCC_CR1_PSIDIV4ON) ? 1UL : 0UL);
+}
+#else
+/**
+  * @brief  Enable PSIDIV3 clock.
   * @rmtoll
   *  CR1           PSIDIV3ON        LL_RCC_PSIDIV3_Enable
   */
@@ -1391,7 +1598,7 @@ __STATIC_INLINE void LL_RCC_PSIDIV3_Enable(void)
 }
 
 /**
-  * @brief  Disable PSIDIV3 clock (PSIDIV3 ON).
+  * @brief  Disable PSIDIV3 clock.
   * @rmtoll
   *  CR1           PSIDIV3ON        LL_RCC_PSIDIV3_Disable
   */
@@ -1401,7 +1608,7 @@ __STATIC_INLINE void LL_RCC_PSIDIV3_Disable(void)
 }
 
 /**
-  * @brief  Check if PSIDIV3ON oscillator is enabled.
+  * @brief  Check if PSIDIV3 clock is enabled.
   * @rmtoll
   *  CR1           PSIDIV3ON        LL_RCC_PSIDIV3_IsEnabled
   * @retval State of bit (1 or 0).
@@ -1410,9 +1617,10 @@ __STATIC_INLINE uint32_t LL_RCC_PSIDIV3_IsEnabled(void)
 {
   return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_PSIDIV3ON) == RCC_CR1_PSIDIV3ON) ? 1UL : 0UL);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
-  * @brief  Enable PSIK clock (PSIK ON).
+  * @brief  Enable PSIK clock.
   * @rmtoll
   *  CR1           PSIKON        LL_RCC_PSIK_Enable
   */
@@ -1422,7 +1630,7 @@ __STATIC_INLINE void LL_RCC_PSIK_Enable(void)
 }
 
 /**
-  * @brief  Disable PSIK clock (PSIK ON).
+  * @brief  Disable PSIK clock.
   * @rmtoll
   *  CR1           PSIKON        LL_RCC_PSIK_Disable
   */
@@ -1432,7 +1640,7 @@ __STATIC_INLINE void LL_RCC_PSIK_Disable(void)
 }
 
 /**
-  * @brief  Check if PSIKON oscillator is enabled.
+  * @brief  Check if PSIK clock is enabled.
   * @rmtoll
   *  CR1           PSIKON        LL_RCC_PSIK_IsEnabled
   * @retval State of bit (1 or 0).
@@ -1443,7 +1651,7 @@ __STATIC_INLINE uint32_t LL_RCC_PSIK_IsEnabled(void)
 }
 
 /**
-  * @brief  Enable PSI clock in Stop mode.
+  * @brief  Enable PSI clock in ttop mode.
   * @rmtoll
   *  CR1           PSIKERON        LL_RCC_PSI_EnableInStopMode
   */
@@ -1453,7 +1661,7 @@ __STATIC_INLINE void LL_RCC_PSI_EnableInStopMode(void)
 }
 
 /**
-  * @brief  Disable PSI clock in Stop mode.
+  * @brief  Disable PSI clock in stop mode.
   * @rmtoll
   *  CR1           PSIKERON        LL_RCC_PSI_DisableInStopMode
   */
@@ -1463,7 +1671,7 @@ __STATIC_INLINE void LL_RCC_PSI_DisableInStopMode(void)
 }
 
 /**
-  * @brief  Check if PSI is enabled in stop mode.
+  * @brief  Check if PSI clock is enabled in stop mode.
   * @rmtoll
   *  CR1           PSIKERON        LL_RCC_PSI_IsEnabledInStopMode
   * @retval State of bit (1 or 0).
@@ -1484,6 +1692,18 @@ __STATIC_INLINE uint32_t LL_RCC_PSIS_IsReady(void)
   return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_PSISRDY) == RCC_CR1_PSISRDY) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Check if PSIDIV4 clock is ready.
+  * @rmtoll
+  *  CR1         PSIDIV4RDY         LL_RCC_PSIDIV4_IsReady
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RCC_PSIDIV4_IsReady(void)
+{
+  return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_PSIDIV4RDY) == RCC_CR1_PSIDIV4RDY) ? 1UL : 0UL);
+}
+#else
 /**
   * @brief  Check if PSIDIV3 clock is ready.
   * @rmtoll
@@ -1494,6 +1714,7 @@ __STATIC_INLINE uint32_t LL_RCC_PSIDIV3_IsReady(void)
 {
   return ((STM32_READ_BIT(RCC->CR1, RCC_CR1_PSIDIV3RDY) == RCC_CR1_PSIDIV3RDY) ? 1UL : 0UL);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Check if PSIK clock is ready.
@@ -1558,6 +1779,18 @@ __STATIC_INLINE uint32_t LL_RCC_PSIK_GetDivider(void)
   return (STM32_READ_BIT(RCC->CR2, RCC_CR2_PSIKDIV));
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Configure the PSI target frequency output.
+  * @rmtoll
+  *  CR2         PSIFREQ         LL_RCC_SetPSIFreqOutput
+  * @param  freq This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PSIFREQ_144MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_160MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_192MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_200MHZ
+  */
+#else
 /**
   * @brief  Configure the PSI target frequency output.
   * @rmtoll
@@ -1567,11 +1800,24 @@ __STATIC_INLINE uint32_t LL_RCC_PSIK_GetDivider(void)
   *         @arg @ref LL_RCC_PSIFREQ_144MHZ
   *         @arg @ref LL_RCC_PSIFREQ_160MHZ
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE void LL_RCC_SetPSIFreqOutput(uint32_t freq)
 {
   STM32_MODIFY_REG(RCC->CR2, RCC_CR2_PSIFREQ, freq);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Get the PSI target frequency output.
+  * @rmtoll
+  *  CR2         PSIFREQ         LL_RCC_GetPSIFreqOutput
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_RCC_PSIFREQ_144MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_160MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_192MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_200MHZ
+  */
+#else
 /**
   * @brief  Get the PSI target frequency output.
   * @rmtoll
@@ -1581,6 +1827,7 @@ __STATIC_INLINE void LL_RCC_SetPSIFreqOutput(uint32_t freq)
   *         @arg @ref LL_RCC_PSIFREQ_144MHZ
   *         @arg @ref LL_RCC_PSIFREQ_160MHZ
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE uint32_t LL_RCC_GetPSIFreqOutput(void)
 {
   return (uint32_t)(STM32_READ_BIT(RCC->CR2, RCC_CR2_PSIFREQ));
@@ -1624,6 +1871,17 @@ __STATIC_INLINE uint32_t LL_RCC_GetPSIRef(void)
   return (uint32_t)(STM32_READ_BIT(RCC->CR2, RCC_CR2_PSIREF));
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Configure the PSI clock source.
+  * @rmtoll
+  *  CR2         PSIREFSRC         LL_RCC_SetPSIClkSource
+  * @param  ref This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PSISOURCE_HSE
+  *         @arg @ref LL_RCC_PSISOURCE_LSE
+  *         @arg @ref LL_RCC_PSISOURCE_HSIDIV24
+  */
+#else
 /**
   * @brief  Configure the PSI clock source.
   * @rmtoll
@@ -1633,11 +1891,23 @@ __STATIC_INLINE uint32_t LL_RCC_GetPSIRef(void)
   *         @arg @ref LL_RCC_PSISOURCE_LSE
   *         @arg @ref LL_RCC_PSISOURCE_HSIDIV18
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE void LL_RCC_SetPSIClkSource(uint32_t ref)
 {
   STM32_MODIFY_REG(RCC->CR2, RCC_CR2_PSIREFSRC, ref);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Get the PSI clock source.
+  * @rmtoll
+  *  CR2         PSIREFSRC         LL_RCC_GetPSIClkSource
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_RCC_PSISOURCE_HSE
+  *         @arg @ref LL_RCC_PSISOURCE_LSE
+  *         @arg @ref LL_RCC_PSISOURCE_HSIDIV24
+  */
+#else
 /**
   * @brief  Get the PSI clock source.
   * @rmtoll
@@ -1647,11 +1917,39 @@ __STATIC_INLINE void LL_RCC_SetPSIClkSource(uint32_t ref)
   *         @arg @ref LL_RCC_PSISOURCE_LSE
   *         @arg @ref LL_RCC_PSISOURCE_HSIDIV18
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE uint32_t LL_RCC_GetPSIClkSource(void)
 {
   return (uint32_t)(STM32_READ_BIT(RCC->CR2, RCC_CR2_PSIREFSRC));
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Configure the PSI clock.
+  * @rmtoll
+  *  CR2         PSIFREQ           LL_RCC_ConfigPSI \n
+  *  CR2         PSIREF            LL_RCC_ConfigPSI \n
+  *  CR2         PSIREFSRC         LL_RCC_ConfigPSI
+  * @param  freq This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PSIFREQ_144MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_160MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_192MHZ
+  *         @arg @ref LL_RCC_PSIFREQ_200MHZ
+  * @param  ref This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PSIREF_32768HZ
+  *         @arg @ref LL_RCC_PSIREF_8MHZ
+  *         @arg @ref LL_RCC_PSIREF_16MHZ
+  *         @arg @ref LL_RCC_PSIREF_24MHZ
+  *         @arg @ref LL_RCC_PSIREF_25MHZ
+  *         @arg @ref LL_RCC_PSIREF_32MHZ
+  *         @arg @ref LL_RCC_PSIREF_48MHZ
+  *         @arg @ref LL_RCC_PSIREF_50MHZ
+  * @param  source This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PSISOURCE_HSE
+  *         @arg @ref LL_RCC_PSISOURCE_LSE
+  *         @arg @ref LL_RCC_PSISOURCE_HSIDIV24
+  */
+#else
 /**
   * @brief  Configure the PSI clock.
   * @rmtoll
@@ -1676,6 +1974,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetPSIClkSource(void)
   *         @arg @ref LL_RCC_PSISOURCE_LSE
   *         @arg @ref LL_RCC_PSISOURCE_HSIDIV18
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE void LL_RCC_ConfigPSI(uint32_t freq, uint32_t ref, uint32_t source)
 {
   STM32_MODIFY_REG(RCC->CR2, (RCC_CR2_PSIFREQ | RCC_CR2_PSIREF | RCC_CR2_PSIREFSRC), (freq | ref | source));
@@ -1709,7 +2008,7 @@ __STATIC_INLINE void LL_RCC_GetConfigPSI(uint32_t *p_freq, uint32_t *p_ref, uint
   */
 
 /**
-  * @brief  Enable HSE clock (HSE ON).
+  * @brief  Enable HSE clock.
   * @rmtoll
   *  CR1           HSEON        LL_RCC_HSE_Enable
   */
@@ -1719,7 +2018,7 @@ __STATIC_INLINE void LL_RCC_HSE_Enable(void)
 }
 
 /**
-  * @brief  Disable HSE clock (HSE ON).
+  * @brief  Disable HSE clock.
   * @rmtoll
   *  CR1           HSEON        LL_RCC_HSE_Disable
   */
@@ -1729,7 +2028,7 @@ __STATIC_INLINE void LL_RCC_HSE_Disable(void)
 }
 
 /**
-  * @brief  Check if HSE oscillator is enabled.
+  * @brief  Check if HSE clock is enabled.
   * @rmtoll
   *  CR1           HSEON        LL_RCC_HSE_IsEnabled
   * @retval State of bit (1 or 0).
@@ -1907,6 +2206,53 @@ __STATIC_INLINE uint32_t LL_RCC_LSCO_GetSource(void)
   return (uint32_t)(STM32_READ_BIT(RCC->RTCCR, RCC_RTCCR_LSCOSEL));
 }
 
+#if defined(RCC_RTCCR_LSCOSEL2)
+/**
+  * @brief  Configure Low speed output selection.
+  * @rmtoll
+  *  RTCCR         LSCOSEL2      LL_RCC_LSCO_SetOutput
+  * @param  output_pin This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_LSCO_OUTPUT_PB0
+  *         @arg @ref LL_RCC_LSCO_OUTPUT_PB2
+  */
+__STATIC_INLINE void LL_RCC_LSCO_SetOutput(uint32_t output_pin)
+{
+  STM32_MODIFY_REG(RCC->RTCCR, RCC_RTCCR_LSCOSEL2, output_pin);
+}
+
+/**
+  * @brief  Get Low speed output selection.
+  * @rmtoll
+  *  RTCCR         LSCOSEL2       LL_RCC_LSCO_GetOutput
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_RCC_LSCO_OUTPUT_PB0
+  *         @arg @ref LL_RCC_LSCO_OUTPUT_PB2
+  */
+__STATIC_INLINE uint32_t LL_RCC_LSCO_GetOutput(void)
+{
+  return (uint32_t)(STM32_READ_BIT(RCC->RTCCR, RCC_RTCCR_LSCOSEL2));
+}
+
+/**
+  * @brief  Configure Low speed clock.
+  * @rmtoll
+  *  RTCCR         LSCOSEL       LL_RCC_ConfigLSCO \n
+  *  RTCCR         LSCOEN        LL_RCC_ConfigLSCO \n
+  *  RTCCR         LSCOSEL2      LL_RCC_ConfigLSCO
+  * @param  source This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_LSCO_CLKSOURCE_LSI
+  *         @arg @ref LL_RCC_LSCO_CLKSOURCE_LSE
+  * @param  output_pin This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_LSCO_OUTPUT_PB0
+  *         @arg @ref LL_RCC_LSCO_OUTPUT_PB2
+  * @note  PWR and backup domain must be previously enabled.
+  */
+__STATIC_INLINE void LL_RCC_ConfigLSCO(uint32_t source, uint32_t output_pin)
+{
+  STM32_MODIFY_REG(RCC->RTCCR, RCC_RTCCR_LSCOSEL | RCC_RTCCR_LSCOEN | RCC_RTCCR_LSCOSEL2,
+                   source | RCC_RTCCR_LSCOEN | output_pin);
+}
+#else
 /**
   * @brief  Configure Low speed clock.
   * @rmtoll
@@ -1921,6 +2267,7 @@ __STATIC_INLINE void LL_RCC_ConfigLSCO(uint32_t source)
 {
   STM32_MODIFY_REG(RCC->RTCCR, RCC_RTCCR_LSCOSEL | RCC_RTCCR_LSCOEN, source | RCC_RTCCR_LSCOEN);
 }
+#endif /* RCC_RTCCR_LSCOSEL2 */
 
 /**
   * @}
@@ -1935,7 +2282,11 @@ __STATIC_INLINE void LL_RCC_ConfigLSCO(uint32_t source)
   * @rmtoll
   *  CFGR1         SW         LL_RCC_SetSysClkSource
   * @param  source This parameter can be one of the following values:
+  * @if RCC_CR1_HSIDIV4ON
+  *         @arg @ref LL_RCC_SYS_CLKSOURCE_HSIDIV4
+  * @else
   *         @arg @ref LL_RCC_SYS_CLKSOURCE_HSIDIV3
+  * @endif
   *         @arg @ref LL_RCC_SYS_CLKSOURCE_HSIS
   *         @arg @ref LL_RCC_SYS_CLKSOURCE_HSE
   *         @arg @ref LL_RCC_SYS_CLKSOURCE_PSIS
@@ -1950,7 +2301,11 @@ __STATIC_INLINE void LL_RCC_SetSysClkSource(uint32_t source)
   * @rmtoll
   *  CFGR1         SWS         LL_RCC_GetSysClkSource
   * @retval Returned value can be one of the following values:
+  * @if RCC_CR1_HSIDIV4ON
+  *         @arg @ref LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV4
+  * @else
   *         @arg @ref LL_RCC_SYS_CLKSOURCE_STATUS_HSIDIV3
+  * @endif
   *         @arg @ref LL_RCC_SYS_CLKSOURCE_STATUS_HSIS
   *         @arg @ref LL_RCC_SYS_CLKSOURCE_STATUS_HSE
   *         @arg @ref LL_RCC_SYS_CLKSOURCE_STATUS_PSIS
@@ -2004,18 +2359,18 @@ __STATIC_INLINE uint32_t LL_RCC_GetAHBPrescaler(void)
   * @brief  Set Systick clock source.
   * @rmtoll
   *  CCIPR2         SYSTICKSEL         LL_RCC_SetSystickClockSource
-  * @param  SystickSource This parameter can be one of the following values:
+  * @param  systick_source This parameter can be one of the following values:
   *         @arg @ref LL_RCC_SYSTICK_CLKSOURCE_HCLKDIV8
   *         @arg @ref LL_RCC_SYSTICK_CLKSOURCE_LSI
   *         @arg @ref LL_RCC_SYSTICK_CLKSOURCE_LSE
   */
-__STATIC_INLINE void LL_RCC_SetSystickClockSource(uint32_t SystickSource)
+__STATIC_INLINE void LL_RCC_SetSystickClockSource(uint32_t systick_source)
 {
-  STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_SYSTICKSEL, SystickSource);
+  STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_SYSTICKSEL, systick_source);
 }
 
 /**
-  * @brief  Get Sysctick clock source.
+  * @brief  Get Systick clock source.
   * @rmtoll
   *  CCIPR2         SYSTICKSEL         LL_RCC_GetSystickClockSource
   * @retval Returned value can be one of the following values:
@@ -2131,7 +2486,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetAPB3Prescaler(void)
   *  CFGR2         PPRE1        LL_RCC_ConfigBusClock \n
   *  CFGR2         PPRE2        LL_RCC_ConfigBusClock \n
   *  CFGR2         PPRE3        LL_RCC_ConfigBusClock
-  * @param  ahb_apb1_apb2_apb3pres Bus Prescalers values of AHB, ABP1 , ABP2 and ABP3
+  * @param  ahb_apb1_apb2_apb3pres Bus Prescalers values of AHB, APB1 , APB2 and APB3
   *         This parameter can be one or a combination of the following values:
   *         @arg @ref LL_RCC_HCLK_PRESCALER_1
   *         @arg @ref LL_RCC_HCLK_PRESCALER_2
@@ -2164,12 +2519,17 @@ __STATIC_INLINE void LL_RCC_ConfigBusClock(uint32_t ahb_apb1_apb2_apb3pres)
                    ahb_apb1_apb2_apb3pres);
 }
 
+#if defined(RCC_CFGR1_STOPWUCK)
 /**
   * @brief  Set Clock After Wake-Up From Stop mode.
   * @rmtoll
   *  CFGR1       STOPWUCK      LL_RCC_SetClkAfterWakeFromStop
   * @param  clock This parameter can be one of the following values:
+  * @if RCC_CR1_HSIDIV4ON
+  *         @arg @ref LL_RCC_STOP_WAKEUPCLOCK_HSIDIV4
+  * @else
   *         @arg @ref LL_RCC_STOP_WAKEUPCLOCK_HSIDIV3
+  * @endif
   *         @arg @ref LL_RCC_STOP_WAKEUPCLOCK_HSIS
   */
 __STATIC_INLINE void LL_RCC_SetClkAfterWakeFromStop(uint32_t clock)
@@ -2182,7 +2542,11 @@ __STATIC_INLINE void LL_RCC_SetClkAfterWakeFromStop(uint32_t clock)
   * @rmtoll
   *  CFGR1         STOPWUCK      LL_RCC_GetClkAfterWakeFromStop
   * @retval Returned value can be one of the following values:
+  * @if RCC_CR1_HSIDIV4ON
+  *         @arg @ref LL_RCC_STOP_WAKEUPCLOCK_HSIDIV4
+  * @else
   *         @arg @ref LL_RCC_STOP_WAKEUPCLOCK_HSIDIV3
+  * @endif
   *         @arg @ref LL_RCC_STOP_WAKEUPCLOCK_HSIS
   */
 __STATIC_INLINE uint32_t LL_RCC_GetClkAfterWakeFromStop(void)
@@ -2190,6 +2554,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetClkAfterWakeFromStop(void)
   return (uint32_t)(STM32_READ_BIT(RCC->CFGR1, RCC_CFGR1_STOPWUCK));
 }
 
+#endif /* RCC_CFGR1_STOPWUCK */
 /**
   * @}
   */ /* RCC_LL_EF_System */
@@ -2219,8 +2584,13 @@ __STATIC_INLINE uint32_t LL_RCC_GetClkAfterWakeFromStop(void)
   *         @arg @ref LL_RCC_MCO2SOURCE_LSI
   *         @arg @ref LL_RCC_MCO2SOURCE_PSIK
   *         @arg @ref LL_RCC_MCO2SOURCE_HSIK
+  * @if RCC_CR1_HSIDIV4ON
+  *         @arg @ref LL_RCC_MCO2SOURCE_PSIDIV4
+  *         @arg @ref LL_RCC_MCO2SOURCE_HSIDIV4
+  * @else
   *         @arg @ref LL_RCC_MCO2SOURCE_PSIDIV3
   *         @arg @ref LL_RCC_MCO2SOURCE_HSIDIV3
+  * @endif
   * @param  mcox_prescaler This parameter can be one of the following values:
   *         @arg @ref LL_RCC_MCO1SOURCE_NOCLOCK
   *         @arg @ref LL_RCC_MCO1_PRESCALER_1
@@ -2325,13 +2695,33 @@ __STATIC_INLINE void LL_RCC_ConfigMCO(uint32_t mcox_source, uint32_t mcox_presca
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_HSIK     (*)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_AUDIOCLK (*)
   * @endif
+  * @if SPI4
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_PCLK1    (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_PSIK     (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_HSIK     (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_AUDIOCLK (*)
+  * @endif
+  * @if SPI5
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_PCLK1    (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_PSIK     (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_HSIK     (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_AUDIOCLK (*)
+  * @endif
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_PCLK1
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_I2C1_CLKSOURCE_NONE
   * @if I2C2
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PCLK1   (*)
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PSIK    (*)
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_HSIK    (*)
+  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_NONE    (*)
+  * @endif
+  * @if I2C3
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_PCLK1   (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_PSIK    (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_HSIK    (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_NONE    (*)
   * @endif
   * @if ETH1
   *         @arg @ref LL_RCC_ETH1REF_CLKSOURCE_RMII  (*)
@@ -2348,6 +2738,25 @@ __STATIC_INLINE void LL_RCC_ConfigMCO(uint32_t mcox_source, uint32_t mcox_presca
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HCLK    (*)
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_PSIK    (*)
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HSIK    (*)
+  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_NONE    (*)
+  * @endif
+  * @if XSPI2
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_HCLK    (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_PSIK    (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_HSIK    (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_NONE    (*)
+  * @endif
+  * @if defined(USB_OTG_HS_BASE)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_16_MHZ   (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_19_2_MHZ (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_20_MHZ   (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_24_MHZ   (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_26_MHZ   (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_32_MHZ   (*)
+  *         @arg @ref LL_RCC_USBOTGHS_CLKSOURCE_HSE       (*)
+  *         @arg @ref LL_RCC_USBOTGHS_CLKSOURCE_HSIK      (*)
+  *         @arg @ref LL_RCC_USBOTGHS_CLKSOURCE_PSIK      (*)
+  *         @arg @ref LL_RCC_USBOTGHS_CLKSOURCE_CK48DIV2  (*)
   * @endif
   *
   *         (*) value not defined in all devices.
@@ -2435,7 +2844,9 @@ __STATIC_INLINE void LL_RCC_SetLPUARTClockSource(uint32_t clk_src)
   * @rmtoll
   *  CCIPR1         SPI1SEL         LL_RCC_SetSPIClockSource \n
   *  CCIPR1         SPI2SEL         LL_RCC_SetSPIClockSource \n
-  *  CCIPR1         SPI3SEL         LL_RCC_SetSPIClockSource
+  *  CCIPR1         SPI3SEL         LL_RCC_SetSPIClockSource \n
+  *  CCIPR1         SPI4SEL         LL_RCC_SetSPIClockSource \n
+  *  CCIPR1         SPI5SEL         LL_RCC_SetSPIClockSource
   * @param  clk_src This parameter can be one of the following values:
   *         @arg @ref LL_RCC_SPI1_CLKSOURCE_PCLK2
   *         @arg @ref LL_RCC_SPI1_CLKSOURCE_PSIK
@@ -2450,6 +2861,18 @@ __STATIC_INLINE void LL_RCC_SetLPUARTClockSource(uint32_t clk_src)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_PSIK      (*)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_HSIK      (*)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_AUDIOCLK  (*)
+  * @endif
+  * @if SPI4
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_PCLK1     (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_PSIK      (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_HSIK      (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_AUDIOCLK  (*)
+  * @endif
+  * @if SPI5
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_PCLK1     (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_PSIK      (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_HSIK      (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_AUDIOCLK  (*)
   * @endif
   */
 __STATIC_INLINE void LL_RCC_SetSPIClockSource(uint32_t clk_src)
@@ -2478,15 +2901,24 @@ __STATIC_INLINE void LL_RCC_SetFDCANClockSource(uint32_t clk_src)
   * @brief  Configure I2Cx clock source.
   * @rmtoll
   *  CCIPR2         I2C1SEL         LL_RCC_SetI2CClockSource \n
-  *  CCIPR2         I2C2SEL         LL_RCC_SetI2CClockSource
+  *  CCIPR2         I2C2SEL         LL_RCC_SetI2CClockSource \n
+  *  CCIPR2         I2C3SEL         LL_RCC_SetI2CClockSource
   * @param  clk_src This parameter can be one of the following values:
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_PCLK1
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_I2C1_CLKSOURCE_NONE
   * @if I2C2
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PCLK1 (*)
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PSIK  (*)
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_HSIK  (*)
+  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_NONE  (*)
+  * @endif
+  * @if I2C3
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_PCLK1 (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_PSIK  (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_HSIK  (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_NONE  (*)
   * @endif
   */
 __STATIC_INLINE void LL_RCC_SetI2CClockSource(uint32_t clk_src)
@@ -2502,6 +2934,7 @@ __STATIC_INLINE void LL_RCC_SetI2CClockSource(uint32_t clk_src)
   *         @arg @ref LL_RCC_I3C1_CLKSOURCE_PCLK1
   *         @arg @ref LL_RCC_I3C1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_I3C1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_I3C1_CLKSOURCE_NONE
   */
 __STATIC_INLINE void LL_RCC_SetI3CClockSource(uint32_t clk_src)
 {
@@ -2523,20 +2956,44 @@ __STATIC_INLINE void LL_RCC_SetADCDACClockSource(uint32_t clk_src)
   STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_ADCDACSEL, clk_src);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
   * @brief  Configure ADCDACx clock prescaler.
   * @rmtoll
   *  CCIPR2         ADCDACPRE         LL_RCC_SetADCDACPrescaler
-  * @param  Prescaler This parameter can be between the following values:
+  * @param  prescaler This parameter can be a value between 1 and 256
+  * @note This bit must not be changed when ADC or DAC enabled.
+  */
+__STATIC_INLINE void LL_RCC_SetADCDACPrescaler(uint32_t prescaler)
+{
+  STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_ADCDACPRE, (prescaler - 1U) << RCC_CCIPR2_ADCDACPRE_Pos);
+}
+#else
+/**
+  * @brief  Configure ADCDACx clock prescaler.
+  * @rmtoll
+  *  CCIPR2         ADCDACPRE         LL_RCC_SetADCDACPrescaler
+  * @param  prescaler This parameter can be between the following values:
   *         @arg @ref LL_RCC_ADCDAC_PRESCALER_1
   *         @arg @ref LL_RCC_ADCDAC_PRESCALER_128
   * @note This bit must not be changed when ADC or DAC enabled.
   */
-__STATIC_INLINE void LL_RCC_SetADCDACPrescaler(uint32_t Prescaler)
+__STATIC_INLINE void LL_RCC_SetADCDACPrescaler(uint32_t prescaler)
 {
-  STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_ADCDACPRE, Prescaler);
+  STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_ADCDACPRE, prescaler);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
+#if defined(DAC2)
+/**
+  * @brief  Configure DACSH kernel clock source.
+  * @rmtoll
+  *  CCIPR2         DACSEL         LL_RCC_SetDACSHClockSource
+  * @param  clk_src This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_DAC12SH_CLKSOURCE_LSE
+  *         @arg @ref LL_RCC_DAC12SH_CLKSOURCE_LSI
+  */
+#else
 /**
   * @brief  Configure DACSH kernel clock source.
   * @rmtoll
@@ -2545,11 +3002,18 @@ __STATIC_INLINE void LL_RCC_SetADCDACPrescaler(uint32_t Prescaler)
   *         @arg @ref LL_RCC_DAC1SH_CLKSOURCE_LSE
   *         @arg @ref LL_RCC_DAC1SH_CLKSOURCE_LSI
   */
+#endif /* DAC2 */
 __STATIC_INLINE void LL_RCC_SetDACSHClockSource(uint32_t clk_src)
 {
   STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_DACSEL, clk_src);
 }
+#define LL_RCC_SetDAC1SampleHoldClkSource LL_RCC_SetDACSHClockSource  /* Alias for backward compatibility */
+#if defined (DAC2)
+#define LL_RCC_SetDAC12SampleHoldClkSource LL_RCC_SetDACSHClockSource /* Alias for backward compatibility */
+#endif /* DAC2 */
 
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(LPTIM1)
 /**
   * @brief  Configure LPTIMx clock source.
   * @rmtoll
@@ -2564,36 +3028,75 @@ __STATIC_INLINE void LL_RCC_SetLPTIMClockSource(uint32_t clk_src)
 {
   STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_LPTIM1SEL, clk_src);
 }
-
+#endif /* LPTIM1 */
+#else
 /**
-  * @brief  Configure CKx clock source.
+  * @brief  Configure LPTIMx clock source.
+  * @rmtoll
+  *  CCIPR2         LPTIM1SEL         LL_RCC_SetLPTIMClockSource
+  * @param  clk_src This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_PCLK3
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_LSE
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_LSI
+  */
+__STATIC_INLINE void LL_RCC_SetLPTIMClockSource(uint32_t clk_src)
+{
+  STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_LPTIM1SEL, clk_src);
+}
+#endif /* RCC_CR1_HSIDIV4ON */
+
+#if !defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Configure CK48 clock source.
   * @rmtoll
   *  CCIPR2         CK48SEL         LL_RCC_SetCK48ClockSource
   * @param  clk_src This parameter can be one of the following values:
   *         @arg @ref LL_RCC_CK48_CLKSOURCE_PSIDIV3
   *         @arg @ref LL_RCC_CK48_CLKSOURCE_HSIDIV3
   *         @arg @ref LL_RCC_CK48_CLKSOURCE_HSE
+  *         @arg @ref LL_RCC_CK48_NONE
   */
+#else
+/**
+  * @brief  Configure CK48 clock source.
+  * @rmtoll
+  *  CCIPR2         CK48SEL         LL_RCC_SetCK48ClockSource
+  * @param  clk_src This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_CK48_CLKSOURCE_PSIDIV4
+  *         @arg @ref LL_RCC_CK48_CLKSOURCE_HSIDIV4
+  *         @arg @ref LL_RCC_CK48_CLKSOURCE_HSE
+  *         @arg @ref LL_RCC_CK48_NONE
+  */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE void LL_RCC_SetCK48ClockSource(uint32_t clk_src)
 {
   STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_CK48SEL, clk_src);
 }
 
-#if defined(XSPI1)
-/* @brief  Configure XSPIx clock source.
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
+/**
+  * @brief  Configure XSPIx clock source.
   * @rmtoll
   *  CCIPR3         XSPI1SEL         LL_RCC_SetXSPIClockSource
   * @param  clk_src This parameter can be one of the following values:
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HCLK
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_NONE
+  * @if XSPI2
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_HCLK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_PSIK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_HSIK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_NONE (*)
+  * @endif
   */
 __STATIC_INLINE void LL_RCC_SetXSPIClockSource(uint32_t clk_src)
 {
   LL_RCC_SetClockSource(clk_src);
 }
 
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 /**
   * @brief  Configure ETH1x clock source.
@@ -2622,14 +3125,14 @@ __STATIC_INLINE void LL_RCC_SetETH1ClockSource(uint32_t clk_src)
   * @brief  Configure ETH1 clock prescaler.
   * @rmtoll
   *  CCIPR3         ETH1CLKDIVSEL         LL_RCC_SetETH1Prescaler
-  * @param  Prescaler This parameter can be one of the following values:
+  * @param  prescaler This parameter can be one of the following values:
   *         @arg @ref LL_RCC_ETH1_PRESCALER_1
   *         @arg @ref LL_RCC_ETH1_PRESCALER_2
   *         @arg @ref LL_RCC_ETH1_PRESCALER_4
   */
-__STATIC_INLINE void LL_RCC_SetETH1Prescaler(uint32_t Prescaler)
+__STATIC_INLINE void LL_RCC_SetETH1Prescaler(uint32_t prescaler)
 {
-  STM32_MODIFY_REG(RCC->CCIPR3, RCC_CCIPR3_ETH1CLKDIV, Prescaler);
+  STM32_MODIFY_REG(RCC->CCIPR3, RCC_CCIPR3_ETH1CLKDIV, prescaler);
 }
 
 /**
@@ -2644,6 +3147,42 @@ __STATIC_INLINE void LL_RCC_SetETH1PTPPrescaler(uint32_t prescaler)
 }
 
 #endif /* ETH1 */
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Configure ADCDACx.
+  * @rmtoll
+  *  CCIPR2         ADCDACSEL        LL_RCC_ConfigADCDAC \n
+  *  CCIPR2         ADCDACPRE        LL_RCC_ConfigADCDAC
+  * @param  adcdacx_source This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE_HCLK
+  *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE_PSIS
+  *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE_PSIK
+  *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE_HSIK
+  * @param  adcdacx_prescaler This parameter can be a value between 1 and 256
+  * @note These bits can be written only if the ADCDAC clock is disabled.
+  */
+__STATIC_INLINE void LL_RCC_ConfigADCDAC(uint32_t adcdacx_source, uint32_t adcdacx_prescaler)
+{
+  STM32_MODIFY_REG(RCC->CCIPR2, RCC_CCIPR2_ADCDACSEL | RCC_CCIPR2_ADCDACPRE,
+                   adcdacx_source | ((adcdacx_prescaler - 1U) << RCC_CCIPR2_ADCDACPRE_Pos));
+}
+
+/**
+  * @brief  Get ADCDACx configuration.
+  * @rmtoll
+  *  CCIPR2         ADCDACSEL        LL_RCC_GetConfigADCDAC \n
+  *  CCIPR2         ADCDACPRE        LL_RCC_GetConfigADCDAC
+  * @param  p_adcdacx_source Pointer on LL_RCC_ADCDAC_CLKSOURCE
+  * @param  p_adcdacx_prescaler Pointer on a value between 1 and 256
+  */
+__STATIC_INLINE void LL_RCC_GetConfigADCDAC(uint32_t *p_adcdacx_source, uint32_t *p_adcdacx_prescaler)
+{
+  const volatile uint32_t Reg = STM32_READ_REG(RCC->CCIPR2);
+
+  *p_adcdacx_source = (uint32_t)(Reg & RCC_CCIPR2_ADCDACSEL);
+  *p_adcdacx_prescaler = (uint32_t)(((Reg & RCC_CCIPR2_ADCDACPRE) >> RCC_CCIPR2_ADCDACPRE_Pos) + 1U);
+}
+#else
 /**
   * @brief  Configure ADCDACx.
   * @rmtoll
@@ -2679,6 +3218,7 @@ __STATIC_INLINE void LL_RCC_GetConfigADCDAC(uint32_t *p_adcdacx_source, uint32_t
   *p_adcdacx_source = (uint32_t)(Reg & RCC_CCIPR2_ADCDACSEL);
   *p_adcdacx_prescaler = (uint32_t)(Reg & RCC_CCIPR2_ADCDACPRE);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(ETH1)
 /**
@@ -2738,7 +3278,7 @@ __STATIC_INLINE void LL_RCC_ConfigETH1PTP(uint32_t ethptp_source, uint32_t ethpt
                    | ((ethptp_prescaler - 1U) << RCC_CCIPR3_ETH1PTPDIV_Pos));
 }
 /**
-  * @brief  Get ETH1 PTPconfiguration.
+  * @brief  Get ETH1PTP configuration.
   * @rmtoll
   *  CCIPR3         ETH1PTPCLKSEL        LL_RCC_GetConfigETH1PTP \n
   *  CCIPR3         ETH1PTPDIV           LL_RCC_GetConfigETH1PTP
@@ -2755,13 +3295,113 @@ __STATIC_INLINE void LL_RCC_GetConfigETH1PTP(uint32_t *p_eth_source, uint32_t *p
 }
 
 #endif /* ETH1 */
+#if defined(PLAY1)
+/**
+  * @brief  Configure PLAY clock source.
+  * @rmtoll
+  *  CCIPR3         PLAY1SEL         LL_RCC_SetPLAYClockSource
+  * @param  clk_src This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_LSE
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_LSI
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_PCLK2
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSE
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSIDIV4
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_PSIK
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_NONE
+  */
+__STATIC_INLINE void LL_RCC_SetPLAYClockSource(uint32_t clk_src)
+{
+  STM32_MODIFY_REG(RCC->CCIPR3, RCC_CCIPR3_PLAY1SEL, clk_src);
+}
+
+/**
+  * @brief  Configure PLAY1 clock divider.
+  * @rmtoll
+  *  CCIPR3         PLAY1         LL_RCC_SetPLAY1Divider
+  * @param  divider This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PLAY1_DIV_1
+  *         @arg @ref LL_RCC_PLAY1_DIV_2
+  *         @arg @ref LL_RCC_PLAY1_DIV_4
+  *         @arg @ref LL_RCC_PLAY1_DIV_8
+  *         @arg @ref LL_RCC_PLAY1_DIV_16
+  *         @arg @ref LL_RCC_PLAY1_DIV_32
+  *         @arg @ref LL_RCC_PLAY1_DIV_64
+  *         @arg @ref LL_RCC_PLAY1_DIV_128
+  *         @arg @ref LL_RCC_PLAY1_DIV_256
+  *         @arg @ref LL_RCC_PLAY1_DIV_512
+  *         @arg @ref LL_RCC_PLAY1_DIV_1024
+  *         @arg @ref LL_RCC_PLAY1_DIV_2048
+  *         @arg @ref LL_RCC_PLAY1_DIV_4096
+  *         @arg @ref LL_RCC_PLAY1_DIV_8192
+  *         @arg @ref LL_RCC_PLAY1_DIV_16384
+  *         @arg @ref LL_RCC_PLAY1_DIV_32768
+  */
+__STATIC_INLINE void LL_RCC_SetPLAY1Divider(uint32_t divider)
+{
+  STM32_MODIFY_REG(RCC->CCIPR3, RCC_CCIPR3_PLAY1DIV, divider);
+}
+
+/**
+  * @brief  Configure PLAY.
+  * @rmtoll
+  *  CCIPR3         PLAY1SEL        LL_RCC_ConfigPLAY \n
+  *  CCIPR3         PLAY1DIV        LL_RCC_ConfigPLAY
+  * @param  play1_source This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_LSE
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_LSI
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_PCLK2
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSE
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSIDIV4
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_PSIK
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_NONE
+  * @param  play1_div This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PLAY1_DIV_1
+  *         @arg @ref LL_RCC_PLAY1_DIV_2
+  *         @arg @ref LL_RCC_PLAY1_DIV_4
+  *         @arg @ref LL_RCC_PLAY1_DIV_8
+  *         @arg @ref LL_RCC_PLAY1_DIV_16
+  *         @arg @ref LL_RCC_PLAY1_DIV_32
+  *         @arg @ref LL_RCC_PLAY1_DIV_64
+  *         @arg @ref LL_RCC_PLAY1_DIV_128
+  *         @arg @ref LL_RCC_PLAY1_DIV_256
+  *         @arg @ref LL_RCC_PLAY1_DIV_512
+  *         @arg @ref LL_RCC_PLAY1_DIV_1024
+  *         @arg @ref LL_RCC_PLAY1_DIV_2048
+  *         @arg @ref LL_RCC_PLAY1_DIV_4096
+  *         @arg @ref LL_RCC_PLAY1_DIV_8192
+  *         @arg @ref LL_RCC_PLAY1_DIV_16384
+  *         @arg @ref LL_RCC_PLAY1_DIV_32768
+  */
+__STATIC_INLINE void LL_RCC_ConfigPLAY(uint32_t play_source, uint32_t play_div)
+{
+  STM32_MODIFY_REG(RCC->CCIPR3, RCC_CCIPR3_PLAY1SEL | RCC_CCIPR3_PLAY1DIV, play_source | play_div);
+}
+
+/**
+  * @brief  Get PLAY configuration.
+  * @rmtoll
+  *  CCIPR3         PLAY1SEL        LL_RCC_GetConfigPLAY \n
+  *  CCIPR3         PLAY1DIV        LL_RCC_GetConfigPLAY
+  * @param  p_play1_source Pointer on LL_RCC_PLAY1_CLKSOURCE
+  * @param  p_play1_div Pointer on LL_RCC_PLAY1_DIV
+  */
+__STATIC_INLINE void LL_RCC_GetConfigPLAY(uint32_t *p_play_source, uint32_t *p_play_div)
+{
+  const volatile uint32_t Reg = STM32_READ_REG(RCC->CCIPR3);
+
+  *p_play_source = (uint32_t)(Reg & RCC_CCIPR3_PLAY1SEL);
+  *p_play_div = (uint32_t)(Reg & RCC_CCIPR3_PLAY1DIV);
+}
+#endif /* PLAY1 */
 /**
   * @brief  Get periph clock source.
   * @rmtoll
   *  CCIPR1         *         LL_RCC_GetClockSource \n
   *  CCIPR2         *         LL_RCC_GetClockSource \n
   *  CCIPR3         *         LL_RCC_GetClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_USART1_CLKSOURCE
   *         @arg @ref LL_RCC_USART2_CLKSOURCE
   * @if USART3
@@ -2836,18 +3476,38 @@ __STATIC_INLINE void LL_RCC_GetConfigETH1PTP(uint32_t *p_eth_source, uint32_t *p
   *         @arg @ref LL_RCC_SPI2_CLKSOURCE_HSIK
   *         @arg @ref LL_RCC_SPI2_CLKSOURCE_AUDIOCLK
   * @if SPI3
-  *         @arg @ref LL_RCC_SPI3_CLKSOURCE_PCLK1     (*)
+  *         @arg @ref LL_RCC_SPI3_CLKSOURCE_PCLK1    (*)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_PSIK     (*)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_HSIK     (*)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_AUDIOCLK (*)
   * @endif
+  * @if SPI4
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_PCLK1    (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_PSIK     (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_HSIK     (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_AUDIOCLK (*)
+  * @endif
+  * @if SPI5
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_PCLK1    (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_PSIK     (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_HSIK     (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_AUDIOCLK (*)
+  * @endif
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_PCLK1
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_I2C1_CLKSOURCE_NONE
   * @if I2C2
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PCLK1 (*)
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PSIK  (*)
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE_HSIK  (*)
+  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_NONE  (*)
+  * @endif
+  * @if I2C3
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_PCLK1 (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_PSIK  (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_HSIK  (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_NONE  (*)
   * @endif
   * @if ETH1
   *         @arg @ref LL_RCC_ETH1REF_CLKSOURCE_RMII  (*)
@@ -2861,17 +3521,36 @@ __STATIC_INLINE void LL_RCC_GetConfigETH1PTP(uint32_t *p_eth_source, uint32_t *p
   *         @arg @ref LL_RCC_ETH1_CLKSOURCE_HSE      (*)
   * @endif
   * @if XSPI1
-  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HCLK    (*)
-  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_PSIK    (*)
-  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HSIK    (*)
+  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HCLK (*)
+  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_PSIK (*)
+  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HSIK (*)
+  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_NONE (*)
+  * @endif
+  * @if XSPI2
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_HCLK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_PSIK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_HSIK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_NONE (*)
+  * @endif
+  * @if defined(USB_OTG_HS_BASE)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_16_MHZ   (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_19_2_MHZ (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_20_MHZ   (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_24_MHZ   (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_26_MHZ   (*)
+  *         @arg @ref LL_RCC_USBHSPHYREF_CLKFREQ_32_MHZ   (*)
+  *         @arg @ref LL_RCC_USBOTGHS_CLKSOURCE_HSE       (*)
+  *         @arg @ref LL_RCC_USBOTGHS_CLKSOURCE_HSIK      (*)
+  *         @arg @ref LL_RCC_USBOTGHS_CLKSOURCE_PSIK      (*)
+  *         @arg @ref LL_RCC_USBOTGHS_CLKSOURCE_CK48DIV2  (*)
   * @endif
   *
   *         (*) value not defined in all devices.
   */
-__STATIC_INLINE uint32_t LL_RCC_GetClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetClockSource(uint32_t periph)
 {
-  const volatile uint32_t *pReg = (uint32_t *)((uint32_t)((uint32_t)(&RCC->CCIPR1) + LL_CLKSOURCE_REG(Periph)));
-  return (uint32_t)(Periph | (((STM32_READ_BIT(*pReg, LL_CLKSOURCE_MASK(Periph))) >> LL_CLKSOURCE_POS(Periph)) \
+  const volatile uint32_t *pReg = (uint32_t *)((uint32_t)((uint32_t)(&RCC->CCIPR1) + LL_CLKSOURCE_REG(periph)));
+  return (uint32_t)(periph | (((STM32_READ_BIT(*pReg, LL_CLKSOURCE_MASK(periph))) >> LL_CLKSOURCE_POS(periph)) \
                               << LL_RCC_CONFIG_SHIFT));
 }
 /**
@@ -2881,7 +3560,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetClockSource(uint32_t Periph)
   *  CCIPR1         USART2SEL         LL_RCC_GetUSARTClockSource \n
   *  CCIPR1         USART3SEL         LL_RCC_GetUSARTClockSource \n
   *  CCIPR1         USART6SEL         LL_RCC_GetUSARTClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_USART1_CLKSOURCE
   *         @arg @ref LL_RCC_USART2_CLKSOURCE
   * @if USART3
@@ -2914,9 +3593,9 @@ __STATIC_INLINE uint32_t LL_RCC_GetClockSource(uint32_t Periph)
   *
   *         (*) value not defined in all devices.
   */
-__STATIC_INLINE uint32_t LL_RCC_GetUSARTClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetUSARTClockSource(uint32_t periph)
 {
-  return LL_RCC_GetClockSource(Periph);
+  return LL_RCC_GetClockSource(periph);
 }
 /**
   * @brief  Get UARTx clock source.
@@ -2924,7 +3603,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetUSARTClockSource(uint32_t Periph)
   *  CCIPR1         UART4SEL         LL_RCC_GetUARTClockSource \n
   *  CCIPR1         UART5SEL         LL_RCC_GetUARTClockSource \n
   *  CCIPR1         UART7SEL         LL_RCC_GetUARTClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_UART4_CLKSOURCE
   *         @arg @ref LL_RCC_UART5_CLKSOURCE
   * @if UART7
@@ -2948,15 +3627,15 @@ __STATIC_INLINE uint32_t LL_RCC_GetUSARTClockSource(uint32_t Periph)
   *
   *         (*) value not defined in all devices.
   */
-__STATIC_INLINE uint32_t LL_RCC_GetUARTClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetUARTClockSource(uint32_t periph)
 {
-  return LL_RCC_GetClockSource(Periph);
+  return LL_RCC_GetClockSource(periph);
 }
 /**
   * @brief  Get LPUARTx clock source.
   * @rmtoll
   *  CCIPR1         LPUART1SEL         LL_RCC_GetLPUARTClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_LPUART1_CLKSOURCE
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_RCC_LPUART1_CLKSOURCE_PCLK3
@@ -2964,9 +3643,9 @@ __STATIC_INLINE uint32_t LL_RCC_GetUARTClockSource(uint32_t Periph)
   *         @arg @ref LL_RCC_LPUART1_CLKSOURCE_LSE
   *         @arg @ref LL_RCC_LPUART1_CLKSOURCE_LSI
   */
-__STATIC_INLINE uint32_t LL_RCC_GetLPUARTClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetLPUARTClockSource(uint32_t periph)
 {
-  UNUSED(Periph);
+  UNUSED(periph);
   return (uint32_t)(STM32_READ_BIT(RCC->CCIPR1, RCC_CCIPR1_LPUART1SEL));
 }
 /**
@@ -2974,8 +3653,10 @@ __STATIC_INLINE uint32_t LL_RCC_GetLPUARTClockSource(uint32_t Periph)
   * @rmtoll
   *  CCIPR1         SPI1SEL         LL_RCC_GetSPIClockSource \n
   *  CCIPR1         SPI2SEL         LL_RCC_GetSPIClockSource \n
-  *  CCIPR1         SPI3SEL         LL_RCC_GetSPIClockSource
-  * @param  Periph This parameter can be one of the following values:
+  *  CCIPR1         SPI3SEL         LL_RCC_GetSPIClockSource \n
+  *  CCIPR1         SPI4SEL         LL_RCC_GetSPIClockSource \n
+  *  CCIPR1         SPI5SEL         LL_RCC_GetSPIClockSource
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_SPI1_CLKSOURCE
   *         @arg @ref LL_RCC_SPI2_CLKSOURCE
   * @if SPI3
@@ -2996,10 +3677,22 @@ __STATIC_INLINE uint32_t LL_RCC_GetLPUARTClockSource(uint32_t Periph)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_HSIK      (*)
   *         @arg @ref LL_RCC_SPI3_CLKSOURCE_AUDIOCLK  (*)
   * @endif
+  * @if SPI4
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_PCLK1     (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_PSIK      (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_HSIK      (*)
+  *         @arg @ref LL_RCC_SPI4_CLKSOURCE_AUDIOCLK  (*)
+  * @endif
+  * @if SPI5
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_PCLK1     (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_PSIK      (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_HSIK      (*)
+  *         @arg @ref LL_RCC_SPI5_CLKSOURCE_AUDIOCLK  (*)
+  * @endif
   */
-__STATIC_INLINE uint32_t LL_RCC_GetSPIClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetSPIClockSource(uint32_t periph)
 {
-  return LL_RCC_GetClockSource(Periph);
+  return LL_RCC_GetClockSource(periph);
 }
 #if defined(FDCAN1)
 
@@ -3007,7 +3700,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetSPIClockSource(uint32_t Periph)
   * @brief  Get FDCANx clock source.
   * @rmtoll
   *  CCIPR1         FDCANSEL         LL_RCC_GetFDCANClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_FDCAN_CLKSOURCE
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_RCC_FDCAN_CLKSOURCE_PCLK1
@@ -3015,9 +3708,9 @@ __STATIC_INLINE uint32_t LL_RCC_GetSPIClockSource(uint32_t Periph)
   *         @arg @ref LL_RCC_FDCAN_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_FDCAN_CLKSOURCE_HSE
   */
-__STATIC_INLINE uint32_t LL_RCC_GetFDCANClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetFDCANClockSource(uint32_t periph)
 {
-  UNUSED(Periph);
+  UNUSED(periph);
   return (uint32_t)(STM32_READ_BIT(RCC->CCIPR1, RCC_CCIPR1_FDCANSEL));
 }
 
@@ -3027,7 +3720,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetFDCANClockSource(uint32_t Periph)
   * @rmtoll
   *  CCIPR2         I2C1SEL         LL_RCC_GetI2CClockSource \n
   *  CCIPR2         I2C2SEL         LL_RCC_GetI2CClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE
   * @if I2C2
   *         @arg @ref LL_RCC_I2C2_CLKSOURCE
@@ -3036,37 +3729,45 @@ __STATIC_INLINE uint32_t LL_RCC_GetFDCANClockSource(uint32_t Periph)
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_PCLK1
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_I2C1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_I2C1_CLKSOURCE_NONE
   * @if I2C2
-  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PCLK1  (*)
-  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PSIK   (*)
-  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_HSIK   (*)
+  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PCLK1 (*)
+  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_PSIK  (*)
+  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_HSIK  (*)
+  *         @arg @ref LL_RCC_I2C2_CLKSOURCE_NONE  (*)
+  * @endif
+  * @if I2C3
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_PCLK1 (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_PSIK  (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_HSIK  (*)
+  *         @arg @ref LL_RCC_I2C3_CLKSOURCE_NONE  (*)
   * @endif
   */
-__STATIC_INLINE uint32_t LL_RCC_GetI2CClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetI2CClockSource(uint32_t periph)
 {
-  return LL_RCC_GetClockSource(Periph);
+  return LL_RCC_GetClockSource(periph);
 }
 /**
   * @brief  Get I3Cx clock source.
   * @rmtoll
   *  CCIPR2         I3C1SEL         LL_RCC_GetI3CClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_I3C1_CLKSOURCE
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_RCC_I3C1_CLKSOURCE_PCLK1
   *         @arg @ref LL_RCC_I3C1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_I3C1_CLKSOURCE_HSIK
   */
-__STATIC_INLINE uint32_t LL_RCC_GetI3CClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetI3CClockSource(uint32_t periph)
 {
-  UNUSED(Periph);
+  UNUSED(periph);
   return (uint32_t)(STM32_READ_BIT(RCC->CCIPR2, RCC_CCIPR2_I3C1SEL));
 }
 /**
   * @brief  Get ADCDACx clock source.
   * @rmtoll
   *  CCIPR2         ADCDACSEL         LL_RCC_GetADCDACClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE_HCLK
@@ -3074,49 +3775,67 @@ __STATIC_INLINE uint32_t LL_RCC_GetI3CClockSource(uint32_t Periph)
   *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE_HSIK
   */
-__STATIC_INLINE uint32_t LL_RCC_GetADCDACClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetADCDACClockSource(uint32_t periph)
 {
-  UNUSED(Periph);
+  UNUSED(periph);
   return (uint32_t)(STM32_READ_BIT(RCC->CCIPR2, RCC_CCIPR2_ADCDACSEL));
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
   * @brief  Get ADCDACx clock prescaler.
   * @rmtoll
   *  CCIPR2         ADCDACSEL         LL_RCC_GetADCDACPrescaler
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE
+  * @retval Returned value can be a value between 1 and 256
+  */
+__STATIC_INLINE uint32_t LL_RCC_GetADCDACPrescaler(uint32_t periph)
+{
+  UNUSED(periph);
+  return (uint32_t)(((STM32_READ_BIT(RCC->CCIPR2, RCC_CCIPR2_ADCDACPRE)) >> RCC_CCIPR2_ADCDACPRE_Pos) + 1U);
+}
+#else
+/**
+  * @brief  Get ADCDACx clock prescaler.
+  * @rmtoll
+  *  CCIPR2         ADCDACSEL         LL_RCC_GetADCDACPrescaler
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_ADCDAC_CLKSOURCE
   * @retval Returned value can be between the following values:
   *         @arg @ref LL_RCC_ADCDAC_PRESCALER_1
   *         @arg @ref LL_RCC_ADCDAC_PRESCALER_128
   */
-__STATIC_INLINE uint32_t LL_RCC_GetADCDACPrescaler(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetADCDACPrescaler(uint32_t periph)
 {
-  UNUSED(Periph);
+  UNUSED(periph);
   return (uint32_t)(STM32_READ_BIT(RCC->CCIPR2, RCC_CCIPR2_ADCDACPRE));
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Get DACSH kernel Clock Source.
   * @rmtoll
   *  CCIPR2         DACSEL         LL_RCC_GetDACSHClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_DAC1SH_CLKSOURCE
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_RCC_DAC1SH_CLKSOURCE_LSE
   *         @arg @ref LL_RCC_DAC1SH_CLKSOURCE_LSI
   */
-__STATIC_INLINE uint32_t LL_RCC_GetDACSHClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetDACSHClockSource(uint32_t periph)
 {
-  UNUSED(Periph);
+  UNUSED(periph);
   return (uint32_t)(STM32_READ_BIT(RCC->CCIPR2, RCC_CCIPR2_DACSEL));
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(LPTIM1)
 /**
   * @brief  Get LPTIMx clock source.
   * @rmtoll
   *  CCIPR2         LPTIM1SEL         LL_RCC_GetLPTIMClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_PCLK3
@@ -3124,46 +3843,89 @@ __STATIC_INLINE uint32_t LL_RCC_GetDACSHClockSource(uint32_t Periph)
   *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_LSE
   *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_LSI
   */
-__STATIC_INLINE uint32_t LL_RCC_GetLPTIMClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetLPTIMClockSource(uint32_t periph)
 {
-  UNUSED(Periph);
+  UNUSED(periph);
   return (uint32_t)(STM32_READ_BIT(RCC->CCIPR2, RCC_CCIPR2_LPTIM1SEL));
 }
+#endif /* LPTIM1 */
+#else
+/**
+  * @brief  Get LPTIMx clock source.
+  * @rmtoll
+  *  CCIPR2         LPTIM1SEL         LL_RCC_GetLPTIMClockSource
+  * @param  periph This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_PCLK3
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_LSE
+  *         @arg @ref LL_RCC_LPTIM1_CLKSOURCE_LSI
+  */
+__STATIC_INLINE uint32_t LL_RCC_GetLPTIMClockSource(uint32_t periph)
+{
+  UNUSED(periph);
+  return (uint32_t)(STM32_READ_BIT(RCC->CCIPR2, RCC_CCIPR2_LPTIM1SEL));
+}
+#endif /* RCC_CR1_HSIDIV4ON */
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
   * @brief  Get CKx clock source.
   * @rmtoll
   *  CCIPR2         CK48SEL         LL_RCC_GetCKClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_CK48_CLKSOURCE
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_RCC_CK48_CLKSOURCE_PSIDIV4
+  *         @arg @ref LL_RCC_CK48_CLKSOURCE_HSIDIV4
+  *         @arg @ref LL_RCC_CK48_CLKSOURCE_HSE
+  *         @arg @ref LL_RCC_CK48_NONE
+  */
+#else
+/**
+  * @brief  Get CKx clock source.
+  * @rmtoll
+  *  CCIPR2         CK48SEL         LL_RCC_GetCKClockSource
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_CK48_CLKSOURCE
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_RCC_CK48_CLKSOURCE_PSIDIV3
   *         @arg @ref LL_RCC_CK48_CLKSOURCE_HSIDIV3
   *         @arg @ref LL_RCC_CK48_CLKSOURCE_HSE
+  *         @arg @ref LL_RCC_CK48_NONE
   */
-__STATIC_INLINE uint32_t LL_RCC_GetCKClockSource(uint32_t Periph)
+#endif /* RCC_CR1_HSIDIV4ON */
+__STATIC_INLINE uint32_t LL_RCC_GetCKClockSource(uint32_t periph)
 {
-  UNUSED(Periph);
+  UNUSED(periph);
   return (uint32_t)(STM32_READ_BIT(RCC->CCIPR2, RCC_CCIPR2_CK48SEL));
 }
 
-#if defined(XSPI1)
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 /**
   * @brief  Get XSPIx clock source.
   * @rmtoll
   *  CCIPR3         XSPI1SEL         LL_RCC_GetXSPIClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HCLK
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_XSPI1_CLKSOURCE_NONE
+  * @if XSPI2
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_HCLK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_PSIK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_HSIK (*)
+  *         @arg @ref LL_RCC_XSPI2_CLKSOURCE_NONE (*)
+  * @endif
   */
-__STATIC_INLINE uint32_t LL_RCC_GetXSPIClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetXSPIClockSource(uint32_t periph)
 {
-  return LL_RCC_GetClockSource(Periph);
+  return LL_RCC_GetClockSource(periph);
 }
 
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 /**
   * @brief  Get ETH1 clock source.
@@ -3171,7 +3933,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetXSPIClockSource(uint32_t Periph)
   *  CCIPR3         ETH1REFCLKSEL         LL_RCC_GetETH1ClockSource \n
   *  CCIPR3         ETH1PTPCLKSEL         LL_RCC_GetETH1ClockSource \n
   *  CCIPR3         ETH1CLKSEL            LL_RCC_GetETH1ClockSource
-  * @param  Periph This parameter can be one of the following values:
+  * @param  periph This parameter can be one of the following values:
   *         @arg @ref LL_RCC_ETH1REF_CLKSOURCE
   *         @arg @ref LL_RCC_ETH1PTP_CLKSOURCE
   *         @arg @ref LL_RCC_ETH1_CLKSOURCE
@@ -3185,9 +3947,9 @@ __STATIC_INLINE uint32_t LL_RCC_GetXSPIClockSource(uint32_t Periph)
   *         @arg @ref LL_RCC_ETH1_CLKSOURCE_PSIK
   *         @arg @ref LL_RCC_ETH1_CLKSOURCE_HSE
   */
-__STATIC_INLINE uint32_t LL_RCC_GetETH1ClockSource(uint32_t Periph)
+__STATIC_INLINE uint32_t LL_RCC_GetETH1ClockSource(uint32_t periph)
 {
-  return LL_RCC_GetClockSource(Periph);
+  return LL_RCC_GetClockSource(periph);
 }
 
 /**
@@ -3218,6 +3980,56 @@ __STATIC_INLINE uint32_t LL_RCC_GetETH1PTPPrescaler(void)
 }
 
 #endif /* ETH1 */
+#if defined(PLAY1)
+/**
+  * @brief  Get PLAY clock source.
+  * @rmtoll
+  *  CCIPR3         PLAY1SEL         LL_RCC_GetPLAYClockSource
+  * @param  periph This parameter can be one of the following values:
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_LSE
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_LSI
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_PCLK2
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSE
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSIK
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_HSIDIV4
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_PSIK
+  *         @arg @ref LL_RCC_PLAY1_CLKSOURCE_NONE
+  */
+__STATIC_INLINE uint32_t LL_RCC_GetPLAYClockSource(uint32_t periph)
+{
+  UNUSED(periph);
+  return (uint32_t)(STM32_READ_BIT(RCC->CCIPR3, RCC_CCIPR3_PLAY1SEL));
+}
+/**
+  * @brief  Get PLAY1 clock divider.
+  * @rmtoll
+  *  CCIPR3         PLAY1DIV         LL_RCC_GetPLAY1Divider
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_RCC_PLAY1_DIV_1
+  *         @arg @ref LL_RCC_PLAY1_DIV_2
+  *         @arg @ref LL_RCC_PLAY1_DIV_4
+  *         @arg @ref LL_RCC_PLAY1_DIV_8
+  *         @arg @ref LL_RCC_PLAY1_DIV_16
+  *         @arg @ref LL_RCC_PLAY1_DIV_32
+  *         @arg @ref LL_RCC_PLAY1_DIV_64
+  *         @arg @ref LL_RCC_PLAY1_DIV_128
+  *         @arg @ref LL_RCC_PLAY1_DIV_256
+  *         @arg @ref LL_RCC_PLAY1_DIV_512
+  *         @arg @ref LL_RCC_PLAY1_DIV_1024
+  *         @arg @ref LL_RCC_PLAY1_DIV_2048
+  *         @arg @ref LL_RCC_PLAY1_DIV_4096
+  *         @arg @ref LL_RCC_PLAY1_DIV_8192
+  *         @arg @ref LL_RCC_PLAY1_DIV_16384
+  *         @arg @ref LL_RCC_PLAY1_DIV_32768
+  */
+__STATIC_INLINE uint32_t LL_RCC_GetPLAY1Divider(void)
+{
+  return (uint32_t)(STM32_READ_BIT(RCC->CCIPR3, RCC_CCIPR3_PLAY1DIV));
+}
+
+#endif /* PLAY1 */
 /**
   * @}
   */ /* End of RCC_LL_EF_Peripheral_Clock_Source */
@@ -3230,7 +4042,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetETH1PTPPrescaler(void)
   * @brief  Set RTC Clock Source.
   * @rmtoll
   *  RTCCR         RTCSEL         LL_RCC_SetRTCClockSource
-  * @param  Source This parameter can be one of the following values:
+  * @param  source This parameter can be one of the following values:
   *         @arg @ref LL_RCC_RTC_CLKSOURCE_NONE
   *         @arg @ref LL_RCC_RTC_CLKSOURCE_LSE
   *         @arg @ref LL_RCC_RTC_CLKSOURCE_LSI
@@ -3239,9 +4051,9 @@ __STATIC_INLINE uint32_t LL_RCC_GetETH1PTPPrescaler(void)
   *         the Backup domain is reset, or unless a failure is detected on LSE (LSECSSD is
   *         set). The VSWRST bit can be used to reset them.
   */
-__STATIC_INLINE void LL_RCC_SetRTCClockSource(uint32_t Source)
+__STATIC_INLINE void LL_RCC_SetRTCClockSource(uint32_t source)
 {
-  STM32_MODIFY_REG(RCC->RTCCR, RCC_RTCCR_RTCSEL, Source);
+  STM32_MODIFY_REG(RCC->RTCCR, RCC_RTCCR_RTCSEL, source);
 }
 
 /**
@@ -3340,6 +4152,37 @@ __STATIC_INLINE void LL_RCC_SetRTC_HSEPrescaler(uint32_t prescaler)
 /** @defgroup RCC_LL_EF_FLAG_Management FLAG Management
   * @{
   */
+
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Clear RCC interrupt flags.
+  * @rmtoll
+  *  CICR         LSIRDYC             LL_RCC_ClearFlag \n
+  *  CICR         LSERDYC             LL_RCC_ClearFlag \n
+  *  CICR         HSIRDYC             LL_RCC_ClearFlag \n
+  *  CICR         HSIDIV4RDYC         LL_RCC_ClearFlag \n
+  *  CICR         HSIKRDYC            LL_RCC_ClearFlag \n
+  *  CICR         PSIRDYC             LL_RCC_ClearFlag \n
+  *  CICR         PSIDIV4RDYC         LL_RCC_ClearFlag \n
+  *  CICR         PSIKRDYC            LL_RCC_ClearFlag \n
+  *  CICR         HSERDYC             LL_RCC_ClearFlag \n
+  *  CICR         HSECSSC             LL_RCC_ClearFlag \n
+  *  CICR         LSECSSC             LL_RCC_ClearFlag
+  * @param  mask specifies the RCC flags to be cleared.
+  *         This parameter can be any combination of the following values:
+  *            @arg @ref LL_RCC_IT_LSIRDY
+  *            @arg @ref LL_RCC_IT_LSERDY
+  *            @arg @ref LL_RCC_IT_HSIRDY
+  *            @arg @ref LL_RCC_IT_HSIDIV4RDY
+  *            @arg @ref LL_RCC_IT_HSIKRDY
+  *            @arg @ref LL_RCC_IT_PSIRDY
+  *            @arg @ref LL_RCC_IT_PSIDIV4RDY
+  *            @arg @ref LL_RCC_IT_PSIKRDY
+  *            @arg @ref LL_RCC_IT_HSERDY
+  *            @arg @ref LL_RCC_IT_HSECSS
+  *            @arg @ref LL_RCC_IT_LSECSS
+  */
+#else
 /**
   * @brief  Clear RCC interrupt flags.
   * @rmtoll
@@ -3368,6 +4211,7 @@ __STATIC_INLINE void LL_RCC_SetRTC_HSEPrescaler(uint32_t prescaler)
   *            @arg @ref LL_RCC_IT_HSECSS
   *            @arg @ref LL_RCC_IT_LSECSS
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE void LL_RCC_ClearFlag(uint32_t mask)
 {
   STM32_WRITE_REG(RCC->CICR, mask);
@@ -3399,6 +4243,17 @@ __STATIC_INLINE void LL_RCC_ClearFlag_HSIRDY(void)
 {
   STM32_SET_BIT(RCC->CICR, RCC_CICR_HSISRDYC);
 }
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Clear HSIDIV4RDY ready interrupt flag.
+  * @rmtoll
+  *  CICR         HSIDIV4RDYC         LL_RCC_ClearFlag_HSIDIV4RDY
+  */
+__STATIC_INLINE void LL_RCC_ClearFlag_HSIDIV4RDY(void)
+{
+  STM32_SET_BIT(RCC->CICR, RCC_CICR_HSIDIV4RDYC);
+}
+#else
 /**
   * @brief  Clear HSIDIV3RDY ready interrupt flag.
   * @rmtoll
@@ -3408,6 +4263,7 @@ __STATIC_INLINE void LL_RCC_ClearFlag_HSIDIV3RDY(void)
 {
   STM32_SET_BIT(RCC->CICR, RCC_CICR_HSIDIV3RDYC);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @brief  Clear HSIKRDY ready interrupt flag.
   * @rmtoll
@@ -3427,6 +4283,17 @@ __STATIC_INLINE void LL_RCC_ClearFlag_PSIRDY(void)
   STM32_SET_BIT(RCC->CICR, RCC_CICR_PSISRDYC);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Clear PSIDIV4RDY ready interrupt flag.
+  * @rmtoll
+  *  CICR         PSIDIV4RDYC         LL_RCC_ClearFlag_PSIDIV4RDY
+  */
+__STATIC_INLINE void LL_RCC_ClearFlag_PSIDIV4RDY(void)
+{
+  STM32_SET_BIT(RCC->CICR, RCC_CICR_PSIDIV4RDYC);
+}
+#else
 /**
   * @brief  Clear PSIDIV3RDY ready interrupt flag.
   * @rmtoll
@@ -3436,6 +4303,7 @@ __STATIC_INLINE void LL_RCC_ClearFlag_PSIDIV3RDY(void)
 {
   STM32_SET_BIT(RCC->CICR, RCC_CICR_PSIDIV3RDYC);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Clear PSIKRDY ready interrupt flag.
@@ -3475,7 +4343,37 @@ __STATIC_INLINE void LL_RCC_ClearFlag_LSECSS(void)
   STM32_SET_BIT(RCC->CICR, RCC_CICR_LSECSSC);
 }
 
-
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Check if RCC ready interrupt occurred or not.
+  * @rmtoll
+  *  CIFR         LSIRDYF             LL_RCC_IsActiveFlag \n
+  *  CIFR         LSERDYF             LL_RCC_IsActiveFlag \n
+  *  CIFR         HSIRDYF             LL_RCC_IsActiveFlag \n
+  *  CIFR         HSIDIV4RDYF         LL_RCC_IsActiveFlag \n
+  *  CIFR         HSIKRDYF            LL_RCC_IsActiveFlag \n
+  *  CIFR         PSIRDYF             LL_RCC_IsActiveFlag \n
+  *  CIFR         PSIDIV4RDYF         LL_RCC_IsActiveFlag \n
+  *  CIFR         PSIKRDYF            LL_RCC_IsActiveFlag \n
+  *  CIFR         HSERDYF             LL_RCC_IsActiveFlag \n
+  *  CIFR         HSECSSF             LL_RCC_IsActiveFlag \n
+  *  CIFR         LSECSSF             LL_RCC_IsActiveFlag
+  * @param  mask specifies the RCC flags to be checked.
+  *         This parameter can be any combination of the following values:
+  *            @arg @ref LL_RCC_IT_LSIRDY
+  *            @arg @ref LL_RCC_IT_LSERDY
+  *            @arg @ref LL_RCC_IT_HSIRDY
+  *            @arg @ref LL_RCC_IT_HSIDIV4RDY
+  *            @arg @ref LL_RCC_IT_HSIKRDY
+  *            @arg @ref LL_RCC_IT_PSIRDY
+  *            @arg @ref LL_RCC_IT_PSIDIV4RDY
+  *            @arg @ref LL_RCC_IT_PSIKRDY
+  *            @arg @ref LL_RCC_IT_HSERDY
+  *            @arg @ref LL_RCC_IT_HSECSS
+  *            @arg @ref LL_RCC_IT_LSECSS
+  * @retval State of flags (1 or 0).
+  */
+#else
 /**
   * @brief  Check if RCC ready interrupt occurred or not.
   * @rmtoll
@@ -3490,7 +4388,7 @@ __STATIC_INLINE void LL_RCC_ClearFlag_LSECSS(void)
   *  CIFR         HSERDYF             LL_RCC_IsActiveFlag \n
   *  CIFR         HSECSSF             LL_RCC_IsActiveFlag \n
   *  CIFR         LSECSSF             LL_RCC_IsActiveFlag
-  * @param  mask specifies the RCC flags to be cleared.
+  * @param  mask specifies the RCC flags to be checked.
   *         This parameter can be any combination of the following values:
   *            @arg @ref LL_RCC_IT_LSIRDY
   *            @arg @ref LL_RCC_IT_LSERDY
@@ -3505,6 +4403,7 @@ __STATIC_INLINE void LL_RCC_ClearFlag_LSECSS(void)
   *            @arg @ref LL_RCC_IT_LSECSS
   * @retval State of flags (1 or 0).
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE uint32_t LL_RCC_IsActiveFlag(uint32_t mask)
 {
   return ((STM32_READ_BIT(RCC->CIFR, mask) == mask) ? 1UL : 0UL);
@@ -3543,6 +4442,18 @@ __STATIC_INLINE uint32_t LL_RCC_IsActiveFlag_HSIRDY(void)
   return ((STM32_READ_BIT(RCC->CIFR, RCC_CIFR_HSISRDYF) == RCC_CIFR_HSISRDYF) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Check if HSIDIV4RDY ready interrupt occurred or not.
+  * @rmtoll
+  *  CIFR         HSIDIV4RDYF         LL_RCC_IsActiveFlag_HSIDIV4RDY
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RCC_IsActiveFlag_HSIDIV4RDY(void)
+{
+  return ((STM32_READ_BIT(RCC->CIFR, RCC_CIFR_HSIDIV4RDYF) == RCC_CIFR_HSIDIV4RDYF) ? 1UL : 0UL);
+}
+#else
 /**
   * @brief  Check if HSIDIV3RDY ready interrupt occurred or not.
   * @rmtoll
@@ -3553,6 +4464,7 @@ __STATIC_INLINE uint32_t LL_RCC_IsActiveFlag_HSIDIV3RDY(void)
 {
   return ((STM32_READ_BIT(RCC->CIFR, RCC_CIFR_HSIDIV3RDYF) == RCC_CIFR_HSIDIV3RDYF) ? 1UL : 0UL);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Check if HSIKRDY ready interrupt occurred or not.
@@ -3576,6 +4488,18 @@ __STATIC_INLINE uint32_t LL_RCC_IsActiveFlag_PSIRDY(void)
   return ((STM32_READ_BIT(RCC->CIFR, RCC_CIFR_PSISRDYF) == RCC_CIFR_PSISRDYF) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Check if PSIDIV4RDY ready interrupt occurred or not.
+  * @rmtoll
+  *  CIFR         PSIDIV4RDYF         LL_RCC_IsActiveFlag_PSIDIV4RDY
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RCC_IsActiveFlag_PSIDIV4RDY(void)
+{
+  return ((STM32_READ_BIT(RCC->CIFR, RCC_CIFR_PSIDIV4RDYF) == RCC_CIFR_PSIDIV4RDYF) ? 1UL : 0UL);
+}
+#else
 /**
   * @brief  Check if PSIDIV3RDY ready interrupt occurred or not.
   * @rmtoll
@@ -3586,6 +4510,7 @@ __STATIC_INLINE uint32_t LL_RCC_IsActiveFlag_PSIDIV3RDY(void)
 {
   return ((STM32_READ_BIT(RCC->CIFR, RCC_CIFR_PSIDIV3RDYF) == RCC_CIFR_PSIDIV3RDYF) ? 1UL : 0UL);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Check if PSIKRDY ready interrupt occurred or not.
@@ -3759,6 +4684,32 @@ __STATIC_INLINE uint32_t LL_RCC_GetPrivAttr(uint32_t item)
   * @{
   */
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Enable RCC interrupts.
+  * @rmtoll
+  *  CIER         LSIRDYIE             LL_RCC_EnableIT \n
+  *  CIER         LSERDYIE             LL_RCC_EnableIT \n
+  *  CIER         HSIRDYIE             LL_RCC_EnableIT \n
+  *  CIER         HSIDIV4RDYIE         LL_RCC_EnableIT \n
+  *  CIER         HSIKRDYIE            LL_RCC_EnableIT \n
+  *  CIER         PSIRDYIE             LL_RCC_EnableIT \n
+  *  CIER         PSIDIV4RDYIE         LL_RCC_EnableIT \n
+  *  CIER         PSIKRDYIE            LL_RCC_EnableIT \n
+  *  CIER         HSERDYIE             LL_RCC_EnableIT
+  * @param  mask specifies the RCC IT to be enabled.
+  *         This parameter can be any combination of the following values:
+  *            @arg @ref LL_RCC_IT_LSIRDY
+  *            @arg @ref LL_RCC_IT_LSERDY
+  *            @arg @ref LL_RCC_IT_HSIRDY
+  *            @arg @ref LL_RCC_IT_HSIDIV4RDY
+  *            @arg @ref LL_RCC_IT_HSIKRDY
+  *            @arg @ref LL_RCC_IT_PSIRDY
+  *            @arg @ref LL_RCC_IT_PSIDIV4RDY
+  *            @arg @ref LL_RCC_IT_PSIKRDY
+  *            @arg @ref LL_RCC_IT_HSERDY
+  */
+#else
 /**
   * @brief  Enable RCC interrupts.
   * @rmtoll
@@ -3783,6 +4734,7 @@ __STATIC_INLINE uint32_t LL_RCC_GetPrivAttr(uint32_t item)
   *            @arg @ref LL_RCC_IT_PSIKRDY
   *            @arg @ref LL_RCC_IT_HSERDY
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE void LL_RCC_EnableIT(uint32_t mask)
 {
   STM32_SET_BIT(RCC->CIER, mask);
@@ -3818,6 +4770,17 @@ __STATIC_INLINE void LL_RCC_EnableIT_HSIRDY(void)
   STM32_SET_BIT(RCC->CIER, RCC_CIER_HSISRDYIE);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Enable HSIDIV4 ready interrupt.
+  * @rmtoll
+  *  CIER         HSIDIV4RDYIE         LL_RCC_EnableIT_HSIDIV4RDY
+  */
+__STATIC_INLINE void LL_RCC_EnableIT_HSIDIV4RDY(void)
+{
+  STM32_SET_BIT(RCC->CIER, RCC_CIER_HSIDIV4RDYIE);
+}
+#else
 /**
   * @brief  Enable HSIDIV3 ready interrupt.
   * @rmtoll
@@ -3828,6 +4791,7 @@ __STATIC_INLINE void LL_RCC_EnableIT_HSIDIV3RDY(void)
   STM32_SET_BIT(RCC->CIER, RCC_CIER_HSIDIV3RDYIE);
 }
 
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Enable HSIK ready interrupt.
@@ -3849,6 +4813,17 @@ __STATIC_INLINE void LL_RCC_EnableIT_PSIRDY(void)
   STM32_SET_BIT(RCC->CIER, RCC_CIER_PSISRDYIE);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Enable PSIDIV4 ready interrupt.
+  * @rmtoll
+  *  CIER         PSIDIV4RDYIE         LL_RCC_EnableIT_PSIDIV4RDY
+  */
+__STATIC_INLINE void LL_RCC_EnableIT_PSIDIV4RDY(void)
+{
+  STM32_SET_BIT(RCC->CIER, RCC_CIER_PSIDIV4RDYIE);
+}
+#else
 /**
   * @brief  Enable PSIDIV3 ready interrupt.
   * @rmtoll
@@ -3858,6 +4833,7 @@ __STATIC_INLINE void LL_RCC_EnableIT_PSIDIV3RDY(void)
 {
   STM32_SET_BIT(RCC->CIER, RCC_CIER_PSIDIV3RDYIE);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Enable PSIK ready interrupt.
@@ -3879,7 +4855,32 @@ __STATIC_INLINE void LL_RCC_EnableIT_HSERDY(void)
   STM32_SET_BIT(RCC->CIER, RCC_CIER_HSERDYIE);
 }
 
-
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief  Disable RCC interrupts.
+  * @rmtoll
+  *  CIER         LSIRDYIE             LL_RCC_DisableIT \n
+  *  CIER         LSERDYIE             LL_RCC_DisableIT \n
+  *  CIER         HSIRDYIE             LL_RCC_DisableIT \n
+  *  CIER         HSIDIV4RDYIE         LL_RCC_DisableIT \n
+  *  CIER         HSIKRDYIE            LL_RCC_DisableIT \n
+  *  CIER         PSIRDYIE             LL_RCC_DisableIT \n
+  *  CIER         PSIDIV4RDYIE         LL_RCC_DisableIT \n
+  *  CIER         PSIKRDYIE            LL_RCC_DisableIT \n
+  *  CIER         HSERDYIE             LL_RCC_DisableIT
+  * @param  mask specifies the RCC IT to be disabled.
+  *         This parameter can be any combination of the following values:
+  *            @arg @ref LL_RCC_IT_LSIRDY
+  *            @arg @ref LL_RCC_IT_LSERDY
+  *            @arg @ref LL_RCC_IT_HSIRDY
+  *            @arg @ref LL_RCC_IT_HSIDIV4RDY
+  *            @arg @ref LL_RCC_IT_HSIKRDY
+  *            @arg @ref LL_RCC_IT_PSIRDY
+  *            @arg @ref LL_RCC_IT_PSIDIV4RDY
+  *            @arg @ref LL_RCC_IT_PSIKRDY
+  *            @arg @ref LL_RCC_IT_HSERDY
+  */
+#else
 /**
   * @brief  Disable RCC interrupts.
   * @rmtoll
@@ -3904,6 +4905,7 @@ __STATIC_INLINE void LL_RCC_EnableIT_HSERDY(void)
   *            @arg @ref LL_RCC_IT_PSIKRDY
   *            @arg @ref LL_RCC_IT_HSERDY
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 __STATIC_INLINE void LL_RCC_DisableIT(uint32_t mask)
 {
   STM32_CLEAR_BIT(RCC->CIER, mask);
@@ -3920,7 +4922,7 @@ __STATIC_INLINE void LL_RCC_DisableIT_LSIRDY(void)
 }
 
 /**
-  * @brief  Disable LSI ready interrupt.
+  * @brief  Disable LSE ready interrupt.
   * @rmtoll
   *  CIER         LSERDYIE         LL_RCC_DisableIT_LSERDY
   */
@@ -3930,7 +4932,7 @@ __STATIC_INLINE void LL_RCC_DisableIT_LSERDY(void)
 }
 
 /**
-  * @brief  Disable LSI ready interrupt.
+  * @brief  Disable HSI ready interrupt.
   * @rmtoll
   *  CIER         HSIRDYIE         LL_RCC_DisableIT_HSIRDY
   */
@@ -3939,8 +4941,19 @@ __STATIC_INLINE void LL_RCC_DisableIT_HSIRDY(void)
   STM32_CLEAR_BIT(RCC->CIER, RCC_CIER_HSISRDYIE);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
-  * @brief  Disable LSI ready interrupt.
+  * @brief  Disable HSIDIV4 ready interrupt.
+  * @rmtoll
+  *  CIER         HSIDIV4RDYIE         LL_RCC_DisableIT_HSIDIV4RDY
+  */
+__STATIC_INLINE void LL_RCC_DisableIT_HSIDIV4RDY(void)
+{
+  STM32_CLEAR_BIT(RCC->CIER, RCC_CIER_HSIDIV4RDYIE);
+}
+#else
+/**
+  * @brief  Disable HSIDIV3 ready interrupt.
   * @rmtoll
   *  CIER         HSIDIV3RDYIE         LL_RCC_DisableIT_HSIDIV3RDY
   */
@@ -3948,9 +4961,10 @@ __STATIC_INLINE void LL_RCC_DisableIT_HSIDIV3RDY(void)
 {
   STM32_CLEAR_BIT(RCC->CIER, RCC_CIER_HSIDIV3RDYIE);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
-  * @brief  Disable LSI ready interrupt.
+  * @brief  Disable HSIK ready interrupt.
   * @rmtoll
   *  CIER         HSIKRDYIE         LL_RCC_DisableIT_HSIKRDY
   */
@@ -3960,7 +4974,7 @@ __STATIC_INLINE void LL_RCC_DisableIT_HSIKRDY(void)
 }
 
 /**
-  * @brief  Disable LSI ready interrupt.
+  * @brief  Disable PSI ready interrupt.
   * @rmtoll
   *  CIER         PSIRDYIE         LL_RCC_DisableIT_PSIRDY
   */
@@ -3969,8 +4983,19 @@ __STATIC_INLINE void LL_RCC_DisableIT_PSIRDY(void)
   STM32_CLEAR_BIT(RCC->CIER, RCC_CIER_PSISRDYIE);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
-  * @brief  Disable LSI ready interrupt.
+  * @brief  Disable PSIDIV4 ready interrupt.
+  * @rmtoll
+  *  CIER         PSIDIV4RDYIE         LL_RCC_DisableIT_PSIDIV4RDY
+  */
+__STATIC_INLINE void LL_RCC_DisableIT_PSIDIV4RDY(void)
+{
+  STM32_CLEAR_BIT(RCC->CIER, RCC_CIER_PSIDIV4RDYIE);
+}
+#else
+/**
+  * @brief  Disable PSIDIV3 ready interrupt.
   * @rmtoll
   *  CIER         PSIDIV3RDYIE         LL_RCC_DisableIT_PSIDIV3RDY
   */
@@ -3978,9 +5003,10 @@ __STATIC_INLINE void LL_RCC_DisableIT_PSIDIV3RDY(void)
 {
   STM32_CLEAR_BIT(RCC->CIER, RCC_CIER_PSIDIV3RDYIE);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
-  * @brief  Disable LSI ready interrupt.
+  * @brief  Disable PSIK ready interrupt.
   * @rmtoll
   *  CIER         PSIKRDYIE         LL_RCC_DisableIT_PSIKRDY
   */
@@ -3990,7 +5016,7 @@ __STATIC_INLINE void LL_RCC_DisableIT_PSIKRDY(void)
 }
 
 /**
-  * @brief  Disable LSI ready interrupt.
+  * @brief  Disable HSE ready interrupt.
   * @rmtoll
   *  CIER         HSERDYIE         LL_RCC_DisableIT_HSERDY
   */
@@ -4011,7 +5037,7 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_LSIRDY(void)
 }
 
 /**
-  * @brief  Check if LSI ready interrupt source is enabled or disabled.
+  * @brief  Check if LSE ready interrupt source is enabled or disabled.
   * @rmtoll
   *  CIER         LSERDYIE         LL_RCC_IsEnabledIT_LSERDY
   * @retval State of bit (1 or 0).
@@ -4022,7 +5048,7 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_LSERDY(void)
 }
 
 /**
-  * @brief  Check if LSI ready interrupt source is enabled or disabled.
+  * @brief  Check if HSI ready interrupt source is enabled or disabled.
   * @rmtoll
   *  CIER         HSIRDYIE         LL_RCC_IsEnabledIT_HSIRDY
   * @retval State of bit (1 or 0).
@@ -4032,8 +5058,20 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_HSIRDY(void)
   return ((STM32_READ_BIT(RCC->CIER, RCC_CIER_HSISRDYIE) == RCC_CIER_HSISRDYIE) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
-  * @brief  Check if LSI ready interrupt source is enabled or disabled.
+  * @brief  Check if HSIDIV4 ready interrupt source is enabled or disabled.
+  * @rmtoll
+  *  CIER         HSIDIV4RDYIE         LL_RCC_IsEnabledIT_HSIDIV4RDY
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_HSIDIV4RDY(void)
+{
+  return ((STM32_READ_BIT(RCC->CIER, RCC_CIER_HSIDIV4RDYIE) == RCC_CIER_HSIDIV4RDYIE) ? 1UL : 0UL);
+}
+#else
+/**
+  * @brief  Check if HSIDIV3 ready interrupt source is enabled or disabled.
   * @rmtoll
   *  CIER         HSIDIV3RDYIE         LL_RCC_IsEnabledIT_HSIDIV3RDY
   * @retval State of bit (1 or 0).
@@ -4042,9 +5080,10 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_HSIDIV3RDY(void)
 {
   return ((STM32_READ_BIT(RCC->CIER, RCC_CIER_HSIDIV3RDYIE) == RCC_CIER_HSIDIV3RDYIE) ? 1UL : 0UL);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
-  * @brief  Check if LSI ready interrupt source is enabled or disabled.
+  * @brief  Check if HSIK ready interrupt source is enabled or disabled.
   * @rmtoll
   *  CIER         HSIKRDYIE         LL_RCC_IsEnabledIT_HSIKRDY
   * @retval State of bit (1 or 0).
@@ -4055,7 +5094,7 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_HSIKRDY(void)
 }
 
 /**
-  * @brief  Check if LSI ready interrupt source is enabled or disabled.
+  * @brief  Check if PSI ready interrupt source is enabled or disabled.
   * @rmtoll
   *  CIER         PSIRDYIE         LL_RCC_IsEnabledIT_PSIRDY
   * @retval State of bit (1 or 0).
@@ -4065,8 +5104,20 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_PSIRDY(void)
   return ((STM32_READ_BIT(RCC->CIER, RCC_CIER_PSISRDYIE) == RCC_CIER_PSISRDYIE) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
 /**
-  * @brief  Check if LSI ready interrupt source is enabled or disabled.
+  * @brief  Check if PSIDIV4 ready interrupt source is enabled or disabled.
+  * @rmtoll
+  *  CIER         PSIDIV4RDYIE         LL_RCC_IsEnabledIT_PSIDIV4RDY
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_PSIDIV4RDY(void)
+{
+  return ((STM32_READ_BIT(RCC->CIER, RCC_CIER_PSIDIV4RDYIE) == RCC_CIER_PSIDIV4RDYIE) ? 1UL : 0UL);
+}
+#else
+/**
+  * @brief  Check if PSIDIV3 ready interrupt source is enabled or disabled.
   * @rmtoll
   *  CIER         PSIDIV3RDYIE         LL_RCC_IsEnabledIT_PSIDIV3RDY
   * @retval State of bit (1 or 0).
@@ -4075,9 +5126,10 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_PSIDIV3RDY(void)
 {
   return ((STM32_READ_BIT(RCC->CIER, RCC_CIER_PSIDIV3RDYIE) == RCC_CIER_PSIDIV3RDYIE) ? 1UL : 0UL);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
-  * @brief  Check if LSI ready interrupt source is enabled or disabled.
+  * @brief  Check if PSIK ready interrupt source is enabled or disabled.
   * @rmtoll
   *  CIER         PSIKRDYIE         LL_RCC_IsEnabledIT_PSIKRDY
   * @retval State of bit (1 or 0).
@@ -4088,7 +5140,7 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_PSIKRDY(void)
 }
 
 /**
-  * @brief  Check if LSI ready interrupt source is enabled or disabled.
+  * @brief  Check if HSE ready interrupt source is enabled or disabled.
   * @rmtoll
   *  CIER         HSERDYIE         LL_RCC_IsEnabledIT_HSERDY
   * @retval State of bit (1 or 0).
@@ -4111,7 +5163,6 @@ __STATIC_INLINE uint32_t LL_RCC_IsEnabledIT_HSERDY(void)
   */ /* End of RCC_LL */
 
 #endif /* RCC */
-
 /**
   * @}
   */ /* End of STM32C5XX_LL_Driver */

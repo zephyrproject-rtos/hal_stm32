@@ -84,10 +84,8 @@
 
     The OPAMP provide(s) calibration capabilities.
     - Calibration aims at improving voltage offset accuracy
-    - The OPAMP uses either factory calibration settings or user defined
-        calibration settings (i.e. trimming mode).
-    - The user trimming values can be figured out by calling calibration
-        handled by HAL_OPAMP_Calibrate().
+    - The OPAMP uses either factory calibration settings or user defined calibration settings.
+    - The user trimming values can be figured out by performing calibration procedure.
     - HAL_OPAMP_Calibrate()
       - Run automatically the calibration.
       - Enables the user trimming mode.
@@ -95,7 +93,7 @@
          The user might store the calibration results for latter usage
          (for example, monitoring the trimming based on temperature).
     - HAL_OPAMP_CalibrateParallel()
-      -  Run calibration in parallel for linked HAL OPAMP handles to speed up calibration processing time.
+      -  Run calibration of multiple OPAMP instances in parallel to speed up calibration processing time.
 
   ## OPAMP configuration mode:
     ### Standalone mode
@@ -129,17 +127,18 @@
   ### How to initialize the OPAMP low level resources:
     - OPAMP bus clock must be enabled to get read and write access to OPAMP registers.
 
-      @note  clock is enabled inside HAL_OPAMP_Init() whenever USE_HAL_OPAMP_CLK_ENABLE_MODEL is not set
-             to HAL_CLK_ENABLE_NO.
+      @note clock is enabled inside HAL_OPAMP_Init() whenever USE_HAL_OPAMP_CLK_ENABLE_MODEL is not set
+            to HAL_CLK_ENABLE_NO.
     - Configure the OPAMP input pins and output pin in analog mode using
       HAL_GPIO_Init() to map the OPAMP output to the GPIO pin.
     - Declare a hal_opamp_handle_t handle structure.
     - Initialize OPAMP instance using HAL_OPAMP_Init().
     - Configure the OPAMP instance with HAL_OPAMP_SetConfig() function.
     - Select the inverting input and the non-inverting input using HAL_OPAMP_SetConfigInputConnection()
-    - By default factory trimming is set, else,
-      call HAL_OPAMP_Calibrate() or HAL_OPAMP_SetConfigTrimming() functions to use "user trimming" mode
-      with the user PMOS and NMOS trimming values.
+    - Calibration: optional since OPAMP registers trimming bitfields loaded with factory trimming values upon reset.
+      If needed, calibration values can be set from any value previously stored in user application
+      or computed dynamically in application current environment conditions using
+      HAL_OPAMP_Calibrate_x functions.
 
   ### How to start and stop the OPAMP instances:
     - Start the OPAMP instance using HAL_OPAMP_Start() function.
@@ -154,6 +153,7 @@
 
 /** @defgroup OPAMP_Configuration_Table OPAMP Configuration Table
   * @{
+
 # Configuration inside the OPAMP driver
 
   Config defines                | Description           | Default value | Note                                     |
@@ -204,28 +204,39 @@ USE_ASSERT_DBG_STATE            | from PreProcessor env | None | When defined, e
                                            || ((mode) == HAL_OPAMP_MODE_PGA) \
                                            || ((mode) == HAL_OPAMP_MODE_FOLLOWER))
 
-/*! Check non-inverting input for STANDALONE, FOLLOWER, or PGA */
-#define IS_OPAMP_NON_INVERTING_INPUT(input) (((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_0) \
-                                             || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_1) \
-                                             || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_2) \
-                                             || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_DAC1_CH2))
+/*! Check non-inverting input */
+#if defined (OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB == 3) && defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#define IS_OPAMP_NON_INVERTING_INPUT(instance, input) (((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_0) \
+                                                       || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_1) \
+                                                       || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_DAC2_CH1) \
+                                                       || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_DAC2_CH2))
+#elif defined (OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB == 3)
+#define IS_OPAMP_NON_INVERTING_INPUT(instance, input) (((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_0) \
+                                                       || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_1) \
+                                                       || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_DAC2_CH1))
+#else
+#define IS_OPAMP_NON_INVERTING_INPUT(instance, input) (((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_0) \
+                                                       || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_1) \
+                                                       || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_GPIO_2) \
+                                                       || ((input) ==  HAL_OPAMP_NON_INVERTING_INPUT_DAC1_CH2))
+#endif /* OPAMP_INSTANCES_NB, DAC_NB_OF_CHANNEL */
 
 /*! Check inverting input */
-#define IS_OPAMP_INVERTING_INPUT(input) (((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_0)  \
-                                         || ((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_1)  \
-                                         || ((input) ==  HAL_OPAMP_INVERTING_INPUT_INT ))
+#define IS_OPAMP_INVERTING_INPUT(instance, input) (((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_0)  \
+                                                   || ((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_1)  \
+                                                   || ((input) ==  HAL_OPAMP_INVERTING_INPUT_INT ))
 
 /*! Check inverting input for standalone configuration */
-#define IS_OPAMP_INVERTING_INPUT_STANDALONE(input)  (((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_0)  \
-                                                     || ((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_1))
+#define IS_OPAMP_INVERTING_INPUT_STANDALONE(instance, input) (((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_0) \
+                                                              || ((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_1))
 
 /*! Check inverting input for follower configuration */
-#define IS_OPAMP_INVERTING_INPUT_FOLLOWER(input) ((input) ==  HAL_OPAMP_INVERTING_INPUT_INT)
+#define IS_OPAMP_INVERTING_INPUT_FOLLOWER(instance, input) ((input) ==  HAL_OPAMP_INVERTING_INPUT_INT)
 
 /*! Check inverting input for PGA configuration */
-#define IS_OPAMP_INVERTING_INPUT_PGA(input)  (((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_0)  \
-                                              || ((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_1)  \
-                                              || ((input) ==  HAL_OPAMP_INVERTING_INPUT_INT))
+#define IS_OPAMP_INVERTING_INPUT_PGA(instance, input) (((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_0) \
+                                                       || ((input) ==  HAL_OPAMP_INVERTING_INPUT_GPIO_1) \
+                                                       || ((input) ==  HAL_OPAMP_INVERTING_INPUT_INT))
 
 /*! Check PGA gain */
 #define IS_OPAMP_PGA_GAIN(gain) (((gain) == HAL_OPAMP_PGA_GAIN_2) \
@@ -257,17 +268,55 @@ USE_ASSERT_DBG_STATE            | from PreProcessor env | None | When defined, e
                                                      || ((external_mode) == HAL_OPAMP_PGA_EXT_BIAS) \
                                                      || ((external_mode) == HAL_OPAMP_PGA_EXT_BIAS_FILT))
 /*! Check inputs multiplexer mode */
+#if defined(OPAMP_TIM20_MUX_CTRL_SUPPORT)
+#define IS_OPAMP_MUX_INPUT_CTRL(mux_inputs_ctrl) (((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_DISABLE) \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM1_OC6)  \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM2_OC4)  \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM12_OC1) \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM15_OC2) \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6)  \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6) \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2))
+#elif defined(OPAMP_TIM3_MUX_CTRL_SUPPORT)
+#define IS_OPAMP_MUX_INPUT_CTRL(mux_inputs_ctrl) (((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_DISABLE) \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM1_OC6)  \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM2_OC4)  \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM12_OC1) \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM15_OC2) \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6)  \
+                                                  || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2))
+#else
 #define IS_OPAMP_MUX_INPUT_CTRL(mux_inputs_ctrl) (((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_DISABLE) \
                                                   || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM1_OC6) \
                                                   || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM2_OC4) \
                                                   || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM12_OC1) \
                                                   || ((mux_inputs_ctrl) == HAL_OPAMP_MUX_INPUT_CTRL_TIM15_OC2))
+#endif /* OPAMP_TIMx_MUX_CTRL_SUPPORT */
 /*! Check multiplexer PGA mode */
+#if defined(OPAMP_TIM20_MUX_CTRL_SUPPORT)
+#define IS_OPAMP_MUX_PGA_GAIN_CTRL(mux_pga_ctrl) (((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_DISABLE) \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM1_OC6)  \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM2_OC4)  \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1) \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM15_OC2) \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6)  \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6) \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2))
+#elif defined(OPAMP_TIM3_MUX_CTRL_SUPPORT)
+#define IS_OPAMP_MUX_PGA_GAIN_CTRL(mux_pga_ctrl) (((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_DISABLE) \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM1_OC6)  \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM2_OC4)  \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1) \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM15_OC2) \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6)  \
+                                                  || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2))
+#else
 #define IS_OPAMP_MUX_PGA_GAIN_CTRL(mux_pga_ctrl) (((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_DISABLE) \
                                                   || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM1_OC6)  \
                                                   || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM2_OC4)  \
                                                   || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2) \
                                                   || ((mux_pga_ctrl) == HAL_OPAMP_MUX_PGA_GAIN_CTRL_TIM15_OC2))
+#endif /* OPAMP_TIMx_MUX_CTRL_SUPPORT */
 
 /*! Check output connection */
 #define IS_OPAMP_OUT_CONNECTION(connect) (((connect) == HAL_OPAMP_OUTPUT_CONNECTION_EXTERNAL) \
@@ -289,7 +338,15 @@ USE_ASSERT_DBG_STATE            | from PreProcessor env | None | When defined, e
 /** @defgroup OPAMP_Private_Functions OPAMP Private Functions
   * @{
   */
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB > 1) \
+    && defined(USE_HAL_OPAMP_CALIBRATE_PARALLEL) && (USE_HAL_OPAMP_CALIBRATE_PARALLEL == 1)
+static void OPAMP_SetLinkNextHandle(hal_opamp_handle_t *hopamp_x, hal_opamp_handle_t *hopamp_y);
+
+static void OPAMP_CalibrateParallel(hal_opamp_handle_t *hopamp,
+                                    hal_opamp_power_mode_t power_mode, uint32_t max_nb_opamp);
+#else
 static void OPAMP_CalibrateSingle(hal_opamp_handle_t *hopamp, hal_opamp_power_mode_t power_mode);
+#endif /* OPAMP_INSTANCES_NB && USE_HAL_OPAMP_CALIBRATE_PARALLEL */
 
 /**
   * @}
@@ -346,6 +403,11 @@ hal_status_t HAL_OPAMP_Init(hal_opamp_handle_t *hopamp, hal_opamp_t instance)
 
   hopamp->instance = instance;
 
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB > 1) \
+    && defined(USE_HAL_OPAMP_CALIBRATE_PARALLEL) && (USE_HAL_OPAMP_CALIBRATE_PARALLEL == 1)
+  hopamp->p_next_link = hopamp; /* by default only one element in the circular linked list */
+#endif /* OPAMP_INSTANCES_NB && USE_HAL_OPAMP_CALIBRATE_PARALLEL */
+
 #if defined(USE_HAL_OPAMP_USER_DATA) && (USE_HAL_OPAMP_USER_DATA == 1)
   hopamp->p_user_data = NULL;
 #endif /* USE_HAL_OPAMP_USER_DATA */
@@ -391,6 +453,11 @@ void HAL_OPAMP_DeInit(hal_opamp_handle_t *hopamp)
   p_instance = OPAMP_GET_INSTANCE(hopamp);
   ASSERT_DBG_PARAM(IS_OPAMP_ALL_INSTANCE(p_instance));
 
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB > 1) \
+    && defined(USE_HAL_OPAMP_CALIBRATE_PARALLEL) && (USE_HAL_OPAMP_CALIBRATE_PARALLEL == 1)
+  OPAMP_SetLinkNextHandle(hopamp, hopamp);  /* by default only one element in the circular linked list */
+#endif /* OPAMP_INSTANCES_NB && USE_HAL_OPAMP_CALIBRATE_PARALLEL */
+
 #if defined (USE_HAL_OPAMP_USER_DATA) && (USE_HAL_OPAMP_USER_DATA == 1)
   hopamp->p_user_data = NULL;
 #endif /* USE_HAL_OPAMP_USER_DATA */
@@ -403,6 +470,32 @@ void HAL_OPAMP_DeInit(hal_opamp_handle_t *hopamp)
   LL_OPAMP_ResetConfig(p_instance);
 
   hopamp->global_state = HAL_OPAMP_STATE_RESET;
+}
+
+/**
+  * @brief  Return the HAL OPAMP instance from the handle.
+  * @param  hopamp Pointer to a hal_opamp_handle_t structure.
+  * @return HAL OPAMP instance (pointer to a @ref hal_opamp_t)
+  */
+hal_opamp_t HAL_OPAMP_GetInstance(const hal_opamp_handle_t *hopamp)
+{
+  ASSERT_DBG_PARAM((hopamp != NULL));
+  ASSERT_DBG_PARAM(IS_OPAMP_ALL_INSTANCE(OPAMP_GET_INSTANCE(hopamp)));
+
+  return hopamp->instance;
+}
+
+/**
+  * @brief  Return the CMSIS/LL OPAMP instance from the handle.
+  * @param  hopamp Pointer to a hal_opamp_handle_t structure.
+  * @return CMSIS/LL OPAMP instance (pointer to a OPAMP_TypeDef)
+  */
+OPAMP_TypeDef *HAL_OPAMP_GetLLInstance(const hal_opamp_handle_t *hopamp)
+{
+  ASSERT_DBG_PARAM((hopamp != NULL));
+  ASSERT_DBG_PARAM(IS_OPAMP_ALL_INSTANCE(OPAMP_GET_INSTANCE(hopamp)));
+
+  return OPAMP_GET_INSTANCE(hopamp);
 }
 
 /**
@@ -558,12 +651,100 @@ hal_status_t HAL_OPAMP_Calibrate(hal_opamp_handle_t *hopamp, hal_opamp_power_mod
 
   HAL_CHECK_UPDATE_STATE(hopamp, global_state, HAL_OPAMP_STATE_IDLE, HAL_OPAMP_STATE_CALIB);
 
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB > 1) \
+    && defined(USE_HAL_OPAMP_CALIBRATE_PARALLEL) && (USE_HAL_OPAMP_CALIBRATE_PARALLEL == 1)
+  OPAMP_CalibrateParallel(hopamp, power_mode, 1); /* 1: to force a single calibration although there might be more
+                                                     than one element in the circular list */
+#else
   OPAMP_CalibrateSingle(hopamp, power_mode); /* Calibration for a single OPAMP instance */
+#endif /* OPAMP_INSTANCES_NB && USE_HAL_OPAMP_CALIBRATE_PARALLEL */
 
   hopamp->global_state = HAL_OPAMP_STATE_IDLE;
 
   return status;
 }
+
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB > 1) \
+    && defined(USE_HAL_OPAMP_CALIBRATE_PARALLEL) && (USE_HAL_OPAMP_CALIBRATE_PARALLEL == 1)
+/**
+  * @brief  Run the self calibration of the opamp chained instances in parallel according to the specified power mode.
+  * @param  hopamp Pointer to a hal_opamp_handle_t structure,
+  *                this handle contains a linked list of OPAMP handle to be calibrated.
+  * @param  power_mode On this series, the only available value is HAL_OPAMP_POWER_MODE_NORMAL
+  * @note   Running all calibration in parallel reduce total calibration time.
+  * @note   The head of the chained list of OPAMP handles is hopamp itself, the next element must have been linked
+  *         previously by calling HAL_OPAMP_SetLinkNextHandle(hopamp_x, hopamp_y).
+  * @note   At the end of calibration, for each opamp, offset trimming values (PMOS & NMOS) are updated,
+            user trimming mode is enabled whenever calibration is successful,
+            and the initial configuration mode is restored.
+  * @note   Calibration runs about 10 ms (5 dichotomy steps, repeated for P
+  *         and N transistors: 10 steps with 1 ms for each step).
+  * @retval HAL_OK OPAMP Chained instances parallel calibration has been correctly done.
+  * @retval HAL_INVALID_PARAM A parameter is invalid.
+  * @retval HAL_BUSY If the define USE_HAL_CHECK_PROCESS_STATE is set to "1" and the current state doesn't match
+  *                  HAL_OPAMP_STATE_IDLE.
+  */
+hal_status_t HAL_OPAMP_CalibrateParallel(hal_opamp_handle_t *hopamp, hal_opamp_power_mode_t power_mode)
+{
+  hal_status_t status = HAL_OK;
+  hal_opamp_handle_t *hopamp_current;
+
+  ASSERT_DBG_PARAM((hopamp != NULL));
+  ASSERT_DBG_PARAM(IS_OPAMP_POWER_MODE(power_mode));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (hopamp == NULL)
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  ASSERT_DBG_STATE(hopamp->global_state, (uint32_t)HAL_OPAMP_STATE_IDLE);
+
+  hopamp_current = hopamp;
+  do
+  {
+    HAL_CHECK_UPDATE_STATE(hopamp_current, global_state, HAL_OPAMP_STATE_IDLE, HAL_OPAMP_STATE_CALIB);
+    hopamp_current = hopamp_current->p_next_link;
+  } while (hopamp_current != hopamp);
+
+  OPAMP_CalibrateParallel(hopamp, power_mode, OPAMP_INSTANCES_NB);
+
+  hopamp_current = hopamp;
+  do
+  {
+    hopamp_current->global_state = HAL_OPAMP_STATE_IDLE;
+    hopamp_current = hopamp_current->p_next_link;
+  } while (hopamp_current != hopamp);
+
+  return status;
+}
+
+/**
+  * @brief  Set hopamp_y handle element inside the circular list of hopamp_x handle.
+  * @param  hopamp_x Pointer to a hal_opamp_handle_t structure, this is the first linked element.
+  * @param  hopamp_y Pointer to a hal_opamp_handle_t structure, this is the second linked element
+  *                  to be inserted in the circular list of the first element.
+  *                  By the way hopamp_y is removed from other non-singleton list.
+  * @note   This function must be called to build a circular chained list of OPAMP handles
+  *         that is calibrated later in parallel time when calling HAL_OPAMP_CalibrateParallel().
+  *         Handles must not be NULL.
+  * @note   To remove a handle element from all chains, call this function with same handles in both params.
+  * @retval HAL_OK OPAMP instances linkage has been correctly done.
+  */
+hal_status_t HAL_OPAMP_SetLinkNextHandle(hal_opamp_handle_t *hopamp_x, hal_opamp_handle_t *hopamp_y)
+{
+  ASSERT_DBG_PARAM((hopamp_x != NULL));
+  ASSERT_DBG_PARAM((hopamp_y != NULL));
+
+  ASSERT_DBG_STATE(hopamp_x->global_state, (uint32_t)HAL_OPAMP_STATE_IDLE);
+  ASSERT_DBG_STATE(hopamp_y->global_state, (uint32_t)HAL_OPAMP_STATE_IDLE);
+
+  OPAMP_SetLinkNextHandle(hopamp_x, hopamp_y);
+
+  return HAL_OK;
+}
+#endif /* OPAMP_INSTANCES_NB && USE_HAL_OPAMP_CALIBRATE_PARALLEL */
 
 /**
   * @brief  Set the OPAMP peripheral offset trimming values according to the specified parameters in
@@ -750,7 +931,7 @@ hal_status_t HAL_OPAMP_SetConfigInputConnection(const hal_opamp_handle_t *hopamp
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  ASSERT_DBG_PARAM(IS_OPAMP_NON_INVERTING_INPUT(p_config->non_inverting_input));
+  ASSERT_DBG_PARAM(IS_OPAMP_NON_INVERTING_INPUT(hopamp->instance, p_config->non_inverting_input));
 
   p_instance = OPAMP_GET_INSTANCE(hopamp);
 
@@ -760,15 +941,15 @@ hal_status_t HAL_OPAMP_SetConfigInputConnection(const hal_opamp_handle_t *hopamp
   /* Check inputs compliant with configuration mode */
   if (configuration_mode == LL_OPAMP_MODE_PGA)
   {
-    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_PGA(p_config->inverting_input));
+    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_PGA(hopamp->instance, p_config->inverting_input));
   }
   else if (configuration_mode == LL_OPAMP_MODE_STANDALONE)
   {
-    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_STANDALONE(p_config->inverting_input));
+    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_STANDALONE(hopamp->instance, p_config->inverting_input));
   }
   else /* (configuration_mode == LL_OPAMP_MODE_FOLLOWER) */
   {
-    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_FOLLOWER(p_config->inverting_input));
+    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_FOLLOWER(hopamp->instance, p_config->inverting_input));
   }
 #endif /* USE_ASSERT_DBG_PARAM */
 
@@ -962,9 +1143,9 @@ hal_status_t HAL_OPAMP_SetConfigModeMuxSecondary(hal_opamp_handle_t *hopamp,
     - case HAL_OPAMP_MODE_STANDALONE: no action needed, inverting input update done
       by @ref HAL_OPAMP_SetConfigInputMuxSecondaryConnection()
   */
-  if (configuration_mode != HAL_OPAMP_MODE_STANDALONE)
+  if ((status == HAL_OK) && (configuration_mode != HAL_OPAMP_MODE_STANDALONE))
   {
-    if (primary_configuration_mode == LL_OPAMP_MODE_PGA)
+    if (configuration_mode == HAL_OPAMP_MODE_PGA)
     {
       LL_OPAMP_SetInputMuxInvertingSecondary(p_instance, LL_OPAMP_INPUT_INVERT_INT_PGA);
     }
@@ -1041,7 +1222,7 @@ hal_status_t HAL_OPAMP_SetConfigInputMuxSecondaryConnection(const hal_opamp_hand
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  ASSERT_DBG_PARAM(IS_OPAMP_NON_INVERTING_INPUT(p_config->non_inverting_input));
+  ASSERT_DBG_PARAM(IS_OPAMP_NON_INVERTING_INPUT(hopamp->instance, p_config->non_inverting_input));
 
   p_instance = OPAMP_GET_INSTANCE(hopamp);
   uint32_t configuration_mode;
@@ -1050,15 +1231,15 @@ hal_status_t HAL_OPAMP_SetConfigInputMuxSecondaryConnection(const hal_opamp_hand
   /* Check inputs compliant with configuration mode */
   if (configuration_mode == LL_OPAMP_MODE_PGA)
   {
-    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_PGA(p_config->inverting_input));
+    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_PGA(hopamp->instance, p_config->inverting_input));
   }
   else if (configuration_mode == LL_OPAMP_MODE_STANDALONE)
   {
-    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_STANDALONE(p_config->inverting_input));
+    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_STANDALONE(hopamp->instance, p_config->inverting_input));
   }
   else /* (configuration_mode == LL_OPAMP_MODE_FOLLOWER) */
   {
-    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_FOLLOWER(p_config->inverting_input));
+    ASSERT_DBG_PARAM(IS_OPAMP_INVERTING_INPUT_FOLLOWER(hopamp->instance, p_config->inverting_input));
   }
 #endif /* USE_ASSERT_DBG_PARAM */
 
@@ -1298,6 +1479,190 @@ const void *HAL_OPAMP_GetUserData(const hal_opamp_handle_t *hopamp)
   * @{
   */
 
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB > 1) \
+    && defined(USE_HAL_OPAMP_CALIBRATE_PARALLEL) && (USE_HAL_OPAMP_CALIBRATE_PARALLEL == 1)
+/**
+  * @brief  Set hopamp_y handle element inside the circular list of hopamp_x handle.
+  * @param  hopamp_x Pointer to a hal_opamp_handle_t structure, this is the first linked element.
+  * @param  hopamp_y Pointer to a hal_opamp_handle_t structure, this is the second linked element
+  *                  to be inserted in the circular list of the first element.
+  *                  By the way hopamp_y is removed from other non-singleton list.
+  * @note   This function must be called to build a circular chained list of OPAMP handles.
+  *         Handles and p_next_link field must not be NULL, (to be check by caller).
+  *         Passing the same handle twice detaches it into a singleton list.
+  */
+static void OPAMP_SetLinkNextHandle(hal_opamp_handle_t *hopamp_x, hal_opamp_handle_t *hopamp_y)
+{
+  hal_opamp_handle_t *temp_hopamp;
+  hal_opamp_handle_t *previous_hopamp;
+
+  /* first step: remove hopamp_y out of its circular list
+     (can be either a singleton list or multi instances list)
+  */
+  temp_hopamp = hopamp_y;
+  while (temp_hopamp->p_next_link !=  hopamp_y) /* get previous link of hopamp_y */
+  {
+    temp_hopamp = temp_hopamp->p_next_link;
+  }
+  previous_hopamp = temp_hopamp;
+  previous_hopamp->p_next_link = hopamp_y->p_next_link; /* close the circular list of hopamp_y */
+  hopamp_y->p_next_link = hopamp_y;
+
+  /* then insert hopamp_y in hopamp_x list (can be either a singleton list or multi instances list) */
+  temp_hopamp = hopamp_x->p_next_link;
+  hopamp_x->p_next_link = hopamp_y;
+  hopamp_y->p_next_link = temp_hopamp;
+}
+
+/**
+  * @brief  Run the self calibration of the opamp chained instances in parallel according to the specified power mode.
+  * @param  hopamp Pointer to a hal_opamp_handle_t structure,
+  *                it contains a linked list of OPAMP handle to be calibrated.
+  * @param  power_mode On this series, the only available value is HAL_OPAMP_POWER_MODE_NORMAL
+  * @param  max_nb_opamp Maximum number of hopamp to be calibrated in parallel,
+  *                      must be less or equal to OPAMP_INSTANCES_NB
+  * @note   Running all calibration in parallel reduce total calibration time.
+  * @note   Trimming values (PMOS & NMOS) are updated and user trimming is
+  *         enabled whenever calibration is successful.
+  * @note   Calibration runs about 10 ms (5 dichotomy steps, repeated for P
+  *         and N transistors: 10 steps with 1 ms for each step).
+  */
+static void OPAMP_CalibrateParallel(hal_opamp_handle_t *hopamp,
+                                    hal_opamp_power_mode_t power_mode, uint32_t max_nb_opamp)
+{
+  OPAMP_TypeDef *opamp_instance[OPAMP_INSTANCES_NB];
+  uint32_t memo_opamp_mode[OPAMP_INSTANCES_NB] = {0};
+  uint32_t memo_opamp_output[OPAMP_INSTANCES_NB] = {0};
+  uint32_t trim_value[OPAMP_INSTANCES_NB] = {0};
+  uint32_t nb_instance;
+  uint32_t diff_pair;
+  uint32_t delta;
+  uint32_t index;
+
+  hal_opamp_handle_t *hopamp_current;
+  hopamp_current = hopamp;
+  nb_instance = 0;
+  do
+  {
+    opamp_instance[nb_instance] = OPAMP_GET_INSTANCE(hopamp_current);
+    nb_instance++;
+    hopamp_current = hopamp_current->p_next_link;
+  } while ((hopamp_current != hopamp) && (nb_instance < max_nb_opamp));
+
+  for (index = 0U; index < nb_instance; index++)
+  {
+    /* Save OPAMP configuration */
+    memo_opamp_mode[index] = LL_OPAMP_GetConfigurationMode(opamp_instance[index]);
+    memo_opamp_output[index] = LL_OPAMP_GetOutputConnection(opamp_instance[index]);
+
+    /* Then change OPAMP configuration mode (because calibration processing is not working in PGA mode) */
+    /* Use the standalone mode */
+    LL_OPAMP_SetConfigurationMode(opamp_instance[index], LL_OPAMP_MODE_STANDALONE);
+
+    /* During the calibration loop execution, the OPAMP output connection must be external */
+    LL_OPAMP_SetOutputConnection(opamp_instance[index], LL_OPAMP_OUTPUT_CONNECT_EXTERNAL);
+
+    /*  User trimming values are used for offset calibration */
+    LL_OPAMP_SetTrimmingMode(opamp_instance[index], LL_OPAMP_TRIMMING_USER);
+  }
+
+  for (uint32_t loop = 0U ; loop < 2U; loop++) /* Value "2": iterations for transistors NMOS and PMOS */
+  {
+    if (loop == 0U)
+    {
+      diff_pair = LL_OPAMP_TRIMMING_NMOS;  /* 1st calibration - N */
+    }
+    else
+    {
+      diff_pair = LL_OPAMP_TRIMMING_PMOS;  /* 2nd calibration - P */
+    }
+
+    for (index = 0U ; index < nb_instance; index++)
+    {
+      /* Enable calibration */
+      LL_OPAMP_SetMode(opamp_instance[index], LL_OPAMP_MODE_CALIBRATION);
+
+      LL_OPAMP_SetCalibrationSelection(opamp_instance[index], diff_pair); /* calibration N or P */
+
+      LL_OPAMP_Enable(opamp_instance[index]);
+
+      /* Init trimming value : to medium value */
+      trim_value[index] = 16U;
+    }
+
+    delta = 8U; /* Value "8": midpoint of 16 bits calibration factor range */
+    while (delta != 0U)
+    {
+      for (index = 0U; index < nb_instance; index++)
+      {
+        /* Set candidate trimming value in the register depending of power mode (OTR or LPOTR) */
+        LL_OPAMP_SetOffsetTrimValue(opamp_instance[index], (uint32_t)power_mode,
+                                    diff_pair, trim_value[index]);
+      }
+
+      /* Wait 1 ms delay as per datasheet (electrical characteristics). */
+      /* Offset trim time: during calibration, minimum time needed between */
+      /* two steps to have 1 mV accuracy. */
+      HAL_Delay(OPAMP_TRIMMING_DELAY_MS);
+
+      /* Check CALOUT CSR bit value */
+      for (index = 0U; index < nb_instance; index++)
+      {
+        if (LL_OPAMP_IsCalibrationOutputSet(opamp_instance[index]) == 1U)
+        {
+          /* OPAMP_CSR_CALOUT is HIGH try lower trimming */
+          trim_value[index] -= delta;
+        }
+        else
+        {
+          /* OPAMP_CSR_CALOUT is LOW try higher trimming */
+          trim_value[index] += delta;
+        }
+      }
+      /* Divide range by 2 to continue dichotomy sweep */
+      delta >>= 1U;
+    }
+
+    /* Still need to check if right calibration is current value or one step below */
+    /* Set candidate trimming */
+    for (index = 0U; index < nb_instance; index++)
+    {
+      LL_OPAMP_SetOffsetTrimValue(opamp_instance[index], (uint32_t)power_mode,
+                                  diff_pair, trim_value[index]);
+    }
+
+    /* Wait 1 ms delay as per datasheet (electrical characteristics). */
+    /* Offset trim time: during calibration, minimum time needed between */
+    /* two steps to have 1 mV accuracy. */
+    HAL_Delay(OPAMP_TRIMMING_DELAY_MS);
+
+    for (index = 0U; index < nb_instance; index++)
+    {
+      if (LL_OPAMP_IsCalibrationOutputSet(opamp_instance[index]) == 0U)
+      {
+        /* Trimming value is actually one value more */
+        trim_value[index]++;
+        LL_OPAMP_SetOffsetTrimValue(opamp_instance[index], (uint32_t)power_mode,
+                                    diff_pair, trim_value[index]);
+      }
+    }
+  } /* end for(loop) */
+
+  for (index = 0U; index < nb_instance; index++)
+  {
+    /* Disable the OPAMPs */
+    LL_OPAMP_Disable(opamp_instance[index]);
+    /* Reset calibration selection to NMOS */
+    LL_OPAMP_SetCalibrationSelection(opamp_instance[index], LL_OPAMP_TRIMMING_NMOS);
+    /* Disable calibration */
+    LL_OPAMP_SetMode(opamp_instance[index], LL_OPAMP_MODE_FUNCTIONAL);
+
+    /* Restore OPAMP configuration */
+    LL_OPAMP_SetConfigurationMode(opamp_instance[index], memo_opamp_mode[index]);
+    LL_OPAMP_SetOutputConnection(opamp_instance[index], memo_opamp_output[index]);
+  }
+}
+#else
 /**
   * @brief  Run the self calibration for a single OPAMP instance according to the specified power mode.
   * @param  hopamp Pointer to a hal_opamp_handle_t structure of OPAMP to be calibrated.
@@ -1318,7 +1683,7 @@ static void OPAMP_CalibrateSingle(hal_opamp_handle_t *hopamp, hal_opamp_power_mo
 
   p_instance = OPAMP_GET_INSTANCE(hopamp);
 
-  /* At first save OPAMP configuration mode and output connection */
+  /* At first save OPAMP configuration */
   memo_opamp_mode = LL_OPAMP_GetConfigurationMode(p_instance);
   memo_opamp_output = LL_OPAMP_GetOutputConnection(p_instance);
 
@@ -1404,10 +1769,11 @@ static void OPAMP_CalibrateSingle(hal_opamp_handle_t *hopamp, hal_opamp_power_mo
   /* Disable calibration */
   LL_OPAMP_SetMode(p_instance, LL_OPAMP_MODE_FUNCTIONAL);
 
-  /* Restore OPAMP mode and output connection after calibration */
+  /* Restore OPAMP configuration */
   LL_OPAMP_SetConfigurationMode(p_instance, memo_opamp_mode);
   LL_OPAMP_SetOutputConnection(p_instance, memo_opamp_output);
 }
+#endif /* OPAMP_INSTANCES_NB && USE_HAL_OPAMP_CALIBRATE_PARALLEL */
 
 /**
   * @}

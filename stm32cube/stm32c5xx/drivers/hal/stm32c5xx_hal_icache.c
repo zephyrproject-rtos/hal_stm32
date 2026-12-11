@@ -70,8 +70,9 @@ The main features of ICACHE are described below:
 
 - Bus interface
   - one 32-bit AHB slave port, the execution port (input from Cortex-M33 C-AHB code interface)
-  - two 32-bit AHB master ports: master1 and master2 ports (outputs to Fast and Slow buses of main AHB bus matrix,
-  respectively)
+  - two AHB master ports:
+    - 128-bit master1 port outputs to Fast bus of main AHB bus matrix
+    - 32-bit master2 port outputs to Slow bus of main AHB bus matrix
   - one 32-bit AHB slave port for control (input from AHB peripherals interconnect, for ICACHE register access)
 
 - Cache access
@@ -148,7 +149,7 @@ The HAL_ICACHE_ResetMonitors() function allows you to clear any monitor values.
      - HAL_ICACHE_ErrorCallback()
   - Or use register callbacks (USE_HAL_ICACHE_REGISTER_CALLBACKS = 1):
      - HAL_ICACHE_RegisterErrorCallback()
-  - Start the ICACHE driver with HAL_ICACHE_Start(hicache, HAL_ICACHE_IT_ERROR) as explained above.
+  - Start the ICACHE driver with HAL_ICACHE_Start() as explained above.
 
 - Maintenance operation:
   - Override weak definition for following callbacks:
@@ -177,13 +178,13 @@ The HAL_ICACHE_ResetMonitors() function allows you to clear any monitor values.
 
 Config defines                    | Description     | Default value | Note                                          |
 --------------------------------- | ----------------| ------------- | ----------------------------------------------|
-USE_HAL_ICACHE_MODULE             | From hal_conf.h |       1       | Allows the use of the HAL ICACHE module.      |
-USE_HAL_ICACHE_REGISTER_CALLBACKS | From hal_conf.h |       0       | Allows the use of the register callbacks.     |
-USE_HAL_CHECK_PARAM               | From hal_conf.h |       0       | Allows the use of run-time check parameters.  |
-USE_ASSERT_DBG_PARAM              | From IDE        |     None      | Allows the use of assert check parameters.    |
-USE_ASSERT_DBG_STATE              | From IDE        |     None      | Allows the use of assert check states.        |
-USE_HAL_ICACHE_GET_LAST_ERRORS    | From hal_conf.h |       0       | Allows the use of the error code mechanism.   |
-USE_HAL_ICACHE_USER_DATA          | From hal_conf.h |       0       | Allows the use of user data.                  |
+USE_HAL_ICACHE_MODULE             | From hal_conf.h |       1       | Allows to use HAL ICACHE module.              |
+USE_HAL_ICACHE_REGISTER_CALLBACKS | From hal_conf.h |       0       | Allows to use the register callbacks.         |
+USE_HAL_CHECK_PARAM               | From hal_conf.h |       0       | Allows to use the run-time checks parameters. |
+USE_ASSERT_DBG_PARAM              | From IDE        |       None    | Allows to use the assert check parameters.    |
+USE_ASSERT_DBG_STATE              | From IDE        |       None    | Allows to use the assert check states.        |
+USE_HAL_ICACHE_GET_LAST_ERRORS    | From hal_conf.h |       0       | Allow to use error code mechanism.            |
+USE_HAL_ICACHE_USER_DATA          | From hal_conf.h |       0       | Allows to use user data.                      |
   */
 /**
   * @}
@@ -204,6 +205,11 @@ USE_HAL_ICACHE_USER_DATA          | From hal_conf.h |       0       | Allows the
   */
 
 /**
+  * @brief Get ICACHE instance from the selected HAL ICACHE handle
+  */
+#define ICACHE_GET_INSTANCE(hicache) ((ICACHE_TypeDef *)((uint32_t)(hicache)->instance))
+
+/**
   * @brief Monitor type
   */
 #define IS_ICACHE_MONITOR_TYPE(type)  (((type) & ~HAL_ICACHE_MONITOR_ALL) == 0U)
@@ -212,6 +218,7 @@ USE_HAL_ICACHE_USER_DATA          | From hal_conf.h |       0       | Allows the
   * @brief Error Interrupt
   */
 #define IS_ICACHE_IT(it)      (((it) & ~HAL_ICACHE_IT_ERROR) == 0U)
+
 
 /**
   * @brief Associativity Mode
@@ -266,6 +273,14 @@ USE_HAL_ICACHE_USER_DATA          | From hal_conf.h |       0       | Allows the
 /* Private constants ---------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 /* Private function prototypes -----------------------------------------------*/
+/** @defgroup ICACHE_Private_Functions ICACHE Private Functions
+  * @{
+  */
+static hal_status_t ICACHE_WaitOnFlag(hal_icache_handle_t *hicache, uint32_t flag);
+/**
+  * @}
+  */
+
 /* Exported functions --------------------------------------------------------*/
 /** @addtogroup ICACHE_Exported_Functions
   * @{
@@ -289,15 +304,14 @@ This section provides functions to initialize and deinitialize the ICACHE periph
   * @param  hicache Pointer to a hal_icache_handle_t structure that contains
   *              the handle information for the specified ICACHE.
   * @param  instance ICACHE instance.
-  * @retval HAL_INVALID_PARAM When the handle is NULL.
   * @retval HAL_OK            HAL ICACHE driver correctly Initialized for the given ICACHE instance.
+  * @retval HAL_INVALID_PARAM When the handle is NULL.
   */
 hal_status_t HAL_ICACHE_Init(hal_icache_handle_t *hicache, hal_icache_t instance)
 {
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
-  ASSERT_DBG_PARAM(IS_ICACHE_ALL_INSTANCE((ICACHE_TypeDef *)(uint32_t)instance));
+  ASSERT_DBG_PARAM(IS_ICACHE_ALL_INSTANCE((ICACHE_TypeDef *)((uint32_t)instance)));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   /* Check the handle struct pointer */
@@ -346,13 +360,9 @@ void HAL_ICACHE_DeInit(hal_icache_handle_t *hicache)
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
 
-  /* Check the global state */
-  ASSERT_DBG_STATE(hicache->global_state, \
-                   (uint32_t)HAL_ICACHE_STATE_IDLE | \
-                   (uint32_t)HAL_ICACHE_STATE_ACTIVE | \
-                   (uint32_t)HAL_ICACHE_STATE_MAINTENANCE);
+  p_icachex = ICACHE_GET_INSTANCE(hicache);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
+  ASSERT_DBG_PARAM(IS_ICACHE_ALL_INSTANCE(p_icachex));
 
   LL_ICACHE_Disable(p_icachex);
 
@@ -404,19 +414,13 @@ This section provides functions to configure the ICACHE peripheral:
   */
 hal_status_t HAL_ICACHE_SetAssociativityMode(hal_icache_handle_t *hicache, hal_icache_associativity_t mode)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   ASSERT_DBG_PARAM(IS_ICACHE_ASSOCIATIVITY_MODE(mode));
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state, HAL_ICACHE_STATE_IDLE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  LL_ICACHE_SetMode(p_icachex, (uint32_t)mode);
+  LL_ICACHE_SetMode(ICACHE_GET_INSTANCE(hicache), (uint32_t)mode);
 
   return HAL_OK;
 }
@@ -431,14 +435,10 @@ hal_status_t HAL_ICACHE_SetAssociativityMode(hal_icache_handle_t *hicache, hal_i
   */
 hal_icache_associativity_t HAL_ICACHE_GetAssociativityMode(const hal_icache_handle_t *hicache)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  return ((hal_icache_associativity_t)LL_ICACHE_GetMode(p_icachex));
+  return ((hal_icache_associativity_t)LL_ICACHE_GetMode(ICACHE_GET_INSTANCE(hicache)));
 }
 
 /**
@@ -448,7 +448,8 @@ hal_icache_associativity_t HAL_ICACHE_GetAssociativityMode(const hal_icache_hand
   * @param  region Region number.
   * @param  p_region_config Pointer to region config structure.
   * @note   If ICACHE is enabled, the remap region cannot be set.
-  * @retval HAL_OK ICACHE remap region has been correctly initialized.
+  * @retval HAL_OK            ICACHE remap region has been correctly initialized.
+  * @retval HAL_INVALID_PARAM When p_region_config is NULL.
   */
 hal_status_t HAL_ICACHE_SetConfigRemapRegion(hal_icache_handle_t *hicache, hal_icache_region_t region,
                                              const hal_icache_region_config_t *p_region_config)
@@ -457,9 +458,7 @@ hal_status_t HAL_ICACHE_SetConfigRemapRegion(hal_icache_handle_t *hicache, hal_i
 
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   ASSERT_DBG_PARAM(IS_ICACHE_REGION_NUMBER(region));
-
   /* Check region allocation */
   ASSERT_DBG_PARAM(p_region_config != NULL);
 
@@ -480,7 +479,7 @@ hal_status_t HAL_ICACHE_SetConfigRemapRegion(hal_icache_handle_t *hicache, hal_i
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state, HAL_ICACHE_STATE_IDLE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
+  p_icachex = ICACHE_GET_INSTANCE(hicache);
 
   LL_ICACHE_SetConfigRemapRegion(p_icachex, (uint32_t)region, p_region_config->base_address,
                                  p_region_config->remap_address, (uint32_t)p_region_config->size,
@@ -499,19 +498,14 @@ void HAL_ICACHE_GetConfigRemapRegion(const hal_icache_handle_t *hicache, hal_ica
                                      hal_icache_region_config_t *p_region_config)
 {
   uint32_t config;
-  ICACHE_TypeDef *p_icachex;
 
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   ASSERT_DBG_PARAM(IS_ICACHE_REGION_NUMBER(region));
-
   /* Check region allocation */
   ASSERT_DBG_PARAM(p_region_config != NULL);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  config = LL_ICACHE_GetConfigRemapRegion(p_icachex, (uint32_t)region);
+  config = LL_ICACHE_GetConfigRemapRegion(ICACHE_GET_INSTANCE(hicache), (uint32_t)region);
 
   p_region_config->base_address = STM32_READ_BIT(config, ICACHE_CRRx_BASEADDR) << LL_ICACHE_ADDRESS_SHIFT;
   p_region_config->remap_address = (STM32_READ_BIT(config, ICACHE_CRRx_REMAPADDR) >> ICACHE_CRRx_REMAPADDR_Pos)
@@ -547,7 +541,8 @@ The functions are :
   *            @arg HAL_ICACHE_IT_NONE
   *            @arg HAL_ICACHE_IT_ERROR
   * @note This function can enable the interrupts, and starts the ICACHE.
-  * @retval HAL_OK Only success, even if there is any ongoing cache operation.
+  * @retval HAL_OK    ICACHE started successfully.
+  * @retval HAL_BUSY  ICACHE driver busy with another ongoing operation.
   */
 hal_status_t HAL_ICACHE_Start(hal_icache_handle_t *hicache, uint32_t interrupts)
 {
@@ -555,12 +550,11 @@ hal_status_t HAL_ICACHE_Start(hal_icache_handle_t *hicache, uint32_t interrupts)
 
   ASSERT_DBG_PARAM(hicache != NULL);
   ASSERT_DBG_PARAM(IS_ICACHE_IT(interrupts));
-
   ASSERT_DBG_STATE(hicache->global_state, HAL_ICACHE_STATE_IDLE);
 
-  HAL_CHECK_UPDATE_STATE(hicache, global_state, HAL_ICACHE_STATE_IDLE, HAL_ICACHE_STATE_ACTIVE);
+  p_icachex = ICACHE_GET_INSTANCE(hicache);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
+  HAL_CHECK_UPDATE_STATE(hicache, global_state, HAL_ICACHE_STATE_IDLE, HAL_ICACHE_STATE_ACTIVE);
 
 #if defined(USE_HAL_ICACHE_GET_LAST_ERRORS) && (USE_HAL_ICACHE_GET_LAST_ERRORS == 1)
   hicache->last_error_codes = HAL_ICACHE_ERROR_NONE;
@@ -587,19 +581,17 @@ hal_status_t HAL_ICACHE_Stop(hal_icache_handle_t *hicache)
 
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   /* Check the global state */
-  ASSERT_DBG_STATE(hicache->global_state, \
-                   (uint32_t)HAL_ICACHE_STATE_ACTIVE | \
-                   (uint32_t)HAL_ICACHE_STATE_MAINTENANCE);
+  ASSERT_DBG_STATE(hicache->global_state, (uint32_t)HAL_ICACHE_STATE_ACTIVE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
+  p_icachex = ICACHE_GET_INSTANCE(hicache);
 
   LL_ICACHE_Disable(p_icachex);
 
-  LL_ICACHE_DisableIT_ERR(p_icachex);
+  /* Disable interrupts */
+  LL_ICACHE_DisableIT(p_icachex, LL_ICACHE_IER_BSYENDIE | LL_ICACHE_IER_ERRIE);
 
-  LL_ICACHE_ClearFlag_ERR(p_icachex);
+  LL_ICACHE_ClearFlag(p_icachex, LL_ICACHE_FCR_ALL);
 
   hicache->global_state = HAL_ICACHE_STATE_IDLE;
 
@@ -615,19 +607,13 @@ hal_status_t HAL_ICACHE_Stop(hal_icache_handle_t *hicache)
   */
 hal_status_t HAL_ICACHE_EnableRemapRegion(hal_icache_handle_t *hicache, hal_icache_region_t region)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   ASSERT_DBG_PARAM(IS_ICACHE_REGION_NUMBER(region));
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state, HAL_ICACHE_STATE_IDLE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  LL_ICACHE_EnableRegion(p_icachex, (uint32_t)region);
+  LL_ICACHE_EnableRegion(ICACHE_GET_INSTANCE(hicache), (uint32_t)region);
 
   return HAL_OK;
 }
@@ -641,19 +627,13 @@ hal_status_t HAL_ICACHE_EnableRemapRegion(hal_icache_handle_t *hicache, hal_icac
   */
 hal_status_t  HAL_ICACHE_DisableRemapRegion(hal_icache_handle_t *hicache, hal_icache_region_t region)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   ASSERT_DBG_PARAM(IS_ICACHE_REGION_NUMBER(region));
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state, HAL_ICACHE_STATE_IDLE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  LL_ICACHE_DisableRegion(p_icachex, (uint32_t)region);
+  LL_ICACHE_DisableRegion(ICACHE_GET_INSTANCE(hicache), (uint32_t)region);
 
   return HAL_OK;
 }
@@ -668,22 +648,16 @@ hal_status_t  HAL_ICACHE_DisableRemapRegion(hal_icache_handle_t *hicache, hal_ic
 hal_icache_remap_region_status_t HAL_ICACHE_IsEnabledRemapRegion(const hal_icache_handle_t *hicache,
                                                                  hal_icache_region_t region)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   ASSERT_DBG_PARAM(IS_ICACHE_REGION_NUMBER(region));
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state,
                    (uint32_t)HAL_ICACHE_STATE_IDLE | \
                    (uint32_t)HAL_ICACHE_STATE_ACTIVE | \
                    (uint32_t)HAL_ICACHE_STATE_MAINTENANCE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  return ((hal_icache_remap_region_status_t)LL_ICACHE_IsEnabledRegion(p_icachex, (uint32_t)region));
+  return ((hal_icache_remap_region_status_t)LL_ICACHE_IsEnabledRegion(ICACHE_GET_INSTANCE(hicache), (uint32_t)region));
 }
 
 /**
@@ -711,23 +685,17 @@ This section provides functions to monitor ICACHE:
   */
 hal_status_t HAL_ICACHE_EnableMonitors(hal_icache_handle_t *hicache, uint32_t monitor_type)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   /* Check the monitor type (HIT, MISS or both) */
   ASSERT_DBG_PARAM(IS_ICACHE_MONITOR_TYPE(monitor_type));
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state,
                    (uint32_t)HAL_ICACHE_STATE_IDLE | \
                    (uint32_t)HAL_ICACHE_STATE_ACTIVE | \
                    (uint32_t)HAL_ICACHE_STATE_MAINTENANCE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  LL_ICACHE_EnableMonitors(p_icachex, monitor_type);
+  LL_ICACHE_EnableMonitors(ICACHE_GET_INSTANCE(hicache), monitor_type);
 
   return HAL_OK;
 }
@@ -745,23 +713,17 @@ hal_status_t HAL_ICACHE_EnableMonitors(hal_icache_handle_t *hicache, uint32_t mo
   */
 hal_status_t HAL_ICACHE_DisableMonitors(hal_icache_handle_t *hicache, uint32_t monitor_type)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   /* Check the monitor type (HIT, MISS or both) */
   ASSERT_DBG_PARAM(IS_ICACHE_MONITOR_TYPE(monitor_type));
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state,
                    (uint32_t)HAL_ICACHE_STATE_IDLE | \
                    (uint32_t)HAL_ICACHE_STATE_ACTIVE | \
                    (uint32_t)HAL_ICACHE_STATE_MAINTENANCE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  LL_ICACHE_DisableMonitors(p_icachex, monitor_type);
+  LL_ICACHE_DisableMonitors(ICACHE_GET_INSTANCE(hicache), monitor_type);
 
   return HAL_OK;
 }
@@ -778,23 +740,17 @@ hal_status_t HAL_ICACHE_DisableMonitors(hal_icache_handle_t *hicache, uint32_t m
   */
 hal_status_t HAL_ICACHE_ResetMonitors(hal_icache_handle_t *hicache, uint32_t monitor_type)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   /* Check the monitor type (HIT, MISS or both) */
   ASSERT_DBG_PARAM(IS_ICACHE_MONITOR_TYPE(monitor_type));
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state,
                    (uint32_t)HAL_ICACHE_STATE_IDLE | \
                    (uint32_t)HAL_ICACHE_STATE_ACTIVE | \
                    (uint32_t)HAL_ICACHE_STATE_MAINTENANCE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  LL_ICACHE_ResetMonitors(p_icachex, monitor_type);
+  LL_ICACHE_ResetMonitors(ICACHE_GET_INSTANCE(hicache), monitor_type);
 
   return HAL_OK;
 }
@@ -808,20 +764,15 @@ hal_status_t HAL_ICACHE_ResetMonitors(hal_icache_handle_t *hicache, uint32_t mon
   */
 uint32_t HAL_ICACHE_GetMonitorHitValue(const hal_icache_handle_t *hicache)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state,
                    (uint32_t)HAL_ICACHE_STATE_IDLE | \
                    (uint32_t)HAL_ICACHE_STATE_ACTIVE | \
                    (uint32_t)HAL_ICACHE_STATE_MAINTENANCE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  return (LL_ICACHE_GetHitMonitor(p_icachex));
+  return (LL_ICACHE_GetHitMonitor(ICACHE_GET_INSTANCE(hicache)));
 }
 
 /**
@@ -833,20 +784,15 @@ uint32_t HAL_ICACHE_GetMonitorHitValue(const hal_icache_handle_t *hicache)
   */
 uint32_t HAL_ICACHE_GetMonitorMissValue(const hal_icache_handle_t *hicache)
 {
-  ICACHE_TypeDef *p_icachex;
-
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state,
                    (uint32_t)HAL_ICACHE_STATE_IDLE | \
                    (uint32_t)HAL_ICACHE_STATE_ACTIVE | \
                    (uint32_t)HAL_ICACHE_STATE_MAINTENANCE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
-
-  return (LL_ICACHE_GetMissMonitor(p_icachex));
+  return (LL_ICACHE_GetMissMonitor(ICACHE_GET_INSTANCE(hicache)));
 }
 /**
   * @}
@@ -862,57 +808,35 @@ This section provides functions to launch maintenance operations:
 /**
   * @brief  Invalidate the ICACHE.
   * @param  hicache Pointer to the ICACHE handle.
-  * @retval HAL_OK ICACHE invalidate operation completed successfully.
-  * @retval HAL_TIMEOUT ICACHE invalidate operation timeout.
-  * @retval HAL_ERROR Operation error.
+  * @retval HAL_OK      ICACHE invalidate operation completed successfully.
+  * @retval HAL_ERROR   Operation error.
+  * @retval HAL_BUSY    ICACHE driver busy with another ongoing operation.
   */
 hal_status_t HAL_ICACHE_Invalidate(hal_icache_handle_t *hicache)
 {
-  uint32_t tickstart;
   ICACHE_TypeDef *p_icachex;
-  hal_status_t status = HAL_OK;
+  hal_status_t status;
 
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state, HAL_ICACHE_STATE_ACTIVE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
+  HAL_CHECK_UPDATE_STATE(hicache, global_state, HAL_ICACHE_STATE_ACTIVE, HAL_ICACHE_STATE_MAINTENANCE);
+
+  p_icachex = ICACHE_GET_INSTANCE(hicache);
 
 #if defined(USE_HAL_ICACHE_GET_LAST_ERRORS) && (USE_HAL_ICACHE_GET_LAST_ERRORS == 1)
   hicache->last_error_codes = HAL_ICACHE_ERROR_NONE;
 #endif /* USE_HAL_ICACHE_GET_LAST_ERRORS */
 
-  /* Check no ongoing operation */
-  if (LL_ICACHE_IsActiveFlag_BUSY(p_icachex) == 0U)
-  {
-    hicache->global_state = HAL_ICACHE_STATE_MAINTENANCE;
+  /* Launch ICACHE invalidation */
+  LL_ICACHE_Invalidate(p_icachex);
 
-    /* Launch ICACHE invalidation */
-    LL_ICACHE_Invalidate(p_icachex);
-  }
-
-  tickstart = HAL_GetTick();
-
-  /* Wait for end of ICACHE invalidation */
-  while (LL_ICACHE_IsActiveFlag_BSYEND(p_icachex) == 0U)
-  {
-    if ((HAL_GetTick() - tickstart) > ICACHE_MAINTENANCE_TIMEOUT_VALUE)
-    {
-      /* New check to avoid false timeout detection during preemption. */
-      if ((LL_ICACHE_IsActiveFlag_BSYEND(p_icachex)) == 0UL)
-      {
-        status = HAL_TIMEOUT;
-        break;
-      }
-    }
-  }
+  status = ICACHE_WaitOnFlag(hicache, LL_ICACHE_SR_BSYENDF);
 
   /* Clear BSYENDF */
   LL_ICACHE_ClearFlag_BSYEND(p_icachex);
-
-  hicache->global_state = HAL_ICACHE_STATE_ACTIVE;
 
 #if defined(USE_HAL_ICACHE_GET_LAST_ERRORS) && (USE_HAL_ICACHE_GET_LAST_ERRORS == 1)
   uint32_t error_flags = LL_ICACHE_IsActiveFlag(p_icachex, LL_ICACHE_SR_ERRF);
@@ -923,14 +847,16 @@ hal_status_t HAL_ICACHE_Invalidate(hal_icache_handle_t *hicache)
   }
 #endif /* USE_HAL_ICACHE_GET_LAST_ERRORS */
 
+  hicache->global_state = HAL_ICACHE_STATE_ACTIVE;
+
   return status;
 }
 
 /**
   * @brief  Invalidate the ICACHE with interrupt.
   * @param  hicache Pointer to the ICACHE handle.
-  * @retval HAL_OK ICACHE invalidate operation started successfully.
-  * @retval HAL_BUSY ICACHE driver busy with another ongoing operation.
+  * @retval HAL_OK    ICACHE invalidate operation started successfully.
+  * @retval HAL_BUSY  ICACHE driver busy with another ongoing operation.
   */
 hal_status_t HAL_ICACHE_Invalidate_IT(hal_icache_handle_t *hicache)
 {
@@ -938,34 +864,26 @@ hal_status_t HAL_ICACHE_Invalidate_IT(hal_icache_handle_t *hicache)
 
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
-
   /* Check the global state */
   ASSERT_DBG_STATE(hicache->global_state, HAL_ICACHE_STATE_ACTIVE);
 
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
+  HAL_CHECK_UPDATE_STATE(hicache, global_state, HAL_ICACHE_STATE_ACTIVE, HAL_ICACHE_STATE_MAINTENANCE);
+
+  p_icachex = ICACHE_GET_INSTANCE(hicache);
 
 #if defined(USE_HAL_ICACHE_GET_LAST_ERRORS) && (USE_HAL_ICACHE_GET_LAST_ERRORS == 1)
   hicache->last_error_codes = HAL_ICACHE_ERROR_NONE;
 #endif /* USE_HAL_ICACHE_GET_LAST_ERRORS */
 
-  /* Check no ongoing operation */
-  if (LL_ICACHE_IsActiveFlag_BUSY(p_icachex) != 0U)
-  {
-    return HAL_BUSY;
-  }
-  else
-  {
-    hicache->global_state = HAL_ICACHE_STATE_MAINTENANCE;
+  /* Make sure BSYENDF is reset before to start ICACHE invalidation */
+  LL_ICACHE_ClearFlag_BSYEND(p_icachex);
 
-    /* Make sure BSYENDF is reset before to start ICACHE invalidation */
-    LL_ICACHE_ClearFlag_BSYEND(p_icachex);
+  /* Enable end of ICACHE invalidation interrupt */
+  LL_ICACHE_EnableIT_BSYEND(p_icachex);
 
-    /* Enable end of ICACHE invalidation interrupt */
-    LL_ICACHE_EnableIT_BSYEND(p_icachex);
+  /* Launch ICACHE invalidation */
+  LL_ICACHE_Invalidate(p_icachex);
 
-    /* Launch ICACHE invalidation */
-    LL_ICACHE_Invalidate(p_icachex);
-  }
   return HAL_OK;
 }
 /**
@@ -987,7 +905,7 @@ The functions are :
   * @brief  Handle the ICACHE interrupt request.
   * @param  hicache Pointer to the ICACHE handle.
   * @note  This function must be called from ICACHE_IRQHandler().
-  * @note  This function disables the interrupt related to a detected operation flag.
+  * @note  This function disables and/or clears the interrupt related to a operation flag.
   */
 void HAL_ICACHE_IRQHandler(hal_icache_handle_t *hicache)
 {
@@ -997,20 +915,18 @@ void HAL_ICACHE_IRQHandler(hal_icache_handle_t *hicache)
   /* Check the ICACHE handle allocation */
   ASSERT_DBG_PARAM(hicache != NULL);
 
-  /* Check the global state */
-  ASSERT_DBG_STATE(hicache->global_state, (uint32_t)HAL_ICACHE_STATE_MAINTENANCE | (uint32_t)HAL_ICACHE_STATE_ACTIVE);
-
-  p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
+  p_icachex = ICACHE_GET_INSTANCE(hicache);
 
   /* Get current interrupt flags and interrupt sources value */
   it_flags_sources = LL_ICACHE_READ_REG(p_icachex, SR);
   it_flags_sources &= LL_ICACHE_READ_REG(p_icachex, IER);
 
+
   /* Check ICACHE Error interrupt flag */
   if ((it_flags_sources & LL_ICACHE_SR_ERRF) != 0U)
   {
 #if defined(USE_HAL_ICACHE_GET_LAST_ERRORS) && (USE_HAL_ICACHE_GET_LAST_ERRORS == 1)
-    hicache->last_error_codes = HAL_ICACHE_ERROR_WRITE_INTRUSION;
+    hicache->last_error_codes |= HAL_ICACHE_ERROR_WRITE_INTRUSION;
 #endif /* USE_HAL_ICACHE_GET_LAST_ERRORS */
 
     /* Clear ICACHE error pending flag */
@@ -1095,9 +1011,6 @@ hal_status_t HAL_ICACHE_RegisterErrorCallback(hal_icache_handle_t *hicache, hal_
   ASSERT_DBG_PARAM(hicache != NULL);
   ASSERT_DBG_PARAM(p_callback != NULL);
 
-  /* Check the global state */
-  ASSERT_DBG_STATE(hicache->global_state, (uint32_t)HAL_ICACHE_STATE_IDLE);
-
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   /* Check the p_callback pointer */
   if (p_callback == NULL)
@@ -1132,9 +1045,6 @@ hal_status_t HAL_ICACHE_RegisterInvalidateCompleteCallback(hal_icache_handle_t *
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
-
-  /* Check the global state */
-  ASSERT_DBG_STATE(hicache->global_state, (uint32_t)HAL_ICACHE_STATE_IDLE | (uint32_t)HAL_ICACHE_STATE_ACTIVE);
 
   hicache->p_invalidate_cplt_cb = p_callback;
   return HAL_OK;
@@ -1245,7 +1155,7 @@ const void *HAL_ICACHE_GetUserData(const hal_icache_handle_t *hicache)
 hal_icache_t HAL_ICACHE_GetInstance(const hal_icache_handle_t *hicache)
 {
   ASSERT_DBG_PARAM(hicache != NULL);
-  ASSERT_DBG_PARAM(IS_ICACHE_ALL_INSTANCE((ICACHE_TypeDef *)((uint32_t)hicache->instance)));
+  ASSERT_DBG_PARAM(IS_ICACHE_ALL_INSTANCE(ICACHE_GET_INSTANCE(hicache)));
 
   return (hicache->instance);
 }
@@ -1258,9 +1168,50 @@ hal_icache_t HAL_ICACHE_GetInstance(const hal_icache_handle_t *hicache)
 ICACHE_TypeDef *HAL_ICACHE_GetLLInstance(const hal_icache_handle_t *hicache)
 {
   ASSERT_DBG_PARAM(hicache != NULL);
-  ASSERT_DBG_PARAM(IS_ICACHE_ALL_INSTANCE((ICACHE_TypeDef *)((uint32_t)hicache->instance)));
+  ASSERT_DBG_PARAM(IS_ICACHE_ALL_INSTANCE(ICACHE_GET_INSTANCE(hicache)));
 
-  return ((ICACHE_TypeDef *)((uint32_t)((hicache)->instance)));
+  return (ICACHE_GET_INSTANCE(hicache));
+}
+
+/**
+  * @}
+  */
+
+/** @addtogroup ICACHE_Private_Functions
+  * @{
+  */
+
+/**
+  * @brief  This static function manages the end of maintenance operations
+  *         with the ICACHE_MAINTENANCE_TIMEOUT_VALUE.
+  * @param  hicache Pointer to a hal_icache_handle_t structure that contains
+  *                 the configuration information for the specified ICACHE peripheral.
+  * @param  flag ICACHE flag to check
+            @arg LL_ICACHE_SR_BSYENDF
+  * @retval HAL_ERROR         Operation error.
+  * @retval HAL_OK            Operation success.
+  */
+static hal_status_t ICACHE_WaitOnFlag(hal_icache_handle_t *hicache, uint32_t flag)
+{
+  uint32_t tickstart;
+  ICACHE_TypeDef *p_icachex = (ICACHE_TypeDef *)((uint32_t)hicache->instance);
+
+  /* Get timeout */
+  tickstart = HAL_GetTick();
+
+  /* Wait for end of ICACHE command */
+  while (LL_ICACHE_IsActiveFlag(p_icachex, flag) == 0U)
+  {
+    if ((HAL_GetTick() - tickstart) > ICACHE_MAINTENANCE_TIMEOUT_VALUE)
+    {
+      /* New check to avoid false timeout detection in case of preemption */
+      if (LL_ICACHE_IsActiveFlag(p_icachex, flag) == 0U)
+      {
+        return HAL_ERROR;
+      }
+    }
+  }
+  return HAL_OK;
 }
 
 /**

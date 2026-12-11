@@ -80,7 +80,7 @@ extern "C" {
   * @{
   */
 
-/** @defgroup PWR_LL_EC_LOW_POWER_MODE_SELECTION  Low Power Mode Selection
+/** @defgroup PWR_LL_EC_LOW_POWER_MODE_SELECTION Low Power Mode Selection
   * @{
   */
 #define LL_PWR_STOP0_MODE     0U                  /*!< STOP0 mode    */
@@ -144,7 +144,7 @@ extern "C" {
   * @}
   */
 
-/** @defgroup PWR_LL_EC_WAKEUP_PIN_PULL  Wakeup Pins pull configuration
+/** @defgroup PWR_LL_EC_WAKEUP_PIN_PULL Wakeup Pins pull configuration
   * @{
   */
 #define LL_PWR_WAKEUP_PIN_PULL_NO     0x00000000UL   /*!< Configure Wake-Up pin in no pull   */
@@ -154,7 +154,7 @@ extern "C" {
   * @}
   */
 
-/** @defgroup PWR_LL_EC_WAKEUP_PIN_POLARITY  Wakeup Pins polarity
+/** @defgroup PWR_LL_EC_WAKEUP_PIN_POLARITY Wakeup Pins polarity
   * @{
   */
 #define LL_PWR_WAKEUP_PIN_POLARITY_HIGH     0x00000000UL   /*!< Wakeup pin polarity high  */
@@ -163,7 +163,18 @@ extern "C" {
   * @}
   */
 
-/** @defgroup PWR_LL_EC_IO_RETENTION  Privilege items
+#if defined(PWR_VBATCR_VBRS)
+/** @defgroup PWR_LL_EC_VBAT_CHARGING_RESISTOR_SELECTION PWR VBAT charging resistor selection definition
+  * @{
+  */
+#define LL_PWR_BATT_CHARG_RESISTOR_5K   0x00000000U     /*!< Charge the battery through a 5 kOhm resistor   */
+#define LL_PWR_BATT_CHARG_RESISTOR_1_5K PWR_VBATCR_VBRS /*!< Charge the battery through a 1.5 kOhm resistor */
+/**
+  * @}
+  */
+#endif /* PWR_VBATCR_VBRS */
+
+/** @defgroup PWR_LL_EC_IO_RETENTION IOs retention in Standby mode
   * @{
   */
 #define LL_PWR_IO_RETENTION_GPIO    PWR_IORETR_IORETEN      /*!< GPIO retention in Standby Mode   */
@@ -174,7 +185,7 @@ extern "C" {
   * @}
   */
 
-/** @defgroup PWR_LL_EC_PRIVILEGE_ITEM  Privilege items
+/** @defgroup PWR_LL_EC_PRIVILEGE_ITEM Privilege items
   * @{
   */
 #define LL_PWR_PRIV_ITEM_ALL     PWR_PRIVCFGR_PRIV   /*!< All privilege items  */
@@ -182,7 +193,7 @@ extern "C" {
   * @}
   */
 
-/** @defgroup PWR_LL_EC_PRIVILEGE_ATTRIBUTE  Privilege attribute
+/** @defgroup PWR_LL_EC_PRIVILEGE_ATTRIBUTE Privilege attribute
   * @{
   */
 #define LL_PWR_ATTR_NPRIV     0U   /*!< Non-privileged attribute  */
@@ -298,6 +309,39 @@ __STATIC_INLINE uint32_t LL_PWR_IsEnabledFlashLowPWRMode(void)
 {
   return ((STM32_READ_BIT(PWR->PMCR, PWR_PMCR_FLPS) == (PWR_PMCR_FLPS)) ? 1UL : 0UL);
 }
+
+#if defined(PWR_PMCR_OTGHSEN)
+/**
+  * @brief  Enable the OTG HS PHY output.
+  * @rmtoll
+  *  PMCR    OTGHSEN    LL_PWR_EnableVddUSBHSPHYOutput
+  */
+__STATIC_INLINE void LL_PWR_EnableOTGHSPHY(void)
+{
+  STM32_SET_BIT(PWR->PMCR, PWR_PMCR_OTGHSEN);
+}
+
+/**
+  * @brief  Disable the OTG HS PHY output.
+  * @rmtoll
+  *  PMCR    OTGHSEN    LL_PWR_DisableVddUSBHSPHYOutput
+  */
+__STATIC_INLINE void LL_PWR_DisableOTGHSPHY(void)
+{
+  STM32_CLEAR_BIT(PWR->PMCR, PWR_PMCR_OTGHSEN);
+}
+
+/**
+  * @brief  Check if the OTG HS PHY output is enabled or disabled.
+  * @rmtoll
+  *  PMCR    OTGHSEN    LL_PWR_IsEnabledVddUSBHSPHYOutput
+  * @return State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_PWR_IsEnabledOTGHSPHY(void)
+{
+  return ((STM32_READ_BIT(PWR->PMCR, PWR_PMCR_OTGHSEN) == (PWR_PMCR_OTGHSEN)) ? 1UL : 0UL);
+}
+#endif /* PWR_PMCR_OTGHSEN */
 
 /**
   * @brief  Enable memory content stop retention.
@@ -530,6 +574,67 @@ __STATIC_INLINE uint32_t LL_PWR_IsEnabledSRAM2PagesStopRetention(uint32_t page)
   return ((STM32_READ_BIT(PWR->PMCR, page) == (page)) ? 0UL : 1UL);
 }
 #endif /* PWR_PMCR_SRAM2_1_SO */
+
+#if defined(PWR_VBATCR_VBE)
+/**
+  * @brief  Enable the battery charging.
+  * @rmtoll
+  *  VBATCR         VBE           LL_PWR_EnableBatteryCharging
+  */
+__STATIC_INLINE void LL_PWR_EnableBatteryCharging(void)
+{
+  STM32_SET_BIT(PWR->VBATCR, PWR_VBATCR_VBE);
+}
+
+/**
+  * @brief  Disable the battery charging.
+  * @rmtoll
+  *  VBATCR         VBE           LL_PWR_DisableBatteryCharging
+  */
+__STATIC_INLINE void LL_PWR_DisableBatteryCharging(void)
+{
+  STM32_CLEAR_BIT(PWR->VBATCR, PWR_VBATCR_VBE);
+}
+
+/**
+  * @brief  Check if the battery charging is enabled or disabled.
+  * @rmtoll
+  *  VBATCR         VBE           LL_PWR_IsEnabledBatteryCharging
+  * @retval Status of PWR battery charging (1 enabled / 0 disabled).
+  */
+__STATIC_INLINE uint32_t LL_PWR_IsEnabledBatteryCharging(void)
+{
+  return ((STM32_READ_BIT(PWR->VBATCR, PWR_VBATCR_VBE) == (PWR_VBATCR_VBE)) ? 1UL : 0UL);
+}
+#endif /* PWR_VBATCR_VBE */
+
+#if defined(PWR_VBATCR_VBRS)
+/**
+  * @brief  Set the battery charging resistor.
+  * @rmtoll
+  *  VBATCR           VBRS           LL_PWR_SetBatteryChargeResistor
+  * @param  resistor This parameter can be one of the following values:
+  *                  @arg @ref LL_PWR_BATT_CHARG_RESISTOR_5K
+  *                  @arg @ref LL_PWR_BATT_CHARG_RESISTOR_1_5K
+  */
+__STATIC_INLINE void LL_PWR_SetBatteryChargeResistor(uint32_t resistor)
+{
+  STM32_MODIFY_REG(PWR->VBATCR, PWR_VBATCR_VBRS, resistor);
+}
+
+/**
+  * @brief  Get the battery charging resistor.
+  * @rmtoll
+  *  VBATCR           VBRS           LL_PWR_GetBatteryChargeResistor
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_PWR_BATT_CHARG_RESISTOR_5K
+  *         @arg @ref LL_PWR_BATT_CHARG_RESISTOR_1_5K
+  */
+__STATIC_INLINE uint32_t LL_PWR_GetBatteryChargeResistor(void)
+{
+  return (STM32_READ_BIT(PWR->VBATCR, PWR_VBATCR_VBRS));
+}
+#endif /* PWR_VBATCR_VBRS */
 
 /**
   * @brief  Enable RTC domain write protection.

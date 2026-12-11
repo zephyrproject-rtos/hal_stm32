@@ -28,6 +28,8 @@
 /** @addtogroup STM32C5xx_HAL_Driver
   * @{
   */
+#if defined(SPI1) || defined(SPI2) || defined(SPI3)
+#if defined(USE_HAL_I2S_MODULE) && (USE_HAL_I2S_MODULE == 1)
 
 /** @addtogroup I2S I2S
   * @{
@@ -182,7 +184,6 @@ USE_ASSERT_DBG_STATE           |    Not defined    | Enable state check for HAL
   * @}
   */
 
-#if defined(USE_HAL_I2S_MODULE) && (USE_HAL_I2S_MODULE == 1)
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
 /** @defgroup I2S_Private_Constants I2S Private Constants
@@ -485,6 +486,32 @@ hal_status_t HAL_I2S_Init(hal_i2s_handle_t *hi2s, hal_i2s_t instance)
   hi2s->global_state = HAL_I2S_STATE_INIT;
 
   return HAL_OK;
+}
+
+/**
+  * @brief  Return the HAL I2S instance from the handle.
+  * @param  hi2s pointer to a @ref hal_i2s_handle_t.
+  * @retval hal_i2s_t HAL I2S instance.
+  */
+hal_i2s_t HAL_I2S_GetInstance(const hal_i2s_handle_t *hi2s)
+{
+  ASSERT_DBG_PARAM(hi2s != NULL);
+  ASSERT_DBG_PARAM(IS_I2S_ALL_INSTANCE((SPI_TypeDef *)((uint32_t)hi2s->instance)));
+
+  return hi2s->instance;
+}
+
+/**
+  * @brief  Return the CMSIS/LL I2S instance from the handle.
+  * @param  hi2s pointer to a @ref hal_i2s_handle_t.
+  * @retval SPI_TypeDef CMSIS/LL I2S instance.
+  */
+SPI_TypeDef *HAL_I2S_GetLLInstance(const hal_i2s_handle_t *hi2s)
+{
+  ASSERT_DBG_PARAM(hi2s != NULL);
+  ASSERT_DBG_PARAM(IS_I2S_ALL_INSTANCE((SPI_TypeDef *)((uint32_t)hi2s->instance)));
+
+  return I2S_GET_INSTANCE(hi2s);
 }
 
 /**
@@ -4789,6 +4816,7 @@ static void I2S_WaitTxFifoEmpty(hal_i2s_handle_t *hi2s)
   */
 
 #endif /* USE_HAL_I2S_MODULE */
+#endif /* SPI1 || SPI2 || SPI3 */
 
 /**
   * @}

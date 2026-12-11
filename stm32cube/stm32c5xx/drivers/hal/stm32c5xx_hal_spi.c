@@ -28,6 +28,8 @@
 /** @addtogroup STM32C5xx_HAL_Driver
   * @{
   */
+#if defined(SPI1) || defined(SPI2) || defined(SPI3)
+#if defined(USE_HAL_SPI_MODULE) && (USE_HAL_SPI_MODULE == 1)
 
 /** @addtogroup SPI
   * @{
@@ -90,59 +92,61 @@
   buffers)
   - Optional status pin RDY signalizing that the slave device is ready to handle the data flow
 
-  ## How to use
+  ## How to use the SPI HAL module driver
       The SPI HAL driver can be used as follows:
 
-  - Declare a hal_spi_handle_t handle structure, for example:
-      hal_spi_handle_t  hspi;
+  1. Declare a hal_spi_handle_t handle structure, for example:
+     hal_spi_handle_t  hspi;
 
-  - Initialize the SPI according to the associated handle with HAL_SPI_Init()
-    Note: Enable the SPI interface clock if you have set USE_HAL_SPI_CLK_ENABLE_MODEL to HAL_CLK_ENABLE_PERIPH_ONLY
-          or HAL_CLK_ENABLE_PERIPH_PWR_SYSTEM (in those cases HAL_SPI_Init() will enable the clock).
-  - Initialize the SPI low level resources:
-    - Enable the SPIx interface clock
-    - SPI pins configuration
-      - Enable the clock for the SPI GPIOs
-      - Configure these SPI pins as alternate function push-pull
-    - NVIC configuration if you need to use interrupt process or DMA process
-      - Configure the SPIx interrupt priority
-      - Enable the NVIC SPI IRQ handle
-    - DMA Configuration if you need to use DMA process
-      - Declare a hal_dma_handle_t handle structure for the transmit or receive Stream/Channel
-      - Enable the DMAx clock
-      - Configure the DMA handle parameters
-      - Configure the DMA Tx or Rx Stream/Channel
-      - Associate the initialized hdma_tx handle to the hspi DMA Tx or Rx handle
-      - For each DMA channel (Tx and Rx), configure the corresponding NVIC line priority and enable Tx
-                    or Rx Stream/Channel
-  - Set the generic configuration of the SPI with HAL_SPI_SetConfig() to choose:
-    - The mode
-    - The direction
-    - The data width
-    - The clock polarity
-    - The clock phase
-    - The baud rate prescaler
-    - The first bit
-    - The NSS pin management
-  - For an advanced configuration, use the following functions:
-    - HAL_SPI_SetConfigCRC() to configure the CRC feature
-    - HAL_SPI_SetConfigNSS() to configure the NSS feature
-    - HAL_SPI_SLAVE_SetConfigUnderrun() to configure the Underrun Detection feature
-    - HAL_SPI_EnableTIMode() to enable the TI mode feature
-    - HAL_SPI_MASTER_EnableReceiverAutoSuspend() to enable the Master Receiver automatic suspension feature
-    - HAL_SPI_MASTER_EnableKeepIOState() to enable the Master Keep IO State feature
-    - HAL_SPI_EnableMosiMisoSwap() to enable the IO Swap feature
-    - HAL_SPI_EnableReadyPin() to enable the Ready Pin management feature
-    - HAL_SPI_LockIOConfig() to enable the Lock of IO configuration feature
-    - HAL_SPI_EnableDelayReadDataSampling() to enable the Delay Read Data Sampling feature
+  2. Initialize the SPI according to the associated handle with HAL_SPI_Init()
+     Note: Enable the SPI interface clock if you have set USE_HAL_SPI_CLK_ENABLE_MODEL to HAL_CLK_ENABLE_PERIPH_ONLY
+           or HAL_CLK_ENABLE_PERIPH_PWR_SYSTEM (in those cases HAL_SPI_Init() will enable the clock).
+  3. Initialize the SPI low level resources:
+     - Enable the SPIx interface clock
+     - SPI pins configuration
+       - Enable the clock for the SPI GPIOs
+       - Configure these SPI pins as alternate function push-pull
+     - NVIC configuration if you need to use interrupt process or DMA process
+       - Configure the SPIx interrupt priority
+       - Enable the NVIC SPI IRQ handle
+     - DMA Configuration if you need to use DMA process
+       - Declare a hal_dma_handle_t handle structure for the transmit or receive Stream/Channel
+       - Enable the DMAx clock
+       - Configure the DMA handle parameters
+       - Configure the DMA Tx or Rx Stream/Channel
+       - Associate the initialized hdma_tx handle to the hspi DMA Tx or Rx handle
+       - For each DMA channel (Tx and Rx), configure the corresponding NVIC line priority and enable Tx
+                     or Rx Stream/Channel
+  4. Set the generic configuration of the SPI with HAL_SPI_SetConfig() to choose:
+     - The mode
+     - The direction
+     - The data width
+     - The clock polarity
+     - The clock phase
+     - The baud rate prescaler
+     - The first bit
+     - The NSS pin management
+  5. For an advanced configuration, use the following functions:
+     - HAL_SPI_SetConfigCRC() to configure the CRC feature
+     - HAL_SPI_SetConfigNSS() to configure the NSS feature
+     - HAL_SPI_SLAVE_SetConfigUnderrun() to configure the Underrun Detection feature
+     - HAL_SPI_EnableTIMode() to enable the TI mode feature
+     - HAL_SPI_MASTER_EnableReceiverAutoSuspend() to enable the Master Receiver automatic suspension feature
+     - HAL_SPI_MASTER_EnableKeepIOState() to enable the Master Keep IO State feature
+     - HAL_SPI_EnableMosiMisoSwap() to enable the IO Swap feature
+     - HAL_SPI_EnableReadyPin() to enable the Ready Pin management feature
+     - HAL_SPI_LockIOConfig() to enable the Lock of IO configuration feature
+     - HAL_SPI_EnableDelayReadDataSampling() to enable the Delay Read Data Sampling feature
 
-  ### Circular mode restriction:
-  - The DMA circular mode cannot be used when the SPI is configured in these modes:
-    - Master Simplex Rx
-    - Master Half duplex Rx
-  - The CRC feature is not managed when the DMA circular mode is enabled
+  6. Acquire/Release the HAL SPI handle
+    - When the compilation flag USE_HAL_MUTEX is set to 1, a multi-thread user application is allowed to acquire/take
+      the whole SPI HAL handle in order to execute a transmit or a receive process or a sequence of transmit receive.
+      When the given process or sequence ends the user must release the SPI HAL handle.
+    - The HAL Acquire/Release are based on the HAL OS abstraction layer (stm32_hal_os.c/.h osal) :
+      - HAL_SPI_AcquireBus() Allows to acquire/take the HAL SPI handle.
+      - HAL_SPI_ReleaseBus() Allows to release the HAL SPI handle.
 
-  ### Callback registration:
+  7. Callback registration:
   The compilation flag USE_HAL_SPI_REGISTER_CALLBACKS allows the user to configure dynamically
   the driver callbacks, via its own method:
 
@@ -176,6 +180,12 @@
   SuspendCallback is called only when MasterReceiverAutoSuspend is enabled and
   End Of Transfer (EOF) interrupt is activated. SuspendCallback is used in relation with functions
   HAL_SPI_Transmit_IT, HAL_SPI_Receive_IT and HAL_SPI_TransmitReceive_IT.
+
+  ### Circular mode restriction:
+  - The DMA circular mode cannot be used when the SPI is configured in these modes:
+    - Master Simplex Rx
+    - Master Half duplex Rx
+  - The CRC feature is not managed when the DMA circular mode is enabled
   */
 /**
   * @}
@@ -209,8 +219,6 @@ USE_ASSERT_DBG_STATE           |    Not defined    | Enable check state for HAL
 /**
   * @}
   */
-#if defined(SPI1) || defined(SPI2) || defined(SPI3)
-#if defined(USE_HAL_SPI_MODULE) && (USE_HAL_SPI_MODULE == 1)
 
 /* Private defines -----------------------------------------------------------*/
 /** @defgroup SPI_Private_Constants SPI Private Constants
@@ -548,6 +556,7 @@ static hal_status_t SPI_CloseTransfer(hal_spi_handle_t *hspi);
   This subsection provides a set of functions allowing to initialize and de-initialize the SPIx peripheral:
     - Call the function HAL_SPI_Init() to initialize the selected SPI handle and associate an instance.
     - Call the function HAL_SPI_DeInit() to restore the default initialization of the selected SPIx peripheral.
+    - Call the function HAL_SPI_GetInstance() to retrieve the HAL SPI instance from the handle.
 
   */
 
@@ -702,6 +711,34 @@ void HAL_SPI_DeInit(hal_spi_handle_t *hspi)
 #endif /* USE_SPI_MUTEX  */
 
   hspi->global_state         = HAL_SPI_STATE_RESET;
+}
+
+/**
+  * @brief Return the HAL SPI instance from the handle.
+  * @param hspi Pointer to a \ref hal_spi_handle_t structure which contains
+  *             the SPI instance.
+  * @retval hal_spi_t HAL SPI instance.
+  */
+hal_spi_t HAL_SPI_GetInstance(const hal_spi_handle_t *hspi)
+{
+  ASSERT_DBG_PARAM(hspi != NULL);
+  ASSERT_DBG_PARAM(IS_SPI_ALL_INSTANCE((SPI_TypeDef *)((uint32_t)hspi->instance)));
+
+  return hspi->instance;
+}
+
+/**
+  * @brief Return the CMSIS/LL SPI instance from the handle.
+  * @param hspi Pointer to a \ref hal_spi_handle_t structure which contains
+  *             the SPI instance.
+  * @retval SPI_TypeDef  CMSIS/LL SPI instance.
+  */
+SPI_TypeDef *HAL_SPI_GetLLInstance(const hal_spi_handle_t *hspi)
+{
+  ASSERT_DBG_PARAM(hspi != NULL);
+  ASSERT_DBG_PARAM(IS_SPI_ALL_INSTANCE((SPI_TypeDef *)((uint32_t)hspi->instance)));
+
+  return (SPI_TypeDef *)((uint32_t)hspi->instance);
 }
 
 /**
@@ -3170,18 +3207,18 @@ hal_status_t HAL_SPI_Transmit_DMA(hal_spi_handle_t *hspi, const void *p_data, ui
   {
     if (p_dma_tx_config.src_data_width == HAL_DMA_SRC_DATA_WIDTH_HALFWORD)
     {
-      hspi->tx_xfer_count = (hspi->tx_xfer_count + (uint16_t) 1UL) >> 1UL;
+      hspi->tx_xfer_count = (uint16_t)(hspi->tx_xfer_count + (uint16_t) 1UL) >> 1UL;
     }
     if (p_dma_tx_config.src_data_width == HAL_DMA_SRC_DATA_WIDTH_WORD)
     {
-      hspi->tx_xfer_count = (hspi->tx_xfer_count + (uint16_t) 3UL) >> 2UL;
+      hspi->tx_xfer_count = (uint16_t)(hspi->tx_xfer_count + (uint16_t) 3UL) >> 2UL;
     }
   }
   else if (data_width <= LL_SPI_DATA_WIDTH_16_BIT)
   {
     if (p_dma_tx_config.src_data_width == HAL_DMA_SRC_DATA_WIDTH_WORD)
     {
-      hspi->tx_xfer_count = (hspi->tx_xfer_count + (uint16_t) 1UL) >> 1UL;
+      hspi->tx_xfer_count = (uint16_t)(hspi->tx_xfer_count + (uint16_t) 1UL) >> 1UL;
     }
   }
   else
@@ -3353,18 +3390,18 @@ hal_status_t HAL_SPI_Receive_DMA(hal_spi_handle_t *hspi, void *p_data, uint32_t 
   {
     if (p_dma_rx_config.dest_data_width == HAL_DMA_DEST_DATA_WIDTH_HALFWORD)
     {
-      hspi->rx_xfer_count = (hspi->rx_xfer_count + (uint16_t) 1UL) >> 1UL;
+      hspi->rx_xfer_count = (uint16_t)(hspi->rx_xfer_count + (uint16_t) 1UL) >> 1UL;
     }
     if (p_dma_rx_config.dest_data_width == HAL_DMA_DEST_DATA_WIDTH_WORD)
     {
-      hspi->rx_xfer_count = (hspi->rx_xfer_count + (uint16_t) 3UL) >> 2UL;
+      hspi->rx_xfer_count = (uint16_t)(hspi->rx_xfer_count + (uint16_t) 3UL) >> 2UL;
     }
   }
   else if (data_width <= LL_SPI_DATA_WIDTH_16_BIT)
   {
     if (p_dma_rx_config.dest_data_width == HAL_DMA_DEST_DATA_WIDTH_WORD)
     {
-      hspi->rx_xfer_count = (hspi->rx_xfer_count + (uint16_t) 1UL) >> 1UL;
+      hspi->rx_xfer_count = (uint16_t)(hspi->rx_xfer_count + (uint16_t) 1UL) >> 1UL;
     }
   }
   else
@@ -3557,11 +3594,11 @@ hal_status_t HAL_SPI_TransmitReceive_DMA(hal_spi_handle_t *hspi, const void *p_t
   {
     if (p_dma_tx_config.src_data_width == HAL_DMA_SRC_DATA_WIDTH_HALFWORD)
     {
-      hspi->tx_xfer_count = (hspi->tx_xfer_count + (uint16_t) 1UL) >> 1UL;
+      hspi->tx_xfer_count = (uint16_t)(hspi->tx_xfer_count + (uint16_t) 1UL) >> 1UL;
     }
     else if (p_dma_tx_config.src_data_width == HAL_DMA_SRC_DATA_WIDTH_WORD)
     {
-      hspi->tx_xfer_count = (hspi->tx_xfer_count + (uint16_t) 3UL) >> 2UL;
+      hspi->tx_xfer_count = (uint16_t)(hspi->tx_xfer_count + (uint16_t) 3UL) >> 2UL;
     }
     else
     {
@@ -3569,11 +3606,11 @@ hal_status_t HAL_SPI_TransmitReceive_DMA(hal_spi_handle_t *hspi, const void *p_t
     }
     if (p_dma_rx_config.dest_data_width == HAL_DMA_DEST_DATA_WIDTH_HALFWORD)
     {
-      hspi->rx_xfer_count = (hspi->rx_xfer_count + (uint16_t) 1UL) >> 1UL;
+      hspi->rx_xfer_count = (uint16_t)(hspi->rx_xfer_count + (uint16_t) 1UL) >> 1UL;
     }
     else if (p_dma_rx_config.dest_data_width == HAL_DMA_DEST_DATA_WIDTH_WORD)
     {
-      hspi->rx_xfer_count = (hspi->rx_xfer_count + (uint16_t) 3UL) >> 2UL;
+      hspi->rx_xfer_count = (uint16_t)(hspi->rx_xfer_count + (uint16_t) 3UL) >> 2UL;
     }
     else
     {
@@ -3584,11 +3621,11 @@ hal_status_t HAL_SPI_TransmitReceive_DMA(hal_spi_handle_t *hspi, const void *p_t
   {
     if (p_dma_tx_config.src_data_width == HAL_DMA_SRC_DATA_WIDTH_WORD)
     {
-      hspi->tx_xfer_count = (hspi->tx_xfer_count + (uint16_t) 1UL) >> 1UL;
+      hspi->tx_xfer_count = (uint16_t)(hspi->tx_xfer_count + (uint16_t) 1UL) >> 1UL;
     }
     if (p_dma_rx_config.dest_data_width == HAL_DMA_DEST_DATA_WIDTH_WORD)
     {
-      hspi->rx_xfer_count = (hspi->rx_xfer_count + (uint16_t) 1UL) >> 1UL;
+      hspi->rx_xfer_count = (uint16_t)(hspi->rx_xfer_count + (uint16_t) 1UL) >> 1UL;
     }
   }
   else

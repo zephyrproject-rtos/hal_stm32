@@ -152,9 +152,9 @@ typedef enum
 /**
   * @brief HAL UART Parity Definition.
   * @note When parity is enabled, the computed parity is inserted
-          at the MSB position of the transmitted data (9th bit when
-          the word length is set to 9 data bits; 8th bit when the
-          word length is set to 8 data bits).
+  *       at the MSB position of the transmitted data (9th bit when
+  *       the word length is set to 9 data bits; 8th bit when the
+  *       word length is set to 8 data bits).
   */
 typedef enum
 {
@@ -201,8 +201,8 @@ typedef enum
 {
   /*! Oversampling by 16 */
   HAL_UART_OVERSAMPLING_16                = LL_USART_OVERSAMPLING_16,
-  /*! Oversampling by 8. LPUART instances do not support this mode, USARTx instances are configured
-      in LIN mode as well. */
+  /*! Oversampling by 8. Not supported by LPUART instances, nor by USARTx instances configured
+      in LIN mode. */
   HAL_UART_OVERSAMPLING_8                 = LL_USART_OVERSAMPLING_8,
 } hal_uart_oversampling_t;
 
@@ -271,7 +271,7 @@ typedef enum
 } hal_uart_auto_baud_rate_mode_t;
 
 /**
-  * @brief HAL UART auto baud rate detection definition.
+  * @brief HAL UART auto baud rate detection status definition.
   */
 typedef enum
 {
@@ -298,7 +298,7 @@ typedef enum
 /**
   * @}
   */
-/** @addtogroup UART_Modes UART modes definition
+/** @addtogroup UART_Modes UART Modes Definition
   * @{
   */
 /**
@@ -313,7 +313,7 @@ typedef enum
 } hal_uart_wakeup_method_t;
 
 /**
-  * @brief HAL UART multiprocessor mute mode status.
+  * @brief HAL UART multiprocessor mute mode status definition.
   */
 typedef enum
 {
@@ -462,7 +462,7 @@ typedef enum
   * @{
   */
 /**
-  * @brief HAL UART TX Pin Level Invert Status Definition.
+  * @brief HAL UART Tx pin level invert status definition.
   */
 typedef enum
 {
@@ -530,7 +530,7 @@ typedef enum
 #endif /* USE_HAL_UART_DMA */
 
 /**
-  * @brief HAL UART Most Significant Bit First Status Definition.
+  * @brief HAL UART most significant bit first status definition.
   */
 typedef enum
 {
@@ -603,7 +603,7 @@ typedef enum
 } hal_uart_half_duplex_mode_status_t;
 
 /**
-  * @brief HAL UART RS485 Mode Status Definition.
+  * @brief HAL UART RS485 mode status definition.
   */
 typedef enum
 {
@@ -671,7 +671,7 @@ typedef enum
 typedef struct hal_uart_handle_s hal_uart_handle_t;
 
 #if defined(USE_HAL_UART_REGISTER_CALLBACKS) && (USE_HAL_UART_REGISTER_CALLBACKS == 1)
-/*! HAL UART Generic UART callback Type */
+/*! HAL UART generic callback type */
 typedef void (* hal_uart_cb_t)(hal_uart_handle_t *huart);
 
 /*! HAL UART Reception Complete Callback Pointer Type */
@@ -851,16 +851,16 @@ typedef struct
     For LPUART instances, Min_Data=0 and Max_Data=48000000.
     The baud rate register is computed using the following formula:
         - LPUART:
-          - Baud Rate Register = ((256 * lpuart_ker_ckpres) / ((hal_uart_config_t->baud_rate)))
+          - Baud Rate Register = ((256 * lpuart_ker_ck_pres) / ((hal_uart_config_t->baud_rate)))
             where lpuart_ker_ck_pres is the UART input clock divided by a prescaler
         - UART:
           - If oversampling is 16 or in LIN mode,
-            Baud Rate Register = ((uart_ker_ckpres) / ((hal_uart_config_t->baud_rate)))
+            Baud Rate Register = ((uart_ker_ck_pres) / ((hal_uart_config_t->baud_rate)))
           - If oversampling is 8,
-            Baud Rate Register[15:4] = ((2 * uart_ker_ckpres) /
+            Baud Rate Register[15:4] = ((2 * uart_ker_ck_pres) /
             ((hal_uart_config_t->baud_rate)))[15:4]
             Baud Rate Register[3] = 0
-            Baud Rate Register[2:0] = (((2 * uart_ker_ckpres) /
+            Baud Rate Register[2:0] = (((2 * uart_ker_ck_pres) /
             ((hal_uart_config_t->baud_rate)))[3:0]) >> 1
           where uart_ker_ck_pres is the UART input clock divided by a prescaler */
   uint32_t baud_rate;
@@ -905,7 +905,7 @@ typedef struct
   /*! This member configures the IRDA communication baud rate (value to be set at 115200 baud following IRDA
     specifications). You can, however, still set the value between Min_Data=0 and Max_Data=18000000 for
     specific use cases. The baud rate register is computed using the following formula:
-      - Baud Rate Register = ((uart_ker_ckpres) / ((hal_uart_irda_config_t->baud_rate)))
+      - Baud Rate Register = ((uart_ker_ck_pres) / ((hal_uart_irda_config_t->baud_rate)))
         where uart_ker_ck_pres is the UART input clock divided by a prescaler */
   uint32_t baud_rate;
 
@@ -1014,7 +1014,7 @@ typedef struct
 #define HAL_UART_OPT_DMA_TX_IT_NONE       0U
 /*! Activate DMA Half Transfer optional interruption */
 #define HAL_UART_OPT_DMA_TX_IT_HT         (HAL_DMA_OPT_IT_HT)
-/*! Activate DMA Half Transfer optional interruption */
+/*! Activate default set of optional DMA TX interruptions */
 #define HAL_UART_OPT_DMA_TX_IT_DEFAULT    (HAL_UART_OPT_DMA_TX_IT_HT)
 #if defined(USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
 /*! Activate Silent Mode on DMA */
@@ -1048,7 +1048,7 @@ typedef struct
 #define HAL_UART_OPT_DMA_RX_IT_NONE       0U
 /*! Activate DMA Half Transfer optional interruption */
 #define HAL_UART_OPT_DMA_RX_IT_HT         HAL_DMA_OPT_IT_HT
-/*! Activate DMA Half Transfer optional interruption */
+/*! Activate default set of optional DMA RX interruptions */
 #define HAL_UART_OPT_DMA_RX_IT_DEFAULT    (HAL_UART_OPT_DMA_RX_IT_HT)
 #if defined(USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
 /*! Activate Silent Mode on DMA */
@@ -1070,11 +1070,13 @@ typedef struct
   * @{
   */
 
-/** @defgroup UART_Exported_Functions_Group1 Initialization and deinitialization functions
+/** @defgroup UART_Exported_Functions_Group1 Initialization, de-initialization and get instance functions
   * @{
   */
 hal_status_t HAL_UART_Init(hal_uart_handle_t *huart, hal_uart_t instance);
 void HAL_UART_DeInit(hal_uart_handle_t *huart);
+hal_uart_t HAL_UART_GetInstance(const hal_uart_handle_t *huart);
+USART_TypeDef *HAL_UART_GetLLInstance(const hal_uart_handle_t *huart);
 /**
   * @}
   */

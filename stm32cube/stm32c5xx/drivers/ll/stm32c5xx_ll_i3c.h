@@ -30,7 +30,7 @@ extern "C" {
   * @{
   */
 
-#if defined (I3C1)
+#if defined(I3C1)
 
 /** @defgroup I3C_LL I3C
   * @{
@@ -114,15 +114,15 @@ extern "C" {
 #define LL_I3C_IER_INTUPDIE     I3C_IER_INTUPDIE
 #define LL_I3C_IER_DEFIE        I3C_IER_DEFIE
 #define LL_I3C_IER_GRPIE        I3C_IER_GRPIE
-#define LL_I3C_CTRL_TX_IT       (I3C_IER_FCIE | I3C_IER_CFNFIE | I3C_IER_TXFNFIE | I3C_IER_ERRIE) /* Ctrl TX IT */
-#define LL_I3C_CTRL_RX_IT       (I3C_IER_FCIE | I3C_IER_CFNFIE | I3C_IER_RXFNEIE | I3C_IER_ERRIE) /* Ctrl RX IT */
-#define LL_I3C_CTRL_DAA_IT      (I3C_IER_FCIE | I3C_IER_CFNFIE | I3C_IER_TXFNFIE | I3C_IER_ERRIE) /* Ctrl DAA  IT */
+#define LL_I3C_CTRL_TX_IT       (I3C_IER_FCIE | I3C_IER_CFNFIE | I3C_IER_TXFNFIE | I3C_IER_ERRIE | I3C_IER_SFNEIE) /*!< Ctrl TX IT */
+#define LL_I3C_CTRL_RX_IT       (I3C_IER_FCIE | I3C_IER_CFNFIE | I3C_IER_RXFNEIE | I3C_IER_ERRIE | I3C_IER_SFNEIE) /*!< Ctrl RX IT */
+#define LL_I3C_CTRL_DAA_IT      (I3C_IER_FCIE | I3C_IER_CFNFIE | I3C_IER_TXFNFIE | I3C_IER_ERRIE | I3C_IER_SFNEIE) /*!< Ctrl DAA IT */
 #define LL_I3C_TGT_TX_IT        (I3C_IER_FCIE | I3C_IER_TXFNFIE | I3C_IER_ERRIE) /*!< Tgt TX IT  */
-#define LL_I3C_TGT_RX_IT        (I3C_IER_FCIE | I3C_IER_RXFNEIE | I3C_IER_ERRIE)  /*!< Tgt RX IT  */
+#define LL_I3C_TGT_RX_IT        (I3C_IER_FCIE | I3C_IER_RXFNEIE | I3C_IER_ERRIE) /*!< Tgt RX IT  */
 #define LL_I3C_TGT_CTRLROLE_IT  (I3C_IER_CRUPDIE | I3C_IER_ERRIE)  /*!< Tgt Controller-Role IT */
 #define LL_I3C_TGT_HOTJOIN_IT   (I3C_IER_DAUPDIE | I3C_IER_ERRIE)  /*!< Tgt Hot-Join IT */
 #define LL_I3C_TGT_IBI_IT       (I3C_IER_IBIENDIE | I3C_IER_ERRIE)  /*!< Tgt IBI IT */
-#define LL_I3C_XFER_DMA         (I3C_IER_FCIE | I3C_IER_ERRIE)  /*!< Tgt or Ctrl DMA IT */
+#define LL_I3C_XFER_DMA         (I3C_IER_FCIE | I3C_IER_ERRIE | I3C_IER_SFNEIE)  /*!< Tgt or Ctrl DMA IT */
 #define LL_I3C_IER_ALL          0xFFFFFFFFU  /*!< All */
 /**
   * @}
@@ -3272,6 +3272,18 @@ __STATIC_INLINE uint32_t LL_I3C_IsActiveTxPreload(const I3C_TypeDef *p_i3c)
 __STATIC_INLINE uint16_t LL_I3C_GetTxPreloadDataCount(const I3C_TypeDef *p_i3c)
 {
   return (uint16_t)(STM32_READ_BIT(p_i3c->TGTTDR, I3C_TGTTDR_TGTTDCNT));
+}
+
+/**
+  * @brief  Read one raw status word.
+  * @rmtoll SR * LL_I3C_ReadStatusWord
+  * @param  p_i3c I3C Instance.
+  * @note   With S-FIFO enabled, this read pops one entry.
+  * @retval Raw I3C_SR register content.
+  */
+__STATIC_INLINE uint32_t LL_I3C_ReadStatusWord(const I3C_TypeDef *p_i3c)
+{
+  return (uint32_t)(STM32_READ_REG(p_i3c->SR));
 }
 
 /**

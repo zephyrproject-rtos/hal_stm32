@@ -130,12 +130,17 @@ To select into literal LL_ADC_CHANNEL_LUT[] the relevant bits for:
 #define LL_ADC_CHANNEL_ID_NB_MASK_POSBIT0 (ADC_SQR2_SQ5) /* Aligned on register LSB, equivalent to shift in register:
                                         (LL_ADC_CH_NUMBER_MASK >> [Position of bitfield "LL_ADC_CH_NUMBER_MASK"] */
 
-#define LL_ADC_CH_EXTERNAL         (0x00000000UL) /* Marker of external channel */
+#define LL_ADC_CH_EXTERNAL         (0x00000000UL) /* Marker of external channel (to GPIO) */
 #define LL_ADC_CH_INTERNAL_ADC1    (0x00000400UL) /* Marker of internal channel of ADC1 */
 #define LL_ADC_CH_INTERNAL_ADC2    (0x00000800UL) /* Marker of internal channel of ADC2 */
 #define LL_ADC_CH_INTERNAL_ADC3    (0x00001000UL) /* Marker of internal channel of ADC3 */
 
-/* Internal mask for specific virtual channel: */
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+/* Internal mask for channel number remapped to an alternate number depending on ADC instance */
+#define LL_ADC_CH_REMAP                 (0x00010000UL) /* Channel number remapped */
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
+
+/* Internal mask for specific virtual channel */
 #define LL_ADC_CH_NUMBER_RANGE_MAX      (13UL) /* ADC channel number max value */
 #define ADC_CH_NONE_NUMBER              (LL_ADC_CH_NUMBER_RANGE_MAX + 1UL)
 #define ADC_CH_ALL_NUMBER               (LL_ADC_CH_NUMBER_RANGE_MAX + 2UL)
@@ -211,6 +216,7 @@ static const uint32_t LL_ADC_CHANNEL_LUT[] =
   (LL_ADC_CHANNEL_NONE_SMP | LL_ADC_CHANNEL_NONE_BITFIELD), /*!< ADC channel virtual (no channel) */
   (LL_ADC_CHANNEL_ALL_SMP  | LL_ADC_CHANNEL_ALL_BITFIELD),  /*!< ADC channel virtual (all channels) */
 };
+#define LL_ADC_CHANNEL_LUT_COUNT (sizeof(LL_ADC_CHANNEL_LUT) / sizeof(*(LL_ADC_CHANNEL_LUT)))
 
 /* Internal mask for ADC mode single or differential ended.
 To select into literals LL_ADC_IN_SINGLE_ENDED or LL_ADC_IN_DIFFERENTIAL the relevant bits for (concatenation of
@@ -257,7 +263,7 @@ to spare 32 bits space */
 #define LL_ADC_AWD_TR2_REGOFFSET        (LL_ADC_AWD_CR2_REGOFFSET)
 #define LL_ADC_AWD_TR3_REGOFFSET        (LL_ADC_AWD_CR3_REGOFFSET)
 #define LL_ADC_AWD_TRX_REGOFFSET_MASK   (LL_ADC_AWD_TR1_REGOFFSET | LL_ADC_AWD_TR2_REGOFFSET | LL_ADC_AWD_TR3_REGOFFSET)
-#define LL_ADC_AWD_TRX_REGOFFSET_POS    (LL_ADC_AWD_CRX_REGOFFSET_POS)  /* Position of bits ADC_TRx_REGOFFSET
+#define LL_ADC_AWD_TRX_REGOFFSET_POS    (LL_ADC_AWD_CRX_REGOFFSET_POS) /* Position of bits ADC_TRx_REGOFFSET
                                         in LL_ADC_AWD_TRX_REGOFFSET_MASK */
 
 #define LL_ADC_AWD_TRX_BIT_HIGH_MASK    (0x00010000UL) /* Selection of 1 bit to discriminate threshold high:
@@ -284,8 +290,15 @@ to spare 32 bits space */
                                         writing '0' has no effect on the bit value. */
 
 /* Internal mask for ADC channel internal path */
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+#define LL_ADC_PATH_INTERNAL_OR_MASK    (0x8UL) /*!< ADC_OR_OP3: ADC measurement path
+                                        to internal channel mask in LL_ADC_CHANNEL bitfield (instance wise) */
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
 #define LL_ADC_COMMON_PATH_INTERNAL_MASK (ADCC_CCR_VREFEN | ADCC_CCR_TSEN)  /*!< ADC measurement path
                                         to internal channel mask in LL_ADC_CHANNEL bitfield */
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+#define LL_ADC_CHANNEL_PIN_REMAP_OR_MASK (0xF0UL) /*!< ADC_OR_OP4...7: ADC channel remap mask in ADC_OR register */
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
 #define LL_ADC_PATH_INTERNAL_POS        (16UL) /*!< ADC measurement path to internal channel position
                                         in LL_ADC_CHANNEL_x bitfield */
 #define LL_ADC_PATH_INTERNAL_MASK       (LL_ADC_PATH_INTERNAL_OR_MASK << LL_ADC_PATH_INTERNAL_POS) /*!< ADC measurement
@@ -356,44 +369,34 @@ to spare 32 bits space */
   * @param channel ADC channel
   * @retval look-up table index
   */
-#define LL_ADC_CHANNEL_LUT_INDEX(channel) \
-  ((LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_0   )) ?  0UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_1   )) ?  1UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_2   )) ?  2UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_3   )) ?  3UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_4   )) ?  4UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_5   )) ?  5UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_6   )) ?  6UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_7   )) ?  7UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_8   )) ?  8UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_9   )) ?  9UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_10  )) ? 10UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_11  )) ? 11UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_12  )) ? 12UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_13  )) ? 13UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_NONE)) ? 14UL : \
-   (LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) == (LL_ADC_CHANNEL_ALL )) ? 15UL : \
-   14UL)
+__STATIC_INLINE uint32_t LL_ADC_CHANNEL_LUT_INDEX(uint32_t channel)
+{
+  uint32_t channel_lut_index = (channel & LL_ADC_CH_NUMBER_MASK);
+  return ((channel_lut_index < LL_ADC_CHANNEL_LUT_COUNT) ? channel_lut_index : ADC_CH_NONE_NUMBER);
+}
 
 /**
-  * @brief Helper macro to remap internal channels to their alternative channel number
-  *        when they are shared on several instances
-  *       (set from main instance definition to alternate instance definition).
-  * @param instance ADC instance
-  * @param channel ADC channel
-  * @retval Remapped channel if applicable, else same channel as input
+  * @brief Helper macro to access the ADC instance corresponding index in differential channel
+  *        look up table LL_ADC_CHANNEL_DIFF_LUT[].
+  * @param p_adc ADC instance
+  * @retval look-up table index
   */
-#define LL_ADC_REMAP_CHANNEL_INTERNAL_SET(instance, channel) (channel)
-
-/**
-  * @brief Helper macro to remap internal channels to their alternative channel number
-  *        when they are shared on several instances
-  *       (set from alternate instance definition to main instance definition).
-  * @param instance ADC instance
-  * @param channel ADC channel
-  * @retval Remapped channel if applicable, else same channel as input
-  */
-#define LL_ADC_REMAP_CHANNEL_INTERNAL_GET(instance, channel) (channel)
+#if defined(ADC_VREFINT_ALL_INST_SUPPORT)
+__STATIC_INLINE uint8_t LL_ADC_INSTANCE_LUT_INDEX(const ADC_TypeDef *p_adc) \
+{
+#if defined(ADC3)
+  if (p_adc == ADC3)
+  {
+    return 2U;
+  }
+  else
+#endif /* ADC3 */
+  {
+    uint32_t p_adc_addr = (uint32_t)p_adc;
+    return (uint8_t)((p_adc_addr - (uint32_t)(ADC1)) >> 8U);
+  }
+}
+#endif /* ADC_VREFINT_ALL_INST_SUPPORT */
 
 /**
   * @}
@@ -502,7 +505,7 @@ to spare 32 bits space */
 #define LL_ADC_IT_AWD1                  ADC_IER_AWD1IE     /*!< ADC interruption analog watchdog 1 */
 #define LL_ADC_IT_AWD2                  ADC_IER_AWD2IE     /*!< ADC interruption analog watchdog 2 */
 #define LL_ADC_IT_AWD3                  ADC_IER_AWD3IE     /*!< ADC interruption analog watchdog 3 */
-#define LL_ADC_IT_LDORDY                ADC_IER_LDORDYIE   /*!< ADC interruption ADC internal voltage regulator(LDO) */
+#define LL_ADC_IT_LDORDY                ADC_IER_LDORDYIE   /*!< ADC interruption internal voltage regulator(LDO) */
 
 #define LL_ADC_IT_ALL                   (LL_ADC_IT_ADRDY \
                                          | LL_ADC_IT_EOC | LL_ADC_IT_EOS | LL_ADC_IT_OVR | LL_ADC_IT_EOSMP \
@@ -524,7 +527,7 @@ to spare 32 bits space */
                                         mode.
                                         Without DMA transfer, register accessed by LL function
                                         @ref LL_ADC_REG_ReadConversionData32() and
-                                        other functions @ref LL_ADC_REG_ReadConversionDatax() */
+                                        other functions LL_ADC_REG_ReadConversionDatax. */
 #if defined(ADC_MULTIMODE_SUPPORT)
 #define LL_ADC_DMA_REG_MM_REGULAR_PACK_DATA (0x00000001UL)  /* ADC multimode group regular conversion data register
                                         (corresponding to register CDR) to be used with ADC configured in multimode
@@ -534,14 +537,20 @@ to spare 32 bits space */
                                         Data width depends on multimode configuration (refer to literals
                                         LL_ADC_MULTI_REG_DMA_RES_x).
                                         Without DMA transfer, register accessed by LL function
-                                        @ref LL_ADC_REG_ReadMultiConversionData32() */
+                                        @ref LL_ADC_REG_ReadMultiConversionData32().
+                                        Note: For debug, caution when watching common data registers (CDR, CDR2)
+                                              with a setup using DMA and data transfer mode unlimited (circular mode):
+                                              unintended DMA transfer requests can be triggered. */
 
 #define LL_ADC_DMA_REG_MM_REGULAR_UNPACK_DATA (0x00000002UL) /* ADC multimode group regular conversion data register
                                         (corresponding to register CDR2) to be used with ADC configured in multimode
                                         (availability depending on STM32 devices).
                                         Register without data packing: ADC master and slave data are alternatively set
                                         in full register width 32 bits, therefore no constraint on data width.
-                                        Register intended to be used only with DMA transfer. */
+                                        Register intended to be used only with DMA transfer.
+                                        Note: For debug, caution when watching common data registers (CDR, CDR2)
+                                              with a setup using DMA and data transfer mode unlimited (circular mode):
+                                              unintended DMA transfer requests can be triggered. */
 #endif /* ADC_MULTIMODE_SUPPORT */
 /**
   * @}
@@ -557,6 +566,30 @@ to spare 32 bits space */
 #define LL_ADC_PATH_INTERNAL_VREFINT    (ADCC_CCR_VREFEN)  /*!< ADC measurement path to internal channel VrefInt */
 #define LL_ADC_PATH_INTERNAL_TEMPSENSOR (ADCC_CCR_TSEN)    /*!< ADC measurement path to internal channel
                                         temperature sensor */
+#if defined(ADC_VDDCORE_SUPPORT)
+#define LL_ADC_PATH_INTERNAL_VDDCORE    (ADC_OR_OP3 << LL_ADC_PATH_INTERNAL_POS) /*!< ADC measurement path to internal
+                                        channel VddCore (ADC_OR_OP3). */
+#endif /* ADC_VDDCORE_SUPPORT */
+
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+/** @defgroup ADC_LL_EC_CHANNEL_PIN_REMAP  ADC instance - Channel pin remap through option register
+  * @{
+  */
+#define LL_ADC_CHANNEL_PIN_REMAP_NONE            (0x00000000UL) /*!< ADC channel remap disabled */
+#define LL_ADC_REMAP_ADC1_IN7_PA7_TO_OPAMP3      (ADC_OR_OP4)   /*!< ADC1 VINP7 source remapped from PA7 to OPAMP3 */
+#define LL_ADC_REMAP_ADC1_IN10_PC2_TO_OPAMP2     (ADC_OR_OP5)   /*!< ADC1 VINP10 source remapped from PC2 to OPAMP2 */
+#define LL_ADC_REMAP_ADC3_IN3_PB13_TO_PE7        (ADC_OR_OP4)   /*!< ADC3 VINP3 source remapped from PB13 to PE7 */
+#define LL_ADC_REMAP_ADC3_IN6_PB14_TO_PE10       (ADC_OR_OP5)   /*!< ADC3 VINP6 source remapped from PB14 to PE10 */
+#if defined(ADC_OR_OP6)
+#define LL_ADC_REMAP_ADC3_IN7_PC3_TO_PE11        (ADC_OR_OP6)   /*!< ADC3 VINP7 source remapped from PC3 to PE11 */
+#define LL_ADC_REMAP_ADC3_IN10_PB15_TO_PF12      (ADC_OR_OP7)   /*!< ADC3 VINP10 source remapped from PB15 to PF12 */
+#endif /* ADC_OR_OP6 */
+
+/**
+  * @}
+  */
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
+
 /**
   * @}
   */
@@ -564,10 +597,10 @@ to spare 32 bits space */
 /** @defgroup ADC_LL_EC_RESOLUTION  ADC instance - Resolution
   * @{
   */
-#define LL_ADC_RESOLUTION_12B           (0x00000000UL) /*!< ADC resolution 12 bit */
-#define LL_ADC_RESOLUTION_10B           (ADC_CFGR1_RES_0)  /*!< ADC resolution 10 bit */
-#define LL_ADC_RESOLUTION_8B            (ADC_CFGR1_RES_1)  /*!< ADC resolution 8 bit */
-#define LL_ADC_RESOLUTION_6B            (ADC_CFGR1_RES_1 | ADC_CFGR1_RES_0) /*!< ADC resolution 6 bit */
+#define LL_ADC_RESOLUTION_12B (0x00000000UL)                      /*!< ADC resolution 12 bit */
+#define LL_ADC_RESOLUTION_10B (ADC_CFGR1_RES_0)                   /*!< ADC resolution 10 bit */
+#define LL_ADC_RESOLUTION_8B  (ADC_CFGR1_RES_1)                   /*!< ADC resolution 8 bit */
+#define LL_ADC_RESOLUTION_6B  (ADC_CFGR1_RES_1 | ADC_CFGR1_RES_0) /*!< ADC resolution 6 bit */
 /**
   * @}
   */
@@ -616,14 +649,43 @@ to spare 32 bits space */
   * @}
   */
 
-/** @defgroup ADC_LL_EC_LP_MODE  ADC instance - Low power mode
+/** @defgroup ADC_LL_EC_LP_AUTO_WAIT  ADC instance - Low power auto wait
   * @{
   */
-#define LL_ADC_LP_MODE_NONE             (0x00000000UL)      /*!< No ADC low power mode activated */
-#define LL_ADC_LP_AUTOWAIT              (ADC_CFGR1_AUTDLY)  /*!< ADC low power mode auto delay: Dynamic low power
-                                        mode, ADC conversions are performed only when necessary (when previous
-                                        ADC conversion data is read). See description with
-                                        function @ref LL_ADC_SetLowPowerMode(). */
+#define LL_ADC_LP_AUTO_WAIT_DISABLE     (0x00000000UL)   /*!< ADC low power mode auto delay disabled */
+#define LL_ADC_LP_AUTO_WAIT_ENABLE      (ADC_CFGR1_AUTDLY) /*!< ADC low power mode auto delay enabled:
+                                        dynamic low power mode, ADC conversions are performed only when necessary
+                                        (when previous ADC conversion data is read). In the meantime, ADC remains idle:
+                                        does not perform any other conversion.
+                                        Note: This mode allows to automatically adapt the ADC conversions triggers
+                                              to the speed of the software that reads the data.
+                                              Moreover, this avoids risk of overrun for low frequency applications.
+                                        Note: How to use this low power mode:
+                                              - It is not recommended to use with interruption or DMA since these modes
+                                                have to clear immediately EOC flag (by CPU to free the IRQ pending event
+                                                or by DMA).
+                                                Auto wait will work but for a very short time, discarding its intended
+                                                benefit (except specific case of high load of CPU or DMA transfers
+                                                which can justify usage of auto wait).
+                                              - Do use with polling:
+                                                1. Start conversion,
+                                                2. Later on, when conversion data is needed: poll for end of conversion
+                                                   to ensure that conversion is completed and retrieve ADC conversion
+                                                   data. This will trig another ADC conversion start.
+                                        Note: With ADC low power mode "auto wait", the ADC conversion data read
+                                              is corresponding to previous ADC conversion start, independently
+                                              of delay during which ADC was idle.
+                                              Therefore, the ADC conversion data can be outdated: does not correspond
+                                              to the current voltage level on the selected ADC channel. */
+/**
+  * @}
+  */
+
+/** @defgroup ADC_LL_EC_LP_AUTO_WAIT_LEGACY  ADC instance - Low power auto wait legacy definitions
+  * @{
+  */
+#define LL_ADC_LP_MODE_NONE             LL_ADC_LP_AUTO_WAIT_DISABLE /*!< Legacy definition, refer to main definition. */
+#define LL_ADC_LP_AUTOWAIT              LL_ADC_LP_AUTO_WAIT_ENABLE /*!< Legacy definition, refer to main definition. */
 /**
   * @}
   */
@@ -659,7 +721,7 @@ to spare 32 bits space */
   * @}
   */
 
-/** @defgroup ADC_LL_EC_CHANNEL  ADC instance - Channel number
+/** @defgroup ADC_LL_EC_CHANNEL  ADC instance - Channels
   * @{
   */
 #define LL_ADC_CHANNEL_0                (0UL \
@@ -690,13 +752,65 @@ to spare 32 bits space */
                                          | LL_ADC_CH_EXTERNAL | LL_ADC_PATH_INTERNAL_NONE) /*!< Channel ADCx_IN12 */
 #define LL_ADC_CHANNEL_13               (13UL \
                                          | LL_ADC_CH_EXTERNAL | LL_ADC_PATH_INTERNAL_NONE) /*!< Channel ADCx_IN13 */
+#if defined(ADC_VREFINT_ALL_INST_SUPPORT)
+#define LL_ADC_CHANNEL_VREFINT          (13UL \
+                                         | LL_ADC_CH_INTERNAL_ADC1 \
+                                         | LL_ADC_CH_INTERNAL_ADC2 \
+                                         | LL_ADC_CH_INTERNAL_ADC3 \
+                                         | LL_ADC_PATH_INTERNAL_VREFINT \
+                                         | LL_ADC_CH_REMAP) /*!< ADC channel to VrefInt (internal
+                                        voltage reference).
+                                        Specific to ADC instance: ADC1, ADC2, ADC3.
+                                        Note: Definition with channel number for ADC1.
+                                              For other ADC instances, channel number is remapped
+                                              through @ref LL_ADC_REMAP_CHANNEL_SET() in LL ADC functions. */
+#else
 #define LL_ADC_CHANNEL_VREFINT          (13UL \
                                          | LL_ADC_CH_INTERNAL_ADC1 \
                                          | LL_ADC_PATH_INTERNAL_VREFINT) /*!< ADC channel to VrefInt (internal
                                         voltage reference).*/
+#endif /* ADC_VREFINT_ALL_INST_SUPPORT */
 #define LL_ADC_CHANNEL_TEMPSENSOR       (12UL \
                                          | LL_ADC_CH_INTERNAL_ADC1 \
-                                         | LL_ADC_PATH_INTERNAL_TEMPSENSOR) /*!< ADC internal channel */
+                                         | LL_ADC_PATH_INTERNAL_TEMPSENSOR) /*!< ADC channel to internal temperature
+                                        sensor. */
+#if defined(ADC_VDDCORE_SUPPORT)
+#define LL_ADC_CHANNEL_VDDCORE          (13UL \
+                                         | LL_ADC_CH_INTERNAL_ADC1 \
+                                         | LL_ADC_CH_INTERNAL_ADC2 \
+                                         | LL_ADC_CH_INTERNAL_ADC3 \
+                                         | LL_ADC_PATH_INTERNAL_VDDCORE \
+                                         | LL_ADC_CH_REMAP) /*!< ADC channel to
+                                        VddCore (internal core voltage).
+                                        Specific to ADC instance: ADC1, ADC2, ADC3.
+                                        Note: Definition with channel number for ADC1.
+                                              For other ADC instances, channel number is remapped
+                                              through @ref LL_ADC_REMAP_CHANNEL_SET() in LL ADC functions. */
+#define LL_ADC_CHANNEL_OPAMP1_OUT       (6UL \
+                                         | LL_ADC_CH_INTERNAL_ADC1 \
+                                         | LL_ADC_CH_INTERNAL_ADC2 \
+                                         | LL_ADC_CH_REMAP) /*!< ADC channel to OPAMP1 output.
+                                        Specific to ADC instance: ADC1, ADC2 (only STM32C5Jxx, STM32C5Kxx).
+                                        Note: Definition with channel number for ADC1.
+                                              For other ADC instances, channel number is remapped
+                                              through @ref LL_ADC_REMAP_CHANNEL_SET() in LL ADC functions. */
+#define LL_ADC_CHANNEL_OPAMP2_OUT       (10UL \
+                                         | LL_ADC_CH_INTERNAL_ADC1 \
+                                         | LL_ADC_CH_INTERNAL_ADC2 \
+                                         | LL_ADC_CH_REMAP) /*!< ADC channel to OPAMP2 output.
+                                        Specific to ADC instance: ADC1, ADC2.
+                                        Note: Definition with channel number for ADC1.
+                                              For other ADC instances, channel number is remapped
+                                              through @ref LL_ADC_REMAP_CHANNEL_SET() in LL ADC functions. */
+#define LL_ADC_CHANNEL_OPAMP3_OUT       (7UL \
+                                         | LL_ADC_CH_INTERNAL_ADC1 \
+                                         | LL_ADC_CH_INTERNAL_ADC3 \
+                                         | LL_ADC_CH_REMAP) /*!< ADC channel to OPAMP3 output.
+                                        Specific to ADC instance: ADC1, ADC3.
+                                        Note: Definition with channel number for ADC1.
+                                              For other ADC instances, channel number is remapped
+                                              through @ref LL_ADC_REMAP_CHANNEL_SET() in LL ADC functions. */
+#endif /* ADC_VDDCORE_SUPPORT */
 #define LL_ADC_CHANNEL_NONE             (ADC_CH_NONE_NUMBER      \
                                          | LL_ADC_CH_EXTERNAL       \
                                          | LL_ADC_PATH_INTERNAL_NONE) /*!< ADC no channel */
@@ -736,14 +850,18 @@ to spare 32 bits space */
                                          | ADC_CFGR1_EXTSEL_0 \
                                          | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
                                         trigger from periph: TIM2 TRGO */
-#if defined(STM32C591xx) || defined(STM32C593xx) || defined(STM32C5A3xx)
+#if defined(ADC_TIM4_TRIGGER_SUPPORT)
 #define LL_ADC_REG_TRIG_TIM3_TRGO       (ADC_CFGR1_EXTSEL_3 \
                                          | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
                                         trigger from periph: TIM3 TRGO */
 #define LL_ADC_REG_TRIG_TIM4_TRGO       (ADC_CFGR1_EXTSEL_3 | ADC_CFGR1_EXTSEL_0 \
                                          | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
                                         trigger from periph: TIM4 TRGO */
-#endif /* STM32C591xx, STM32C593xx, STM32C5A3xx */
+#elif defined(ADC_TIM3_TRIGGER_SUPPORT)
+#define LL_ADC_REG_TRIG_TIM3_TRGO       (ADC_CFGR1_EXTSEL_3 \
+                                         | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
+                                        trigger from periph: TIM3 TRGO */
+#endif /* ADC_TIM4_TRIGGER_SUPPORT */
 #define LL_ADC_REG_TRIG_TIM5_OC4        (ADC_CFGR1_EXTSEL_3 | ADC_CFGR1_EXTSEL_1 \
                                          | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
                                         trigger from periph: TIM5 channel 4 */
@@ -768,14 +886,30 @@ to spare 32 bits space */
                                          | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
                                         trigger from periph: LPTIM1 channel 1 */
 #endif /* LPTIM1 */
-#if defined(STM32C591xx) || defined(STM32C593xx) || defined(STM32C5A3xx)
-#define LL_ADC_REG_TRIG_TIM3_OC4        (ADC_CFGR1_EXTSEL_4 | ADC_CFGR1_EXTSEL_0 \
-                                         | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
-                                        trigger from periph: TIM3 channel 4 */
+#if defined(ADC_TIM4_TRIGGER_SUPPORT)
 #define LL_ADC_REG_TRIG_TIM4_OC4        (ADC_CFGR1_EXTSEL_4 | ADC_CFGR1_EXTSEL_1 \
                                          | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
                                         trigger from periph: TIM4 channel 4 */
-#endif /* STM32C591xx, STM32C593xx, STM32C5A3xx */
+#endif /* ADC_TIM4_TRIGGER_SUPPORT */
+#if defined(ADC_TIM3_TRIGGER_SUPPORT)
+#define LL_ADC_REG_TRIG_TIM3_OC4        (ADC_CFGR1_EXTSEL_4 | ADC_CFGR1_EXTSEL_0 \
+                                         | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
+                                        trigger from periph: TIM3 channel 4 */
+#endif /* ADC_TIM3_TRIGGER_SUPPORT */
+#if defined(PLAY1)
+#define LL_ADC_REG_TRIG_TIM20_TRGO      (ADC_CFGR1_EXTSEL_4 | ADC_CFGR1_EXTSEL_1 | ADC_CFGR1_EXTSEL_0 \
+                                         | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
+                                        trigger from periph: TIM20 TRGO */
+#define LL_ADC_REG_TRIG_TIM20_TRGO2     (ADC_CFGR1_EXTSEL_4 | ADC_CFGR1_EXTSEL_2 \
+                                         | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
+                                        trigger from periph: TIM20 TRGO2 */
+#define LL_ADC_REG_TRIG_PLAY1_OUT11     (ADC_CFGR1_EXTSEL_4 | ADC_CFGR1_EXTSEL_2 | ADC_CFGR1_EXTSEL_0 \
+                                         | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
+                                        trigger from periph: PLAY1 out 11 */
+#define LL_ADC_REG_TRIG_PLAY1_OUT12     (ADC_CFGR1_EXTSEL_4 | ADC_CFGR1_EXTSEL_2 | ADC_CFGR1_EXTSEL_0 \
+                                         | LL_ADC_REG_TRIG_EDGE_DEFAULT) /*!< ADC group regular conversion
+                                        trigger from periph: PLAY1 out 12 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -806,21 +940,42 @@ to spare 32 bits space */
   * @}
   */
 
-/** @defgroup ADC_LL_EC_REG_DATA_TRANSFER_MODE  ADC group regular - Data transfer mode of ADC conversion data
+/** @defgroup ADC_LL_EC_REG_TRANSFER_MODE  ADC group regular - Data transfer mode of ADC conversion data
   * @{
   */
-#define LL_ADC_REG_DR_TRANSFER          (0x00000000UL) /*!< ADC conversions are not transferred (available in
-                                        data register only) */
-#define LL_ADC_REG_DMA_TRANSFER_NONE    (LL_ADC_REG_DR_TRANSFER) /*!< ADC conversion data are
-                                        not transferred by (available in data register only) */
-#define LL_ADC_REG_DMA_TRANSFER_LIMITED (ADC_CFGR1_DMNGT_0) /*!< ADC conversion data are transferred by DMA,
+#define LL_ADC_REG_TRANSFER_DR          (0x00000000UL) /*!< ADC conversion data available in
+                                        data register only (not transferred to other peripheral).
+                                        Note: conversion data can be retrieved
+                                              using @ref LL_ADC_REG_ReadConversionData(). */
+#define LL_ADC_REG_TRANSFER_DMA_LIMITED (ADC_CFGR1_DMNGT_0) /*!< ADC conversion data transferred by DMA,
                                         in limited mode (one shot mode): DMA transfer requests are stopped
                                         when number of DMA data transfers (number of ADC conversions) is reached.
-                                        This ADC mode is intended to be used with DMA mode non-circular. */
-#define LL_ADC_REG_DMA_TRANSFER_UNLIMITED (ADC_CFGR1_DMNGT_1 | ADC_CFGR1_DMNGT_0) /*!< ADC conversion data are
+                                        This ADC mode is intended to be used with DMA mode non-circular.
+                                        Note: To configure DMA source address (peripheral address),
+                                              use function @ref LL_ADC_DMA_GetRegAddr().*/
+#define LL_ADC_REG_TRANSFER_DMA_UNLIMITED (ADC_CFGR1_DMNGT_1 | ADC_CFGR1_DMNGT_0) /*!< ADC conversion data
                                         transferred by DMA, in unlimited mode: DMA transfer requests are unlimited,
                                         whatever number of DMA data transferred(number of ADC conversions).
-                                        This ADC mode is intended to be used with DMA mode circular. */
+                                        This ADC mode is intended to be used with DMA mode circular.
+                                        Note: If ADC DMA requests mode is set to unlimited and DMA is set to
+                                              mode non-circular: when DMA transfers size will be reached,
+                                              DMA will stop transfers of ADC conversions data ADC will raise
+                                              an overrun event (overrun flag and interruption if enabled).
+                                        Note: To configure DMA source address (peripheral address),
+                                              use function @ref LL_ADC_DMA_GetRegAddr().*/
+/**
+  * @}
+  */
+
+/** @defgroup ADC_LL_EC_REG_TRANSFER_LEGACY  ADC group regular - Data transfer mode legacy definitions
+  * @{
+  */
+#define LL_ADC_REG_DR_TRANSFER          LL_ADC_REG_TRANSFER_DR /*!< Legacy definition, refer to main definition. */
+#define LL_ADC_REG_DMA_TRANSFER_NONE    LL_ADC_REG_TRANSFER_DR /*!< Legacy definition, refer to main definition.*/
+#define LL_ADC_REG_DMA_TRANSFER_LIMITED LL_ADC_REG_TRANSFER_DMA_LIMITED /*!< Legacy definition,
+                                        refer to main definition. */
+#define LL_ADC_REG_DMA_TRANSFER_UNLIMITED LL_ADC_REG_TRANSFER_DMA_UNLIMITED /*!< Legacy definition,
+                                        refer to main definition. */
 /**
   * @}
   */
@@ -975,7 +1130,7 @@ to spare 32 bits space */
 #define LL_ADC_INJ_TRIG_TIM2_TRGO       (ADC_JSQR_JEXTSEL_2 | ADC_JSQR_JEXTSEL_0 \
                                          | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
                                         trigger from periph: TIM2 TRGO  */
-#if defined(STM32C591xx) || defined(STM32C593xx) || defined(STM32C5A3xx)
+#if defined(ADC_TIM4_TRIGGER_SUPPORT)
 #define LL_ADC_INJ_TRIG_TIM3_TRGO       (ADC_JSQR_JEXTSEL_2 | ADC_JSQR_JEXTSEL_1 \
                                          | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
                                         trigger from periph: TIM3 TRGO  */
@@ -986,7 +1141,14 @@ to spare 32 bits space */
 #define LL_ADC_INJ_TRIG_TIM3_OC3        (ADC_JSQR_JEXTSEL_3 \
                                          | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
                                         trigger from periph: TIM3 channel 3  */
-#endif /* STM32C591xx, STM32C593xx, STM32C5A3xx */
+#elif defined(ADC_TIM3_TRIGGER_SUPPORT)
+#define LL_ADC_INJ_TRIG_TIM3_TRGO       (ADC_JSQR_JEXTSEL_2 | ADC_JSQR_JEXTSEL_1 \
+                                         | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
+                                        trigger from periph: TIM3 TRGO  */
+#define LL_ADC_INJ_TRIG_TIM3_OC3        (ADC_JSQR_JEXTSEL_3 \
+                                         | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
+                                        trigger from periph: TIM3 channel 3  */
+#endif /* ADC_TIM4_TRIGGER_SUPPORT */
 #define LL_ADC_INJ_TRIG_TIM5_OC1        (ADC_JSQR_JEXTSEL_3 | ADC_JSQR_JEXTSEL_1 \
                                          | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
                                         trigger from periph: TIM5 channel 1  */
@@ -1027,12 +1189,30 @@ to spare 32 bits space */
                                          | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
                                         trigger from periph: LPTIM1 channel 1  */
 #endif /* LPTIM1 */
-#if defined(STM32C591xx) || defined(STM32C593xx) || defined(STM32C5A3xx)
+#if defined(ADC_TIM3_TRIGGER_SUPPORT)
 #define LL_ADC_INJ_TRIG_TIM3_OC1        (ADC_JSQR_JEXTSEL_4 | ADC_JSQR_JEXTSEL_2 \
                                          | ADC_JSQR_JEXTSEL_0 \
                                          | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
                                         trigger from periph: TIM3 channel 1  */
-#endif /* STM32C591xx, STM32C593xx, STM32C5A3xx */
+#endif /* ADC_TIMx_TRIGGER_SUPPORT */
+#if defined(PLAY1)
+#define LL_ADC_INJ_TRIG_PLAY1_OUT13      (ADC_JSQR_JEXTSEL_4 | ADC_JSQR_JEXTSEL_2 \
+                                          | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
+                                        trigger from periph: PLAY1 channel 13  */
+#define LL_ADC_INJ_TRIG_PLAY1_OUT14     (ADC_JSQR_JEXTSEL_4 | ADC_JSQR_JEXTSEL_2 \
+                                         | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
+                                        trigger from periph: PLAY1 channel 14  */
+#define LL_ADC_INJ_TRIG_TIM20_OC4       (ADC_JSQR_JEXTSEL_4 | ADC_JSQR_JEXTSEL_2 | ADC_JSQR_JEXTSEL_1 \
+                                         | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
+                                        trigger from periph: TIM20 channel 4  */
+#define LL_ADC_INJ_TRIG_TIM20_TRGO      (ADC_JSQR_JEXTSEL_4 | ADC_JSQR_JEXTSEL_2 | ADC_JSQR_JEXTSEL_1 \
+                                         | ADC_JSQR_JEXTSEL_0 \
+                                         | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
+                                        trigger from periph: TIM20 TRGO  */
+#define LL_ADC_INJ_TRIG_TIM20_TRGO2     (ADC_JSQR_JEXTSEL_4 | ADC_JSQR_JEXTSEL_3 \
+                                         | LL_ADC_INJ_TRIG_EDGE_DEFAULT) /*!< ADC group injected conversion
+                                        trigger from periph: TIM20 TRGO2  */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1109,18 +1289,19 @@ to spare 32 bits space */
 /** @defgroup ADC_LL_EC_CHANNEL_SAMPLINGTIME  Channel - Sampling time
   * @{
   */
-#define LL_ADC_SAMPLINGTIME_3CYCLES     (0x00000000UL)         /*!< Sampling time 3 ADC clock cycles */
-#define LL_ADC_SAMPLINGTIME_5CYCLES     (ADC_SMPR2_SMP10_0)    /*!< Sampling time 5 ADC clock cycles */
-#define LL_ADC_SAMPLINGTIME_8CYCLES     (ADC_SMPR2_SMP10_1)    /*!< Sampling time 8 ADC clock cycles */
-#define LL_ADC_SAMPLINGTIME_13CYCLES    (ADC_SMPR2_SMP10_1 \
-                                         | ADC_SMPR2_SMP10_0)  /*!< Sampling time 13 ADC clock cycles */
-#define LL_ADC_SAMPLINGTIME_25CYCLES    (ADC_SMPR2_SMP10_2)    /*!< Sampling time 25 ADC clock cycles */
-#define LL_ADC_SAMPLINGTIME_48CYCLES    (ADC_SMPR2_SMP10_2 \
-                                         | ADC_SMPR2_SMP10_0)  /*!< Sampling time 48 ADC clock cycles */
-#define LL_ADC_SAMPLINGTIME_139CYCLES   (ADC_SMPR2_SMP10_2 \
-                                         | ADC_SMPR2_SMP10_1)  /*!< Sampling time 139 ADC clock cycles */
-#define LL_ADC_SAMPLINGTIME_289CYCLES   (ADC_SMPR2_SMP10_2 | ADC_SMPR2_SMP10_1 \
-                                         | ADC_SMPR2_SMP10_0) /*!< Sampling time 289 ADC clock cycles */
+#define LL_ADC_SAMPLINGTIME_3CYCLES   (0x00000000UL) /*!< Sampling time 3 ADC clock cycles */
+#define LL_ADC_SAMPLINGTIME_5CYCLES   (ADC_SMPR2_SMP10_0) /*!< Sampling time 5 ADC clock cycles */
+#define LL_ADC_SAMPLINGTIME_8CYCLES   (ADC_SMPR2_SMP10_1) /*!< Sampling time 8 ADC clock cycles */
+#define LL_ADC_SAMPLINGTIME_13CYCLES  (ADC_SMPR2_SMP10_1  \
+                                       | ADC_SMPR2_SMP10_0) /*!< Sampling time 13 ADC clock cycles */
+#define LL_ADC_SAMPLINGTIME_25CYCLES  (ADC_SMPR2_SMP10_2) /*!< Sampling time 25 ADC clock cycles */
+#define LL_ADC_SAMPLINGTIME_48CYCLES  (ADC_SMPR2_SMP10_2  \
+                                       | ADC_SMPR2_SMP10_0) /*!< Sampling time 48 ADC clock cycles */
+#define LL_ADC_SAMPLINGTIME_139CYCLES (ADC_SMPR2_SMP10_2  \
+                                       | ADC_SMPR2_SMP10_1) /*!< Sampling time 139 ADC clock cycles */
+#define LL_ADC_SAMPLINGTIME_289CYCLES (ADC_SMPR2_SMP10_2  \
+                                       | ADC_SMPR2_SMP10_1  \
+                                       | ADC_SMPR2_SMP10_0) /*!< Sampling time 289 ADC clock cycles */
 /**
   * @}
   */
@@ -1133,7 +1314,6 @@ to spare 32 bits space */
 /**
   * @}
   */
-
 
 /** @defgroup ADC_LL_EC_AWD_NB Analog watchdog - Analog watchdog instance
   * @{
@@ -1455,8 +1635,9 @@ to spare 32 bits space */
   * @note   Only ADC peripheral HW delays are defined in ADC LL driver driver, not timeout values.
   * @note   Timeout values for ADC operations are dependent to device clock configuration (system clock versus
   *         ADC clock), and therefore must be defined in user application.
-  *         Indications for estimation of ADC timeout delays, for this STM32 series:
-  *         - ADC calibration time: maximum delay is 16384/fADC (refer to device datasheet, parameter "tCAL")
+  *         Indications for estimation of ADC timeout delays:
+  *         - ADC calibration time: maximum delay depends on ADC kernel clock frequency
+  *           (refer to device datasheet, parameter "tCAL")
   *         - ADC enable time: maximum delay is 1 conversion cycle (refer to device datasheet, parameter "tSTAB")
   *         - ADC disable time: maximum delay is few ADC clock cycles
   *         - ADC stop conversion time: maximum delay is few ADC clock cycles
@@ -1545,23 +1726,16 @@ to spare 32 bits space */
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   Example:
   *           LL_ADC_CHANNEL_TO_DECIMAL_NB(LL_ADC_CHANNEL_4)
   *           will return decimal number "4".
@@ -1570,7 +1744,8 @@ to spare 32 bits space */
   *         or with bitfield (only one bit must be set).
   * @retval Value between Min_Data=0 and Max_Data=13
   */
-#define LL_ADC_CHANNEL_TO_DECIMAL_NB(channel)  ((channel) & LL_ADC_CH_NUMBER_MASK)
+#define LL_ADC_CHANNEL_TO_DECIMAL_NB(channel) \
+  ((channel) & LL_ADC_CH_NUMBER_MASK)
 
 /**
   * @brief  Helper macro to get ADC channel in literal format LL_ADC_CHANNEL_x
@@ -1595,7 +1770,8 @@ to spare 32 bits space */
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
   */
-#define LL_ADC_DECIMAL_NB_TO_CHANNEL(decimal_nb) (decimal_nb)
+#define LL_ADC_DECIMAL_NB_TO_CHANNEL(decimal_nb) \
+  (decimal_nb)
 
 /**
   * @brief  Helper macro to determine whether the selected channel
@@ -1615,23 +1791,16 @@ to spare 32 bits space */
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   The different literal definitions of ADC channels are:
   *         - ADC internal channel:
   *           LL_ADC_CHANNEL_VREFINT, LL_ADC_CHANNEL_TEMPSENSOR, ...
@@ -1650,7 +1819,8 @@ to spare 32 bits space */
   *         (channel connected to a GPIO pin).
   *         Value "1" if the channel corresponds to a parameter definition of a ADC internal channel.
   */
-#define LL_ADC_IS_CHANNEL_INTERNAL(channel) (((channel) & LL_ADC_CH_INTERNAL_MASK) != 0UL)
+#define LL_ADC_IS_CHANNEL_INTERNAL(channel) \
+  (((channel) & LL_ADC_CH_INTERNAL_MASK) != 0UL)
 
 /**
   * @brief  Helper macro to convert a channel defined from parameter
@@ -1696,12 +1866,163 @@ to spare 32 bits space */
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
   */
-#define LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) ((channel) & LL_ADC_CH_NUMBER_MASK)
+#define LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL(channel) \
+  ((channel) & LL_ADC_CH_NUMBER_MASK)
+
+/**
+  * @brief Helper macro to remap internal channels to their alternative channel number
+  *        when they are shared on several instances with different numbers.
+  * @param instance ADC instance
+  * @param channel ADC channel
+  * @retval Remapped channel number if applicable, else same channel number as input
+  * @note   Returned value is channel number only, without other metadata of LL_ADC_CHANNEL_x definition.
+  */
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+__STATIC_INLINE uint32_t LL_ADC_REMAP_CHANNEL_SET(const ADC_TypeDef *instance, uint32_t channel)
+{
+  /* Look up tables of ADC channels to be remapped in function of ADC instances
+     Note: Indexes correspond to ADC instances ordered (refer to LL_ADC_INSTANCE_LUT_INDEX()).
+     Note: Value 0xFF for channel not available. */
+  static const uint8_t LL_ADC_REMAP_CHANNEL_VREFINT_VDDCORE_LUT[] = {13U, 8U, 2U};
+  static const uint8_t LL_ADC_REMAP_CHANNEL_OPAMP1_OUT_LUT[] = {6U, 13U, 0xFFU};
+  static const uint8_t LL_ADC_REMAP_CHANNEL_OPAMP2_OUT_LUT[] = {10U, 12U, 0xFFU};
+  static const uint8_t LL_ADC_REMAP_CHANNEL_OPAMP3_OUT_LUT[] = {7U, 0xFFU, 13U};
+
+  uint32_t channel_remapped;
+
+  if ((channel & LL_ADC_CH_REMAP) != 0U)
+  {
+    uint32_t adc_instance_lut_index = (uint32_t)LL_ADC_INSTANCE_LUT_INDEX(instance);
+
+    if ((channel == LL_ADC_CHANNEL_VREFINT) || (channel == LL_ADC_CHANNEL_VDDCORE))
+    {
+      channel_remapped = LL_ADC_REMAP_CHANNEL_VREFINT_VDDCORE_LUT[adc_instance_lut_index];
+    }
+    else
+    {
+      if (channel == LL_ADC_CHANNEL_OPAMP1_OUT)
+      {
+        channel_remapped = LL_ADC_REMAP_CHANNEL_OPAMP1_OUT_LUT[adc_instance_lut_index];
+      }
+      else
+      {
+        if (channel == LL_ADC_CHANNEL_OPAMP2_OUT)
+        {
+          channel_remapped = LL_ADC_REMAP_CHANNEL_OPAMP2_OUT_LUT[adc_instance_lut_index];
+        }
+        else /* LL_ADC_CHANNEL_OPAMP3_OUT */
+        {
+          channel_remapped = LL_ADC_REMAP_CHANNEL_OPAMP3_OUT_LUT[adc_instance_lut_index];
+        }
+      }
+    }
+  }
+  else
+  {
+    channel_remapped = channel;
+  }
+
+  return channel_remapped;
+}
+#else
+#define LL_ADC_REMAP_CHANNEL_SET(instance, channel) (channel)
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
+
+/**
+  * @brief Legacy definition of helper macro to remap internal channels to their alternative channel number
+  *        when they are shared on several instances with different numbers.
+  * @param instance ADC instance
+  * @param channel ADC channel
+  * @retval Remapped channel number if applicable, else same channel number as input
+  * @note   Legacy definition, refer to helper macro @ref LL_ADC_REMAP_CHANNEL_SET().
+  */
+#define LL_ADC_REMAP_CHANNEL_INTERNAL_SET(instance, channel) LL_ADC_REMAP_CHANNEL_SET((instance), (channel))
+
+/**
+  * @brief Helper macro to remap internal channels from their alternative channel number
+  *        when they are shared on several instances with different numbers.
+  * @param instance ADC instance
+  * @param channel ADC channel
+  * @retval Remapped channel number if applicable, else same channel number as input
+  * @note   Returned value is channel number only, without other metadata of LL_ADC_CHANNEL_x definition.
+  */
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+__STATIC_INLINE uint32_t LL_ADC_REMAP_CHANNEL_GET(const ADC_TypeDef *instance, uint32_t channel)
+{
+  /* Look up tables of ADC channels to be remapped in function of ADC instances
+     Note: Indexes correspond to ADC instances ordered (refer to LL_ADC_INSTANCE_LUT_INDEX()).
+     Note: Value 0xFF for channel not available. */
+  static const uint8_t LL_ADC_REMAP_CHANNEL_2[] = {2U, 2U, 13U}; /* ADC3 ch2: VREFINT VDDCORE defined with ADC1 ch13 */
+  static const uint8_t LL_ADC_REMAP_CHANNEL_8[] = {8U, 13U, 8U}; /* ADC2 ch8: VREFINT VDDCORE defined with ADC1 ch13 */
+  static const uint8_t LL_ADC_REMAP_CHANNEL_12[] = {12U, 10U, 12U}; /* ADC2 ch12: OPAMP2_OUT defined with ADC1 ch10 */
+  static const uint8_t LL_ADC_REMAP_CHANNEL_13[] = {13U, 6U, 7U}; /* ADC2 ch13, ADC3 ch13:
+                                                                     OPAMP1_OUT defined with ADC1 ch6 */
+
+  uint32_t channel_remapped;
+  /* Use channel number without other metadata of LL_ADC_CHANNEL_x definition for usage with LL functions
+     retrieving only channel number */
+  uint32_t channel_nb = LL_ADC_CHANNEL_TO_DECIMAL_NB(channel);
+
+  if (instance == ADC1)
+  {
+    /* Channels numbers definitions corresponding to ADC1: no remap needed */
+    channel_remapped = channel;
+  }
+  else
+  {
+    uint32_t adc_instance_lut_index = (uint32_t)LL_ADC_INSTANCE_LUT_INDEX(instance);
+
+    if (channel_nb == 2U)
+    {
+      channel_remapped = LL_ADC_REMAP_CHANNEL_2[adc_instance_lut_index];
+    }
+    else
+    {
+      if (channel_nb == 8U)
+      {
+        channel_remapped = LL_ADC_REMAP_CHANNEL_8[adc_instance_lut_index];
+      }
+      else
+      {
+        if (channel_nb == 12U)
+        {
+          channel_remapped = LL_ADC_REMAP_CHANNEL_12[adc_instance_lut_index];
+        }
+        else
+        {
+          if (channel_nb == 13U)
+          {
+            channel_remapped = LL_ADC_REMAP_CHANNEL_13[adc_instance_lut_index];
+          }
+          else
+          {
+            channel_remapped = channel;
+          }
+        }
+      }
+    }
+  }
+
+  return channel_remapped;
+}
+#else
+#define LL_ADC_REMAP_CHANNEL_GET(instance, channel) (channel)
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
+
+/**
+  * @brief Legacy definition of helper macro to remap internal channels from their alternative channel number
+  *        when they are shared on several instances with different numbers.
+  * @param instance ADC instance
+  * @param channel ADC channel
+  * @retval Remapped channel number if applicable, else same channel number as input
+  * @note   Legacy definition, refer to helper macro @ref LL_ADC_REMAP_CHANNEL_GET().
+  */
+#define LL_ADC_REMAP_CHANNEL_INTERNAL_GET(instance, channel) LL_ADC_REMAP_CHANNEL_GET((instance), (channel))
 
 /**
   * @brief  Helper macro to get ADC group regular sequencer length in literal format LL_ADC_REG_SEQ_SCAN_x
   *         from number in decimal format.
-  * @param  decimal_nb Value between Min_Data=1 and Max_Data=16 for ADC1 or ADC2
+  * @param  decimal_nb Value between Min_Data=1 and Max_Data=16
   * @note   Example:
   *           LL_ADC_DECIMAL_NB_TO_REG_SEQ_LENGTH(4)
   *           will return a data equivalent to "LL_ADC_REG_SEQ_SCAN_ENABLE_4RANKS".
@@ -2243,7 +2564,7 @@ __STATIC_INLINE int32_t LL_ADC_CALC_TEMPERATURE(uint32_t vref_analog_voltage,
   * @note   Analog reference voltage (Vref+) must be either known from
   *         user board environment or can be calculated using ADC measurement
   *         and ADC helper macro @ref LL_ADC_CALC_VREFANALOG_VOLTAGE().
-  * @retval Temperature (unit: degree Celsius)
+  * @retval Temperature (unit: degree Celsius) or error code (value LL_ADC_TEMPERATURE_CALC_ERROR)
   */
 __STATIC_INLINE int32_t LL_ADC_CALC_TEMPERATURE_TYP_PARAMS(int32_t tempsensor_typ_avg_slope,
                                                            uint32_t tempsensor_typ_calx_v,
@@ -2254,6 +2575,11 @@ __STATIC_INLINE int32_t LL_ADC_CALC_TEMPERATURE_TYP_PARAMS(int32_t tempsensor_ty
 {
   int32_t temperature_degc;
   uint32_t data_mvolt;
+
+  if (tempsensor_typ_avg_slope == 0)
+  {
+    return (int32_t)LL_ADC_TEMPERATURE_CALC_ERROR;
+  }
 
   /* Convert ADC conversion data to voltage */
   data_mvolt = ((tempsensor_conv_data * vref_analog_voltage) / LL_ADC_DIGITAL_SCALE(resolution));
@@ -2385,6 +2711,7 @@ __STATIC_INLINE uint32_t LL_ADC_DMA_GetRegAddr(const ADC_TypeDef *p_adc, uint32_
   *           common to several ADC instances
   * @{
   */
+
 /**
   * @brief  Set parameter common to several ADC: measurement path to
   *         internal channels (VrefInt, temperature sensor, ...).
@@ -2395,23 +2722,18 @@ __STATIC_INLINE uint32_t LL_ADC_DMA_GetRegAddr(const ADC_TypeDef *p_adc, uint32_
   * @param  p_adc_common Pointer to ADC common instance
   *         (can be set directly from CMSIS definition ADCxy_COMMON or using macro ADC_COMMON_INSTANCE())
   * @param  path_internal This parameter can be one of the following values:
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
+  * @warning On STM32C59xx/STM32C5Axx/STM32C5Jxx/C5Kxx/C5Pxx/C5Qxx devices, for use case ADC3 conversion of VrefInt:
+  *         path VrefInt must be enabled from ADC common instance ADC12_COMMON.
   * @note   Stabilization time of measurement path to internal channel:
   *         After enabling internal paths, before starting ADC conversion,
   *         a delay is required for internal voltage reference and
@@ -2442,23 +2764,16 @@ __STATIC_INLINE void LL_ADC_SetCommonPathInternalChAdd(ADC_Common_TypeDef *p_adc
   * @param  p_adc_common Pointer to ADC common instance
   *         (can be set directly from CMSIS definition ADCxy_COMMON or using macro ADC_COMMON_INSTANCE())
   * @param  path_internal This parameter can be one of the following values:
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   On this STM32 series, setting of this feature is conditioned to
   *         ADC state:
   *         All ADC instances of the ADC common group must be disabled.
@@ -2478,23 +2793,18 @@ __STATIC_INLINE void LL_ADC_SetCommonPathInternalChRem(ADC_Common_TypeDef *p_adc
   *         (can be set directly from CMSIS definition ADCxy_COMMON or using macro ADC_COMMON_INSTANCE())
   * @param  path_internal This parameter can be one of literal LL_ADC_PATH_INTERNAL_x
   *         or one of the following values:
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
+  * @warning On STM32C59xx/STM32C5Axx/STM32C5Jxx/C5Kxx/C5Pxx/C5Qxx devices, for use case ADC3 conversion of VrefInt:
+  *         path VrefInt must be enabled from ADC common instance ADC12_COMMON.
   * @note   Stabilization time of measurement path to internal channel:
   *         After enabling internal paths, before starting ADC conversion,
   *         a delay is required for internal voltage reference and
@@ -2527,6 +2837,8 @@ __STATIC_INLINE void LL_ADC_SetCommonPathInternalCh(ADC_Common_TypeDef *p_adc_co
   *         (can be set directly from CMSIS definition ADCxy_COMMON or using macro ADC_COMMON_INSTANCE())
   * @note   One or several values can be selected.
   *         Example: (LL_ADC_PATH_INTERNAL_VREFINT | LL_ADC_PATH_INTERNAL_TEMPSENSOR)
+  * @warning On STM32C59xx/STM32C5Axx/STM32C5Jxx/C5Kxx/C5Pxx/C5Qxx devices, for use case ADC3 conversion of VrefInt:
+  *         path VrefInt must be enabled from ADC common instance ADC12_COMMON.
   * @retval Returned value can be a combination of literals LL_ADC_PATH_INTERNAL_x.
   */
 __STATIC_INLINE uint32_t LL_ADC_GetCommonPathInternalCh(const ADC_Common_TypeDef *p_adc_common)
@@ -2542,6 +2854,168 @@ __STATIC_INLINE uint32_t LL_ADC_GetCommonPathInternalCh(const ADC_Common_TypeDef
   * @{
   */
 
+#if defined(ADC_VDDCORE_SUPPORT)
+/**
+  * @brief  Set parameter on ADC instance scope: measurement path to
+  *         internal channels.
+  *         Configure all paths (overwrite current configuration).
+  *  OR       OP3            LL_ADC_SetPathInternalCh
+  * @param  p_adc Pointer to ADC instance
+  * @param  path_internal This parameter can be a combination of the following values:
+  *         @arg @ref LL_ADC_PATH_INTERNAL_NONE
+  *         @arg @ref LL_ADC_PATH_INTERNAL_VDDCORE (1)
+  *
+  *        (1) Only available on STM32C5P1/5Q1 and STM32C5J1/5K1 devices.
+  * @note   Stabilization time of measurement path to internal channel:
+  *         After enabling internal paths, before starting ADC conversion,
+  *         a delay is required required for analog stabilization.
+  *         Refer to device datasheet.
+  * @note   ADC internal channel sampling time constraint:
+  *         For ADC conversion of internal channels,
+  *         a sampling time minimum value is required.
+  *         Refer to device datasheet.
+  */
+__STATIC_INLINE void LL_ADC_SetPathInternalCh(ADC_TypeDef *p_adc, uint32_t path_internal)
+{
+  STM32_MODIFY_REG(p_adc->OR, LL_ADC_PATH_INTERNAL_OR_MASK,
+                   ((path_internal & LL_ADC_PATH_INTERNAL_MASK) >> LL_ADC_PATH_INTERNAL_POS));
+}
+
+/**
+  * @brief  Set parameter on ADC instance scope: measurement path to
+  *         internal channels.
+  *         Add paths to the current configuration.
+  *  OR       OP3            LL_ADC_SetPathInternalChAdd
+  * @param  p_adc Pointer to ADC instance
+  * @param  channel This parameter can be one of the following values:
+  *         @arg @ref LL_ADC_PATH_INTERNAL_NONE
+  *         @arg @ref LL_ADC_PATH_INTERNAL_VDDCORE (1)
+  *
+  *         (1) Only available on the STM32C5P1/5Q1 and STM32C5J1/5K1 devices.
+  * @note   The values not selected are removed from configuration.
+  * @note   Stabilization time of measurement path to internal channel:
+  *         After enabling internal paths, before starting ADC conversion,
+  *         a delay is be required required for analog stabilization.
+  *         Refer to device datasheet.
+  * @note   ADC internal channel sampling time constraint:
+  *         For ADC conversion of internal channels,
+  *         a sampling time minimum value is required.
+  *         Refer to device datasheet.
+  */
+__STATIC_INLINE void LL_ADC_SetPathInternalChAdd(ADC_TypeDef *p_adc, uint32_t channel)
+{
+  STM32_SET_BIT(p_adc->OR, ((channel & LL_ADC_PATH_INTERNAL_MASK) >> LL_ADC_PATH_INTERNAL_POS));
+}
+
+/**
+  * @brief  Set parameter on ADC instance scope: measurement path to
+  *         internal channels.
+  *         Remove paths to the current configuration.
+  * @param  p_adc Pointer to ADC instance
+  * @param  channel This parameter can be one of the following values:
+  *         @arg @ref LL_ADC_PATH_INTERNAL_NONE
+  *         @arg @ref LL_ADC_PATH_INTERNAL_VDDCORE (1)
+  *
+  *         (1) Only available on the STM32C5P1/5Q1 and STM32C5J1/5K1 devices.
+  * @note   One or several values can be selected.
+  *         Example: (LL_ADC_PATH_INTERNAL_VDDCORE |
+  *                   LL_ADC_PATH_INTERNAL_...)
+  *         The values not selected are removed from configuration.
+  * @note   Stabilization time of measurement path to internal channel:
+  *         After enabling internal paths, before starting ADC conversion,
+  *         a delay can be required required for analog stabilization.
+  *         Refer to device datasheet.
+  * @note   ADC internal channel sampling time constraint:
+  *         For ADC conversion of internal channels,
+  *         a sampling time minimum value is required.
+  *         Refer to device datasheet.
+  */
+__STATIC_INLINE void LL_ADC_SetPathInternalChRem(ADC_TypeDef *p_adc, uint32_t channel)
+{
+  STM32_CLEAR_BIT(p_adc->OR, ((channel & LL_ADC_PATH_INTERNAL_MASK) >> LL_ADC_PATH_INTERNAL_POS));
+}
+
+/**
+  * @brief  Get parameter on ADC instance scope: measurement path to
+  *         internal channels.
+  *  OR       OP3            LL_ADC_GetPathInternalCh
+  * @param  p_adc Pointer to ADC instance
+  * @note   One or several values can be selected.
+  *         Example: (LL_ADC_PATH_INTERNAL_VDDCORE |
+  *                   LL_ADC_PATH_INTERNAL_...)
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_ADC_PATH_INTERNAL_NONE
+  *         @arg @ref LL_ADC_PATH_INTERNAL_VDDCORE (1)
+  *
+  *         (1) Only available on the STM32C5P1/5Q1 and STM32C5J1/5K1 devices.
+  */
+__STATIC_INLINE uint32_t LL_ADC_GetPathInternalCh(const ADC_TypeDef *p_adc)
+{
+  return (uint32_t)(STM32_READ_BIT(p_adc->OR, LL_ADC_PATH_INTERNAL_OR_MASK) << LL_ADC_PATH_INTERNAL_POS);
+}
+
+#endif /* ADC_VDDCORE_SUPPORT */
+#if defined(ADC_CHANNEL_PIN_REMAP_SUPPORT)
+/** @defgroup ADC_LL_EF_Channel_Pin_Remap Channel remap through option register
+  * @{
+  */
+
+/**
+  * @brief  Set ADC channel remap controlled by the ADC option register.
+  *         Configure all remap bits OP4 to OP7 (overwrite current configuration).
+  * @rmtoll
+  *  OR       OP4            LL_ADC_SetChannelPinRemap\n
+  *  OR       OP5            LL_ADC_SetChannelPinRemap\n
+  *  OR       OP6            LL_ADC_SetChannelPinRemap\n
+  *  OR       OP7            LL_ADC_SetChannelPinRemap
+  * @param  p_adc Pointer to ADC instance
+  * @param  adc_channel_pin_remap This parameter can be a combination of the following values:
+  *         @arg @ref LL_ADC_CHANNEL_PIN_REMAP_NONE
+  *         @arg @ref LL_ADC_REMAP_ADC1_IN7_PA7_TO_OPAMP3
+  *         @arg @ref LL_ADC_REMAP_ADC1_IN10_PC2_TO_OPAMP2
+  *         @arg @ref LL_ADC_REMAP_ADC3_IN3_PB13_TO_PE7 (1)
+  *         @arg @ref LL_ADC_REMAP_ADC3_IN6_PB14_TO_PE10 (1)
+  *         @arg @ref LL_ADC_REMAP_ADC3_IN7_PC3_TO_PE11 (1)
+  *         @arg @ref LL_ADC_REMAP_ADC3_IN10_PB15_TO_PF12 (1)
+  *
+  *         (1) available only on STM32C5P1/5Q1 devices.
+  *
+  * @note   Software is allowed to write these option bits only when the ADC is disabled.
+  */
+__STATIC_INLINE void LL_ADC_SetChannelPinRemap(ADC_TypeDef *p_adc, uint32_t adc_channel_pin_remap)
+{
+  STM32_MODIFY_REG(p_adc->OR, LL_ADC_CHANNEL_PIN_REMAP_OR_MASK, adc_channel_pin_remap);
+}
+
+/**
+  * @brief  Get ADC channel remap configuration controlled by the ADC option register.
+  * @rmtoll
+  *  OR       OP4            LL_ADC_GetChannelPinRemap\n
+  *  OR       OP5            LL_ADC_GetChannelPinRemap\n
+  *  OR       OP6            LL_ADC_GetChannelPinRemap\n
+  *  OR       OP7            LL_ADC_GetChannelPinRemap
+  * @param  p_adc Pointer to ADC instance
+  * @retval Returned value can be a combination of the following values:
+  *         @arg @ref LL_ADC_CHANNEL_PIN_REMAP_NONE
+  *         @arg @ref LL_ADC_REMAP_ADC1_IN7_PA7_TO_OPAMP3
+  *         @arg @ref LL_ADC_REMAP_ADC1_IN10_PC2_TO_OPAMP2
+  *         @arg @ref LL_ADC_REMAP_ADC3_IN3_PB13_TO_PE7 (1)
+  *         @arg @ref LL_ADC_REMAP_ADC3_IN6_PB14_TO_PE10 (1)
+  *         @arg @ref LL_ADC_REMAP_ADC3_IN7_PC3_TO_PE11 (1)
+  *         @arg @ref LL_ADC_REMAP_ADC3_IN10_PB15_TO_PF12 (1)
+  *
+  *         (1) available only for STM32C5P1/5Q1 devices.
+  */
+__STATIC_INLINE uint32_t LL_ADC_GetChannelPinRemap(const ADC_TypeDef *p_adc)
+{
+  return (uint32_t)(STM32_READ_BIT(p_adc->OR, LL_ADC_CHANNEL_PIN_REMAP_OR_MASK));
+}
+
+/**
+  * @}
+  */
+
+#endif /* ADC_CHANNEL_PIN_REMAP_SUPPORT */
 /**
   * @brief  Set ADC calibration factor in the mode single-ended
   *         or differential (for devices with differential mode available).
@@ -2690,111 +3164,67 @@ __STATIC_INLINE uint32_t LL_ADC_GetLeftBitShift(const ADC_TypeDef *p_adc)
 }
 
 /**
-  * @brief  Set ADC low power mode.
+  * @brief  Set ADC low power mode auto wait.
   * @rmtoll
-  *  CFGR1    AUTDLY         LL_ADC_SetLowPowerMode
+  *  CFGR1     AUTDLY       LL_ADC_SetLPModeAutoWait
   * @param  p_adc Pointer to ADC instance
   * @param  low_power_mode This parameter can be one of the following values:
-  *         @arg @ref LL_ADC_LP_MODE_NONE
-  *         @arg @ref LL_ADC_LP_AUTOWAIT
-  * @note   Description of ADC low power modes:
-  *         - ADC low power mode "auto wait": Dynamic low power mode,
-  *           ADC conversions occurrences are limited to the minimum necessary
-  *           in order to reduce power consumption.
-  *           New ADC conversion starts only when the previous
-  *           unitary conversion data (for ADC group regular)
-  *           or previous sequence conversions data (for ADC group injected)
-  *           has been retrieved by user software.
-  *           In the meantime, ADC remains idle: does not performs any
-  *           other conversion.
-  *           This mode allows to automatically adapt the ADC conversions
-  *           triggers to the speed of the software that reads the data.
-  *           Moreover, this avoids risk of overrun for low frequency
-  *           applications.
-  *           How to use this low power mode:
-  *           - It is not recommended to use with interruption or DMA
-  *             since these modes have to clear immediately the EOC flag
-  *             (by CPU to free the IRQ pending event or by DMA).
-  *             Auto wait will work but fort a very short time, discarding
-  *             its intended benefit (except specific case of high load of CPU
-  *             or DMA transfers which can justify usage of auto wait).
-  *           - Do use with polling: 1. Start conversion,
-  *             2. Later on, when conversion data is needed: poll for end of
-  *             conversion  to ensure that conversion is completed and
-  *             retrieve ADC conversion data. This will trig another
-  *             ADC conversion start.
-  *         - ADC low power mode "auto power-off" (feature available on
-  *           this device if parameter LL_ADC_LP_AUTOPOWEROFF is available):
-  *           the ADC automatically powers-off after a conversion and
-  *           automatically wakes up when a new conversion is triggered
-  *           (with startup time between trigger and start of sampling).
-  *           This feature can be combined with low power mode "auto wait".
-  * @note   With ADC low power mode "auto wait", the ADC conversion data read
-  *         is corresponding to previous ADC conversion start, independently
-  *         of delay during which ADC was idle.
-  *         Therefore, the ADC conversion data can be outdated: does not
-  *         correspond to the current voltage level on the selected
-  *         ADC channel.
+  *         @arg @ref LL_ADC_LP_AUTO_WAIT_DISABLE
+  *         @arg @ref LL_ADC_LP_AUTO_WAIT_ENABLE
   * @note   On this STM32 series, setting of this feature is conditioned to
   *         ADC state:
   *         ADC must be disabled or enabled without conversion ongoing
-  *         on either groups regular or injected.
+  *         on group regular.
   */
-__STATIC_INLINE void LL_ADC_SetLowPowerMode(ADC_TypeDef *p_adc, uint32_t low_power_mode)
+__STATIC_INLINE void LL_ADC_SetLPModeAutoWait(ADC_TypeDef *p_adc, uint32_t low_power_mode)
 {
-  STM32_MODIFY_REG(p_adc->CFGR1, (ADC_CFGR1_AUTDLY), low_power_mode);
+  STM32_MODIFY_REG(p_adc->CFGR1, ADC_CFGR1_AUTDLY, low_power_mode);
 }
 
 /**
-  * @brief  Get ADC low power mode.
+  * @brief  Get ADC low power mode auto wait.
   * @rmtoll
-  *  CFGR1    AUTDLY         LL_ADC_GetLowPowerMode
+  *  CFGR1     AUTDLY       LL_ADC_GetLPModeAutoWait
   * @param  p_adc Pointer to ADC instance
-  * @note   Description of ADC low power modes:
-  *         - ADC low power mode "auto wait": Dynamic low power mode,
-  *           ADC conversions occurrences are limited to the minimum necessary
-  *           in order to reduce power consumption.
-  *           New ADC conversion starts only when the previous
-  *           unitary conversion data (for ADC group regular)
-  *           or previous sequence conversions data (for ADC group injected)
-  *           has been retrieved by user software.
-  *           In the meantime, ADC remains idle: does not performs any
-  *           other conversion.
-  *           This mode allows to automatically adapt the ADC conversions
-  *           triggers to the speed of the software that reads the data.
-  *           Moreover, this avoids risk of overrun for low frequency
-  *           applications.
-  *           How to use this low power mode:
-  *           - It is not recommended to use with interruption or DMA
-  *             since these modes have to clear immediately the EOC flag
-  *             (by CPU to free the IRQ pending event or by DMA).
-  *             Auto wait will work but fort a very short time, discarding
-  *             its intended benefit (except specific case of high load of CPU
-  *             or DMA transfers which can justify usage of auto wait).
-  *           - Do use with polling: 1. Start conversion,
-  *             2. Later on, when conversion data is needed: poll for end of
-  *             conversion  to ensure that conversion is completed and
-  *             retrieve ADC conversion data. This will trig another
-  *             ADC conversion start.
-  *         - ADC low power mode "auto power-off" (feature available on
-  *           this device if parameter LL_ADC_LP_AUTOPOWEROFF is available):
-  *           the ADC automatically powers-off after a conversion and
-  *           automatically wakes up when a new conversion is triggered
-  *           (with startup time between trigger and start of sampling).
-  *           This feature can be combined with low power mode "auto wait".
-  * @note   With ADC low power mode "auto wait", the ADC conversion data read
-  *         is corresponding to previous ADC conversion start, independently
-  *         of delay during which ADC was idle.
-  *         Therefore, the ADC conversion data can be outdated: does not
-  *         correspond to the current voltage level on the selected
-  *         ADC channel.
   * @retval Returned value can be one of the following values:
-  *         @arg @ref LL_ADC_LP_MODE_NONE
-  *         @arg @ref LL_ADC_LP_AUTOWAIT
+  *         @arg @ref LL_ADC_LP_AUTO_WAIT_DISABLE
+  *         @arg @ref LL_ADC_LP_AUTO_WAIT_ENABLE
+  */
+__STATIC_INLINE uint32_t LL_ADC_GetLPModeAutoWait(const ADC_TypeDef *p_adc)
+{
+  return (uint32_t)(STM32_READ_BIT(p_adc->CFGR1, ADC_CFGR1_AUTDLY));
+}
+
+/**
+  * @brief  Legacy function of @ref LL_ADC_SetLPModeAutoWait().
+  * @rmtoll
+  *  CFGR1     AUTDLY       LL_ADC_SetLowPowerMode
+  * @param  p_adc Pointer to ADC instance
+  * @param  low_power_mode This parameter can be one of the following values:
+  *         @arg @ref LL_ADC_LP_AUTO_WAIT_DISABLE
+  *         @arg @ref LL_ADC_LP_AUTO_WAIT_ENABLE
+  * @note   On this STM32 series, setting of this feature is conditioned to
+  *         ADC state:
+  *         ADC must be disabled or enabled without conversion ongoing
+  *         on group regular.
+  */
+__STATIC_INLINE void LL_ADC_SetLowPowerMode(ADC_TypeDef *p_adc, uint32_t low_power_mode)
+{
+  LL_ADC_SetLPModeAutoWait(p_adc, low_power_mode);
+}
+
+/**
+  * @brief  Legacy function of @ref LL_ADC_GetLPModeAutoWait().
+  * @rmtoll
+  *  CFGR1     AUTDLY       LL_ADC_GetLowPowerMode
+  * @param  p_adc Pointer to ADC instance
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_ADC_LP_AUTO_WAIT_DISABLE
+  *         @arg @ref LL_ADC_LP_AUTO_WAIT_ENABLE
   */
 __STATIC_INLINE uint32_t LL_ADC_GetLowPowerMode(const ADC_TypeDef *p_adc)
 {
-  return (uint32_t)(STM32_READ_BIT(p_adc->CFGR1, ADC_CFGR1_AUTDLY));
+  return LL_ADC_GetLPModeAutoWait(p_adc);
 }
 
 /**
@@ -2807,7 +3237,7 @@ __STATIC_INLINE uint32_t LL_ADC_GetLowPowerMode(const ADC_TypeDef *p_adc)
   *         Value between Min_Data=0 and Max_Data=16393
   * @note   ADC conversion raw data is computed with gain value using the formula:
   *           DATA = DATA(raw) * (gain compensation coef) / 4096
-  *         Therefore, value 4096 corresponds to unitary gain gain (gain compensation disabled)
+  *         Therefore, value 4096 corresponds to unitary gain (gain compensation disabled)
   * @note   Gain compensation is applied to all ADC conversions (independently of groups or channels).
   * @note   On this STM32 series, setting of this feature is conditioned to
   *         ADC state:
@@ -2877,6 +3307,16 @@ __STATIC_INLINE uint32_t LL_ADC_GetGainCompensation(const ADC_TypeDef *p_adc)
   * @if LPTIM1
   *         @arg @ref LL_ADC_REG_TRIG_LPTIM1_OC1
   * @endif
+  * @if STM32C5Q1xx || STM32C5P1xx
+  *         @arg @ref LL_ADC_REG_TRIG_TIM20_TRG0
+  *         @arg @ref LL_ADC_REG_TRIG_TIM20_TRG02
+  *         @arg @ref LL_ADC_REG_TRIG_PLAY1_OUT11 (1)(2)
+  *         @arg @ref LL_ADC_REG_TRIG_PLAY1_OUT12 (3)
+  *
+  *         (1) Available only on ADC instance: ADC1.\n
+  *         (2) Available only on ADC instance: ADC2.\n
+  *         (3) Available only on ADC instance: ADC3.\n
+  * @endif
   * @note   On this STM32 series, setting trigger source to external trigger
   *         also set trigger polarity to rising edge
   *         (default setting for compatibility with some ADC on other
@@ -2936,6 +3376,16 @@ __STATIC_INLINE void LL_ADC_REG_SetTriggerSource(ADC_TypeDef *p_adc, uint32_t tr
   *         @arg @ref LL_ADC_REG_TRIG_TIM15_TRGO
   * @if LPTIM1
   *         @arg @ref LL_ADC_REG_TRIG_LPTIM1_OC1
+  * @endif
+  * @if STM32C5Q1xx || STM32C5P1xx
+  *         @arg @ref LL_ADC_REG_TRIG_TIM20_TRG0
+  *         @arg @ref LL_ADC_REG_TRIG_TIM20_TRG02
+  *         @arg @ref LL_ADC_REG_TRIG_PLAY1_OUT11 (1)(2)
+  *         @arg @ref LL_ADC_REG_TRIG_PLAY1_OUT12 (3)
+  *
+  *         (1) Available only on ADC instance: ADC1.\n
+  *         (2) Available only on ADC instance: ADC2.\n
+  *         (3) Available only on ADC instance: ADC3.\n
   * @endif
   */
 __STATIC_INLINE uint32_t LL_ADC_REG_GetTriggerSource(const ADC_TypeDef *p_adc)
@@ -3297,23 +3747,16 @@ __STATIC_INLINE uint32_t LL_ADC_REG_GetSequencerDiscont(const ADC_TypeDef *p_adc
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   This function performs configuration of:
   *         - Channels ordering into each rank of scan sequence:
   *           whatever channel can be placed into whatever rank.
@@ -3334,18 +3777,17 @@ __STATIC_INLINE uint32_t LL_ADC_REG_GetSequencerDiscont(const ADC_TypeDef *p_adc
   */
 __STATIC_INLINE void LL_ADC_REG_SetSequencerRanks(ADC_TypeDef *p_adc, uint32_t rank, uint32_t channel)
 {
-  /* Set bits with content of parameter "Channel" with bits position          */
-  /* in register and register position depending on parameter "Rank".         */
-  /* Parameters "Rank" and "Channel" are used with masks because containing   */
-  /* other bits reserved for other purpose.                                   */
+  /* Set bits with content of parameter "channel" with bits position in register and register position depending
+     on parameter "rank". Parameters "rank" and "channel" used with masks because containing bitfields
+     reserved for other purpose. */
   __IO uint32_t *preg = LL_ADC_PTR_REG_OFFSET(p_adc->SQR1,
                                               ((rank & LL_ADC_REG_SQRX_REGOFFSET_MASK) >> LL_ADC_SQRX_REGOFFSET_POS));
 
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
 
   STM32_MODIFY_REG(*preg,
                    LL_ADC_CHANNEL_ID_NB_MASK_POSBIT0 << (rank & LL_ADC_REG_RANK_ID_SQRX_MASK),
-                   (channel_ll & LL_ADC_CH_NUMBER_MASK) << (rank & LL_ADC_REG_RANK_ID_SQRX_MASK));
+                   (channel_remapped & LL_ADC_CH_NUMBER_MASK) << (rank & LL_ADC_REG_RANK_ID_SQRX_MASK));
 }
 
 /**
@@ -3418,37 +3860,18 @@ __STATIC_INLINE void LL_ADC_REG_SetSequencerRanks(ADC_TypeDef *p_adc, uint32_t r
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)(5)
-  *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
-  *         (5) For ADC channel read back from ADC register,
-  *             comparison with internal channel parameter to be done
-  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().
-  *
   */
 __STATIC_INLINE uint32_t LL_ADC_REG_GetSequencerRanks(const ADC_TypeDef *p_adc, uint32_t rank)
 {
   const __IO uint32_t *preg = LL_ADC_PTR_REG_OFFSET(p_adc->SQR1, ((rank & LL_ADC_REG_SQRX_REGOFFSET_MASK)
                                                                   >> LL_ADC_SQRX_REGOFFSET_POS));
 
-  return (uint32_t)((STM32_READ_BIT(*preg,
-                                    LL_ADC_CHANNEL_ID_NB_MASK_POSBIT0 << (rank & LL_ADC_REG_RANK_ID_SQRX_MASK))
-                     >> (rank & LL_ADC_REG_RANK_ID_SQRX_MASK))
-                   );
+  uint32_t channel = ((STM32_READ_BIT(*preg,
+                                      LL_ADC_CHANNEL_ID_NB_MASK_POSBIT0 << (rank & LL_ADC_REG_RANK_ID_SQRX_MASK))
+                       >> (rank & LL_ADC_REG_RANK_ID_SQRX_MASK))
+                     );
+
+  return LL_ADC_REMAP_CHANNEL_GET(p_adc, channel);
 }
 
 /**
@@ -3491,6 +3914,7 @@ __STATIC_INLINE void LL_ADC_SetChannelPreselection(ADC_TypeDef *p_adc, uint32_t 
 {
   __IO uint32_t channel_preselection = STM32_READ_REG(p_adc->PCSEL);
 
+  /* Note: no channel remap needed for channel preselection (related to external channels to GPIO). */
   STM32_WRITE_REG(p_adc->PCSEL,
                   channel_preselection | (1UL << (LL_ADC_CHANNEL_TO_DECIMAL_NB((uint32_t)channel) & 0x1FUL)));
 }
@@ -3547,10 +3971,11 @@ __STATIC_INLINE uint32_t LL_ADC_GetChannelPreselection(const ADC_TypeDef *p_adc)
   }
   else
   {
-    /* In case of multiple channel, return value of first channel preselected */
+    /* In case of multiple channels, return value of first channel preselected */
     channel_preselection = STM32_POSITION_VAL(channel_preselection);
   }
 
+  /* Note: no channel remap needed for channel preselection (related to external channels to GPIO). */
   return channel_preselection;
 }
 
@@ -3602,13 +4027,15 @@ __STATIC_INLINE uint32_t LL_ADC_REG_GetContinuousMode(const ADC_TypeDef *p_adc)
   *  CFGR1    DMNGT           LL_ADC_REG_SetDataTransferMode
   * @param  p_adc Pointer to ADC instance
   * @param  data_transfer_mode This parameter can be one of the following values:
-  *         @arg @ref LL_ADC_REG_DR_TRANSFER
-  *         @arg @ref LL_ADC_REG_DMA_TRANSFER_LIMITED
-  *         @arg @ref LL_ADC_REG_DMA_TRANSFER_UNLIMITED
-  * @note   Conversion data can be either:
-  *            - Available in data register
-  *            - Transferred to DMA
-  *            - Transferred to other peripheral (audio peripheral, ...)
+  *         @arg @ref LL_ADC_REG_TRANSFER_DR
+  *         @arg @ref LL_ADC_REG_TRANSFER_DMA_LIMITED
+  *         @arg @ref LL_ADC_REG_TRANSFER_DMA_UNLIMITED
+  * @note   To configure DMA source address (peripheral address),
+  *         use function @ref LL_ADC_DMA_GetRegAddr().
+  * @note   On this STM32 series, setting of this feature is conditioned to
+  *         ADC state:
+  *         ADC must be disabled or enabled without conversion ongoing
+  *         on group regular.
   */
 __STATIC_INLINE void LL_ADC_REG_SetDataTransferMode(ADC_TypeDef *p_adc, uint32_t data_transfer_mode)
 {
@@ -3621,9 +4048,9 @@ __STATIC_INLINE void LL_ADC_REG_SetDataTransferMode(ADC_TypeDef *p_adc, uint32_t
   *  CFGR1    DMNGT           LL_ADC_REG_GetDataTransferMode
   * @param  p_adc Pointer to ADC instance
   * @retval Returned value can be one of the following values:
-  *         @arg @ref LL_ADC_REG_DR_TRANSFER
-  *         @arg @ref LL_ADC_REG_DMA_TRANSFER_LIMITED
-  *         @arg @ref LL_ADC_REG_DMA_TRANSFER_UNLIMITED
+  *         @arg @ref LL_ADC_REG_TRANSFER_DR
+  *         @arg @ref LL_ADC_REG_TRANSFER_DMA_LIMITED
+  *         @arg @ref LL_ADC_REG_TRANSFER_DMA_UNLIMITED
   */
 __STATIC_INLINE uint32_t LL_ADC_REG_GetDataTransferMode(const ADC_TypeDef *p_adc)
 {
@@ -3713,6 +4140,18 @@ __STATIC_INLINE uint32_t LL_ADC_REG_GetOverrun(const ADC_TypeDef *p_adc)
   * @if LPTIM1
   *         @arg @ref LL_ADC_INJ_TRIG_LPTIM1_OC1
   * @endif
+  * @if STM32C5Q1xx || STM32C5P1xx
+  *        @arg @ref LL_ADC_INJ_TRIG_PLAY1_OUT13 (1)(2)
+  *        @arg @ref LL_ADC_INJ_TRIG_PLAY1_OUT14 (3)
+  *        @arg @ref LL_ADC_INJ_TRIG_TIM3_OC1
+  *        @arg @ref LL_ADC_INJ_TRIG_TIM20_OC4
+  *        @arg @ref LL_ADC_INJ_TRIG_TIM20_TRGO
+  *        @arg @ref LL_ADC_INJ_TRIG_TIM20_TRGO2
+  *
+  *        (1) Available only on ADC instance: ADC1.\n
+  *        (2) Available only on ADC instance: ADC2.\n
+  *        (3) Available only on ADC instance: ADC3.\n
+  * @endif
   * @note   On this STM32 series, setting trigger source to external trigger
   *         also set trigger polarity to rising edge
   *         (default setting for compatibility with some ADC on other
@@ -3773,6 +4212,18 @@ __STATIC_INLINE void LL_ADC_INJ_SetTriggerSource(ADC_TypeDef *p_adc, uint32_t tr
   *         @arg @ref LL_ADC_INJ_TRIG_TIM15_TRGO
   * @if LPTIM1
   *         @arg @ref LL_ADC_INJ_TRIG_LPTIM1_OC1
+  * @endif
+  * @if STM32C5Q1xx || STM32C5P1xx
+  *        @arg @ref LL_ADC_INJ_TRIG_PLAY1_OUT13 (1)(2)
+  *        @arg @ref LL_ADC_INJ_TRIG_PLAY1_OUT14 (3)
+  *        @arg @ref LL_ADC_INJ_TRIG_TIM3_OC1
+  *        @arg @ref LL_ADC_INJ_TRIG_TIM20_OC4
+  *        @arg @ref LL_ADC_INJ_TRIG_TIM20_TRGO
+  *        @arg @ref LL_ADC_INJ_TRIG_TIM20_TRGO2
+  *
+  *        (1) Available only on ADC instance: ADC1.\n
+  *        (2) Available only on ADC instance: ADC2.\n
+  *        (3) Available only on ADC instance: ADC3.\n
   * @endif
   */
 __STATIC_INLINE uint32_t LL_ADC_INJ_GetTriggerSource(const ADC_TypeDef *p_adc)
@@ -3953,23 +4404,16 @@ __STATIC_INLINE uint32_t LL_ADC_INJ_GetSequencerDiscont(const ADC_TypeDef *p_adc
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   Depending on devices and packages, some channels can be not available.
   *         Refer to device datasheet for channels availability.
   * @note   On this STM32 series, to measure internal channels (VrefInt,
@@ -3983,15 +4427,13 @@ __STATIC_INLINE uint32_t LL_ADC_INJ_GetSequencerDiscont(const ADC_TypeDef *p_adc
   */
 __STATIC_INLINE void LL_ADC_INJ_SetSequencerRanks(ADC_TypeDef *p_adc, uint32_t rank, uint32_t channel)
 {
-  /* Set bits with content of parameter "Channel" with bits position          */
-  /* in register depending on parameter "Rank".                               */
-  /* Parameters "Rank" and "Channel" are used with masks because containing   */
-  /* other bits reserved for other purpose.                                   */
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
+  /* Set bits with content of parameter "channel" with bits position in register and register position depending
+     on parameter "rank". Parameters "rank" and "channel" used with masks because containing bitfields
+     reserved for other purpose. */
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
   STM32_MODIFY_REG(p_adc->JSQR,
-                   (LL_ADC_CH_NUMBER_MASK >> LL_ADC_AWD_CH_NB_BITOFFSET_POS)
-                   << (rank & LL_ADC_INJ_RANK_ID_JSQR_MASK),
-                   (channel_ll & LL_ADC_CH_NUMBER_MASK) << (rank & LL_ADC_INJ_RANK_ID_JSQR_MASK));
+                   (LL_ADC_CH_NUMBER_MASK) << (rank & LL_ADC_INJ_RANK_ID_JSQR_MASK),
+                   (channel_remapped & LL_ADC_CH_NUMBER_MASK) << (rank & LL_ADC_INJ_RANK_ID_JSQR_MASK));
 }
 
 /**
@@ -4036,34 +4478,28 @@ __STATIC_INLINE void LL_ADC_INJ_SetSequencerRanks(ADC_TypeDef *p_adc, uint32_t r
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)(5)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
-  *         (5) For ADC channel read back from ADC register,
+  *         (1) For ADC channel read back from ADC register,
   *             comparison with internal channel parameter to be done
-  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().
-  *
+  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().\n
+  *         (2) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   */
 __STATIC_INLINE uint32_t LL_ADC_INJ_GetSequencerRanks(const ADC_TypeDef *p_adc, uint32_t rank)
 {
-  return (uint32_t)((STM32_READ_BIT(p_adc->JSQR,
-                                    LL_ADC_CH_NUMBER_MASK << (rank & LL_ADC_INJ_RANK_ID_JSQR_MASK))
-                     >> (rank & LL_ADC_INJ_RANK_ID_JSQR_MASK))
-                   );
+  uint32_t channel = ((STM32_READ_BIT(p_adc->JSQR,
+                                      LL_ADC_CH_NUMBER_MASK << (rank & LL_ADC_INJ_RANK_ID_JSQR_MASK))
+                       >> (rank & LL_ADC_INJ_RANK_ID_JSQR_MASK))
+                     );
+
+  return LL_ADC_REMAP_CHANNEL_GET(p_adc, channel);
 }
 
 /**
@@ -4162,27 +4598,19 @@ __STATIC_INLINE uint32_t LL_ADC_INJ_GetTrigAuto(const ADC_TypeDef *p_adc)
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)(5)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
-  *         (5) For ADC channel read back from ADC register,
+  *         (1) For ADC channel read back from ADC register,
   *             comparison with internal channel parameter to be done
-  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().
-  *
+  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().\n
+  *         (2) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @param  sampling_time This parameter can be one of the following values:
   *         @arg @ref LL_ADC_SAMPLINGTIME_3CYCLES
   *         @arg @ref LL_ADC_SAMPLINGTIME_5CYCLES
@@ -4222,8 +4650,8 @@ __STATIC_INLINE void LL_ADC_SetChannelSamplingTime(ADC_TypeDef *p_adc, uint32_t 
      in register and register position depending on parameter "Channel".
      Parameter "channel" is used with masks because containing
      other bits reserved for other purpose. */
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
-  const uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_ll);
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
+  uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_remapped);
   __IO uint32_t *preg = LL_ADC_PTR_REG_OFFSET(p_adc->SMPR1,
                                               ((LL_ADC_CHANNEL_LUT[ichannel]
                                                 & LL_ADC_CH_SMPRX_REGOFFSET_MASK) >> LL_ADC_CH_SMPRX_REGOFFSET_POS));
@@ -4272,27 +4700,19 @@ __STATIC_INLINE void LL_ADC_SetChannelSamplingTime(ADC_TypeDef *p_adc, uint32_t 
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)(5)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
-  *         (5) For ADC channel read back from ADC register,
+  *         (1) For ADC channel read back from ADC register,
   *             comparison with internal channel parameter to be done
-  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().
-  *
+  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().\n
+  *         (2) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_ADC_SAMPLINGTIME_3CYCLES
   *         @arg @ref LL_ADC_SAMPLINGTIME_5CYCLES
@@ -4305,8 +4725,8 @@ __STATIC_INLINE void LL_ADC_SetChannelSamplingTime(ADC_TypeDef *p_adc, uint32_t 
   */
 __STATIC_INLINE uint32_t LL_ADC_GetChannelSamplingTime(const ADC_TypeDef *p_adc, uint32_t channel)
 {
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
-  const uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_ll);
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
+  uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_remapped);
   const __IO uint32_t *preg = LL_ADC_PTR_REG_OFFSET(p_adc->SMPR1,
                                                     ((LL_ADC_CHANNEL_LUT[ichannel] & LL_ADC_CH_SMPRX_REGOFFSET_MASK)
                                                      >> LL_ADC_CH_SMPRX_REGOFFSET_POS));
@@ -4438,23 +4858,16 @@ __STATIC_INLINE uint32_t LL_ADC_GetChannelSingleDiff(const ADC_TypeDef *p_adc, u
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   Specific configurations:
   *         - to monitor all channels, use following parameters values:
   *             LL_ADC_SetAnalogWDScope(..., ..., group regular and-or injected, LL_ADC_CHANNEL_ALL)
@@ -4478,7 +4891,7 @@ __STATIC_INLINE uint32_t LL_ADC_GetChannelSingleDiff(const ADC_TypeDef *p_adc, u
   *             Specificity of this analog watchdog: Multiple channels can
   *             be selected. For example:
   *             (LL_ADC_AWD_CHANNEL4_REG_INJ | LL_ADC_AWD_CHANNEL5_REG_INJ | ...)
-  *           - groups monitored: not selection possible (monitoring on both
+  *           - groups monitored: no selection possible (monitoring on both
   *             groups regular and injected).
   *             Channels selected are monitored on groups regular and injected:
   *             LL_ADC_AWD_CHANNELxx_REG_INJ (do not use parameters
@@ -4496,8 +4909,8 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDScope(ADC_TypeDef *p_adc, uint32_t awd_y,
 
   __IO uint32_t *preg;
   uint32_t awd_group_channel_monitored;
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
-  const uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_ll);
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
+  uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_remapped);
 
   if (awd_y == LL_ADC_AWD_1)
   {
@@ -4506,10 +4919,10 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDScope(ADC_TypeDef *p_adc, uint32_t awd_y,
 
     /* Compute channel monitored as number */
     awd_group_channel_monitored = ((group << ADC_CFGR1_AWD1EN_Pos)
-                                   | (LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_ll) << ADC_CFGR1_AWD1CH_Pos));
+                                   | (LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_remapped) << ADC_CFGR1_AWD1CH_Pos));
 
     /* Case unitary channel selected (parameter "channel" values except LL_ADC_CHANNEL_ALL and LL_ADC_CHANNEL_NONE) */
-    if (LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_ll) < ADC_CH_NONE_NUMBER)
+    if (LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_remapped) < ADC_CH_NONE_NUMBER)
     {
       awd_group_channel_monitored |= ADC_CFGR1_AWD1SGL;
     }
@@ -4551,23 +4964,16 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDScope(ADC_TypeDef *p_adc, uint32_t awd_y,
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   The ADC analog watchdog configuration parameters can be read back using
   *         functions @ref LL_ADC_GetAnalogWDScopeGroup, @ref LL_ADC_GetAnalogWDScopeChannel
   *         and @ref LL_ADC_IsAnalogWDChannelMonitored
@@ -4587,8 +4993,8 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDChannelAdd(ADC_TypeDef *p_adc, uint32_t a
 
   __IO uint32_t *preg;
   uint32_t awd_group_channel_monitored;
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
-  const uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_ll);
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
+  uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_remapped);
 
   if (awd_y == LL_ADC_AWD_1)
   {
@@ -4600,11 +5006,11 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDChannelAdd(ADC_TypeDef *p_adc, uint32_t a
     preg = LL_ADC_PTR_REG_OFFSET(p_adc->AWD2CR,
                                  (((awd_y & LL_ADC_AWD_CRX_REGOFFSET_MASK)) >> (LL_ADC_AWD_CRX_REGOFFSET_POS)) - 1UL);
 
-    if (channel_ll == LL_ADC_CHANNEL_ALL)
+    if (channel_remapped == LL_ADC_CHANNEL_ALL)
     {
       awd_group_channel_monitored = LL_ADC_CHANNEL_ALL_BITFIELD;
     }
-    else if (channel_ll == LL_ADC_CHANNEL_NONE)
+    else if (channel_remapped == LL_ADC_CHANNEL_NONE)
     {
       awd_group_channel_monitored = 0;
     }
@@ -4642,23 +5048,16 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDChannelAdd(ADC_TypeDef *p_adc, uint32_t a
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   The ADC analog watchdog configuration parameters can be read back using
   *         functions @ref LL_ADC_GetAnalogWDScopeGroup, @ref LL_ADC_GetAnalogWDScopeChannel
   *         and @ref LL_ADC_IsAnalogWDChannelMonitored
@@ -4678,8 +5077,8 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDChannelRem(ADC_TypeDef *p_adc, uint32_t a
 
   __IO uint32_t *preg;
   uint32_t awd_group_channel_monitored;
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
-  const uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_ll);
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
+  uint32_t ichannel = LL_ADC_CHANNEL_LUT_INDEX(channel_remapped);
 
   if (awd_y == LL_ADC_AWD_1)
   {
@@ -4691,11 +5090,11 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDChannelRem(ADC_TypeDef *p_adc, uint32_t a
     preg = LL_ADC_PTR_REG_OFFSET(p_adc->AWD2CR,
                                  (((awd_y & LL_ADC_AWD_CRX_REGOFFSET_MASK)) >> (LL_ADC_AWD_CRX_REGOFFSET_POS)) - 1UL);
 
-    if (channel_ll == LL_ADC_CHANNEL_ALL)
+    if (channel_remapped == LL_ADC_CHANNEL_ALL)
     {
       awd_group_channel_monitored = LL_ADC_CHANNEL_ALL_BITFIELD;
     }
-    else if (channel_ll == LL_ADC_CHANNEL_NONE)
+    else if (channel_remapped == LL_ADC_CHANNEL_NONE)
     {
       awd_group_channel_monitored = 0;
     }
@@ -4787,6 +5186,19 @@ __STATIC_INLINE uint32_t LL_ADC_GetAnalogWDScopeGroup(ADC_TypeDef *p_adc, uint32
   *         analog watchdog instances: AWD2, AWD3).
   *         In case of multiple channels monitored, return value of this function is not relevant,
   *         use @ref LL_ADC_IsAnalogWDChannelMonitored() instead.
+  * @note   Usage of the returned value:
+  *         Returned decimal value that can correspond to one or multiple channels.
+  *         If analog watchdog set to monitor only one channel:
+  *         - To reinject this channel into another function LL_ADC_xxx:
+  *           the returned channel number is only partly formatted on definition
+  *           of literals LL_ADC_CHANNEL_x. Therefore, it has to be compared
+  *           with parts of literals LL_ADC_CHANNEL_x or using
+  *           helper macro @ref LL_ADC_CHANNEL_TO_DECIMAL_NB().
+  *           Then the selected literal LL_ADC_CHANNEL_x can be used
+  *           as parameter for another function.
+  *         - To get the channel number in decimal format:
+  *           process the returned value with the helper macro
+  *           @ref LL_ADC_CHANNEL_TO_DECIMAL_NB().
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_ADC_CHANNEL_0
   *         @arg @ref LL_ADC_CHANNEL_1
@@ -4802,27 +5214,6 @@ __STATIC_INLINE uint32_t LL_ADC_GetAnalogWDScopeGroup(ADC_TypeDef *p_adc, uint32
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)(5)
-  *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
-  *         (5) For ADC channel read back from ADC register,
-  *             comparison with internal channel parameter to be done
-  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().
-  *
   */
 __STATIC_INLINE uint32_t LL_ADC_GetAnalogWDScopeChannel(const ADC_TypeDef *p_adc, uint32_t awd_y)
 {
@@ -4879,7 +5270,7 @@ __STATIC_INLINE uint32_t LL_ADC_GetAnalogWDScopeChannel(const ADC_TypeDef *p_adc
     }
   }
 
-  return awd_channel_monitored;
+  return LL_ADC_REMAP_CHANNEL_GET(p_adc, awd_channel_monitored);
 }
 
 /**
@@ -4911,23 +5302,16 @@ __STATIC_INLINE uint32_t LL_ADC_GetAnalogWDScopeChannel(const ADC_TypeDef *p_adc
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   Configuration done by @ref LL_ADC_SetAnalogWDScope(), refer to description of this function for more details
   *         on parameters.
   * @retval 0: channel is not monitored by analog watchdog, 1: channel is monitored by analog watchdog
@@ -4937,8 +5321,7 @@ __STATIC_INLINE uint32_t LL_ADC_IsAnalogWDChannelMonitored(ADC_TypeDef *p_adc, u
   const __IO uint32_t *preg;
   uint32_t awd_channel_monitored;
   uint32_t is_monitored;
-
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
 
   /* Set pointer to register of selected analog watchdog */
   if (awd_y == LL_ADC_AWD_1)
@@ -4955,11 +5338,11 @@ __STATIC_INLINE uint32_t LL_ADC_IsAnalogWDChannelMonitored(ADC_TypeDef *p_adc, u
 
   if (awd_y == LL_ADC_AWD_1)
   {
-    if (channel_ll == LL_ADC_CHANNEL_NONE)
+    if (channel_remapped == LL_ADC_CHANNEL_NONE)
     {
       is_monitored = ((awd_channel_monitored & (ADC_CFGR1_JAWD1EN | ADC_CFGR1_AWD1EN)) == 0UL) ? 1UL : 0UL;
     }
-    else if (channel_ll == LL_ADC_CHANNEL_ALL)
+    else if (channel_remapped == LL_ADC_CHANNEL_ALL)
     {
       is_monitored = ((awd_channel_monitored & ADC_CFGR1_AWD1SGL) == 0UL) ? 1UL : 0UL;
     }
@@ -4967,22 +5350,23 @@ __STATIC_INLINE uint32_t LL_ADC_IsAnalogWDChannelMonitored(ADC_TypeDef *p_adc, u
     {
       /* Case of single channel */
       is_monitored = (((awd_channel_monitored & ADC_CFGR1_AWD1CH)
-                       == (LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_ll) << ADC_CFGR1_AWD1CH_Pos))) ? 1UL : 0UL;
+                       == (LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_remapped) << ADC_CFGR1_AWD1CH_Pos))) ? 1UL : 0UL;
     }
   }
   else
   {
-    if (channel_ll == LL_ADC_CHANNEL_NONE)
+    if (channel_remapped == LL_ADC_CHANNEL_NONE)
     {
       is_monitored = (awd_channel_monitored == 0UL) ? 1UL : 0UL;
     }
-    else if (channel_ll == LL_ADC_CHANNEL_ALL)
+    else if (channel_remapped == LL_ADC_CHANNEL_ALL)
     {
       is_monitored = ((awd_channel_monitored & ADC_AWD2CR_AWDCH) == ADC_AWD2CR_AWDCH) ? 1UL : 0UL;
     }
     else
     {
-      is_monitored = ((awd_channel_monitored & (0x1UL << LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_ll))) != 0UL) ? 1UL : 0UL;
+      is_monitored = ((awd_channel_monitored & (0x1UL << LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_remapped))) != 0UL)
+                     ? 1UL : 0UL;
     }
   }
 
@@ -5024,7 +5408,7 @@ __STATIC_INLINE uint32_t LL_ADC_IsAnalogWDChannelMonitored(ADC_TypeDef *p_adc, u
   *             Specificity of this analog watchdog: Multiple channels can
   *             be selected. For example:
   *             (LL_ADC_AWD_CHANNEL4_REG_INJ | LL_ADC_AWD_CHANNEL5_REG_INJ | ...)
-  *           - groups monitored: not selection possible (monitoring on both
+  *           - groups monitored: no selection possible (monitoring on both
   *             groups regular and injected).
   *             Channels selected are monitored on groups regular and injected:
   *             LL_ADC_AWD_CHANNELxx_REG_INJ (do not use parameters
@@ -5044,11 +5428,9 @@ __STATIC_INLINE void LL_ADC_SetAnalogWDThresholds(ADC_TypeDef *p_adc, uint32_t a
 {
   __IO uint32_t *preg;
 
-  /* Set bits with content of parameter "awd_threshold_value" with bits       */
-  /* position in register and register position depending on parameters       */
-  /* "awd_thresholds_high_low" and "awd_y".                                   */
-  /* Parameters "awd_y" and "awd_threshold_value" are used with masks because */
-  /* containing other bits reserved for other purpose.                        */
+  /* Set bits with content of parameter "awd_threshold_value" with bits position in register and register position
+     depending on parameters "awd_thresholds_high_low" and "awd_y". Parameters "awd_y" and "awd_threshold_value" used
+     with masks because containing bitfields reserved for other purpose. */
   if (awd_y == LL_ADC_AWD_1)
   {
     preg = LL_ADC_PTR_REG_OFFSET(p_adc->AWD1LTR, (awd_thresholds_high_low));
@@ -5155,7 +5537,7 @@ __STATIC_INLINE int32_t LL_ADC_GetAnalogWDThresholds(const ADC_TypeDef *p_adc,
   *             Specificity of this analog watchdog: Multiple channels can
   *             be selected. For example:
   *             (LL_ADC_AWD_CHANNEL4_REG_INJ | LL_ADC_AWD_CHANNEL5_REG_INJ | ...)
-  *           - groups monitored: not selection possible (monitoring on both
+  *           - groups monitored: no selection possible (monitoring on both
   *             groups regular and injected).
   *             Channels selected are monitored on groups regular and injected:
   *             LL_ADC_AWD_CHANNELxx_REG_INJ (do not use parameters
@@ -5187,11 +5569,9 @@ __STATIC_INLINE void LL_ADC_ConfigAnalogWDThresholds(ADC_TypeDef *p_adc, uint32_
 {
   __IO uint32_t *preg;
   __IO uint32_t *preg2;
-  /* Set bits with content of parameter "AWDThresholdxxxValue" with bits      */
-  /* position in register and register position depending on parameter        */
-  /* "awd_y".                                                                  */
-  /* Parameters "awd_y" and "AWDThresholdxxxValue" are used with masks because */
-  /* containing other bits reserved for other purpose.                        */
+  /* Set bits with content of parameter "awd_threshold_x_value" with bits  position in register and register position
+     depending on parameters "awd_y". Parameters "awd_y" and "awd_threshold_x_value" used with masks
+     because containing bitfields reserved for other purpose. */
   if (awd_y == LL_ADC_AWD_1)
   {
     preg = LL_ADC_PTR_REG_OFFSET(p_adc->AWD1LTR, (LL_ADC_AWD_THRESHOLD_LOW));
@@ -5513,7 +5893,16 @@ __STATIC_INLINE uint32_t LL_ADC_GetOverSamplingShift(const ADC_TypeDef *p_adc)
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-$FILE_LL_ADC_CHANNELS_INTERNAL_SET
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
+  *
+  *         (1) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   * @note   This function set the item of offset configuration:
   *         ADC channel to which the offset programmed will be applied
   *         (independently of channel mapped on ADC group regular
@@ -5534,13 +5923,12 @@ $FILE_LL_ADC_CHANNELS_INTERNAL_SET
 __STATIC_INLINE void LL_ADC_SetOffsetChannel(ADC_TypeDef *p_adc, uint32_t offset_y, uint32_t channel)
 {
   __IO uint32_t *preg = LL_ADC_PTR_REG_OFFSET(p_adc->OFCFGR[0], offset_y);
-
-  const uint32_t channel_ll = LL_ADC_REMAP_CHANNEL_INTERNAL_SET(p_adc, channel);
+  uint32_t channel_remapped = LL_ADC_REMAP_CHANNEL_SET(p_adc, channel);
 
   /* Note: Value shift for correspondence with channel definition using LL_ADC_CH_NUMBER_MASK */
   STM32_MODIFY_REG(*preg,
                    ADC_OFCFGR_OFFSET_CH,
-                   LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_ll) << ADC_OFCFGR_OFFSET_CH_Pos);
+                   LL_ADC_CHANNEL_TO_DECIMAL_NB(channel_remapped) << ADC_OFCFGR_OFFSET_CH_Pos);
 }
 
 /**
@@ -5585,27 +5973,19 @@ __STATIC_INLINE void LL_ADC_SetOffsetChannel(ADC_TypeDef *p_adc, uint32_t offset
   *         @arg @ref LL_ADC_CHANNEL_11
   *         @arg @ref LL_ADC_CHANNEL_12
   *         @arg @ref LL_ADC_CHANNEL_13
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT     (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT_ALT  (2)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VREFINT_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_VDDCORE_ALT2    (3)(5)
-  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT_ALT  (3)(5)
+  *         @arg @ref LL_ADC_CHANNEL_VREFINT         (1)
+  *         @arg @ref LL_ADC_CHANNEL_TEMPSENSOR      (1)
+  * @if ADC_VDDCORE_SUPPORT
+  *         @arg @ref LL_ADC_CHANNEL_VDDCORE         (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP1_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP2_OUT      (1)(2)
+  *         @arg @ref LL_ADC_CHANNEL_OPAMP3_OUT      (1)(2)
+  * @endif
   *
-  *         (1) On this STM32 series, parameter available only on ADC instance: ADC1.\n
-  *         (2) On this STM32 series, parameter available only on ADC instance: ADC2.\n
-  *         (3) On this STM32 series, parameter available only on ADC instance: ADC3.\n
-  *         (5) For ADC channel read back from ADC register,
+  *         (1) For ADC channel read back from ADC register,
   *             comparison with internal channel parameter to be done
-  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().
-  *
+  *             using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().\n
+  *         (2) Available on STM32C5J/C5K/C5Pxx/C5Qxx devices.
   *         (1, 2) For ADC channel read back from ADC register,
   *                comparison with internal channel parameter to be done
   *                using helper macro @ref LL_ADC_CHANNEL_INTERNAL_TO_EXTERNAL().
@@ -5614,8 +5994,10 @@ __STATIC_INLINE uint32_t LL_ADC_GetOffsetChannel(const ADC_TypeDef *p_adc, uint3
 {
   const __IO uint32_t *preg = LL_ADC_PTR_REG_OFFSET(p_adc->OFCFGR[0], offset_y);
 
-  return (uint32_t) LL_ADC_DECIMAL_NB_TO_CHANNEL(STM32_READ_BIT(*preg, ADC_OFCFGR_OFFSET_CH) \
-                                                 >> ADC_OFCFGR_OFFSET_CH_Pos);
+  uint32_t channel = (uint32_t) LL_ADC_DECIMAL_NB_TO_CHANNEL(STM32_READ_BIT(*preg, ADC_OFCFGR_OFFSET_CH) \
+                                                             >> ADC_OFCFGR_OFFSET_CH_Pos);
+
+  return LL_ADC_REMAP_CHANNEL_GET(p_adc, channel);
 }
 
 /**
@@ -6057,6 +6439,7 @@ __STATIC_INLINE uint32_t LL_ADC_GetMultiTwoSamplingDelay(const ADC_Common_TypeDe
 /**
   * @}
   */
+
 /** @defgroup ADC_LL_EF_Operation_ADC_Instance Operation on ADC hierarchical scope: ADC instance
   * @{
   */
@@ -6182,7 +6565,7 @@ __STATIC_INLINE uint32_t LL_ADC_IsInternalRegulatorEnabled(const ADC_TypeDef *p_
   *         ADC activation procedure requires several necessary steps:
   *         - RCC to provide ADC bus clock (refer to LL bus driver)
   *         - ADC internal voltage regulator enable (refer to @ref LL_ADC_DisableDeepPowerDown(),
-  *           LL_ADC_EnableInternalRegulator())
+  *           @ref LL_ADC_EnableInternalRegulator())
   *         - RCC to provide ADC kernel clock (refer to LL RCC driver). Can be done at any step.
   *         - ADC enable (this function @ref LL_ADC_Enable())
   *         - Check ADC ready flag (refer to @ref LL_ADC_IsActiveFlag_ADRDY())
@@ -6483,6 +6866,7 @@ __STATIC_INLINE uint32_t LL_ADC_REG_ReadMultiConversionData32(const ADC_Common_T
   return (uint32_t)(STM32_READ_BIT(p_adc_common->CDR, ConversionData) >> (STM32_POSITION_VAL(ConversionData) & 0x1FUL));
 }
 #endif /* ADC_MULTIMODE_SUPPORT */
+
 /**
   * @}
   */
@@ -6998,7 +7382,6 @@ __STATIC_INLINE uint32_t LL_ADC_IsActiveFlag_LDORDY(const ADC_TypeDef *p_adc)
 {
   return ((STM32_READ_BIT(p_adc->ISR, LL_ADC_FLAG_LDORDY) == (LL_ADC_FLAG_LDORDY)) ? 1UL : 0UL);
 }
-
 
 /**
   * @brief  Clear ADC flag.

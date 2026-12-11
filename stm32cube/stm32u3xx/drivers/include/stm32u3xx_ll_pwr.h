@@ -63,9 +63,16 @@ extern "C" {
 #define LL_PWR_WUSCR_CWUF8             PWR_WUSCR_CWUF8               /*!< Clear Wakeup flag 8          */
 #define LL_PWR_WUSCR_CWUF9             PWR_WUSCR_CWUF9               /*!< Clear Wakeup flag 9          */
 #define LL_PWR_WUSCR_CWUF10            PWR_WUSCR_CWUF10              /*!< Clear Wakeup flag 10         */
+#if defined(PWR_WUSCR_CWUF11)
+#define LL_PWR_WUSCR_CWUF11            PWR_WUSCR_CWUF11              /*!< Clear Wakeup flag 11         */
+#define LL_PWR_WUSCR_CWUF_ALL         (PWR_WUSCR_CWUF1 | PWR_WUSCR_CWUF2 | PWR_WUSCR_CWUF3 | PWR_WUSCR_CWUF4 |\
+                                       PWR_WUSCR_CWUF5 | PWR_WUSCR_CWUF6 | PWR_WUSCR_CWUF7 | PWR_WUSCR_CWUF8 |\
+                                       PWR_WUSCR_CWUF9 | PWR_WUSCR_CWUF10 | PWR_WUSCR_CWUF11)
+#else
 #define LL_PWR_WUSCR_CWUF_ALL         (PWR_WUSCR_CWUF1 | PWR_WUSCR_CWUF2 | PWR_WUSCR_CWUF3 | PWR_WUSCR_CWUF4 |\
                                        PWR_WUSCR_CWUF5 | PWR_WUSCR_CWUF6 | PWR_WUSCR_CWUF7 | PWR_WUSCR_CWUF8 |\
                                        PWR_WUSCR_CWUF9 | PWR_WUSCR_CWUF10)
+#endif /* PWR_WUSCR_CWUF11 */
 /*!< Clear all Wakeup flags       */
 /**
   * @}
@@ -99,6 +106,9 @@ extern "C" {
 #define LL_PWR_WAKEUP_FLAG8            PWR_WUSR_WUF8                 /*!< Wakeup flag 8  */
 #define LL_PWR_WAKEUP_FLAG9            PWR_WUSR_WUF9                 /*!< Wakeup flag 9  */
 #define LL_PWR_WAKEUP_FLAG10           PWR_WUSR_WUF10                /*!< Wakeup flag 10 */
+#if defined(PWR_WUSR_WUF11)
+#define LL_PWR_WAKEUP_FLAG11           PWR_WUSR_WUF11                /*!< Wakeup flag 11 */
+#endif /* PWR_WUSR_WUF11 */
 /**
   * @}
   */
@@ -116,6 +126,9 @@ extern "C" {
 #define LL_PWR_WAKEUP_LINE8            PWR_WUCR1_WUPEN8                        /*!< Wakeup line 8 enable  */
 #define LL_PWR_WAKEUP_LINE9            PWR_WUCR1_WUPEN9                        /*!< Wakeup line 9 enable  */
 #define LL_PWR_WAKEUP_LINE10           PWR_WUCR1_WUPEN10                       /*!< Wakeup line 10 enable */
+#if defined(PWR_WUCR1_WUPEN11)
+#define LL_PWR_WAKEUP_LINE11           PWR_WUCR1_WUPEN11                       /*!< Wakeup line 11 enable */
+#endif /* PWR_WUCR1_WUPEN11 */
 /**
   * @}
   */
@@ -179,8 +192,10 @@ extern "C" {
 #define LL_PWR_SRAM1_STOP_PAGE2_RETENTION  PWR_CR2_SRAM1PDS2 /*!< SRAM1 page 2 retention Stop modes (Stop 0, 1, 2, 3) */
 #define LL_PWR_SRAM1_STOP_PAGE3_RETENTION  PWR_CR2_SRAM1PDS3 /*!< SRAM1 page 3 retention Stop modes (Stop 0, 1, 2, 3) */
 #define LL_PWR_SRAM1_STOP_PAGE4_RETENTION  PWR_CR2_SRAM1PDS4 /*!< SRAM1 page 4 retention Stop modes (Stop 0, 1, 2, 3) */
-#define LL_PWR_SRAM1_STOP_PAGE5_RETENTION  PWR_CR2_SRAM1PDS5 /*!< SRAM1 page 5 retention Stop modes (Stop 0, 1, 2, 3) */
 #endif/*PWR_CR2_SRAM1PDS2*/
+#if defined (PWR_CR2_SRAM1PDS5)
+#define LL_PWR_SRAM1_STOP_PAGE5_RETENTION  PWR_CR2_SRAM1PDS5 /*!< SRAM1 page 5 retention Stop modes (Stop 0, 1, 2, 3) */
+#endif/*PWR_CR2_SRAM1PDS5*/
 #if defined(PWR_CR2_SRAM1PDS6)
 #define LL_PWR_SRAM1_STOP_PAGE6_RETENTION  PWR_CR2_SRAM1PDS6 /*!< SRAM1 page 6 retention Stop modes (Stop 0, 1, 2, 3) */
 #define LL_PWR_SRAM1_STOP_PAGE7_RETENTION  PWR_CR2_SRAM1PDS7 /*!< SRAM1 page 7 retention Stop modes (Stop 0, 1, 2, 3) */
@@ -188,9 +203,12 @@ extern "C" {
                                             PWR_CR2_SRAM1PDS4 | PWR_CR2_SRAM1PDS5 | PWR_CR2_SRAM1PDS6 |\
                                             PWR_CR2_SRAM1PDS7)
 /*!< SRAM1 all pages retention in Stop modes (Stop 0, 1, 2, 3) */
-#elif defined(PWR_CR2_SRAM1PDS2)
+#elif defined(PWR_CR2_SRAM1PDS5)
 #define LL_PWR_SRAM1_STOP_FULL_RETENTION   (PWR_CR2_SRAM1PDS1 | PWR_CR2_SRAM1PDS2 | PWR_CR2_SRAM1PDS3 |\
                                             PWR_CR2_SRAM1PDS4 | PWR_CR2_SRAM1PDS5)
+#elif defined(PWR_CR2_SRAM1PDS2)
+#define LL_PWR_SRAM1_STOP_FULL_RETENTION   (PWR_CR2_SRAM1PDS1 | PWR_CR2_SRAM1PDS2 | PWR_CR2_SRAM1PDS3 |\
+                                            PWR_CR2_SRAM1PDS4)
 #else
 #define LL_PWR_SRAM1_STOP_FULL_RETENTION   PWR_CR2_SRAM1PDS1
 /*!< SRAM1 all pages retention in Stop modes (Stop 0, 1, 2, 3) */
@@ -221,10 +239,15 @@ extern "C" {
 #define LL_PWR_SRAM3_STOP_PAGE2_RETENTION  PWR_CR2_SRAM3PDS2 /*!< SRAM3 page 2 retention Stop modes (Stop 0, 1, 2, 3) */
 #define LL_PWR_SRAM3_STOP_PAGE3_RETENTION  PWR_CR2_SRAM3PDS3 /*!< SRAM3 page 3 retention Stop modes (Stop 0, 1, 2, 3) */
 #define LL_PWR_SRAM3_STOP_PAGE4_RETENTION  PWR_CR2_SRAM3PDS4 /*!< SRAM3 page 4 retention Stop modes (Stop 0, 1, 2, 3) */
+#if defined(PWR_CR2_SRAM3PDS5)
 #define LL_PWR_SRAM3_STOP_PAGE5_RETENTION  PWR_CR2_SRAM3PDS5 /*!< SRAM3 page 5 retention Stop modes (Stop 0, 1, 2, 3) */
 #define LL_PWR_SRAM3_STOP_FULL_RETENTION   (PWR_CR2_SRAM3PDS1 | PWR_CR2_SRAM3PDS2 | PWR_CR2_SRAM3PDS3 |\
                                             PWR_CR2_SRAM3PDS4 | PWR_CR2_SRAM3PDS5)
+#else
+#define LL_PWR_SRAM3_STOP_FULL_RETENTION   (PWR_CR2_SRAM3PDS1 | PWR_CR2_SRAM3PDS2 | PWR_CR2_SRAM3PDS3 |\
+                                            PWR_CR2_SRAM3PDS4)
 /*!< SRAM3 all pages retention in Stop modes (Stop 0, 1, 2, 3) */
+#endif /* PWR_CR2_SRAM3PDS5 */
 /**
   * @}
   */
@@ -250,7 +273,18 @@ extern "C" {
 /**
   * @}
   */
-
+/** @defgroup PWR_LL_DMA2DRAMPDS_STOP_CONTENTS_RETENTION PWR DMA2D SRAM Content Retention in Stop Mode
+  * @{
+  */
+#if defined(PWR_CR2_DMA2DRAMPDS)
+#define LL_PWR_DMA2DRAM_STOP_NO_RETENTION  (0U)                /*!< DMA2D SRAM no retention in Stop modes
+                                                                    (Stop 0, 1, 2, 3) */
+#define LL_PWR_DMA2DRAM_STOP_RETENTION     PWR_CR2_DMA2DRAMPDS /*!< DMA2 RAM content retained in Stop modes
+                                                                    (Stop 0, 1, 2, 3) */
+#endif/*PWR_CR2_DMA2DRAMPDS*/
+/**
+  * @}
+  */
 /** @defgroup PWR_LL_EC_FDCANUSBRAM_STOP_CONTENTS_RETENTION PWR FDCAN & USB SRAM Content Retention in Stop Mode
   * @{
   */
@@ -458,6 +492,10 @@ extern "C" {
 #define LL_PWR_WAKEUP_LINE9_SEC        PWR_SECCFGR_WUP9SEC  /*!< Wake up line 9 secure mode                    */
 #define LL_PWR_WAKEUP_LINE10_NSEC      (0U)                 /*!< Wake up line 10 nsecure mode                  */
 #define LL_PWR_WAKEUP_LINE10_SEC       PWR_SECCFGR_WUP10SEC /*!< Wake up line 10 secure mode                   */
+#if defined(PWR_SECCFGR_WUP11SEC)
+#define LL_PWR_WAKEUP_LINE11_NSEC      (0U)                 /*!< Wake up line 11 nsecure mode                  */
+#define LL_PWR_WAKEUP_LINE11_SEC       PWR_SECCFGR_WUP11SEC /*!< Wake up line 11 secure mode                   */
+#endif /* PWR_SECCFGR_WUP11SEC */
 #define LL_PWR_LPM_NSEC                (0U)                 /*!< Low-power modes nsecure mode                  */
 #define LL_PWR_LPM_SEC                 PWR_SECCFGR_LPMSEC   /*!< Low-power modes secure mode                   */
 #define LL_PWR_VDM_NSEC                (0U)                 /*!< Voltage detection and monitoring nsecure mode */
@@ -866,6 +904,35 @@ __STATIC_INLINE uint32_t LL_PWR_GetPKARAMStopRetention(void)
   return ((~(READ_BIT(PWR->CR2, PWR_CR2_PKARAMPDS))) & PWR_CR2_PKARAMPDS);
 }
 #endif/*PWR_CR2_PKARAMPDS*/
+
+#if defined(PWR_CR2_DMA2DRAMPDS)
+/**
+  * @brief  Set the DMA2D SRAM retention in Stop modes (Stop 0, 1, 2, 3).
+  * @rmtoll CR2    DMA2DRAMPDS       LL_PWR_SetDMA2DRAMStopRetention
+  * @param  Retention  This parameter can be one of the following values:
+  *         @arg @ref LL_PWR_DMA2DRAM_STOP_NO_RETENTION
+  *         @arg @ref LL_PWR_DMA2DRAM_STOP_RETENTION
+  * @retval None
+  */
+__STATIC_INLINE void LL_PWR_SetDMA2DRAMStopRetention(uint32_t Retention)
+{
+  MODIFY_REG(PWR->CR2, PWR_CR2_DMA2DRAMPDS,
+             ((~Retention) & PWR_CR2_DMA2DRAMPDS));
+}
+
+/**
+  * @brief  Get the DMA2D SRAM retention in Stop modes (Stop 0, 1, 2, 3).
+  * @rmtoll CR2    DMA2DRAMPDS       LL_PWR_GetDMA2DRAMStopRetention
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_PWR_DMA2DRAM_STOP_NO_RETENTION
+  *         @arg @ref LL_PWR_DMA2DRAM_STOP_RETENTION
+  */
+__STATIC_INLINE uint32_t LL_PWR_GetDMA2DRAMStopRetention(void)
+{
+  return ((~(READ_BIT(PWR->CR2, PWR_CR2_DMA2DRAMPDS))) & PWR_CR2_DMA2DRAMPDS);
+}
+#endif/*PWR_CR2_DMA2DRAMPDS*/
+
 /**
   * @brief  Set the FDCAN and USB SRAM power-down in Stop modes (Stop 0,1,2,3).
   * @rmtoll CR2    PRAMPDS       LL_PWR_SetFDCANUSBRAMStopRetention
@@ -2250,6 +2317,18 @@ __STATIC_INLINE uint32_t LL_PWR_IsActiveFlag_WU10(void)
   return ((READ_BIT(PWR->WUSR, PWR_WUSR_WUF10) == (PWR_WUSR_WUF10)) ? 1UL : 0UL);
 }
 
+#if defined(PWR_WUSR_WUF11)
+/**
+  * @brief  Indicate whether a wakeup event is detected on wake up line 11.
+  * @rmtoll WUSR          WUF11         LL_PWR_IsActiveFlag_WU11
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_PWR_IsActiveFlag_WU11(void)
+{
+  return ((READ_BIT(PWR->WUSR, PWR_WUSR_WUF11) == (PWR_WUSR_WUF11)) ? 1UL : 0UL);
+}
+#endif /* PWR_WUSR_WUF11 */
+
 /**
   * @brief  Clear stop flag.
   * @rmtoll SR          CSSF          LL_PWR_ClearFlag_STOP
@@ -2370,6 +2449,18 @@ __STATIC_INLINE void LL_PWR_ClearFlag_WU10(void)
   WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF10);
 }
 
+#if defined(PWR_WUSCR_CWUF11)
+/**
+  * @brief  Clear wake up flag 11.
+  * @rmtoll WUSCR          CWUF11        LL_PWR_ClearFlag_WU11
+  * @retval None
+  */
+__STATIC_INLINE void LL_PWR_ClearFlag_WU11(void)
+{
+  WRITE_REG(PWR->WUSCR, PWR_WUSCR_CWUF11);
+}
+#endif /* PWR_WUSCR_CWUF11 */
+
 /**
   * @brief  Clear all wake up flags.
   * @rmtoll WUSCR          CWUF         LL_PWR_ClearFlag_WU
@@ -2377,7 +2468,7 @@ __STATIC_INLINE void LL_PWR_ClearFlag_WU10(void)
   */
 __STATIC_INLINE void LL_PWR_ClearFlag_WU(void)
 {
-  WRITE_REG(PWR->WUSCR, 0x3FFU);
+  WRITE_REG(PWR->WUSCR, LL_PWR_WUSCR_CWUF_ALL);
 }
 /**
   * @}

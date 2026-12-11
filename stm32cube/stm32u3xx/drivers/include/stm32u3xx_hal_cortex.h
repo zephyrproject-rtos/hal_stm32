@@ -344,8 +344,7 @@ void HAL_MPU_ConfigMemoryAttributes_NS(const MPU_Attributes_InitTypeDef *pMPU_At
 
 #define IS_NVIC_DEVICE_IRQ(__IRQ__)                   ((__IRQ__) > SysTick_IRQn)
 
-#define IS_NVIC_PRIO_INTERRUPT(__IT__)                (((__IT__) > HardFault_IRQn) &&\
-                                                       ((__IT__) != DebugMonitor_IRQn) && ((__IT__) != SVCall_IRQn))
+#define IS_NVIC_PRIO_INTERRUPT(__IT__)                ((__IT__) > HardFault_IRQn)
 
 #define IS_SYSTICK_CLK_SOURCE(__SOURCE__)             (((__SOURCE__) == SYSTICK_CLKSOURCE_LSI) || \
                                                        ((__SOURCE__) == SYSTICK_CLKSOURCE_LSE) || \

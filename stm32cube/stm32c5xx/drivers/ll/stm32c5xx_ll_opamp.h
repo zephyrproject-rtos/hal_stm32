@@ -51,8 +51,8 @@ extern "C" {
 /* Mask for OPAMP power mode into control register */
 #define OPAMP_SPEED_MODE_CSR_BIT_MASK            (OPAMP_CSR_OPAHSM)
 
-/* CSR register reset value */
-#define OPAMP_CSR_RESET_VALUE  ((uint32_t)0x00000000) /*!< CSR reset value.*/
+/* CSR configuration reset value */
+#define OPAMP_CSR_RESET_VALUE  ((uint32_t)0x00000000) /*!< CSR configuration reset value */
 
 #define OPAMP_CSR_RESET_BITS                     (OPAMP_CSR_OPAEN          \
                                                   | OPAMP_CSR_CALOUT       \
@@ -203,10 +203,20 @@ extern "C" {
                                                  (for GPIO mapping, refer to datasheet parameters "OPAMPx_VINP0") */
 #define LL_OPAMP_INPUT_NONINVERT_IO1             (OPAMP_CSR_VP_SEL_0) /*!< OPAMP non-inverting input 1 connected to GPIO
                                                  (for GPIO mapping, refer to datasheet parameters "OPAMPx_VINP1") */
+#if defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB == 3) && defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#define LL_OPAMP_INPUT_NONINVERT_DAC2_CH1        (OPAMP_CSR_VP_SEL_1)   /*!< OPAMP non-inverting input connected to
+                                                 DAC2 channel 1 */
+#define LL_OPAMP_INPUT_NONINVERT_DAC2_CH2        (OPAMP_CSR_VP_SEL)   /*!< OPAMP non-inverting input connected to
+                                                 DAC2 channel 2 */
+#elif defined(OPAMP_INSTANCES_NB) && (OPAMP_INSTANCES_NB == 3)
+#define LL_OPAMP_INPUT_NONINVERT_DAC2_CH1        (OPAMP_CSR_VP_SEL_1)   /*!< OPAMP non-inverting input connected to
+                                                 DAC2 channel 1 */
+#else
 #define LL_OPAMP_INPUT_NONINVERT_IO2             (OPAMP_CSR_VP_SEL_1) /*!< OPAMP non-inverting input 2 connected to GPIO
                                                  (for GPIO mapping, refer to datasheet parameters "OPAMPx_VINP2") */
 #define LL_OPAMP_INPUT_NONINVERT_DAC1_CH2        (OPAMP_CSR_VP_SEL)   /*!< OPAMP non-inverting input connected to
                                                  DAC1 channel 2 */
+#endif /* OPAMP_INSTANCES_NB, DAC_NB_OF_CHANNEL */
 /**
   * @}
   */
@@ -241,8 +251,17 @@ extern "C" {
 /** @defgroup OPAMP_LL_EC_TRIMMING_MODE OPAMP trimming mode
   * @{
   */
-#define LL_OPAMP_TRIMMING_FACTORY                (0x00000000U)      /*!< OPAMP trimming factors set to factory values */
-#define LL_OPAMP_TRIMMING_USER                   (OPAMP_CSR_USERTRIM)  /*!< OPAMP trimming factors set to user values */
+#define LL_OPAMP_TRIMMING_FACTORY                (0x00000000U) /*!< OPAMP trimming factors set to factory values.
+                                                 Note: Upon reset, OPAMP registers trimming bitfields are loaded with
+                                                 factory trimming values stored in the device non volatile memory. */
+#define LL_OPAMP_TRIMMING_USER                   (OPAMP_CSR_USERTRIM) /*!< OPAMP trimming factors set to user values,
+                                                 allowing to change value of OPAMP registers trimming bitfields.
+                                                 Note: Calibration values can be set from any value previously stored
+                                                       in user application or computed dynamically in application
+                                                       current environment conditions:
+                                                       in this case, use @ref LL_OPAMP_SetCalibrationSelection() to set
+                                                       internal voltage references on NMOS-PMOS transistors
+                                                       and follow calibration procedure (refer to reference manual). */
 /**
   * @}
   */
@@ -251,9 +270,9 @@ extern "C" {
   * @{
   */
 #define LL_OPAMP_TRIMMING_NMOS                   (OPAMP_CSR_TRIMOFFSETN \
-                                                  | OPAMP_CSR_CALSEL)     /*!< OPAMP trim for NMOS differential pairs */
+                                                  | OPAMP_CSR_CALSEL)    /*!< OPAMP trim for NMOS differential pairs */
 #define LL_OPAMP_TRIMMING_PMOS                   (OPAMP_CSR_TRIMOFFSETP \
-                                                  | OPAMP_CSR_CALSEL_0)   /*!< OPAMP trim for PMOS differential pairs */
+                                                  | OPAMP_CSR_CALSEL_0)  /*!< OPAMP trim for PMOS differential pairs */
 /**
   * @}
   */
@@ -297,6 +316,21 @@ extern "C" {
                                                                                  TIM12 OC1 */
 #define LL_OPAMP_MUX_INPUT_CTRL_TIM15_OC2       (OPAMP_TCMR_TIMCM_SEL_2)   /*!< Timer-controlled input selection using
                                                                                  TIM15 OC2 */
+#if defined(OPAMP_TIM8_MUX_CTRL_SUPPORT)
+#define LL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6        (OPAMP_TCMR_TIMCM_SEL_2 \
+                                                 | OPAMP_TCMR_TIMCM_SEL_0) /*!< Timer-controlled input selection using
+                                                                                 TIM8 OC6 */
+#endif /* OPAMP_TIM8_MUX_CTRL_SUPPORT */
+#if defined(OPAMP_TIM20_MUX_CTRL_SUPPORT)
+#define LL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6       (OPAMP_TCMR_TIMCM_SEL_2 \
+                                                 | OPAMP_TCMR_TIMCM_SEL_1) /*!< Timer-controlled input selection using
+                                                                                 TIM20 OC6 */
+#endif /* OPAMP_TIM20_MUX_CTRL_SUPPORT */
+#if defined(OPAMP_TIM3_MUX_CTRL_SUPPORT)
+#define LL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2        (OPAMP_TCMR_TIMCM_SEL_2 | OPAMP_TCMR_TIMCM_SEL_1 \
+                                                 | OPAMP_TCMR_TIMCM_SEL_0) /*!< Timer-controlled input selection using
+                                                                                 TIM3 OC2 */
+#endif /* OPAMP_TIM3_MUX_CTRL_SUPPORT */
 /**
   * @}
   */
@@ -310,11 +344,32 @@ extern "C" {
                                                                                   selection using TIM1 OC6 */
 #define LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM2_OC4      (OPAMP_TCMR_TIMPGA_SEL_1)   /*!< Timer-controlled programmable gain
                                                                                   selection using TIM2 OC4 */
+#if defined(OPAMP_TIM3_MUX_CTRL_SUPPORT)
+#define LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1     (OPAMP_TCMR_TIMPGA_SEL_1 \
+                                                  | OPAMP_TCMR_TIMPGA_SEL_0) /*!< Timer-controlled programmable gain
+                                                                                  selection using TIM12 OC1 */
+#else
 #define LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2     (OPAMP_TCMR_TIMPGA_SEL_1 \
                                                   | OPAMP_TCMR_TIMPGA_SEL_0) /*!< Timer-controlled programmable gain
                                                                                   selection using TIM12 OC2 */
+#endif /* OPAMP_TIM3_MUX_CTRL_SUPPORT */
 #define LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM15_OC2     (OPAMP_TCMR_TIMPGA_SEL_2)   /*!< Timer-controlled programmable gain
                                                                                   selection using TIM15 OC2 */
+#if defined(OPAMP_TIM8_MUX_CTRL_SUPPORT)
+#define LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6      (OPAMP_TCMR_TIMPGA_SEL_2 \
+                                                  | OPAMP_TCMR_TIMPGA_SEL_0) /*!< Timer-controlled programmable gain
+                                                                                 selection using  TIM8 OC6 */
+#endif /* OPAMP_TIM8_MUX_CTRL_SUPPORT */
+#if defined(OPAMP_TIM20_MUX_CTRL_SUPPORT)
+#define LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6     (OPAMP_TCMR_TIMPGA_SEL_2 \
+                                                  | OPAMP_TCMR_TIMPGA_SEL_1) /*!< Timer-controlled programmable gain
+                                                                                 selection using TIM20 OC6 */
+#endif /* OPAMP_TIM20_MUX_CTRL_SUPPORT */
+#if defined(OPAMP_TIM3_MUX_CTRL_SUPPORT)
+#define LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2      (OPAMP_TCMR_TIMPGA_SEL_2 | OPAMP_TCMR_TIMPGA_SEL_1 \
+                                                  | OPAMP_TCMR_TIMPGA_SEL_0) /*!< Timer-controlled programmable gain
+                                                                                 selection using TIM3 OC2 */
+#endif /* OPAMP_TIM3_MUX_CTRL_SUPPORT */
 /**
   * @}
   */
@@ -377,22 +432,28 @@ extern "C" {
   */
 
 /**
-  * @brief  Reset OPAMP CSR register, reset all bits except USERTRIM and OPA_RANGE.
+  * @brief  Reset OPAMP configuration in CSR and TCMR while preserving offset trimming and locks.
   * @rmtoll
   *  CSR  OPAHSM    LL_OPAMP_ResetConfig \n
   *  CSR  CALOUT    LL_OPAMP_ResetConfig \n
   *  CSR  USERTRIM  LL_OPAMP_ResetConfig \n
   *  CSR  CALSEL    LL_OPAMP_ResetConfig \n
   *  CSR  CALON     LL_OPAMP_ResetConfig \n
-  *  CSR  VP_SEL    LL_OPAMP_ResetConfig
+  *  CSR  VP_SEL    LL_OPAMP_ResetConfig \n
+  *  TCMR VMS_SEL   LL_OPAMP_ResetConfig \n
+  *  TCMR VPS_SEL   LL_OPAMP_ResetConfig \n
+  *  TCMR TIMCM_SEL LL_OPAMP_ResetConfig \n
+  *  TCMR PGAS_GAIN LL_OPAMP_ResetConfig \n
+  *  TCMR TIMPGA_SEL LL_OPAMP_ResetConfig
   * @param  p_opamp OPAMP instance
   * @note   The OPAMP must be disabled to change this configuration.
+  * @note   USERTRIM and both offset trimming values remain unchanged.
+  *         Locked registers cannot be reset by this function.
   */
 __STATIC_INLINE void LL_OPAMP_ResetConfig(OPAMP_TypeDef *p_opamp)
 {
-  /* Set OPAMP_CSR register to reset value */
-  /* Mind that CSR RANGE bit of OPAMP1 remains unchanged (applies to both OPAMPs) */
   STM32_MODIFY_REG(p_opamp->CSR, (OPAMP_CSR_RESET_BITS), OPAMP_CSR_RESET_VALUE);
+  STM32_MODIFY_REG(p_opamp->TCMR, (OPAMP_TCMR_RESET_BITS), OPAMP_TCMR_RESET_VALUE);
 }
 
 /**
@@ -658,10 +719,18 @@ __STATIC_INLINE uint32_t LL_OPAMP_GetConfig(const OPAMP_TypeDef *p_opamp)
   * @param  input_non_inverting This parameter can be one of the following values:
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO0
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO1
-  *         @arg LL_OPAMP_INPUT_NONINVERT_IO2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @if LL_OPAMP_INPUT_NONINVERT_IO2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC1_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH1
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C542xx/532xx devices
   *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
@@ -681,10 +750,18 @@ __STATIC_INLINE void LL_OPAMP_SetInputNonInverting(OPAMP_TypeDef *p_opamp, uint3
   *         This parameter can be one of the following values:
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO0
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO1
-  *         @arg LL_OPAMP_INPUT_NONINVERT_IO2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @if LL_OPAMP_INPUT_NONINVERT_IO2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC1_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH1
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C542xx/532xx devices
   *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
@@ -740,10 +817,18 @@ __STATIC_INLINE uint32_t LL_OPAMP_GetInputInverting(const OPAMP_TypeDef *p_opamp
   * @param  input_non_inverting This parameter can be one of the following values:
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO0
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO1
-  *         @arg LL_OPAMP_INPUT_NONINVERT_IO2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @if LL_OPAMP_INPUT_NONINVERT_IO2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC1_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH1
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C542xx/532xx devices
   *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
@@ -778,10 +863,18 @@ __STATIC_INLINE void LL_OPAMP_SetInputs(OPAMP_TypeDef *p_opamp,
   *         for VP_SEL:
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO0
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO1
-  *         @arg LL_OPAMP_INPUT_NONINVERT_IO2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @if LL_OPAMP_INPUT_NONINVERT_IO2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC1_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH1
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C542xx/532xx devices
   *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
@@ -1134,10 +1227,18 @@ __STATIC_INLINE uint32_t LL_OPAMP_IsEnabled(const OPAMP_TypeDef *p_opamp)
   * @param  input_non_inverting_sec This parameter can be one of the following values:
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO0
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO1
-  *         @arg LL_OPAMP_INPUT_NONINVERT_IO2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @if LL_OPAMP_INPUT_NONINVERT_IO2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC1_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH1
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C542xx/532xx devices
   *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
@@ -1156,10 +1257,18 @@ __STATIC_INLINE void LL_OPAMP_SetInputMuxNonInvertingSecondary(OPAMP_TypeDef *p_
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO0
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO1
-  *         @arg LL_OPAMP_INPUT_NONINVERT_IO2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @if LL_OPAMP_INPUT_NONINVERT_IO2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC1_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH1
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C542xx/532xx devices
   *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
@@ -1221,10 +1330,18 @@ __STATIC_INLINE uint32_t LL_OPAMP_GetInputMuxInvertingSecondary(const OPAMP_Type
   * @param  input_non_inverting_sec This parameter can be one of the following values:
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO0
   *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO1
-  *         @arg LL_OPAMP_INPUT_NONINVERT_IO2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
-  *         @arg LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @if LL_OPAMP_INPUT_NONINVERT_IO2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_IO2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC1_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC1_CH2 (1)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH1
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH1 (2)(3)
+  * @endif
+  * @if LL_OPAMP_INPUT_NONINVERT_DAC2_CH2
+  *         @arg @ref LL_OPAMP_INPUT_NONINVERT_DAC2_CH2 (2)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C542xx/532xx devices
   *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
@@ -1245,7 +1362,7 @@ __STATIC_INLINE void LL_OPAMP_SetInputsMuxSecondary(OPAMP_TypeDef *p_opamp,
   STM32_MODIFY_REG(p_opamp->TCMR, (OPAMP_TCMR_VPS_SEL | OPAMP_TCMR_VMS_SEL),
                    ((input_non_inverting_sec >> 1UL)
                     | (((input_inverting_sec == LL_OPAMP_INPUT_INVERT_IO1)
-                        || (input_inverting_sec == LL_OPAMP_INPUT_INVERT_INT_PGA)) ? 1UL : 0UL)));
+                        || (input_inverting_sec == LL_OPAMP_INPUT_INVERT_INT_FOLLOWER)) ? 1UL : 0UL)));
 }
 
 /**
@@ -1259,9 +1376,15 @@ __STATIC_INLINE void LL_OPAMP_SetInputsMuxSecondary(OPAMP_TypeDef *p_opamp,
   *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM2_OC4
   *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM12_OC1
   *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM15_OC2
-  *         @arg LL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6 (1)(2)
-  *         @arg LL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6 (1)
-  *         @arg LL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2 (1)(2)
+  * @if LL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6
+  *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2
+  *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6
+  *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6 (1)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C5P1xx/5Q1xx devices
   *         - (2) Parameters only available on STM32C5J1xx/5K1xx devices
@@ -1282,9 +1405,15 @@ __STATIC_INLINE void LL_OPAMP_SetMuxInputCtrl(OPAMP_TypeDef *p_opamp, uint32_t m
   *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM2_OC4
   *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM12_OC1
   *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM15_OC2
-  *         @arg LL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6 (1)(2)
-  *         @arg LL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6 (1)
-  *         @arg LL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2 (1)(2)
+  * @if LL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6
+  *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM8_OC6 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2
+  *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM3_OC2 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6
+  *         @arg @ref LL_OPAMP_MUX_INPUT_CTRL_TIM20_OC6 (1)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C5P1xx/5Q1xx devices
   *         - (2) Parameters only available on STM32C5J1xx/5K1xx devices
@@ -1347,12 +1476,22 @@ __STATIC_INLINE uint32_t LL_OPAMP_GetPGAGainMuxSecondary(const OPAMP_TypeDef *p_
   *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_DISABLE
   *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM1_OC6
   *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM2_OC4
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1 (1)(2)
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2 (3)
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2 (3)
+  * @endif
   *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM15_OC2
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6 (1)(2)
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6 (1)
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2 (1)(2)
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6 (1)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C5P1xx/5Q1xx devices
   *         - (2) Parameters only available on STM32C5J1xx/5K1xx devices
@@ -1372,12 +1511,22 @@ __STATIC_INLINE void LL_OPAMP_SetMuxPGAGainCtrl(OPAMP_TypeDef *p_opamp, uint32_t
   *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_DISABLE
   *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM1_OC6
   *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM2_OC4
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1 (1)(2)
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2 (3)
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC1 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM12_OC2 (3)
+  * @endif
   *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM15_OC2
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6 (1)(2)
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6 (1)
-  *         @arg LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2 (1)(2)
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM8_OC6 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM3_OC2 (1)(2)
+  * @endif
+  * @if LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6
+  *         @arg @ref LL_OPAMP_MUX_PGA_GAIN_CTRL_TIM20_OC6 (1)
+  * @endif
   *
   *         - (1) Parameters only available on STM32C5P1xx/5Q1xx devices
   *         - (2) Parameters only available on STM32C5J1xx/5K1xx devices
