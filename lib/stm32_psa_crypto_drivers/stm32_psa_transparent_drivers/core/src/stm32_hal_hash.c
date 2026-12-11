@@ -232,6 +232,12 @@ static STM32_HalStatusTypeDef init_configure_hash_hal(stm32_hal_hash_ctx_t *ctx)
 static void save_hw_context(stm32_hal_hash_ctx_t *ctx)
 {
 #ifdef STM32_HASH_HAL_V2
+  /*
+   * Force configured state as expected by HAL, accumulated samples
+   * have been processed.
+   */
+  ctx->hhash.previous_state = HAL_HASH_STATE_CONFIGURED;
+  ctx->hhash.global_state = HAL_HASH_STATE_SUSPENDED;
   HAL_HASH_SaveContext(&ctx->hhash, &ctx->hw_ctx);
 #endif
 #ifdef STM32_HASH_HAL_V1_2
@@ -265,8 +271,51 @@ static void restore_hw_context(stm32_hal_hash_ctx_t *ctx)
  * in that context before. The new operation context becomes the active one.
  * Device must be locked when this function is called.
  */
-static void load_hw_context(stm32_hal_hash_ctx_t *ctx)
+static STM32_HalStatusTypeDef load_hw_context(stm32_hal_hash_ctx_t *ctx)
 {
+  STM32_HalStatusTypeDef status;
+
+  if (!ctx->initialized)
+  {
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
+    if (increment_operation_counter())
+    {
+      enable_hash_clock();
+    }
+
+    if (hash_device.active_context != NULL && hash_device.active_context != ctx)
+    {
+      save_hw_context(hash_device.active_context);
+      hash_device.active_context = NULL;
+    }
+#else
+    enable_hash_clock();
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
+
+    status = init_configure_hash_hal(ctx);
+    if (status == STM32_HAL_SUCCESS)
+    {
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
+      hash_device.active_context = ctx;
+#endif
+
+      ctx->initialized = 1;
+    }
+    else
+    {
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
+      if (decrement_operation_counter())
+      {
+        disable_hash_clock();
+      }
+#else
+      disable_hash_clock();
+#endif
+    }
+
+    return status;
+  }
+
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
   if (ctx != hash_device.active_context)
   {
@@ -282,6 +331,8 @@ static void load_hw_context(stm32_hal_hash_ctx_t *ctx)
   enable_hash_clock();
   restore_hw_context(ctx);
 #endif /* defined(STM32_HAL_PSA_PM_IS_SUPPORTED) */
+
+  return STM32_HAL_SUCCESS;
 }
 
 /*
@@ -691,88 +742,38 @@ static STM32_HalStatusTypeDef stm32_hal_hash_algo_id(stm32_hal_hash_ctx_t *ctx,
 STM32_HalStatusTypeDef STM32_HalHashSetup(stm32_hal_hash_ctx_t *ctx,
                                           STM32_HalHashAlgTypeDef alg)
 {
-  STM32_HalStatusTypeDef status;
 
   memset(ctx, 0, sizeof(*ctx));
 
-  status = stm32_hal_hash_algo_id(ctx, alg);
-  if (status != STM32_HAL_SUCCESS)
-  {
-    return status;
-  }
+  /*
+   * Safely suspending hardware context after first block processing requires
+   * at least an extra 32bit word is processed.
+   */
+  ctx->first = STM32_HASH_EXTRA_BYTES;
 
-  lock_device_mutex();
-
-#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
-  if (increment_operation_counter())
-  {
-    enable_hash_clock();
-  }
-
-  if (hash_device.active_context != NULL && hash_device.active_context != ctx)
-  {
-    save_hw_context(hash_device.active_context);
-    hash_device.active_context = NULL;
-  }
-#else
-  enable_hash_clock();
-#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
-
-  status = init_configure_hash_hal(ctx);
-
-  if (status == STM32_HAL_SUCCESS)
-  {
-    ctx->first = STM32_HASH_EXTRA_BYTES;
-#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
-    hash_device.active_context = ctx;
-#endif
-
-    ctx->initialized = 1;
-  }
-  else
-  {
-#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
-    if (decrement_operation_counter())
-    {
-      disable_hash_clock();
-    }
-#endif
-  }
-
-#if !defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
-  save_hw_context(ctx);
-  disable_hash_clock();
-#endif
-  unlock_device_mutex();
-
-  return status;
+  return stm32_hal_hash_algo_id(ctx, alg);
 }
 
 STM32_HalStatusTypeDef STM32_HalHashClone(const stm32_hal_hash_ctx_t *src_ctx,
                                           stm32_hal_hash_ctx_t *dst_ctx)
 {
-  if (src_ctx->initialized != 1)
-  {
-    return STM32_HAL_BAD_STATE;
-  }
-
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
-  lock_device_mutex();
-
-  (void)increment_operation_counter();
-  enable_hash_clock();
-
-  /* Save source context current HW state if it is the active one */
-  if (hash_device.active_context == src_ctx)
+  if (src_ctx->initialized)
   {
-    save_hw_context(dst_ctx);
-  }
+    lock_device_mutex();
+    increment_operation_counter();
 
-  unlock_device_mutex();
-#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
+    /* Save source context current HW state if it is the active one */
+    if (hash_device.active_context == src_ctx)
+    {
+      save_hw_context(dst_ctx);
+    }
+
+    unlock_device_mutex();
+  }
+#endif
 
   return STM32_HAL_SUCCESS;
-
 }
 
 STM32_HalStatusTypeDef STM32_HalHashUpdate(stm32_hal_hash_ctx_t *ctx,
@@ -780,11 +781,6 @@ STM32_HalStatusTypeDef STM32_HalHashUpdate(stm32_hal_hash_ctx_t *ctx,
 {
   STM32_HalStatusTypeDef status;
   size_t currentlen = input_length;
-
-  if (ctx->initialized != 1)
-  {
-    return STM32_HAL_BAD_STATE;
-  }
 
   if (currentlen < (ctx->hash_block_size + ctx->first - ctx->sbuf_len))
   {
@@ -799,7 +795,12 @@ STM32_HalStatusTypeDef STM32_HalHashUpdate(stm32_hal_hash_ctx_t *ctx,
     currentlen -= (ctx->hash_block_size + ctx->first - ctx->sbuf_len);
 
     lock_device_mutex();
-    load_hw_context(ctx);
+    status = load_hw_context(ctx);
+    if (status != STM32_HAL_SUCCESS)
+    {
+      unlock_device_mutex();
+      return status;
+    }
 
     status = stm32_hash_accumulate(ctx, ctx->sbuf, ctx->hash_block_size + ctx->first);
 
@@ -847,18 +848,18 @@ STM32_HalStatusTypeDef STM32_HalHashFinish(stm32_hal_hash_ctx_t *ctx,
 {
   STM32_HalStatusTypeDef status;
 
-  if (ctx->initialized != 1)
-  {
-    return STM32_HAL_BAD_STATE;
-  }
-
   if (hash_size < ctx->hash_size)
   {
     return STM32_HAL_BUFFER_TOO_SMALL;
   }
 
   lock_device_mutex();
-  load_hw_context(ctx);
+  status = load_hw_context(ctx);
+  if (status != STM32_HAL_SUCCESS)
+  {
+    unlock_device_mutex();
+    return status;
+  }
 
   status = stm32_hash_finish(ctx, hash);
 
@@ -879,19 +880,22 @@ STM32_HalStatusTypeDef STM32_HalHashFinish(stm32_hal_hash_ctx_t *ctx,
 STM32_HalStatusTypeDef STM32_HalHashAbort(stm32_hal_hash_ctx_t *ctx)
 {
 #if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
-  lock_device_mutex();
-
-  if (hash_device.active_context == ctx)
+  if (ctx->initialized != 0)
   {
-    hash_device.active_context = NULL;
-  }
+    lock_device_mutex();
 
-  if (decrement_operation_counter())
-  {
-    disable_hash_clock();
-  }
+    if (hash_device.active_context == ctx)
+    {
+      hash_device.active_context = NULL;
+    }
 
-  unlock_device_mutex();
+    if (decrement_operation_counter())
+    {
+      disable_hash_clock();
+    }
+
+    unlock_device_mutex();
+  }
 #endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
   memset(ctx, 0, sizeof(*ctx));
@@ -916,7 +920,10 @@ STM32_HalStatusTypeDef STM32_HalHashSuspend(void)
     save_hw_context(hash_device.active_context);
   }
 
-  disable_hash_clock();
+  if (hash_device.operation_refcount != 0)
+  {
+    disable_hash_clock();
+  }
 
   return STM32_HAL_SUCCESS;
 }
