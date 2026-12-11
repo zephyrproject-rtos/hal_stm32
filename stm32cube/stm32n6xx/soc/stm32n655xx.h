@@ -2420,7 +2420,15 @@ typedef struct
   __IO uint32_t KEYR5;          /*!< SAES key register 5,                        Address offset: 0x034 */
   __IO uint32_t KEYR6;          /*!< SAES key register 6,                        Address offset: 0x038 */
   __IO uint32_t KEYR7;          /*!< SAES key register 7,                        Address offset: 0x03C */
-       uint32_t RESERVED1[48];  /*!< Reserved,                                   Address offset: 0x040 -- 0x0FC */
+  __IO uint32_t SUSP0R;         /*!< SAES Suspend register 0,                    Address offset: 0x040 */
+  __IO uint32_t SUSP1R;         /*!< SAES Suspend register 1,                    Address offset: 0x044 */
+  __IO uint32_t SUSP2R;         /*!< SAES Suspend register 2,                    Address offset: 0x048 */
+  __IO uint32_t SUSP3R;         /*!< SAES Suspend register 3,                    Address offset: 0x04C */
+  __IO uint32_t SUSP4R;         /*!< SAES Suspend register 4,                    Address offset: 0x050 */
+  __IO uint32_t SUSP5R;         /*!< SAES Suspend register 5,                    Address offset: 0x054 */
+  __IO uint32_t SUSP6R;         /*!< SAES Suspend register 6,                    Address offset: 0x058 */
+  __IO uint32_t SUSP7R;         /*!< SAES Suspend register 7,                    Address offset: 0x05C */
+       uint32_t RESERVED1[40];  /*!< Reserved,                                   Address offset: 0x060 -- 0x0FC */
   __IO uint32_t DPACFGR;        /*!< SAES DPA configuration register,            Address offset: 0x100 */
        uint32_t RESERVED2[127]; /*!< Reserved,                                   Address offset: 0x104 -- 0x2FC */
   __IO uint32_t IER;            /*!< SAES Interrupt Enable Register,             Address offset: 0x300 */
@@ -34658,6 +34666,46 @@ typedef struct
 #define SAES_IVR3_Pos                        (0UL)
 #define SAES_IVR3_Msk                        (0xFFFFFFFFUL << SAES_IVR3_Pos)          /*!< 0xFFFFFFFF */
 #define SAES_IVR3                            SAES_IVR3_Msk                            /*!< SAES initialization vector input, bits [127:96] */
+
+/*******************  Bit definition for SAES_SUSP0R register  ******************/
+#define SAES_SUSP0R_Pos                      (0U)
+#define SAES_SUSP0R_Msk                      (0xFFFFFFFFUL << SAES_SUSP0R_Pos)        /*!< 0xFFFFFFFF */
+#define SAES_SUSP0R                          SAES_SUSP0R_Msk                          /*!< SAES Suspend registers 0 */
+
+/*******************  Bit definition for SAES_SUSP1R register  ******************/
+#define SAES_SUSP1R_Pos                      (0U)
+#define SAES_SUSP1R_Msk                      (0xFFFFFFFFUL << SAES_SUSP1R_Pos)        /*!< 0xFFFFFFFF */
+#define SAES_SUSP1R                          SAES_SUSP1R_Msk                          /*!< SAES Suspend registers 1 */
+
+/*******************  Bit definition for SAES_SUSP2R register  ******************/
+#define SAES_SUSP2R_Pos                      (0U)
+#define SAES_SUSP2R_Msk                      (0xFFFFFFFFUL << SAES_SUSP2R_Pos)        /*!< 0xFFFFFFFF */
+#define SAES_SUSP2R                          SAES_SUSP2R_Msk                          /*!< SAES Suspend registers 2 */
+
+/*******************  Bit definition for SAES_SUSP3R register  ******************/
+#define SAES_SUSP3R_Pos                      (0U)
+#define SAES_SUSP3R_Msk                      (0xFFFFFFFFUL << SAES_SUSP3R_Pos)        /*!< 0xFFFFFFFF */
+#define SAES_SUSP3R                          SAES_SUSP3R_Msk                          /*!< SAES Suspend registers 3 */
+
+/*******************  Bit definition for SAES_SUSP4R register  ******************/
+#define SAES_SUSP4R_Pos                      (0U)
+#define SAES_SUSP4R_Msk                      (0xFFFFFFFFUL << SAES_SUSP4R_Pos)        /*!< 0xFFFFFFFF */
+#define SAES_SUSP4R                          SAES_SUSP4R_Msk                          /*!< SAES Suspend registers 4 */
+
+/*******************  Bit definition for SAES_SUSP5R register  ******************/
+#define SAES_SUSP5R_Pos                      (0U)
+#define SAES_SUSP5R_Msk                      (0xFFFFFFFFUL << SAES_SUSP5R_Pos)        /*!< 0xFFFFFFFF */
+#define SAES_SUSP5R                          SAES_SUSP5R_Msk                          /*!< AES Suspend registers 5 */
+
+/*******************  Bit definition for SAES_SUSP6R register  ******************/
+#define SAES_SUSP6R_Pos                      (0U)
+#define SAES_SUSP6R_Msk                      (0xFFFFFFFFUL << SAES_SUSP6R_Pos)        /*!< 0xFFFFFFFF */
+#define SAES_SUSP6R                          SAES_SUSP6R_Msk                          /*!< SAES Suspend registers 6 */
+
+/*******************  Bit definition for SAES_SUSP7R register  ******************/
+#define SAES_SUSP7R_Pos                      (0U)
+#define SAES_SUSP7R_Msk                      (0xFFFFFFFFUL << SAES_SUSP7R_Pos)        /*!< 0xFFFFFFFF */
+#define SAES_SUSP7R                          SAES_SUSP7R_Msk                          /*!< SAES Suspend registers 7 */
 
 /*******************  Bits definition for SAES_DPACFGR register     ******************/
 #define SAES_DPACFGR_REDCFG_Pos              (0UL)
