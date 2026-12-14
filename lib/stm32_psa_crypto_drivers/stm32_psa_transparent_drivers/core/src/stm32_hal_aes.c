@@ -30,7 +30,7 @@
 #include <stdlib.h>
 
 /* HAL_AES_DEVICE helper macro to identify the target device for AES crypto */
-#if defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+#if defined(STM32_USES_SAES_INSTANCE)
 # ifdef STM32_AES_HAL_V2
 #define HAL_AES_DEVICE   HAL_SAES
 # else
@@ -52,13 +52,13 @@
 # else
 #define HAL_AES_DEVICE   CRYP
 # endif /* STM32_AES_HAL_V2 */
-#endif /* STM32_HAL_AES_DPA_DRIVER_ENABLED */
+#endif /* STM32_USES_SAES_INSTANCE */
 
 /*
  * HAL_AES_ENABLE_CLOCK() and HAL_AES_DISABLE_CLOCK() helper macros.
  * HAL_RNG_ENABLE_CLOCK() helper for RNG clock enable is needed for SAES instances.
  */
-#ifdef STM32_HAL_AES_DPA_DRIVER_ENABLED
+#ifdef STM32_USES_SAES_INSTANCE
  #ifdef STM32_AES_HAL_V2
 #define HAL_AES_ENABLE_CLOCK()  HAL_RCC_SAES_EnableClock()
 #define HAL_AES_DISABLE_CLOCK() HAL_RCC_SAES_DisableClock()
@@ -96,7 +96,7 @@
 #define HAL_AES_ENABLE_CLOCK()  __HAL_RCC_CRYP_CLK_ENABLE()
 #define HAL_AES_DISABLE_CLOCK() __HAL_RCC_CRYP_CLK_DISABLE()
  #endif /* STM32_AES_HAL_V2 */
-#endif /* STM32_HAL_AES_DPA_DRIVER_ENABLED */
+#endif /* STM32_USES_SAES_INSTANCE */
 
 /*
  * struct stm32_aes_device - State of the STM32 AES/CRYP/SAES device
@@ -192,10 +192,10 @@ static void stm32_hal_aes_device_enable_clock(void)
 
   HAL_AES_ENABLE_CLOCK();
 
-#ifdef STM32_HAL_AES_DPA_DRIVER_ENABLED
+#ifdef STM32_USES_SAES_INSTANCE
   /* SAES needs the RNG clock */
   HAL_RNG_ENABLE_CLOCK();
-#endif /* STM32_HAL_AES_DPA_DRIVER_ENABLED */
+#endif /* STM32_USES_SAES_INSTANCE */
 }
 
 /*
@@ -212,9 +212,9 @@ static void stm32_hal_aes_device_disable_clock(void)
 
   HAL_AES_DISABLE_CLOCK();
 
-#ifdef STM32_HAL_AES_DPA_DRIVER_ENABLED
+#ifdef STM32_USES_SAES_INSTANCE
   /* Intentionally not disabling the RNG clock */
-#endif /* STM32_HAL_AES_DPA_DRIVER_ENABLED */
+#endif /* STM32_USES_SAES_INSTANCE */
 }
 
 #ifdef STM32_AES_LOCAL_SUSPEND_CONTEXT
