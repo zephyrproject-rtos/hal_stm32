@@ -654,7 +654,7 @@ STM32_HalStatusTypeDef STM32_HalAesDecrypt(STM32_HalAesAlgTypeDef alg,
 
   if ((alg == STM32_HAL_ALG_AES_CBC) || (alg == STM32_HAL_ALG_AES_CTR))
   {
-    if (ciphertext_length <= STM32_CIPHER_BLOCK_SIZE)
+    if (ciphertext_length < STM32_CIPHER_BLOCK_SIZE)
     {
       status = STM32_HAL_INVALID_ARGUMENT;
       goto cleanup;
@@ -670,7 +670,7 @@ STM32_HalStatusTypeDef STM32_HalAesDecrypt(STM32_HalAesAlgTypeDef alg,
     input += STM32_CIPHER_BLOCK_SIZE;
   }
 
-  if (ciphertext_length == 0)
+  if (input_size == 0)
   {
     *p_plaintext_length = 0;
     status = STM32_HAL_SUCCESS;
