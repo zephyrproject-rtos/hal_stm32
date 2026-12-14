@@ -43,6 +43,16 @@ extern "C" {
 #define STM32_AES_HAL_V1
 #endif
 
+#if defined(STM32_HAL_AES_DPA_DRIVER_ENABLED)
+#define STM32_USES_SAES_INSTANCE
+#elif defined(AES) || defined(AES1) || defined(AES2)
+#define STM32_USES_AES_INSTANCE
+#elif defined(CRYP) || defined(CRYP1) || defined(CRYP2)
+#define STM32_USES_CRYP_INSTANCE
+#else
+#error Unexpected configuration
+#endif
+
 #if defined(STM32_AES_HAL_V1)
 #if defined(STM32F2) || defined(STM32F4) || defined(STM32F7) || defined(STM32H7) || \
     defined(STM32MP1)
