@@ -2841,6 +2841,8 @@ uint32_t HAL_PKA_GetResultModExpProtect(hal_pka_handle_t *hpka, uint8_t *p_resul
   * @param  p_result_ext Pointer to @ref hal_pka_ecdsa_signature_result_ext_config_t structure (optional).
   * @retval size_byte    Size of result in bytes.
   * @note                The retrieved data are in big-endian format and start at the base address of the user buffer.
+  *                      Each data (signtaure r and s, point coordinates x and y) is retrieved only if target buffer
+  *                      is provided (i.e. not NULL).
   *                      The returned size corresponds to the maximum effective size of the signature components and
   *                      the coordinates.
   * @retval 0            In case of result error or invalid parameter.
@@ -2859,15 +2861,14 @@ uint32_t HAL_PKA_ECDSA_GetResultSignature(hal_pka_handle_t *hpka, hal_pka_ecdsa_
   ASSERT_DBG_PARAM(p_result != NULL);
   ASSERT_DBG_PARAM(p_result->p_r_sign != NULL);
   ASSERT_DBG_PARAM(p_result->p_s_sign != NULL);
-  ASSERT_DBG_PARAM(p_result_ext != NULL);
-  ASSERT_DBG_PARAM(p_result_ext->p_pt_x != NULL);
-  ASSERT_DBG_PARAM(p_result_ext->p_pt_y != NULL);
+  ASSERT_DBG_PARAM((p_result_ext == NULL) || (p_result_ext->p_pt_x != NULL))
+  ASSERT_DBG_PARAM((p_result_ext == NULL) || (p_result_ext->p_pt_y != NULL))
 
   ASSERT_DBG_STATE(hpka->global_state, HAL_PKA_STATE_INIT);
 
 #if defined (USE_HAL_SECURE_CHECK_PARAM) && (USE_HAL_SECURE_CHECK_PARAM == 1)
   if ((hpka == NULL) || (p_result == NULL)  || (p_result->p_r_sign == NULL) || (p_result->p_s_sign == NULL) \
-      || (p_result_ext == NULL) || (p_result_ext->p_pt_x == NULL) || (p_result_ext->p_pt_y == NULL))
+      || ((p_result_ext != NULL) && ((p_result_ext->p_pt_x == NULL) || (p_result_ext->p_pt_y == NULL))))
   {
     return size_byte;
   }
@@ -2887,8 +2888,11 @@ uint32_t HAL_PKA_ECDSA_GetResultSignature(hal_pka_handle_t *hpka, hal_pka_ecdsa_
                  ((size_byte_x > size_byte_y) ? size_byte_x : size_byte_y));
     PKA_Memcpy_u32_to_u8(p_result->p_r_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_R], size_byte);
     PKA_Memcpy_u32_to_u8(p_result->p_s_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_S], size_byte);
-    PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X], size_byte);
-    PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y], size_byte);
+    if (p_result_ext != NULL)
+    {
+      PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X], size_byte);
+      PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y], size_byte);
+    }
   }
   return size_byte;
 }
@@ -2902,6 +2906,8 @@ uint32_t HAL_PKA_ECDSA_GetResultSignature(hal_pka_handle_t *hpka, hal_pka_ecdsa_
   * @param  p_result_ext Pointer to @ref hal_pka_ecdsa_signature_result_ext_config_t structure (optional).
   * @retval size_byte    Size of result in bytes.
   * @note                The retrieved data are in big-endian format and start at the base address of the user buffer.
+  *                      Each data (signtaure r and s, point coordinates x and y) is retrieved only if target buffer
+  *                      is provided (i.e. not NULL).
   *                      The returned size corresponds to the maximum effective size of the signature components and
   *                      the coordinates.
   * @retval 0            In case of result error or invalid parameter.
@@ -2921,15 +2927,14 @@ uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
   ASSERT_DBG_PARAM(p_result != NULL);
   ASSERT_DBG_PARAM(p_result->p_r_sign != NULL);
   ASSERT_DBG_PARAM(p_result->p_s_sign != NULL);
-  ASSERT_DBG_PARAM(p_result_ext != NULL);
-  ASSERT_DBG_PARAM(p_result_ext->p_pt_x != NULL);
-  ASSERT_DBG_PARAM(p_result_ext->p_pt_y != NULL);
+  ASSERT_DBG_PARAM((p_result_ext == NULL) || (p_result_ext->p_pt_x != NULL));
+  ASSERT_DBG_PARAM((p_result_ext == NULL) || (p_result_ext->p_pt_y != NULL));
 
   ASSERT_DBG_STATE(hpka->global_state, HAL_PKA_STATE_INIT);
 
 #if defined (USE_HAL_SECURE_CHECK_PARAM) && (USE_HAL_SECURE_CHECK_PARAM == 1)
-  if ((hpka == NULL) || (p_result == NULL)  || (p_result->p_r_sign == NULL) || (p_result->p_s_sign == NULL) \
-      || (p_result_ext == NULL) || (p_result_ext->p_pt_x == NULL) || (p_result_ext->p_pt_y == NULL))
+  if ((hpka == NULL) || (p_result == NULL) || (p_result->p_r_sign == NULL) || (p_result->p_s_sign == NULL) ||
+      ((p_result_ext != NULL) && ((p_result_ext->p_pt_x == NULL) || (p_result_ext->p_pt_y == NULL))))
   {
     return size_byte;
   }
@@ -2949,8 +2954,11 @@ uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
                  ((size_byte_x > size_byte_y) ? size_byte_x : size_byte_y));
     PKA_Memcpy_u32_to_u8(p_result->p_r_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_R], size_byte);
     PKA_Memcpy_u32_to_u8(p_result->p_s_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_S], size_byte);
-    PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X], size_byte);
-    PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y], size_byte);
+    if (p_result_ext != NULL)
+    {
+      PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X], size_byte);
+      PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y], size_byte);
+    }
   }
   return size_byte;
 }
