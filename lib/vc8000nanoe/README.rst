@@ -65,6 +65,16 @@ Description:
  source/h264/H264TestId.h
  source/h264/h264encapi_ext.c
 
+Patch List:
+
+	* Changes from the official delivery:
+	- Added colourDescription, colourPrimaries, transferCharacteristics
+	  and matrixCoefficients to H264EncCodingCtrl, written in the SPS VUI
+	  as the colour description (ITU-T H.264 Tables E-3 to E-5):
+	  Impacted files: inc/h264encapi.h, source/h264/H264EncApi.c,
+	  source/h264/H264SequenceParameterSet.c,
+	  source/h264/H264SequenceParameterSet.h
+
 Maintained-by:
    External
 
