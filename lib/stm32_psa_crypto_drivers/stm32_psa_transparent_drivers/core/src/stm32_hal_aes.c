@@ -63,6 +63,7 @@
 #define HAL_AES_ENABLE_CLOCK()  HAL_RCC_SAES_EnableClock()
 #define HAL_AES_DISABLE_CLOCK() HAL_RCC_SAES_DisableClock()
 #define HAL_RNG_ENABLE_CLOCK()  HAL_RCC_RNG_EnableClock()
+#define HAL_AES_RESET_CYCLE()   HAL_RCC_SAES_Reset()
  #else
 #define HAL_AES_ENABLE_CLOCK()  __HAL_RCC_SAES_CLK_ENABLE()
 #define HAL_AES_DISABLE_CLOCK() __HAL_RCC_SAES_CLK_DISABLE()
@@ -71,30 +72,38 @@
   #else
 #define HAL_RNG_ENABLE_CLOCK()  __HAL_RCC_RNG_CLK_ENABLE()
   #endif /* __HAL_RCC_RNG1_CLK_ENABLE */
+#define HAL_AES_RESET_CYCLE()   do { __HAL_RCC_SAES_FORCE_RESET(); __HAL_RCC_SAES_RELEASE_RESET(); } while (0)
  #endif /* STM32_AES_HAL_V2 */
 #else
  #ifdef STM32_AES_HAL_V2
 #define HAL_AES_ENABLE_CLOCK()  HAL_RCC_AES_EnableClock()
 #define HAL_AES_DISABLE_CLOCK() HAL_RCC_AES_DisableClock()
+#define HAL_AES_RESET_CYCLE()   HAL_RCC_AES_Reset()
  #elif defined(__HAL_RCC_AES1_CLK_ENABLE)
  /* When 2 AES instances are integrated in, the SoC, only support AES1 */
 #define HAL_AES_ENABLE_CLOCK()  __HAL_RCC_AES1_CLK_ENABLE()
 #define HAL_AES_DISABLE_CLOCK() __HAL_RCC_AES1_CLK_DISABLE()
+#define HAL_AES_RESET_CYCLE()   do { __HAL_RCC_AES1_FORCE_RESET(); __HAL_RCC_AES1_RELEASE_RESET(); } while (0)
  #elif defined(__HAL_RCC_AES2_CLK_ENABLE)
 #define HAL_AES_ENABLE_CLOCK()  __HAL_RCC_AES2_CLK_ENABLE()
 #define HAL_AES_DISABLE_CLOCK() __HAL_RCC_AES2_CLK_DISABLE()
+#define HAL_AES_RESET_CYCLE()   do { __HAL_RCC_AES2_FORCE_RESET(); __HAL_RCC_AES2_RELEASE_RESET(); } while (0)
  #elif defined(__HAL_RCC_AES_CLK_ENABLE)
 #define HAL_AES_ENABLE_CLOCK()  __HAL_RCC_AES_CLK_ENABLE()
 #define HAL_AES_DISABLE_CLOCK() __HAL_RCC_AES_CLK_DISABLE()
+#define HAL_AES_RESET_CYCLE()   do { __HAL_RCC_AES_FORCE_RESET(); __HAL_RCC_AES_RELEASE_RESET(); } while (0)
  #elif defined(__HAL_RCC_CRYP1_CLK_ENABLE)
 #define HAL_AES_ENABLE_CLOCK()  __HAL_RCC_CRYP1_CLK_ENABLE()
 #define HAL_AES_DISABLE_CLOCK() __HAL_RCC_CRYP1_CLK_DISABLE()
+#define HAL_AES_RESET_CYCLE()   do { __HAL_RCC_CRYP1_FORCE_RESET(); __HAL_RCC_CRYP1_RELEASE_RESET(); } while (0)
  #elif defined(__HAL_RCC_CRYP2_CLK_ENABLE)
 #define HAL_AES_ENABLE_CLOCK()  __HAL_RCC_CRYP2_CLK_ENABLE()
 #define HAL_AES_DISABLE_CLOCK() __HAL_RCC_CRYP2_CLK_DISABLE()
+#define HAL_AES_RESET_CYCLE()   do { __HAL_RCC_CRYP2_FORCE_RESET(); __HAL_RCC_CRYP2_RELEASE_RESET(); } while (0)
  #else
 #define HAL_AES_ENABLE_CLOCK()  __HAL_RCC_CRYP_CLK_ENABLE()
 #define HAL_AES_DISABLE_CLOCK() __HAL_RCC_CRYP_CLK_DISABLE()
+#define HAL_AES_RESET_CYCLE()   do { __HAL_RCC_CRYP_FORCE_RESET(); __HAL_RCC_CRYP_RELEASE_RESET(); } while (0)
  #endif /* STM32_AES_HAL_V2 */
 #endif /* STM32_USES_SAES_INSTANCE */
 
@@ -218,6 +227,64 @@ static void stm32_hal_aes_device_disable_clock(void)
 }
 
 #if !defined(STM32_AES_HAL_V2) && !defined(STM32_AES_HAL_V1_L4)
+
+#if defined(STM32_USES_SAES_INSTANCE)
+#ifdef SAES_FLAG_BUSY
+#define STM32_HAL_SAES_BUSY_FLAG   SAES_FLAG_BUSY
+#elif defined(CRYP_FLAG_BUSY)
+#define STM32_HAL_SAES_BUSY_FLAG   CRYP_FLAG_BUSY
+#else
+#define STM32_HAL_SAES_BUSY_FLAG   AES_FLAG_BUSY
+#endif
+#endif /* STM32_USES_SAES_INSTANCE */
+
+/*
+ * Reset the AES engine
+ * Device access mutex must be locked when this function is called.
+ */
+static STM32_HalStatusTypeDef reset_aes_instance(stm32_hal_aes_ctx_t *ctx)
+{
+#if defined(STM32_USES_SAES_INSTANCE)
+#if defined(CRYP) || defined(CRYP1) || defined(CRYP2)
+  SAES_TypeDef *instance = (SAES_TypeDef *)ctx->hal_handle.Instance;
+#else
+  AES_TypeDef *instance = ctx->hal_handle.Instance;
+#endif
+  const uint32_t busy_flag = STM32_HAL_SAES_BUSY_FLAG;
+  unsigned int tick_start;
+#elif defined(STM32N6)
+  volatile int n;
+#endif /* STM32_USES_SAES_INSTANCE */
+
+  HAL_AES_RESET_CYCLE();
+
+#if defined(STM32_USES_SAES_INSTANCE)
+  /* Wait SAES synchronizes after a reset cycle */
+  tick_start = HAL_GetTick();
+  while ((instance->SR & busy_flag) != 0)
+  {
+    if (HAL_GetTick() - tick_start > 10000)
+    {
+      if ((instance->SR & busy_flag) == 0)
+      {
+	return STM32_HAL_SUCCESS;
+      }
+      return STM32_HAL_ERROR;
+    }
+  }
+#else /* STM32_USES_SAES_INSTANCE */
+  (void)ctx;
+#if  defined(STM32N6)
+  /* STM32N6 CRYP needs a few clock cycles after reset release */
+  for (n = 10; n; n--)
+  {
+  }
+#endif /* STM32N6 */
+#endif /* STM32_USES_SAES_INSTANCE */
+
+  return STM32_HAL_SUCCESS;
+}
+
 /* Helper functions for hardware context save/restore */
 
 static void save_u32_regs(uint32_t *out, volatile uint32_t *in, size_t count)
@@ -364,6 +431,12 @@ static STM32_HalStatusTypeDef stm32_hal_aes_restore_context_aes_saes(stm32_hal_a
 
   if ((ctx->algo_id == STM32_HAL_ALG_AES_CCM) || (ctx->algo_id == STM32_HAL_ALG_AES_GCM))
   {
+    /* Require hardware context to be wiped for GCM/CCM context transition */
+    if (reset_aes_instance(ctx) != STM32_HAL_SUCCESS)
+    {
+      return STM32_HAL_ERROR;
+    }
+
     /* Previous operation step was completed hence CCM/GCM can be safely read straight */
     ASSERT((instance->SR & CRYP_FLAG_CCF) == 0);
 
@@ -483,6 +556,12 @@ static STM32_HalStatusTypeDef stm32_hal_aes_restore_context_cryp(stm32_hal_aes_c
   else
   {
     volatile uint32_t *key_ptr = &instance->K0LR;
+
+    /* Require hardware context to be wiped for GCM/CCM context transition */
+    if (reset_aes_instance(ctx) != STM32_HAL_SUCCESS)
+    {
+      return STM32_HAL_ERROR;
+    }
 
     instance->CR = ctx->hw_ctx.cr & ~CRYP_CR_CRYPEN;
 
@@ -615,6 +694,15 @@ static STM32_HalStatusTypeDef stm32_hal_aes_init(stm32_hal_aes_ctx_t *ctx)
   /* Only set the instance, HAL will be initialized when configured */
   ctx->hal_handle.Instance = HAL_AES_DEVICE;
 #if !defined(STM32_AES_HAL_V1_L4)
+
+  if ((ctx->algo_id == STM32_HAL_ALG_AES_CCM) || (ctx->algo_id == STM32_HAL_ALG_AES_GCM))
+  {
+    if (reset_aes_instance(ctx) != STM32_HAL_SUCCESS)
+    {
+      return STM32_HAL_ERROR;
+    }
+  }
+
   if (HAL_CRYP_Init(&ctx->hal_handle) != HAL_OK)
   {
     return STM32_HAL_ERROR;
