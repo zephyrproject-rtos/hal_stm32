@@ -2359,10 +2359,6 @@
 		pinmux = <STM32_PINMUX('A', 12, ANALOG)>;
 	};
 
-	/omit-if-no-ref/ usb_noe_pa13: usb_noe_pa13 {
-		pinmux = <STM32_PINMUX('A', 13, AF10)>;
-	};
-
 	/omit-if-no-ref/ usb_noe_pc9: usb_noe_pc9 {
 		pinmux = <STM32_PINMUX('C', 9, AF10)>;
 	};
