@@ -19,6 +19,8 @@
 #ifndef STM32_HAL_CORE_CONFIG_H
 #define STM32_HAL_CORE_CONFIG_H
 
+#include "tf-psa-crypto/build_info.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -31,7 +33,12 @@ extern "C" {
   *
   * Requires HAL_HASH_MODULE_ENABLED.
   */
-#if defined(USE_STM32_HAL_PSA_HASH_DRIVER)
+#if defined(USE_STM32_HAL_PSA_HASH_DRIVER) && \
+    (defined(PSA_WANT_ALG_SHA_1) || \
+     defined(PSA_WANT_ALG_SHA_224) || \
+     defined(PSA_WANT_ALG_SHA_25) || \
+     defined(PSA_WANT_ALG_SHA_384) || \
+     defined(PSA_WANT_ALG_SHA_512))
 #define STM32_HAL_HASH_DRIVER_ENABLED
 #endif
 
@@ -55,7 +62,11 @@ extern "C" {
   *
   * Requires HAL_AES_MODULE_ENABLED.
   */
-#if defined(USE_STM32_HAL_PSA_AES_DRIVER)
+#if defined(USE_STM32_HAL_PSA_AES_DRIVER) && \
+    defined(PSA_WANT_KEY_TYPE_AES) && \
+    (defined(PSA_WANT_ALG_ECB_NO_PADDING) || \
+     defined(PSA_WANT_ALG_CBC_NO_PADDING) || \
+     defined(PSA_WANT_ALG_CTR))
 #define STM32_HAL_AES_CIPHER_DRIVER_ENABLED
 #endif
 
@@ -67,7 +78,13 @@ extern "C" {
   *
   * Requires STM32_HAL_AES_CIPHER_DRIVER_ENABLED or STM32_HAL_AES_AEAD_DRIVER_ENABLED.
   */
-#if defined(USE_STM32_HAL_PSA_AES_DPA_DRIVER)
+#if defined(USE_STM32_HAL_PSA_AES_DPA_DRIVER) && \
+    defined(PSA_WANT_KEY_TYPE_AES) && \
+    (defined(PSA_WANT_ALG_ECB_NO_PADDING) || \
+     defined(PSA_WANT_ALG_CBC_NO_PADDING) || \
+     defined(PSA_WANT_ALG_CTR) || \
+     defined(PSA_WANT_ALG_CCM) || \
+     defined(PSA_WANT_ALG_GCM))
 #define STM32_HAL_AES_DPA_DRIVER_ENABLED
 #endif
 
@@ -79,7 +96,10 @@ extern "C" {
   *
   * Requires HAL_AES_MODULE_ENABLED.
   */
-#if defined(USE_STM32_HAL_PSA_AES_DRIVER)
+#if defined(USE_STM32_HAL_PSA_AES_DRIVER) && \
+    defined(PSA_WANT_KEY_TYPE_AES) && \
+    (defined(PSA_WANT_ALG_CCM) || \
+     defined(PSA_WANT_ALG_GCM))
 #define STM32_HAL_AES_AEAD_DRIVER_ENABLED
 #endif
 
