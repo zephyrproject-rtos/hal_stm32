@@ -9,3 +9,5 @@ htmlcov/
 
 # blobs
 zephyr/blobs/**/*.a
+zephyr/blobs/**/*.bin
+zephyr/blobs/**/*.stm32
