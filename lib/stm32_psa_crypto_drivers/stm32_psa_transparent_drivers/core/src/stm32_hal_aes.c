@@ -763,8 +763,6 @@ STM32_HalStatusTypeDef stm32_hal_aes_get_hal_hw(stm32_hal_aes_ctx_t *ctx,
   stm32_hal_aes_device_enable_clock();
 #endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
 
-  (void)memset(&ctx->hal_handle, 0, sizeof(ctx->hal_handle));
-
   status = stm32_hal_aes_init(ctx);
   if (status != STM32_HAL_SUCCESS)
   {
