@@ -32,7 +32,7 @@ extern "C" {
 
 #include <stdbool.h>
 
-#define ST_HAL_AES_TIMEOUT     0xFFU
+#define ST_HAL_AES_TIMEOUT     500U
 
 /*
  * CTX_AES_KEY_xxxBIT is defined and holds the HAL key size ID
