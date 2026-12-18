@@ -204,7 +204,7 @@
   slew-rate: very-high-speed
 
 - name: XSPI
-  match: "^XSPI(.*)(N?CLK|NCS\\d|DQS\\d?|IO\\d+)$"
+  match: "^XSPI(.*)(N?CLK|NCS\\d?|DQS\\d?|IO\\d+)$"
   slew-rate: very-high-speed
 
 - name: SAI
