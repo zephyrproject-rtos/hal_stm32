@@ -835,7 +835,7 @@
 	};
 
 	/omit-if-no-ref/ tim2_ch1_pa0: tim2_ch1_pa0 {
-		pinmux = <STM32_PINMUX('A', 0, ANALOG)>;
+		pinmux = <STM32_PINMUX('A', 0, AF1)>;
 	};
 
 	/omit-if-no-ref/ tim2_ch2_pa1: tim2_ch2_pa1 {

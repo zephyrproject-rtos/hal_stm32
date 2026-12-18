@@ -43,7 +43,7 @@ URL:
    https://github.com/STMicroelectronics/STM32_open_pin_data
 
 Commit:
-   7d1f1514ed5583ec5007ad91236b4e1d377295b1
+   45c04599e2e0a788c5ed9b6218dc5a28a36041f7
 
 Maintained-by:
    External
