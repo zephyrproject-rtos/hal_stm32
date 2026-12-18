@@ -14,7 +14,7 @@
   *
   ******************************************************************************
   */
- /* Define to prevent recursive inclusion -------------------------------------*/
+/* Define to prevent recursive inclusion -------------------------------------*/
 #ifndef STM32_HAL_PSA_HASH_H
 #define STM32_HAL_PSA_HASH_H
 
@@ -84,9 +84,10 @@ static inline psa_status_t stm32_hal_transparent_hash_abort(
   return STM32_HalStatusToPsaStatus(hal_status);
 }
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 psa_status_t stm32_hal_transparent_hash_suspend(void);
-
 psa_status_t stm32_hal_transparent_hash_resume(void);
+#endif
 
 #ifdef __cplusplus
 }

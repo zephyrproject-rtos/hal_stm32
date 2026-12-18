@@ -29,10 +29,10 @@
 extern "C" {
 #endif
 
-#ifndef STRINGIFY
-#define _STRINGIFY(msg) #msg
-#define STRINGIFY(msg)  _STRINGIFY(msg)
-#endif /* STRINGIFY */
+#ifndef STM32_STRINGIFY
+#define _STM32_STRINGIFY(msg) #msg
+#define STM32_STRINGIFY(msg)  _STM32_STRINGIFY(msg)
+#endif /* STM32_STRINGIFY */
 
 #if !defined(ASSERT)
  #if !defined(NDEBUG)
@@ -41,14 +41,19 @@ extern "C" {
     if (!(cond))                                  \
     {                                             \
       printf("%s:%u %s(): asserting \"%s\"",      \
-            __FILE__, __LINE__, __func__, STRINGIFY(cond)); \
+            __FILE__, __LINE__, __func__, STM32_STRINGIFY(cond)); \
       do { } while (1);                           \
-     }                                            \
+    }                                             \
   })
  #else
 #define ASSERT(cond) ({ do { } while (0); })
 #endif /* !NDEBUG */
 #endif /* !ASSERT */
+
+/* Helper macros */
+#define STM32_MIN(a, b) ((a) > (b) ? (b) : (a))
+#define STM32_ROUND_DOWN(value, align) (((value) / (align)) * (align))
+#define STM32_ROUND_UP(value, align) ((((value) + (align) - 1) / (align)) * (align))
 
 /* Helper typedef stm32_hal_status_t for HAL return values  */
 #if defined(HAL_VERSION_MAIN) && (HAL_VERSION_MAIN == 2)
@@ -56,6 +61,17 @@ typedef hal_status_t      stm32_hal_status_t;
 #else
 typedef HAL_StatusTypeDef stm32_hal_status_t;
 #endif /* HAL_VERSION_MAIN == 2 */
+
+/* Round up size argument with a 32bit granule, return UINT32_MAX if overflow 32bit value range */
+static inline uint32_t stm32_roundup_overflow_32b(size_t size)
+{
+  if (((uint64_t)size + sizeof(uint32_t) - 1) > UINT32_MAX)
+  {
+    return UINT32_MAX;
+  }
+
+  return STM32_ROUND_UP(size, sizeof(uint32_t));
+}
 
 #ifdef __cplusplus
 }

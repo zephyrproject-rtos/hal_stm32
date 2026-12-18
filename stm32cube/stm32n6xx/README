@@ -83,4 +83,14 @@ Patch List:
    -Impacted file:
        - drivers/src/stm32n6xx_hal_cryp.c
 
+   *soc: Add SAES suspend registers definition
+   -Add SUSPR* fields in SAES_TypeDef structure used for suspending/restoring
+    AES CCM chaining mode operations. Add related SAES_SUSP*R_Pos,
+    SAES_SUSP*R_Msk and SAES_SUSP*R related macros.
+    
+    ST Internal Reference: E5DFP-4374
+   -Impacted file:
+       - soc/stm32n655xx.h
+       - soc/stm32n657xx.h
+
    See release_note.html from STM32Cube

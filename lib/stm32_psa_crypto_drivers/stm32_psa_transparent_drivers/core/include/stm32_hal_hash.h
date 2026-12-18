@@ -118,9 +118,11 @@ STM32_HalStatusTypeDef STM32_HalHashFinish(
 STM32_HalStatusTypeDef STM32_HalHashAbort(
   stm32_hal_hash_ctx_t *ctx);
 
+#if defined(STM32_HAL_PSA_PM_IS_SUPPORTED)
 STM32_HalStatusTypeDef STM32_HalHashSuspend(void);
-
 STM32_HalStatusTypeDef STM32_HalHashResume(void);
+#endif /* STM32_HAL_PSA_PM_IS_SUPPORTED */
+
 #endif /* STM32_HAL_HASH_DRIVER_ENABLED */
 
 #ifdef __cplusplus

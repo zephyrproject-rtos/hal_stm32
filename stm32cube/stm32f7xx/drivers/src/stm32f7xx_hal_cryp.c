@@ -6780,6 +6780,8 @@ static void CRYP_Workaround(CRYP_HandleTypeDef *hcryp, uint32_t Timeout)
 
     if ((hcryp->Instance->CR & CRYP_CR_ALGODIR) == CRYP_OPERATINGMODE_DECRYPT)
     {
+      uint32_t datatype;
+
       temp2[0] =  hcryp->Instance->CSGCMCCM0R;
       temp2[1] =  hcryp->Instance->CSGCMCCM1R;
       temp2[2] =  hcryp->Instance->CSGCMCCM2R;
@@ -6796,6 +6798,34 @@ static void CRYP_Workaround(CRYP_HandleTypeDef *hcryp, uint32_t Timeout)
       {
         intermediate_data[index] = 0U;
       }
+
+      /*
+       * Convert to native word order before masking/XOR with CSGCMCCM registers,
+       * then convert back before writing DIN.
+       */
+      datatype = (hcryp->Instance->CR & CRYP_CR_DATATYPE);
+      if (datatype == CRYP_DATATYPE_8B)
+      {
+        for (index = 0U; index < lastwordsize; index++)
+        {
+          intermediate_data[index] = __REV(intermediate_data[index]);
+        }
+      }
+      else if (datatype == CRYP_DATATYPE_16B)
+      {
+        for (index = 0U; index < lastwordsize; index++)
+        {
+          intermediate_data[index] = __ROR(intermediate_data[index], 16U);
+        }
+      }
+      else if (datatype == CRYP_DATATYPE_1B)
+      {
+        for (index = 0U; index < lastwordsize; index++)
+        {
+          intermediate_data[index] = __RBIT(intermediate_data[index]);
+        }
+      }
+
       if ((npblb % 4U) == 1U)
       {
         intermediate_data[lastwordsize - 1U] &= 0xFFFFFF00U;
@@ -6813,6 +6843,29 @@ static void CRYP_Workaround(CRYP_HandleTypeDef *hcryp, uint32_t Timeout)
         intermediate_data[index] ^=  temp[index];
         intermediate_data[index] ^=  temp2[index];
       }
+
+      if (datatype == CRYP_DATATYPE_8B)
+      {
+        for (index = 0U; index < 4U; index++)
+        {
+          intermediate_data[index] = __REV(intermediate_data[index]);
+        }
+      }
+      else if (datatype == CRYP_DATATYPE_16B)
+      {
+        for (index = 0U; index < 4U; index++)
+        {
+          intermediate_data[index] = __ROR(intermediate_data[index], 16U);
+        }
+      }
+      else if (datatype == CRYP_DATATYPE_1B)
+      {
+        for (index = 0U; index < 4U; index++)
+        {
+          intermediate_data[index] = __RBIT(intermediate_data[index]);
+        }
+      }
+
       for (index = 0U; index < 4U; index ++)
       {
         /* Write the last Input block in the IN FIFO */

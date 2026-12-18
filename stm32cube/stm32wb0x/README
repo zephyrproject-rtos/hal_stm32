@@ -66,4 +66,12 @@ Patch List:
     -See also:
      https://github.com/zephyrproject-rtos/hal_stm32/pull/337
 
+   *ll: Fix build warnings in LL DMA/radio_timer functions
+    -Prevent build warnings in LL_DMA_*() and () functions due to unused arguments.
+     
+     ST internal reference: HAL1-28910
+    -Impacted files:
+        drivers/include/stm32wb0x_ll_dma.h
+        drivers/include/stm32wb0x_ll_radio_timer.h
+
    See Release_Notes.html from STM32Cube for more details.

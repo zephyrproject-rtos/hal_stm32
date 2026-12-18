@@ -24,7 +24,7 @@ if(CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_AES OR
    CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_CRYP OR
    CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_SAES)
   zephyr_compile_definitions(USE_STM32_HAL_PSA_AES_DRIVER)
-  zephyr_compile_definitions_ifdef(CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_SAES,
+  zephyr_compile_definitions_ifdef(CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_SAES
     USE_STM32_HAL_PSA_AES_DPA_DRIVER=1
   )
 
@@ -47,4 +47,8 @@ if(CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_RNG)
 
   zephyr_sources(stm32_psa_transparent_drivers/core/src/stm32_hal_rng.c)
   zephyr_sources(stm32_psa_transparent_drivers/interface/src/stm32_hal_psa_random.c)
+endif()
+
+if(CONFIG_USE_STM32_HAL_PSA_CRYPTO_DRIVERS_PM)
+  zephyr_compile_definitions(STM32_HAL_PSA_PM_IS_SUPPORTED)
 endif()
