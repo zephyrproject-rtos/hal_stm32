@@ -44,11 +44,6 @@ Patch List:
     Impacted files:
      drivers/include/Legacy/stm32_hal_legacy.h
 
-   *Fix to remove XSPI HAL support as not present in WBAXX
-    Impacted files:
-     drivers/include/stm32wbaxx_hal_conf.h
-     stm32cube/stm32wbaxx/CMakeLists.txt
-
    *Fix to encapsulate the header files of WWDG and TSC to avoid build errors
     due to missing definitions in the WBA2 SoC header files.
     Impacted files:

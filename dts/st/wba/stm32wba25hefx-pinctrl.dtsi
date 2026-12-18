@@ -395,6 +395,11 @@
 	};
 
 	/* XSPI */
+	/omit-if-no-ref/ xspi1_ncs_pa12: xspi1_ncs_pa12 {
+		pinmux = <STM32_PINMUX('A', 12, AF14)>;
+		slew-rate = "high-speed";
+	};
+
 	/omit-if-no-ref/ xspi1_clk_pa15: xspi1_clk_pa15 {
 		pinmux = <STM32_PINMUX('A', 15, AF13)>;
 		slew-rate = "high-speed";
