@@ -73,4 +73,11 @@ Patch List:
     -Removed unused stm32cube/stm32wbaxx/drivers/src/stm32wbaxx_hal_timebase_rtc_wakeup_template.c
     -Removed unused stm32cube/stm32wbaxx/drivers/src/stm32wbaxx_hal_timebase_tim_template.c
 
+   *Don't disable PKA NVIC interrupt in HAL de-init function.
+    -Do not disable PKA interrupt in PKA de-init API function to
+     prevent embedding also NVIC HAL drivers, especially when
+     HAL_PKA_MspDeInit() API function is even not used in the target.
+    -Impacted file:
+       - drivers/src/stm32wbaxx_hal_pka.c
+
    See release_note.html from STM32Cube

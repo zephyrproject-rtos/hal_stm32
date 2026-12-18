@@ -538,7 +538,8 @@ hal_pka_rsa_signature_status_t HAL_PKA_RSA_IsValidVerifSignature(hal_pka_handle_
 /* PKA ECDSA get result functions */
 uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
                                                  hal_pka_ecdsa_signature_protect_result_t *p_result,
-                                                 hal_pka_ecdsa_signature_result_ext_config_t *p_result_ext);
+                                                 hal_pka_ecdsa_signature_result_ext_config_t *p_result_ext,
+						 uint32_t prime_order_size_byte);
 hal_pka_ecdsa_signature_status_t HAL_PKA_ECDSA_IsValidVerifSignature(const hal_pka_handle_t *hpka);
 /* PKA ECC get result functions */
 hal_pka_ecc_point_status_t HAL_PKA_ECC_IsPointCheckOnCurve(const hal_pka_handle_t *hpka);

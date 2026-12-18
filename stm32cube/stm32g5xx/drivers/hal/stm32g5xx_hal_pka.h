@@ -644,12 +644,14 @@ hal_pka_rsa_signature_status_t HAL_PKA_RSA_IsValidVerifSignature(hal_pka_handle_
 #if defined(PKA_MODE_ECDSA_SIGNATURE)
 uint32_t HAL_PKA_ECDSA_GetResultSignature(hal_pka_handle_t *hpka,
                                           hal_pka_ecdsa_signature_result_t *p_result,
-                                          hal_pka_ecdsa_signature_result_ext_config_t *p_result_ext);
+                                          hal_pka_ecdsa_signature_result_ext_config_t *p_result_ext,
+                                          uint32_t prime_order_size_byte);
 #endif /* PKA_MODE_ECDSA_SIGNATURE */
 #if defined(PKA_MODE_ECDSA_SIGNATURE_PROTECT)
 uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
                                                  hal_pka_ecdsa_signature_protect_result_t *p_result,
-                                                 hal_pka_ecdsa_signature_result_ext_config_t *p_result_ext);
+                                                 hal_pka_ecdsa_signature_result_ext_config_t *p_result_ext,
+                                                 uint32_t prime_order_size_byte);
 #endif /* PKA_MODE_ECDSA_SIGNATURE_PROTECT */
 hal_pka_ecdsa_signature_status_t HAL_PKA_ECDSA_IsValidVerifSignature(const hal_pka_handle_t *hpka);
 /* PKA ECC get result functions */

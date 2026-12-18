@@ -83,4 +83,11 @@ Patch List:
    -Impacted file:
        - drivers/src/stm32n6xx_hal_cryp.c
 
+   *Don't disable PKA NVIC interrupt in HAL de-init function.
+   -Do not disable PKA interrupt in PKA de-init API function to
+    prevent embedding also NVIC HAL drivers, especially when
+    HAL_PKA_MspDeInit() API function is even not used in the target.
+   -Impacted file:
+       - drivers/src/stm32n6xx_hal_pka.c
+
    See release_note.html from STM32Cube

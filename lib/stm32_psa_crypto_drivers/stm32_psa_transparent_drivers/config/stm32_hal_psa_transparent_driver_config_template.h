@@ -28,7 +28,8 @@ extern "C" {
 
 #if defined(USE_STM32_HAL_PSA_RNG_DRIVER) || \
     defined(USE_STM32_HAL_PSA_HASH_DRIVER) || \
-    defined(USE_STM32_HAL_PSA_AES_DRIVER)
+    defined(USE_STM32_HAL_PSA_AES_DRIVER) || \
+    defined(USE_STM32_HAL_PSA_PKA_DRIVER)
 
 /**
   * \def PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT
@@ -118,8 +119,91 @@ extern "C" {
 #define STM32_HAL_PSA_AES_AEAD_DRIVER_ENABLED
 #endif
 
+/**
+  * \def STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED
+  *
+  * Enables STM32 HAL PSA signature module to use STM32 hardware PKA crypto
+  * accelerator to perform signature and signature verification operations.
+  *
+  * Requires STM32_HAL_PSA_DRIVER_ENABLED.
+  */
+#if defined(USE_STM32_HAL_PSA_PKA_DRIVER)
+#define STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED
+#endif
+
+/**
+  * \def STM32_HAL_PSA_KEY_AGREEMENT_DRIVER_ENABLED
+  *
+  * Enables STM32 HAL PSA signature module to use STM32 hardware PKA crypto
+  * accelerator to perform key agreement operation.
+  *
+  * Requires STM32_HAL_PSA_DRIVER_ENABLED.
+  */
+#if defined(USE_STM32_HAL_PSA_PKA_DRIVER)
+#define STM32_HAL_PSA_KEY_AGREEMENT_DRIVER_ENABLED
+#endif
+
+#if defined(STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED) || \
+    defined(STM32_HAL_PSA_KEY_AGREEMENT_DRIVER_ENABLED)
+
+/** Keep ECDH built-in operations enabled to ensure that ECDH operations
+  * that are not handled by the hardware accelerator are still performed correctly
+  * using the built-in implementation.
+  */
+#ifdef PSA_WANT_ALG_ECDH
+#define MBEDTLS_PSA_ACCEL_ALG_ECDH
+#endif /* PSA_WANT_ALG_ECDH */
+
+/**
+  * Keep ECDSA built-in operations enabled to ensure that ECDSA operations that are
+  * not handled by the hardware accelerator are still performed correctly
+  * using the built-in implementation.
+  */
+#if defined(PSA_WANT_ALG_ECDSA)
+#define MBEDTLS_PSA_ACCEL_ALG_ECDSA
+#endif /* PSA_WANT_ALG_ECDSA */
+
+#if defined(PSA_WANT_ECC_BRAINPOOL_P_R1_256)
+#define MBEDTLS_PSA_ACCEL_ECC_BRAINPOOL_P_R1_256
+#define STM32_HAL_EC_CURVE_BRAINPOOL_P256R1_ENABLED
+#endif /* PSA_WANT_ECC_BRAINPOOL_P_R1_256 */
+
+#if defined(PSA_WANT_ECC_BRAINPOOL_P_R1_384)
+#define MBEDTLS_PSA_ACCEL_ECC_BRAINPOOL_P_R1_384
+#define STM32_HAL_EC_CURVE_BRAINPOOL_P384R1_ENABLED
+#endif /* PSA_WANT_ECC_BRAINPOOL_P_R1_384 */
+
+#if defined(PSA_WANT_ECC_BRAINPOOL_P_R1_512)
+#define MBEDTLS_PSA_ACCEL_ECC_BRAINPOOL_P_R1_512
+#define STM32_HAL_EC_CURVE_BRAINPOOL_P512R1_ENABLED
+#endif /* PSA_WANT_ECC_BRAINPOOL_P_R1_512 */
+
+#if defined(PSA_WANT_ECC_SECP_R1_256)
+#define MBEDTLS_PSA_ACCEL_ECC_SECP_R1_256
+#define STM32_HAL_EC_CURVE_P256R1_ENABLED
+#endif /* PSA_WANT_ECC_SECP_R1_256 */
+
+#if defined(PSA_WANT_ECC_SECP_R1_384)
+#define MBEDTLS_PSA_ACCEL_ECC_SECP_R1_384
+#define STM32_HAL_EC_CURVE_P384R1_ENABLED
+#endif /* PSA_WANT_ECC_SECP_R1_384 */
+
+#if defined(PSA_WANT_ECC_SECP_R1_521)
+#define MBEDTLS_PSA_ACCEL_ECC_SECP_R1_521
+#define STM32_HAL_EC_CURVE_P521R1_ENABLED
+#endif /* PSA_WANT_ECC_SECP_R1_521 */
+
+#if defined(PSA_WANT_ECC_SECP_K1_256)
+#define MBEDTLS_PSA_ACCEL_ECC_SECP_K1_256
+#define STM32_HAL_EC_CURVE_P256K1_ENABLED
+#endif /* PSA_WANT_ECC_SECP_K1_256 */
+
+#endif /* STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED ||
+        * STM32_HAL_PSA_KEY_AGREEMENT_DRIVER_ENABLED
+        */
+
 #endif /* USE_STM32_HAL_PSA_RNG_DRIVER || USE_STM32_HAL_PSA_HASH_DRIVER
-        * USE_STM32_HAL_PSA_AES_DRIVER
+        * USE_STM32_HAL_PSA_AES_DRIVER || USE_STM32_HAL_PSA_PKA_DRIVER
         */
 
 #ifdef __cplusplus

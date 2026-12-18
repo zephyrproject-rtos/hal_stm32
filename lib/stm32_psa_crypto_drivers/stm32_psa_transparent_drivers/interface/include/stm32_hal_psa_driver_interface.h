@@ -46,6 +46,14 @@ extern "C" {
 #include "stm32_hal_psa_aead.h"
 #endif /* STM32_HAL_PSA_AES_AEAD_DRIVER_ENABLED */
 
+#if defined(STM32_HAL_PSA_KEY_AGREEMENT_DRIVER_ENABLED)
+#include "stm32_hal_psa_key_agreement.h"
+#endif /* STM32_HAL_PSA_KEY_AGREEMENT_DRIVER_ENABLED */
+
+#if defined(STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED)
+#include "stm32_hal_psa_signature.h"
+#endif /* STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED */
+
 /* Cipher/AEAD common device initialization function */
 #if defined(STM32_HAL_PSA_AES_CIPHER_DRIVER_ENABLED) || \
     defined(STM32_HAL_PSA_AES_AEAD_DRIVER_ENABLED)

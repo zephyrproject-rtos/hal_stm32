@@ -36,6 +36,72 @@ extern "C" {
 #endif
 
 /**
+  * \def STM32_HAL_EC_DRIVER_ENABLED
+  *
+  * Enables STM32 HAL elliptic curve (EC) core to use STM32 hardware PKA crypto
+  * accelerator to perform elliptic curve (EC) operations.
+  *
+  * Requires HAL_PKA_MODULE_ENABLED.
+  */
+#if defined(USE_STM32_HAL_PSA_PKA_DRIVER)
+#define STM32_HAL_EC_DRIVER_ENABLED
+#endif
+
+#if defined(STM32_HAL_EC_DRIVER_ENABLED)
+/**
+  * STM32 HAL EC curves configuration.
+  *
+  * Uncomment a macro to enable the STM32 HAL EC curve.
+  *
+  * Requires STM32_HAL_EC_DRIVER_ENABLED.
+  */
+#define STM32_HAL_EC_CURVE_P256R1_ENABLED
+#define STM32_HAL_EC_CURVE_P384R1_ENABLED
+#define STM32_HAL_EC_CURVE_P521R1_ENABLED
+#define STM32_HAL_EC_CURVE_P256K1_ENABLED
+#define STM32_HAL_EC_CURVE_BRAINPOOL_P256R1_ENABLED
+#define STM32_HAL_EC_CURVE_BRAINPOOL_P384R1_ENABLED
+#define STM32_HAL_EC_CURVE_BRAINPOOL_P512R1_ENABLED
+#endif /* STM32_HAL_EC_DRIVER_ENABLED */
+
+/**
+  * \def STM32_HAL_ECDH_DRIVER_ENABLED
+  *
+  * Enables STM32 HAL elliptic curve Diffie-Hellman (ECDH) core to use STM32
+  * hardware PKA crypto accelerator to perform ECC key agreement operations.
+  *
+  * Requires HAL_PKA_MODULE_ENABLED.
+  */
+#if defined(USE_STM32_HAL_PSA_PKA_DRIVER)
+#define STM32_HAL_ECDH_DRIVER_ENABLED
+#endif
+
+/**
+  * \def STM32_HAL_ECDSA_DRIVER_ENABLED
+  *
+  * Enables STM32 HAL elliptic curve digital signature algorithm (ECDSA)
+  * core to use STM32 hardware PKA crypto accelerator to perform ECDSA
+  * signature and signature verification operations.
+  *
+  * Requires HAL_PKA_MODULE_ENABLED.
+  */
+#if defined(USE_STM32_HAL_PSA_PKA_DRIVER)
+#define STM32_HAL_ECDSA_DRIVER_ENABLED
+#endif
+
+/**
+  * \def STM32_HAL_PKA_DRIVER_ENABLED
+  *
+  * Enables STM32 HAL PKA core to use STM32 hardware PKA crypto
+  * accelerator that manages public key arithmetic operations.
+  *
+  * Requires HAL_PKA_MODULE_ENABLED.
+  */
+#if defined(USE_STM32_HAL_PSA_PKA_DRIVER)
+#define STM32_HAL_PKA_DRIVER_ENABLED
+#endif
+
+/**
   * \def STM32_HAL_RNG_DRIVER_ENABLED
   *
   * Enables STM32 HAL RNG core to use STM32 hardware RNG crypto

@@ -50,4 +50,24 @@ Patch List:
     Impacted files:
      stm32cube/stm32g5xx/drivers/templates/common/stm32g5xx_hal_conf.h
 
+   *hal: HAL_PKA_ECDSA_GetResultSignatureProtect() optional output coordinates
+    -Change HAL_PKA_ECDSA_GetResultSignatureProtect() to be more flexible
+     and not strictly request the curve point coordinates output values
+     as it is mentioned in the API function description.
+    
+     ST Internal Reference: E3HAL-39697
+    -Impacted file:
+       drivers/hal/stm32g5xx_hal_pka.c
+
+   *hal: Fix ECDSA signature issue in PKA driver
+    -Change HAL_PKA_ECDSA_GetResultSignatureProtect() API function to get
+     the EC key prime order byte size as argument and not consider the
+     PKA internal RAM area above this size when retrieving the generated
+     signature values.
+    
+     ST Internal Reference: E3HAL-39695
+    -Impacted file:
+       drivers/hal/stm32g5xx_hal_pka.c
+       drivers/hal/stm32g5xx_hal_pka.h
+
    See release_note.html from STM32Cube

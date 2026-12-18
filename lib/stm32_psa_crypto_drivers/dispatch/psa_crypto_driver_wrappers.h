@@ -121,6 +121,7 @@ static inline psa_status_t psa_driver_wrapper_sign_message(
     size_t signature_size,
     size_t *signature_length )
 {
+
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
     psa_key_location_t location =
         PSA_KEY_LIFETIME_GET_LOCATION( psa_get_key_lifetime(attributes) );
@@ -131,21 +132,51 @@ static inline psa_status_t psa_driver_wrapper_sign_message(
             /* Key is stored in the slot in export representation, so
              * cycle through all known transparent accelerators */
 #if defined(PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT)
-#if defined(PSA_CRYPTO_DRIVER_TEST)
-            status = mbedtls_test_transparent_signature_sign_message(
-                        attributes,
-                        key_buffer,
-                        key_buffer_size,
-                        alg,
-                        input,
-                        input_length,
-                        signature,
-                        signature_size,
-                        signature_length );
+
+#if defined(PSA_CRYPTO_DRIVER_TEST) 
+
+
+            status = mbedtls_test_transparent_signature_sign_message
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                input,
+                                input_length,
+                                signature,
+                                signature_size,
+                                signature_length
+            );
+
             /* Declared with fallback == true */
-            if( status != PSA_ERROR_NOT_SUPPORTED )
-                return( status );
-#endif /* PSA_CRYPTO_DRIVER_TEST */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
+#if defined(STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED) 
+
+
+            status = stm32_hal_transparent_signature_sign_message
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                input,
+                                input_length,
+                                signature,
+                                signature_size,
+                                signature_length
+            );
+
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
             break;
 
@@ -195,6 +226,7 @@ static inline psa_status_t psa_driver_wrapper_verify_message(
     const uint8_t *signature,
     size_t signature_length )
 {
+
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
     psa_key_location_t location =
         PSA_KEY_LIFETIME_GET_LOCATION( psa_get_key_lifetime(attributes) );
@@ -205,20 +237,49 @@ static inline psa_status_t psa_driver_wrapper_verify_message(
             /* Key is stored in the slot in export representation, so
              * cycle through all known transparent accelerators */
 #if defined(PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT)
-#if defined(PSA_CRYPTO_DRIVER_TEST)
-            status = mbedtls_test_transparent_signature_verify_message(
-                        attributes,
-                        key_buffer,
-                        key_buffer_size,
-                        alg,
-                        input,
-                        input_length,
-                        signature,
-                        signature_length );
+
+#if defined(PSA_CRYPTO_DRIVER_TEST) 
+
+
+            status = mbedtls_test_transparent_signature_verify_message
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                input,
+                                input_length,
+                                signature,
+                                signature_length
+            );
+
             /* Declared with fallback == true */
-            if( status != PSA_ERROR_NOT_SUPPORTED )
-                return( status );
-#endif /* PSA_CRYPTO_DRIVER_TEST */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
+#if defined(STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED) 
+
+
+            status = stm32_hal_transparent_signature_verify_message
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                input,
+                                input_length,
+                                signature,
+                                signature_length
+            );
+
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
             break;
 
@@ -262,6 +323,7 @@ static inline psa_status_t psa_driver_wrapper_sign_hash(
     psa_algorithm_t alg, const uint8_t *hash, size_t hash_length,
     uint8_t *signature, size_t signature_size, size_t *signature_length )
 {
+
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
     psa_key_location_t location =
         PSA_KEY_LIFETIME_GET_LOCATION( psa_get_key_lifetime(attributes) );
@@ -272,20 +334,51 @@ static inline psa_status_t psa_driver_wrapper_sign_hash(
             /* Key is stored in the slot in export representation, so
              * cycle through all known transparent accelerators */
 #if defined(PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT)
-#if defined(PSA_CRYPTO_DRIVER_TEST)
-            status = mbedtls_test_transparent_signature_sign_hash( attributes,
-                                                           key_buffer,
-                                                           key_buffer_size,
-                                                           alg,
-                                                           hash,
-                                                           hash_length,
-                                                           signature,
-                                                           signature_size,
-                                                           signature_length );
+
+#if defined(PSA_CRYPTO_DRIVER_TEST) 
+
+
+            status = mbedtls_test_transparent_signature_sign_hash
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                hash,
+                                hash_length,
+                                signature,
+                                signature_size,
+                                signature_length
+            );
+
             /* Declared with fallback == true */
-            if( status != PSA_ERROR_NOT_SUPPORTED )
-                return( status );
-#endif /* PSA_CRYPTO_DRIVER_TEST */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
+#if defined(STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED) 
+
+
+            status = stm32_hal_transparent_signature_sign_hash
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                hash,
+                                hash_length,
+                                signature,
+                                signature_size,
+                                signature_length
+            );
+
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
 #if defined (MBEDTLS_PSA_P256M_DRIVER_ENABLED)
             if( PSA_KEY_TYPE_IS_ECC( psa_get_key_type(attributes) ) &&
                 PSA_ALG_IS_RANDOMIZED_ECDSA(alg) &&
@@ -345,6 +438,7 @@ static inline psa_status_t psa_driver_wrapper_verify_hash(
     psa_algorithm_t alg, const uint8_t *hash, size_t hash_length,
     const uint8_t *signature, size_t signature_length )
 {
+
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
     psa_key_location_t location =
         PSA_KEY_LIFETIME_GET_LOCATION( psa_get_key_lifetime(attributes) );
@@ -355,20 +449,49 @@ static inline psa_status_t psa_driver_wrapper_verify_hash(
             /* Key is stored in the slot in export representation, so
              * cycle through all known transparent accelerators */
 #if defined(PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT)
-#if defined(PSA_CRYPTO_DRIVER_TEST)
-            status = mbedtls_test_transparent_signature_verify_hash(
-                         attributes,
-                         key_buffer,
-                         key_buffer_size,
-                         alg,
-                         hash,
-                         hash_length,
-                         signature,
-                         signature_length );
+
+#if defined(PSA_CRYPTO_DRIVER_TEST) 
+
+
+            status = mbedtls_test_transparent_signature_verify_hash
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                hash,
+                                hash_length,
+                                signature,
+                                signature_length
+            );
+
             /* Declared with fallback == true */
-            if( status != PSA_ERROR_NOT_SUPPORTED )
-                return( status );
-#endif /* PSA_CRYPTO_DRIVER_TEST */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
+#if defined(STM32_HAL_PSA_SIGNATURE_DRIVER_ENABLED) 
+
+
+            status = stm32_hal_transparent_signature_verify_hash
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                hash,
+                                hash_length,
+                                signature,
+                                signature_length
+            );
+
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
 #if defined (MBEDTLS_PSA_P256M_DRIVER_ENABLED)
             if( PSA_KEY_TYPE_IS_ECC( psa_get_key_type(attributes) ) &&
                 PSA_ALG_IS_ECDSA(alg) &&
@@ -807,6 +930,7 @@ static inline psa_status_t psa_driver_wrapper_import_key(
                                 bits
             );
 
+            /* Declared with fallback == true */
             if(status != PSA_ERROR_NOT_SUPPORTED)
                 return status;
 
@@ -980,13 +1104,23 @@ static inline psa_status_t psa_driver_wrapper_cipher_encrypt(
 #if defined(PSA_CRYPTO_DRIVER_TEST) 
 
 
-    status = mbedtls_test_transparent_cipher_encrypt
-        (attributes, key_buffer, key_buffer_size, alg, iv, iv_length,
-                        input, input_length, output, output_size, output_length
-    );
+            status = mbedtls_test_transparent_cipher_encrypt
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                iv,
+                                iv_length,
+                                input,
+                                input_length,
+                                output,
+                                output_size,
+                                output_length
+            );
 
-    if(status != PSA_ERROR_NOT_SUPPORTED)
-        return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -994,13 +1128,23 @@ static inline psa_status_t psa_driver_wrapper_cipher_encrypt(
 #if defined(STM32_HAL_PSA_AES_CIPHER_DRIVER_ENABLED) 
 
 
-    status = stm32_hal_transparent_cipher_encrypt
-        (attributes, key_buffer, key_buffer_size, alg, iv, iv_length,
-                        input, input_length, output, output_size, output_length
-    );
+            status = stm32_hal_transparent_cipher_encrypt
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                iv,
+                                iv_length,
+                                input,
+                                input_length,
+                                output,
+                                output_size,
+                                output_length
+            );
 
-    if(status != PSA_ERROR_NOT_SUPPORTED)
-        return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -1085,13 +1229,21 @@ static inline psa_status_t psa_driver_wrapper_cipher_decrypt(
 #if defined(PSA_CRYPTO_DRIVER_TEST) 
 
 
-    status = mbedtls_test_transparent_cipher_decrypt
-        (attributes, key_buffer, key_buffer_size, alg,
-                        input, input_length, output, output_size, output_length
-    );
+            status = mbedtls_test_transparent_cipher_decrypt
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                input,
+                                input_length,
+                                output,
+                                output_size,
+                                output_length
+            );
 
-    if(status != PSA_ERROR_NOT_SUPPORTED)
-        return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -1099,13 +1251,21 @@ static inline psa_status_t psa_driver_wrapper_cipher_decrypt(
 #if defined(STM32_HAL_PSA_AES_CIPHER_DRIVER_ENABLED) 
 
 
-    status = stm32_hal_transparent_cipher_decrypt
-        (attributes, key_buffer, key_buffer_size, alg,
-                        input, input_length, output, output_size, output_length
-    );
+            status = stm32_hal_transparent_cipher_decrypt
+                (attributes,
+                                key_buffer,
+                                key_buffer_size,
+                                alg,
+                                input,
+                                input_length,
+                                output,
+                                output_size,
+                                output_length
+            );
 
-    if(status != PSA_ERROR_NOT_SUPPORTED)
-        return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -1186,6 +1346,7 @@ static inline psa_status_t psa_driver_wrapper_cipher_encrypt_setup(
         if(status == PSA_SUCCESS)
             operation->id = MBEDTLS_TEST_TRANSPARENT_DRIVER_ID;
 
+        /* Declared with fallback == true */
         if(status != PSA_ERROR_NOT_SUPPORTED)
             return status;
 
@@ -1202,6 +1363,7 @@ static inline psa_status_t psa_driver_wrapper_cipher_encrypt_setup(
         if(status == PSA_SUCCESS)
             operation->id = STM32_HAL_TRANSPARENT_DRIVER_ID;
 
+        /* Declared with fallback == true */
         if(status != PSA_ERROR_NOT_SUPPORTED)
             return status;
 
@@ -1280,6 +1442,7 @@ static inline psa_status_t psa_driver_wrapper_cipher_decrypt_setup(
     if(status == PSA_SUCCESS)
         operation->id = MBEDTLS_TEST_TRANSPARENT_DRIVER_ID;
 
+    /* Declared with fallback == true */
     if(status != PSA_ERROR_NOT_SUPPORTED)
         return status;
 
@@ -1296,6 +1459,7 @@ static inline psa_status_t psa_driver_wrapper_cipher_decrypt_setup(
     if(status == PSA_SUCCESS)
         operation->id = STM32_HAL_TRANSPARENT_DRIVER_ID;
 
+    /* Declared with fallback == true */
     if(status != PSA_ERROR_NOT_SUPPORTED)
         return status;
 
@@ -1351,7 +1515,8 @@ static inline psa_status_t psa_driver_wrapper_cipher_set_iv(
     const uint8_t *iv,
     size_t iv_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -1369,8 +1534,7 @@ static inline psa_status_t psa_driver_wrapper_cipher_set_iv(
 
 
     status = mbedtls_test_transparent_cipher_set_iv
-        (&operation->ctx.mbedtls_test_driver_ctx,
-                        iv, iv_length
+        (&operation->ctx.mbedtls_test_driver_ctx, iv, iv_length
     );
 
     return status;
@@ -1381,8 +1545,7 @@ static inline psa_status_t psa_driver_wrapper_cipher_set_iv(
 
 
     status = mbedtls_test_transparent_cipher_set_iv
-        (&operation->ctx.mbedtls_test_driver_ctx,
-                        iv, iv_length
+        (&operation->ctx.mbedtls_test_driver_ctx, iv, iv_length
     );
 
     return status;
@@ -1395,8 +1558,7 @@ static inline psa_status_t psa_driver_wrapper_cipher_set_iv(
 
 
     status = stm32_hal_transparent_cipher_set_iv
-        (&operation->ctx.stm32_hal_driver_ctx,
-                        iv, iv_length
+        (&operation->ctx.stm32_hal_driver_ctx, iv, iv_length
     );
 
     return status;
@@ -1423,7 +1585,8 @@ static inline psa_status_t psa_driver_wrapper_cipher_update(
     size_t output_size,
     size_t *output_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -1494,7 +1657,8 @@ static inline psa_status_t psa_driver_wrapper_cipher_finish(
     size_t output_size,
     size_t *output_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -1607,7 +1771,7 @@ static inline psa_status_t psa_driver_wrapper_cipher_abort(
 #endif /* PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT */
     }
 
-    (void)status;
+    (void) status;
     return( PSA_ERROR_INVALID_ARGUMENT );
 
 }
@@ -1636,6 +1800,7 @@ static inline psa_status_t psa_driver_wrapper_hash_compute(
         (alg, input, input_length, hash, hash_size, hash_length
     );
 
+    /* Declared with fallback == true */
     if(status != PSA_ERROR_NOT_SUPPORTED)
         return status;
 
@@ -1649,6 +1814,7 @@ static inline psa_status_t psa_driver_wrapper_hash_compute(
         (alg, input, input_length, hash, hash_size, hash_length
     );
 
+    /* Declared with fallback == true */
     if(status != PSA_ERROR_NOT_SUPPORTED)
         return status;
 
@@ -1672,6 +1838,7 @@ static inline psa_status_t psa_driver_wrapper_hash_compute(
     (void) hash_size;
     (void) hash_length;
 
+    (void) status;
     return( PSA_ERROR_NOT_SUPPORTED );
 
 }
@@ -1695,6 +1862,7 @@ static inline psa_status_t psa_driver_wrapper_hash_setup(
     if(status == PSA_SUCCESS)
         operation->id = MBEDTLS_TEST_TRANSPARENT_DRIVER_ID;
 
+    /* Declared with fallback == true */
     if(status != PSA_ERROR_NOT_SUPPORTED)
         return status;
 
@@ -1710,6 +1878,7 @@ static inline psa_status_t psa_driver_wrapper_hash_setup(
     if(status == PSA_SUCCESS)
         operation->id = STM32_HAL_TRANSPARENT_DRIVER_ID;
 
+    /* Declared with fallback == true */
     if(status != PSA_ERROR_NOT_SUPPORTED)
         return status;
 
@@ -1741,6 +1910,7 @@ static inline psa_status_t psa_driver_wrapper_hash_clone(
 {
 
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
     switch( source_operation->id )
     {
 #if defined(MBEDTLS_PSA_BUILTIN_HASH)
@@ -1757,7 +1927,8 @@ static inline psa_status_t psa_driver_wrapper_hash_clone(
         target_operation->id = MBEDTLS_TEST_TRANSPARENT_DRIVER_ID;
 
         status = mbedtls_test_transparent_hash_clone
-            (&source_operation->ctx.mbedtls_test_driver_ctx, &target_operation->ctx.mbedtls_test_driver_ctx
+            (&source_operation->ctx.mbedtls_test_driver_ctx,
+                            &target_operation->ctx.mbedtls_test_driver_ctx
         );
 
         return status;
@@ -1771,7 +1942,8 @@ static inline psa_status_t psa_driver_wrapper_hash_clone(
         target_operation->id = STM32_HAL_TRANSPARENT_DRIVER_ID;
 
         status = stm32_hal_transparent_hash_clone
-            (&source_operation->ctx.stm32_hal_driver_ctx, &target_operation->ctx.stm32_hal_driver_ctx
+            (&source_operation->ctx.stm32_hal_driver_ctx,
+                            &target_operation->ctx.stm32_hal_driver_ctx
         );
 
         return status;
@@ -1809,7 +1981,8 @@ static inline psa_status_t psa_driver_wrapper_hash_update(
 
 
         status = mbedtls_test_transparent_hash_update
-            (&operation->ctx.mbedtls_test_driver_ctx, input, input_length
+            (&operation->ctx.mbedtls_test_driver_ctx,
+                            input, input_length
         );
 
         return status;
@@ -1822,7 +1995,8 @@ static inline psa_status_t psa_driver_wrapper_hash_update(
 
 
         status = stm32_hal_transparent_hash_update
-            (&operation->ctx.stm32_hal_driver_ctx, input, input_length
+            (&operation->ctx.stm32_hal_driver_ctx,
+                            input, input_length
         );
 
         return status;
@@ -1862,7 +2036,8 @@ static inline psa_status_t psa_driver_wrapper_hash_finish(
 
 
         status = mbedtls_test_transparent_hash_finish
-            (&operation->ctx.mbedtls_test_driver_ctx, hash, hash_size, hash_length
+            (&operation->ctx.mbedtls_test_driver_ctx,
+                            hash, hash_size, hash_length
         );
 
         return status;
@@ -1875,7 +2050,8 @@ static inline psa_status_t psa_driver_wrapper_hash_finish(
 
 
         status = stm32_hal_transparent_hash_finish
-            (&operation->ctx.stm32_hal_driver_ctx, hash, hash_size, hash_length
+            (&operation->ctx.stm32_hal_driver_ctx,
+                            hash, hash_size, hash_length
         );
 
         return status;
@@ -2099,14 +2275,18 @@ static inline psa_status_t psa_driver_wrapper_aead_encrypt(
 #if defined(PSA_CRYPTO_DRIVER_TEST) 
 
 
-    status = mbedtls_test_transparent_aead_encrypt
-        (attributes, key_buffer, key_buffer_size, alg, nonce, nonce_length,
-                        additional_data, additional_data_length, plaintext, plaintext_length,
-                        ciphertext, ciphertext_size, ciphertext_length
-    );
+            status = mbedtls_test_transparent_aead_encrypt
+                (attributes, key_buffer, key_buffer_size,
+                                alg,
+                                nonce, nonce_length,
+                                additional_data, additional_data_length,
+                                plaintext, plaintext_length,
+                                ciphertext, ciphertext_size, ciphertext_length
+            );
 
-    if(status != PSA_ERROR_NOT_SUPPORTED)
-        return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -2114,14 +2294,18 @@ static inline psa_status_t psa_driver_wrapper_aead_encrypt(
 #if defined(STM32_HAL_PSA_AES_AEAD_DRIVER_ENABLED) 
 
 
-    status = stm32_hal_transparent_aead_encrypt
-        (attributes, key_buffer, key_buffer_size, alg, nonce, nonce_length,
-                        additional_data, additional_data_length, plaintext, plaintext_length,
-                        ciphertext, ciphertext_size, ciphertext_length
-    );
+            status = stm32_hal_transparent_aead_encrypt
+                (attributes, key_buffer, key_buffer_size,
+                                alg,
+                                nonce, nonce_length,
+                                additional_data, additional_data_length,
+                                plaintext, plaintext_length,
+                                ciphertext, ciphertext_size, ciphertext_length
+            );
 
-    if(status != PSA_ERROR_NOT_SUPPORTED)
-        return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -2145,7 +2329,7 @@ static inline psa_status_t psa_driver_wrapper_aead_encrypt(
 
         default:
             /* Key is declared with a lifetime not known to us */
-            (void)status;
+            (void) status;
             (void) key_buffer; (void) key_buffer_size;
             (void) alg;
             (void) nonce; (void) nonce_length;
@@ -2182,14 +2366,18 @@ static inline psa_status_t psa_driver_wrapper_aead_decrypt(
 #if defined(PSA_CRYPTO_DRIVER_TEST) 
 
 
-    status = mbedtls_test_transparent_aead_decrypt
-        (attributes, key_buffer, key_buffer_size, alg, nonce, nonce_length,
-                        additional_data, additional_data_length, ciphertext, ciphertext_length,
-                        plaintext, plaintext_size, plaintext_length
-    );
+            status = mbedtls_test_transparent_aead_decrypt
+                (attributes, key_buffer, key_buffer_size,
+                                alg,
+                                nonce, nonce_length,
+                                additional_data, additional_data_length,
+                                ciphertext, ciphertext_length,
+                                plaintext, plaintext_size, plaintext_length
+            );
 
-    if(status != PSA_ERROR_NOT_SUPPORTED)
-        return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -2197,14 +2385,18 @@ static inline psa_status_t psa_driver_wrapper_aead_decrypt(
 #if defined(STM32_HAL_PSA_AES_AEAD_DRIVER_ENABLED) 
 
 
-    status = stm32_hal_transparent_aead_decrypt
-        (attributes, key_buffer, key_buffer_size, alg, nonce, nonce_length,
-                        additional_data, additional_data_length, ciphertext, ciphertext_length,
-                        plaintext, plaintext_size, plaintext_length
-    );
+            status = stm32_hal_transparent_aead_decrypt
+                (attributes, key_buffer, key_buffer_size,
+                                alg,
+                                nonce, nonce_length,
+                                additional_data, additional_data_length,
+                                ciphertext, ciphertext_length,
+                                plaintext, plaintext_size, plaintext_length
+            );
 
-    if(status != PSA_ERROR_NOT_SUPPORTED)
-        return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -2228,7 +2420,7 @@ static inline psa_status_t psa_driver_wrapper_aead_decrypt(
 
         default:
             /* Key is declared with a lifetime not known to us */
-            (void)status;
+            (void) status;
             (void) key_buffer; (void) key_buffer_size;
             (void) alg;
             (void) nonce; (void) nonce_length;
@@ -2262,15 +2454,16 @@ static inline psa_status_t psa_driver_wrapper_aead_encrypt_setup(
 #if defined(PSA_CRYPTO_DRIVER_TEST) 
 
 
-        status = mbedtls_test_transparent_aead_encrypt_setup
-            (&operation->ctx.mbedtls_test_driver_ctx,
-                            attributes, key_buffer, key_buffer_size, alg
-        );
-        if(status == PSA_SUCCESS)
-            operation->id = MBEDTLS_TEST_TRANSPARENT_DRIVER_ID;
+            status = mbedtls_test_transparent_aead_encrypt_setup
+                (&operation->ctx.mbedtls_test_driver_ctx,
+                                attributes, key_buffer, key_buffer_size, alg
+            );
+            if(status == PSA_SUCCESS)
+                operation->id = MBEDTLS_TEST_TRANSPARENT_DRIVER_ID;
 
-        if(status != PSA_ERROR_NOT_SUPPORTED)
-            return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -2278,15 +2471,16 @@ static inline psa_status_t psa_driver_wrapper_aead_encrypt_setup(
 #if defined(STM32_HAL_PSA_AES_AEAD_DRIVER_ENABLED) 
 
 
-        status = stm32_hal_transparent_aead_encrypt_setup
-            (&operation->ctx.stm32_hal_driver_ctx,
-                            attributes, key_buffer, key_buffer_size, alg
-        );
-        if(status == PSA_SUCCESS)
-            operation->id = STM32_HAL_TRANSPARENT_DRIVER_ID;
+            status = stm32_hal_transparent_aead_encrypt_setup
+                (&operation->ctx.stm32_hal_driver_ctx,
+                                attributes, key_buffer, key_buffer_size, alg
+            );
+            if(status == PSA_SUCCESS)
+                operation->id = STM32_HAL_TRANSPARENT_DRIVER_ID;
 
-        if(status != PSA_ERROR_NOT_SUPPORTED)
-            return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -2309,7 +2503,7 @@ static inline psa_status_t psa_driver_wrapper_aead_encrypt_setup(
 
         default:
             /* Key is declared with a lifetime not known to us */
-            (void)status;
+            (void) status;
             (void) operation;
             (void) key_buffer; (void) key_buffer_size;
             (void) alg;
@@ -2340,15 +2534,16 @@ static inline psa_status_t psa_driver_wrapper_aead_decrypt_setup(
 #if defined(PSA_CRYPTO_DRIVER_TEST) 
 
 
-        status = mbedtls_test_transparent_aead_decrypt_setup
-            (&operation->ctx.mbedtls_test_driver_ctx,
-                            attributes, key_buffer, key_buffer_size, alg
-        );
-        if(status == PSA_SUCCESS)
-            operation->id = MBEDTLS_TEST_TRANSPARENT_DRIVER_ID;
+            status = mbedtls_test_transparent_aead_decrypt_setup
+                (&operation->ctx.mbedtls_test_driver_ctx,
+                                attributes, key_buffer, key_buffer_size, alg
+            );
+            if(status == PSA_SUCCESS)
+                operation->id = MBEDTLS_TEST_TRANSPARENT_DRIVER_ID;
 
-        if(status != PSA_ERROR_NOT_SUPPORTED)
-            return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -2356,15 +2551,16 @@ static inline psa_status_t psa_driver_wrapper_aead_decrypt_setup(
 #if defined(STM32_HAL_PSA_AES_AEAD_DRIVER_ENABLED) 
 
 
-        status = stm32_hal_transparent_aead_decrypt_setup
-            (&operation->ctx.stm32_hal_driver_ctx,
-                            attributes, key_buffer, key_buffer_size, alg
-        );
-        if(status == PSA_SUCCESS)
-            operation->id = STM32_HAL_TRANSPARENT_DRIVER_ID;
+            status = stm32_hal_transparent_aead_decrypt_setup
+                (&operation->ctx.stm32_hal_driver_ctx,
+                                attributes, key_buffer, key_buffer_size, alg
+            );
+            if(status == PSA_SUCCESS)
+                operation->id = STM32_HAL_TRANSPARENT_DRIVER_ID;
 
-        if(status != PSA_ERROR_NOT_SUPPORTED)
-            return status;
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
 
 #endif
 
@@ -2387,7 +2583,7 @@ static inline psa_status_t psa_driver_wrapper_aead_decrypt_setup(
 
         default:
             /* Key is declared with a lifetime not known to us */
-            (void)status;
+            (void) status;
             (void) operation;
             (void) key_buffer; (void)key_buffer_size;
             (void) alg;
@@ -2401,7 +2597,8 @@ static inline psa_status_t psa_driver_wrapper_aead_set_nonce(
    const uint8_t *nonce,
    size_t nonce_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -2471,7 +2668,8 @@ static inline psa_status_t psa_driver_wrapper_aead_set_lengths(
    size_t ad_length,
    size_t plaintext_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -2541,7 +2739,8 @@ static inline psa_status_t psa_driver_wrapper_aead_update_ad(
    const uint8_t *input,
    size_t input_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -2602,7 +2801,8 @@ static inline psa_status_t psa_driver_wrapper_aead_update(
    size_t output_size,
    size_t *output_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -2668,7 +2868,8 @@ static inline psa_status_t psa_driver_wrapper_aead_finish(
    size_t tag_size,
    size_t *tag_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -2735,7 +2936,8 @@ static inline psa_status_t psa_driver_wrapper_aead_verify(
    const uint8_t *tag,
    size_t tag_length )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -2815,7 +3017,8 @@ static inline psa_status_t psa_driver_wrapper_aead_verify(
 static inline psa_status_t psa_driver_wrapper_aead_abort(
    psa_aead_operation_t *operation )
 {
-    psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+    psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
 
     switch( operation->id )
     {
@@ -3333,6 +3536,7 @@ static inline psa_status_t psa_driver_wrapper_key_agreement(
     size_t *shared_secret_length
  )
 {
+
     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
     psa_key_location_t location =
         PSA_KEY_LIFETIME_GET_LOCATION( psa_get_key_lifetime(attributes) );
@@ -3343,15 +3547,41 @@ static inline psa_status_t psa_driver_wrapper_key_agreement(
             /* Key is stored in the slot in export representation, so
              * cycle through all known transparent accelerators */
 #if defined(PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT)
-#if defined(PSA_CRYPTO_DRIVER_TEST)
-            status =
-                mbedtls_test_transparent_key_agreement( attributes,
-                        key_buffer, key_buffer_size, alg, peer_key,
-                        peer_key_length, shared_secret, shared_secret_size,
-                        shared_secret_length );
-            if( status != PSA_ERROR_NOT_SUPPORTED )
-                return( status );
-#endif /* PSA_CRYPTO_DRIVER_TEST */
+
+#if defined(PSA_CRYPTO_DRIVER_TEST) 
+
+
+            status = mbedtls_test_transparent_key_agreement
+                (attributes,
+                                key_buffer, key_buffer_size, alg, peer_key,
+                                peer_key_length, shared_secret, shared_secret_size,
+                                shared_secret_length
+            );
+
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
+#if defined(STM32_HAL_PSA_KEY_AGREEMENT_DRIVER_ENABLED) 
+
+
+            status = stm32_hal_transparent_key_agreement
+                (attributes,
+                                key_buffer, key_buffer_size, alg, peer_key,
+                                peer_key_length, shared_secret, shared_secret_size,
+                                shared_secret_length
+            );
+
+            /* Declared with fallback == true */
+            if(status != PSA_ERROR_NOT_SUPPORTED)
+                return status;
+
+#endif
+
+
 #if defined(MBEDTLS_PSA_P256M_DRIVER_ENABLED)
             if( PSA_KEY_TYPE_IS_ECC( psa_get_key_type(attributes) ) &&
                 PSA_ALG_IS_ECDH(alg) &&
@@ -3384,6 +3614,7 @@ static inline psa_status_t psa_driver_wrapper_key_agreement(
                                                     shared_secret_size,
                                                     shared_secret_length );
             return( status );
+
 #if defined(PSA_CRYPTO_ACCELERATOR_DRIVER_PRESENT)
 #if defined(PSA_CRYPTO_DRIVER_TEST)
         case PSA_CRYPTO_TEST_DRIVER_LOCATION:
