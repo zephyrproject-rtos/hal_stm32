@@ -33,9 +33,20 @@ Description:
 
 Restrictions:
 
+  Refer to the SoCs reference manual for the crypto alogithms and modes
+  supported by the hardware crypto peripherals. Some, non obvious are also
+  listed below.
+
+  Add SAES instances on available SoC series do not support save and
+  restoration of AES GCM hardware state, hence SAES PSA crypto driver
+  does not support multi-part operations for AES GCM.
+
   STM32U3 with SAES instance does not support AES CTR mode decryption
   operations due to a limitation in current HAL drivers implementation.
   ST internal reference: HAL1-29050.
+
+  STM32MP1 does not support AAD data size not multiple of 4 bytes for
+  AES CCM and AES GCM modes.
 
 Maintained-by:
   External
