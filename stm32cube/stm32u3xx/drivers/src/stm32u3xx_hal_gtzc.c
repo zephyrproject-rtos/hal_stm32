@@ -193,25 +193,45 @@
 #define TZIC1_FCR4_ALL           (0xFF00C1FFUL)
 #endif /* defined(STM32U3B5xx) || defined(STM32U3C5xx) */
 
-#if defined(STM32U396xx) || defined(STM32U3A6xx)
-#define TZSC1_SECCFGR1_ALL       (0x01E6FDF7UL)
+#if defined(STM32U396xx)
+#define TZSC1_SECCFGR1_ALL       (0x01E6FFF7UL)
+#define TZSC1_SECCFGR2_ALL       (0x0003FFFFUL)
+#define TZSC1_SECCFGR3_ALL       (0x23FE7178UL)
+
+#define TZSC1_PRIVCFGR1_ALL      (0x01E6FFF7UL)
+#define TZSC1_PRIVCFGR2_ALL      (0x0003FFFFUL)
+#define TZSC1_PRIVCFGR3_ALL      (0x23FE7178UL)
+
+#define TZIC1_IER1_ALL           (0x01E6FFF7UL)
+#define TZIC1_IER2_ALL           (0x0003FFFFUL)
+#define TZIC1_IER3_ALL           (0x23FE7178UL)
+#define TZIC1_IER4_ALL           (0xFF00C1FFUL)
+
+#define TZIC1_FCR1_ALL           (0x01E6FFF7UL)
+#define TZIC1_FCR2_ALL           (0x0003FFFFUL)
+#define TZIC1_FCR3_ALL           (0x23FE7178UL)
+#define TZIC1_FCR4_ALL           (0xFF00C1FFUL)
+#endif /* defined(STM32U396xx) */
+
+#if defined(STM32U3A6xx)
+#define TZSC1_SECCFGR1_ALL       (0x01E6FFF7UL)
 #define TZSC1_SECCFGR2_ALL       (0x0003FFFFUL)
 #define TZSC1_SECCFGR3_ALL       (0x23FFF978UL)
 
-#define TZSC1_PRIVCFGR1_ALL      (0x01E6FDF7UL)
+#define TZSC1_PRIVCFGR1_ALL      (0x01E6FFF7UL)
 #define TZSC1_PRIVCFGR2_ALL      (0x0003FFFFUL)
 #define TZSC1_PRIVCFGR3_ALL      (0x23FFF978UL)
 
-#define TZIC1_IER1_ALL           (0x01E6FDF7UL)
+#define TZIC1_IER1_ALL           (0x01E6FFF7UL)
 #define TZIC1_IER2_ALL           (0x0003FFFFUL)
 #define TZIC1_IER3_ALL           (0x23FFF978UL)
 #define TZIC1_IER4_ALL           (0xFF00C1FFUL)
 
-#define TZIC1_FCR1_ALL           (0x01E6FDF7UL)
+#define TZIC1_FCR1_ALL           (0x01E6FFF7UL)
 #define TZIC1_FCR2_ALL           (0x0003FFFFUL)
 #define TZIC1_FCR3_ALL           (0x23FFF978UL)
 #define TZIC1_FCR4_ALL           (0xFF00C1FFUL)
-#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
+#endif /* defined(STM32U3A6xx) */
 
 /**
   * @}
@@ -610,7 +630,12 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_ConfigMem(uint32_t MemBaseAddress,
 
   /* check entry parameters */
   if ((!(IS_GTZC_BASE_ADDRESS(SRAM1, MemBaseAddress))
-       &&  !(IS_GTZC_BASE_ADDRESS(SRAM2, MemBaseAddress)))
+    &&  !(IS_GTZC_BASE_ADDRESS(SRAM2, MemBaseAddress))
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+    &&  !(IS_GTZC_BASE_ADDRESS(SRAM3, MemBaseAddress))
+    &&  !(IS_GTZC_BASE_ADDRESS(SRAM4, MemBaseAddress))
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
+        )
       || ((pMPCBB_desc->SecureRWIllegalMode
            != GTZC_MPCBB_SRWILADIS_ENABLE)
           && (pMPCBB_desc->SecureRWIllegalMode
@@ -628,11 +653,28 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_ConfigMem(uint32_t MemBaseAddress,
     mpcbb_ptr = GTZC_MPCBB1;
     mem_size = GTZC_MEM_SIZE(SRAM1);
   }
-  else
+  else if (IS_GTZC_BASE_ADDRESS(SRAM2, MemBaseAddress))
   {
     mpcbb_ptr = GTZC_MPCBB2;
     mem_size = GTZC_MEM_SIZE(SRAM2);
   }
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+  else if (IS_GTZC_BASE_ADDRESS(SRAM3, MemBaseAddress))
+  {
+    mpcbb_ptr = GTZC_MPCBB3;
+    mem_size = GTZC_MEM_SIZE(SRAM3);
+  }
+  else
+  {
+    mpcbb_ptr = GTZC_MPCBB4;
+    mem_size = GTZC_MEM_SIZE(SRAM4);
+  }
+#else
+  else
+  {
+    return HAL_ERROR;
+  }
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
 
   /* translate mem_size in number of super-blocks  */
   size_in_superblocks = (mem_size / GTZC_MPCBB_SUPERBLOCK_SIZE);
@@ -692,7 +734,12 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_GetConfigMem(uint32_t MemBaseAddress,
 
   /* check entry parameters */
   if (!(IS_GTZC_BASE_ADDRESS(SRAM1, MemBaseAddress))
-      && !(IS_GTZC_BASE_ADDRESS(SRAM2, MemBaseAddress)))
+    && !(IS_GTZC_BASE_ADDRESS(SRAM2, MemBaseAddress))
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+    && !(IS_GTZC_BASE_ADDRESS(SRAM3, MemBaseAddress))
+    && !(IS_GTZC_BASE_ADDRESS(SRAM4, MemBaseAddress))
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
+       )
   {
     return HAL_ERROR;
   }
@@ -704,11 +751,28 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_GetConfigMem(uint32_t MemBaseAddress,
     mpcbb_ptr = GTZC_MPCBB1;
     mem_size = GTZC_MEM_SIZE(SRAM1);
   }
-  else
+  else if (IS_GTZC_BASE_ADDRESS(SRAM2, MemBaseAddress))
   {
     mpcbb_ptr = GTZC_MPCBB2;
     mem_size = GTZC_MEM_SIZE(SRAM2);
   }
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+  else if (IS_GTZC_BASE_ADDRESS(SRAM3, MemBaseAddress))
+  {
+    mpcbb_ptr = GTZC_MPCBB3;
+    mem_size = GTZC_MEM_SIZE(SRAM3);
+  }
+  else
+  {
+    mpcbb_ptr = GTZC_MPCBB4;
+    mem_size = GTZC_MEM_SIZE(SRAM4);
+  }
+#else
+  else
+  {
+    return HAL_ERROR;
+  }
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
 
   /* translate mem_size in number of super-blocks  */
   size_in_superblocks = (mem_size / GTZC_MPCBB_SUPERBLOCK_SIZE);
@@ -805,6 +869,36 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_ConfigMemAttributes(uint32_t MemAddress,
     base_address = SRAM2_BASE_S;
   }
 #endif /* CPU_IN_SECURE_STATE */
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+  else if (((IS_ADDRESS_IN_NS(SRAM3, MemAddress))
+            && (IS_ADDRESS_IN_NS(SRAM3, end_address))) != 0U)
+  {
+    mpcbb_ptr = GTZC_MPCBB3;
+    base_address = SRAM3_BASE_NS;
+  }
+#if defined(CPU_IN_SECURE_STATE)
+  else if (((IS_ADDRESS_IN_S(SRAM3, MemAddress))
+            && (IS_ADDRESS_IN_S(SRAM3, end_address))) != 0U)
+  {
+    mpcbb_ptr = GTZC_MPCBB3;
+    base_address = SRAM3_BASE_S;
+  }
+#endif /* CPU_IN_SECURE_STATE */
+  else if (((IS_ADDRESS_IN_NS(SRAM4, MemAddress))
+            && (IS_ADDRESS_IN_NS(SRAM4, end_address))) != 0U)
+  {
+    mpcbb_ptr = GTZC_MPCBB4;
+    base_address = SRAM4_BASE_NS;
+  }
+#if defined(CPU_IN_SECURE_STATE)
+  else if (((IS_ADDRESS_IN_S(SRAM4, MemAddress))
+            && (IS_ADDRESS_IN_S(SRAM4, end_address))) != 0U)
+  {
+    mpcbb_ptr = GTZC_MPCBB4;
+    base_address = SRAM4_BASE_S;
+  }
+#endif /* CPU_IN_SECURE_STATE */
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
   else
   {
     return HAL_ERROR;
@@ -936,6 +1030,36 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_GetConfigMemAttributes(uint32_t MemAddress,
     base_address = SRAM2_BASE_S;
   }
 #endif /* CPU_IN_SECURE_STATE */
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+  else if ((IS_ADDRESS_IN_NS(SRAM3, MemAddress))
+           && (IS_ADDRESS_IN_NS(SRAM3, end_address)))
+  {
+    mpcbb_ptr = GTZC_MPCBB3_NS;
+    base_address = SRAM3_BASE_NS;
+  }
+#if defined(CPU_IN_SECURE_STATE)
+  else if ((IS_ADDRESS_IN_S(SRAM3, MemAddress))
+           && (IS_ADDRESS_IN_S(SRAM3, end_address)))
+  {
+    mpcbb_ptr = GTZC_MPCBB3_S;
+    base_address = SRAM3_BASE_S;
+  }
+#endif /* CPU_IN_SECURE_STATE */
+  else if ((IS_ADDRESS_IN_NS(SRAM4, MemAddress))
+           && (IS_ADDRESS_IN_NS(SRAM4, end_address)))
+  {
+    mpcbb_ptr = GTZC_MPCBB4_NS;
+    base_address = SRAM4_BASE_NS;
+  }
+#if defined(CPU_IN_SECURE_STATE)
+  else if ((IS_ADDRESS_IN_S(SRAM4, MemAddress))
+           && (IS_ADDRESS_IN_S(SRAM4, end_address)))
+  {
+    mpcbb_ptr = GTZC_MPCBB4_S;
+    base_address = SRAM4_BASE_S;
+  }
+#endif /* CPU_IN_SECURE_STATE */
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
   else
   {
     return HAL_ERROR;
@@ -1014,6 +1138,24 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_LockConfig(uint32_t MemAddress,
     /* limitation: code not portable with memory > 512K */
     reg_mpcbb = (__IO uint32_t *)&GTZC_MPCBB2_S->CFGLOCKR1;
   }
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+  else if ((IS_ADDRESS_IN(SRAM3, MemAddress))
+           && (IS_ADDRESS_IN(SRAM3, (MemAddress
+                                     + (NbSuperBlocks * GTZC_MPCBB_SUPERBLOCK_SIZE)
+                                     - 1U))))
+  {
+    base_address = GTZC_BASE_ADDRESS(SRAM3);
+    reg_mpcbb = (__IO uint32_t *)&GTZC_MPCBB3_S->CFGLOCKR1;
+  }
+  else if ((IS_ADDRESS_IN(SRAM4, MemAddress))
+           && (IS_ADDRESS_IN(SRAM4, (MemAddress
+                                     + (NbSuperBlocks * GTZC_MPCBB_SUPERBLOCK_SIZE)
+                                     - 1U))))
+  {
+    base_address = GTZC_BASE_ADDRESS(SRAM4);
+    reg_mpcbb = (__IO uint32_t *)&GTZC_MPCBB4_S->CFGLOCKR1;
+  }
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
   else
   {
     return HAL_ERROR;
@@ -1098,6 +1240,26 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_GetLockConfig(uint32_t MemAddress,
     /* limitation: code not portable with memory > 512K */
     reg_mpcbb = GTZC_MPCBB2_S->CFGLOCKR1;
   }
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+  else if ((IS_ADDRESS_IN(SRAM3, MemAddress))
+           && (IS_ADDRESS_IN(SRAM3, (MemAddress
+                                     + (NbSuperBlocks
+                                        * GTZC_MPCBB_SUPERBLOCK_SIZE)
+                                     - 1U))))
+  {
+    base_address = GTZC_BASE_ADDRESS(SRAM3);
+    reg_mpcbb = GTZC_MPCBB3_S->CFGLOCKR1;
+  }
+  else if ((IS_ADDRESS_IN(SRAM4, MemAddress))
+           && (IS_ADDRESS_IN(SRAM4, (MemAddress
+                                     + (NbSuperBlocks
+                                        * GTZC_MPCBB_SUPERBLOCK_SIZE)
+                                     - 1U))))
+  {
+    base_address = GTZC_BASE_ADDRESS(SRAM4);
+    reg_mpcbb = GTZC_MPCBB4_S->CFGLOCKR1;
+  }
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
   else
   {
     return HAL_ERROR;
@@ -1134,6 +1296,16 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_Lock(uint32_t MemBaseAddress)
   {
     SET_BIT(GTZC_MPCBB2_S->CR, GTZC_MPCBB_CR_GLOCK_Msk);
   }
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+  else if (IS_GTZC_BASE_ADDRESS(SRAM3, MemBaseAddress))
+  {
+    SET_BIT(GTZC_MPCBB3_S->CR, GTZC_MPCBB_CR_GLOCK_Msk);
+  }
+  else if (IS_GTZC_BASE_ADDRESS(SRAM4, MemBaseAddress))
+  {
+    SET_BIT(GTZC_MPCBB4_S->CR, GTZC_MPCBB_CR_GLOCK_Msk);
+  }
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
   else
   {
     return HAL_ERROR;
@@ -1160,6 +1332,16 @@ HAL_StatusTypeDef HAL_GTZC_MPCBB_GetLock(uint32_t MemBaseAddress,
   {
     *pLockState = READ_BIT(GTZC_MPCBB2_S->CR, GTZC_MPCBB_CR_GLOCK_Msk);
   }
+#if defined(STM32U396xx) || defined(STM32U3A6xx)
+  else if (IS_GTZC_BASE_ADDRESS(SRAM3, MemBaseAddress))
+  {
+    *pLockState = READ_BIT(GTZC_MPCBB3_S->CR, GTZC_MPCBB_CR_GLOCK_Msk);
+  }
+  else if (IS_GTZC_BASE_ADDRESS(SRAM4, MemBaseAddress))
+  {
+    *pLockState = READ_BIT(GTZC_MPCBB4_S->CR, GTZC_MPCBB_CR_GLOCK_Msk);
+  }
+#endif /* defined(STM32U396xx) || defined(STM32U3A6xx) */
   else
   {
     return HAL_ERROR;

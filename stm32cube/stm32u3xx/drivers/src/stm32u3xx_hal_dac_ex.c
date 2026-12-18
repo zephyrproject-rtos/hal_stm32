@@ -1008,7 +1008,7 @@ HAL_StatusTypeDef HAL_DACEx_GetConfigAutonomousMode(const DAC_HandleTypeDef *hda
 HAL_StatusTypeDef HAL_DACEx_ClearConfigAutonomousMode(DAC_HandleTypeDef *hdac)
 {
   /* Check the DAC peripheral handle */
-  if ((hdac == NULL))
+  if (hdac == NULL)
   {
     return HAL_ERROR;
   }

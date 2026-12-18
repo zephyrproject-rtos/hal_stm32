@@ -4,7 +4,7 @@
   * @brief   This file provides firmware functions to manage the functionality
   *          of the RAM configuration controller peripheral.
   **********************************************************************************************************************
-    * @attention
+  * @attention
   *
   * Copyright (c) 2026 STMicroelectronics.
   * All rights reserved.
@@ -290,7 +290,7 @@ void HAL_RAMCFG_ECC_GetInfo(hal_ramcfg_t instance, hal_ramcfg_ecc_info_t *p_info
   * @}
   */
 
-/** @addtogroup RAMCFG_Exported_Functions_Group3
+/** @addtogroup RAMCFG_Exported_Functions_Group2
   * @{
 This section provides functions to enable the write protection feature for the page(s) of the given SRAM.
 SRAM page protection can be disabled only by a global peripheral reset or a system reset.
@@ -564,7 +564,7 @@ hal_ramcfg_wrp_page_status_t HAL_RAMCFG_IsEnabledWRPByAddr(hal_ramcfg_t instance
   * @}
   */
 
-/** @addtogroup RAMCFG_Exported_Functions_Group4
+/** @addtogroup RAMCFG_Exported_Functions_Group3
   * @{
 This section provides a function that performs a hardware erase of a given SRAM.
 
@@ -604,7 +604,7 @@ hal_status_t HAL_RAMCFG_MassErase(hal_ramcfg_t instance, uint32_t timeout)
   * @}
   */
 
-/** @addtogroup RAMCFG_Exported_Functions_Group5
+/** @addtogroup RAMCFG_Exported_Functions_Group4
   * @{
 
 This section provides functions to handle RAMCFG interrupts and register callbacks.
@@ -692,7 +692,7 @@ __WEAK hal_status_t HAL_RAMCFG_ECC_ErrorCallback(hal_ramcfg_t instance)
   * @}
   */
 
-/** @addtogroup RAMCFG_Exported_Functions_Group6
+/** @addtogroup RAMCFG_Exported_Functions_Group5
   * @{
 This section provides functions to get RAMCFG instance information.
 - Call the function HAL_RAMCFG_GetLLInstance() to get the selected RAMCFG hardware instance.
@@ -706,8 +706,6 @@ This section provides functions to get RAMCFG instance information.
   */
 RAMCFG_TypeDef *HAL_RAMCFG_GetLLInstance(hal_ramcfg_t instance)
 {
-  ASSERT_DBG_PARAM(IS_RAMCFG_ALL_INSTANCE(RAMCFG_GET_INSTANCE(instance)));
-
   return ((RAMCFG_TypeDef *)((uint32_t)(instance)));
 }
 
@@ -718,8 +716,6 @@ RAMCFG_TypeDef *HAL_RAMCFG_GetLLInstance(hal_ramcfg_t instance)
   */
 uint32_t HAL_RAMCFG_GetSRAMBaseAddress(hal_ramcfg_t instance)
 {
-  ASSERT_DBG_PARAM(IS_RAMCFG_ALL_INSTANCE(RAMCFG_GET_INSTANCE(instance)));
-
   return RAMCFG_GET_SRAM_BASE_ADDR(instance);
 }
 
@@ -730,8 +726,6 @@ uint32_t HAL_RAMCFG_GetSRAMBaseAddress(hal_ramcfg_t instance)
   */
 uint32_t HAL_RAMCFG_GetSRAMSize(hal_ramcfg_t instance)
 {
-  ASSERT_DBG_PARAM(IS_RAMCFG_ALL_INSTANCE(RAMCFG_GET_INSTANCE(instance)));
-
   return RAMCFG_GET_SRAM_SIZE_BYTE(instance);
 }
 /**

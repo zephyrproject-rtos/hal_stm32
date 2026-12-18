@@ -537,9 +537,16 @@ static void DMA_List_BuildNode(DMA_NodeConfTypeDef const *const pNodeConfig,
                                DMA_NodeTypeDef *const pNode);
 static void DMA_List_GetNodeConfig(DMA_NodeConfTypeDef *const pNodeConfig,
                                    DMA_NodeTypeDef const *const pNode);
+
+#if defined(__GNUC__) && !defined(__CC_ARM) && ((__GNUC__ >= 11) || (__GNUC__ <= 12))
+static __attribute__((noinline)) uint32_t DMA_List_CheckNodesBaseAddresses(DMA_NodeTypeDef const *const pNode1,
+                                                                           DMA_NodeTypeDef const *const pNode2,
+                                                                           DMA_NodeTypeDef const *const pNode3);
+#else
 static uint32_t DMA_List_CheckNodesBaseAddresses(DMA_NodeTypeDef const *const pNode1,
                                                  DMA_NodeTypeDef const *const pNode2,
                                                  DMA_NodeTypeDef const *const pNode3);
+#endif /* defined(__GNUC__) && !defined(__CC_ARM) && ((__GNUC__ >= 11) || (__GNUC__ <= 12)) */
 static uint32_t DMA_List_CheckNodesTypes(DMA_NodeTypeDef const *const pNode1,
                                          DMA_NodeTypeDef const *const pNode2,
                                          DMA_NodeTypeDef const *const pNode3);
@@ -4102,6 +4109,21 @@ static uint32_t DMA_List_CheckNodesBaseAddresses(DMA_NodeTypeDef const *const pN
 {
   uint32_t temp = (((uint32_t)pNode1 | (uint32_t)pNode2 | (uint32_t)pNode3) & DMA_CLBAR_LBA);
   uint32_t ref  = 0U;
+  /* Check that each DMA node register block remains within the 64-Kbyte linked-list window. */
+  if (pNode1 != NULL)
+  {
+    assert_param((((uint32_t)pNode1 & 0xFFFFU) <= 0xFFE0U));
+  }
+
+  if (pNode2 != NULL)
+  {
+    assert_param((((uint32_t)pNode2 & 0xFFFFU) <= 0xFFE0U));
+  }
+
+  if (pNode3 != NULL)
+  {
+    assert_param((((uint32_t)pNode3 & 0xFFFFU) <= 0xFFE0U));
+  }
 
   /* Check node 1 address */
   if ((uint32_t)pNode1 != 0U)

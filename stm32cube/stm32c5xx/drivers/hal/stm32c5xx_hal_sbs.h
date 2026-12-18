@@ -133,6 +133,15 @@ typedef enum
   HAL_SBS_ADC_CHANNEL_PIN_REMAPPED     = 1U  /*!< SBS ADC Channel pin remapped     */
 } hal_sbs_adc_channel_pin_remap_status_t;
 #endif /* SBS_PMCR_ADC1_IN2_REMAP */
+
+/*! HAL SBS icache/memory erase status enumeration definition */
+typedef enum
+{
+  HAL_SBS_MEMORY_NOT_ERASED  = 0U,  /*!< SBS icache/memory not erased */
+  HAL_SBS_MEMORY_ERASED      = 1U   /*!< SBS icache/memory erased     */
+} hal_sbs_memory_erase_status_t;
+
+
 /**
   * @}
   */
@@ -189,8 +198,12 @@ typedef enum
 /** @defgroup SBS_ERASE_STATUS_FLAGS SBS Erase status flags
   * @{
   */
-#define HAL_SBS_FLAG_ICACHE   LL_SBS_FLAG_IPMEE /*!< ICACHE erase status flag */
-#define HAL_SBS_FLAG_MEMORIES LL_SBS_FLAG_MCLR  /*!< SRAM2 and ICACHE flag    */
+#define HAL_SBS_ICACHE_ERASED         LL_SBS_FLAG_IPMEE            /*!< ICACHE erase status flag        */
+#define HAL_SBS_ICACHE_SRAM2_ERASED   LL_SBS_FLAG_MCLR             /*!< SRAM2 and ICACHE flag           */
+#define HAL_SBS_ALL_MEMORIES_ERASED   LL_SBS_FLAG_ALL              /*!< All erase status flags          */
+
+#define HAL_SBS_FLAG_ICACHE           HAL_SBS_ICACHE_ERASED        /* for define backward compatibility */
+#define HAL_SBS_FLAG_MEMORIES         HAL_SBS_ICACHE_SRAM2_ERASED  /* for define backward compatibility */
 /**
   * @}
   */
@@ -298,33 +311,12 @@ hal_sbs_core_reg_lock_status_t HAL_SBS_IsLockedCoreRegisters(uint32_t core_regs)
 
 /** @defgroup SBS_Exported_Functions_Group8 Flag management functions
   * @{
-  This section provides functions to manage the memories erase status feature :
-  - Call HAL_SBS_IsActiveFlag() to check the memories erase status flags.
-  - Call HAL_SBS_ClearFlag() to get clear the memories erase status pending flags.
   */
+hal_sbs_memory_erase_status_t HAL_SBS_GetMemoryEraseStatus(uint32_t memory);
+void HAL_SBS_CleanMemoryEraseStatus(uint32_t memory);
 
-/**
-  * @brief Check if an SBS memories erase status flag is active or not.
-  * @param flag This parameter can be one of the following values:
-  *        @arg @ref HAL_SBS_FLAG_ICACHE
-  *        @arg @ref HAL_SBS_FLAG_MEMORIES
-  * @retval retrieve the state of the selected memory flag (1U or 0U).
-  */
-__STATIC_INLINE uint32_t HAL_SBS_IsActiveFlag(uint32_t flag)
-{
-  return LL_SBS_IsActiveFlag(flag);
-}
-
-/**
-  * @brief Clear the SBS memories erase status pending flag(s).
-  * @param flag This parameter can be one or a combination of the following values:
-  *        @arg @ref HAL_SBS_FLAG_ICACHE
-  *        @arg @ref HAL_SBS_FLAG_MEMORIES
-  */
-__STATIC_INLINE void HAL_SBS_ClearFlag(uint32_t flag)
-{
-  LL_SBS_ClearFlag(flag);
-}
+#define HAL_SBS_IsActiveFlag   HAL_SBS_GetMemoryEraseStatus   /* for API backward compatibility */
+#define HAL_SBS_ClearFlag      HAL_SBS_CleanMemoryEraseStatus /* for API backward compatibility */
 /**
   * @}
   */
@@ -346,7 +338,6 @@ hal_sbs_eth_power_down_seq_ack_t HAL_SBS_GetETHPowerDownAck(ETH_TypeDef *ethx);
   * @}
   */
 #endif /* ETH1_BASE */
-
 #if defined(SBS_PMCR_ADC1_IN2_REMAP)
 /** @defgroup SBS_Exported_Functions_Group10 Channel Pin Remap functions
   * @{
@@ -358,6 +349,7 @@ hal_sbs_adc_channel_pin_remap_status_t HAL_SBS_IsEnabledADCChannelPinRemap(uint3
   * @}
   */
 #endif /* SBS_PMCR_ADC1_IN2_REMAP */
+
 
 /**
   * @}

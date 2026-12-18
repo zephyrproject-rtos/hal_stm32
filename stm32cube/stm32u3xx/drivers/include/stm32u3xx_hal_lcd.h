@@ -610,8 +610,8 @@ HAL_StatusTypeDef    HAL_LCD_UpdateDisplayRequest(LCD_HandleTypeDef *hlcd);
 /** @addtogroup LCD_Exported_Functions_Group3
   * @{
   */
-HAL_LCD_StateTypeDef HAL_LCD_GetState(LCD_HandleTypeDef *hlcd);
-uint32_t             HAL_LCD_GetError(LCD_HandleTypeDef *hlcd);
+HAL_LCD_StateTypeDef HAL_LCD_GetState(const LCD_HandleTypeDef *hlcd);
+uint32_t             HAL_LCD_GetError(const LCD_HandleTypeDef *hlcd);
 void HAL_LCD_IRQHandler(LCD_HandleTypeDef *hlcd);
 void HAL_LCD_UpdateDisplayDoneCallback(LCD_HandleTypeDef *hlcd);
 void HAL_LCD_StartOfFrameCallback(LCD_HandleTypeDef *hlcd);

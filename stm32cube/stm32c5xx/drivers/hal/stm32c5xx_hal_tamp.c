@@ -141,12 +141,12 @@ USE_ASSERT_DBG_PARAM          | PreProcessor env | NA                    | When 
                                     || (((tampers) & HAL_TAMP_TAMPER_3) == HAL_TAMP_TAMPER_3)) \
                                    && (((tampers) & (~HAL_TAMP_TAMPER_ALL)) == 0U))
 
-/*! Tests tampers interruption */
-#define IS_TAMP_TAMPERS_IT(interruption) (((((interruption) & HAL_TAMP_IT_TAMPER_1) == HAL_TAMP_IT_TAMPER_1)    \
-                                           || (((interruption) & HAL_TAMP_IT_TAMPER_2) == HAL_TAMP_IT_TAMPER_2) \
-                                           || (((interruption) & HAL_TAMP_IT_TAMPER_3) == HAL_TAMP_IT_TAMPER_3) \
-                                           || (interruption) == HAL_TAMP_IT_NONE) \
-                                          && (((interruption) & (~HAL_TAMP_IT_ALL)) == 0U))
+/*! Tests tampers interrupt */
+#define IS_TAMP_TAMPERS_IT(interrupt) (((((interrupt) & HAL_TAMP_IT_TAMPER_1) == HAL_TAMP_IT_TAMPER_1)    \
+                                        || (((interrupt) & HAL_TAMP_IT_TAMPER_2) == HAL_TAMP_IT_TAMPER_2) \
+                                        || (((interrupt) & HAL_TAMP_IT_TAMPER_3) == HAL_TAMP_IT_TAMPER_3) \
+                                        || (interrupt) == HAL_TAMP_IT_NONE) \
+                                       && (((interrupt) & (~HAL_TAMP_IT_ALL)) == 0U))
 
 
 /*! Tests passive tamper precharge state */
@@ -206,21 +206,21 @@ USE_ASSERT_DBG_PARAM          | PreProcessor env | NA                    | When 
                                            && (((tampers) & (~HAL_TAMP_INTERNAL_ALL)) == 0U))
 /*!< Tests internal tampers */
 
-/*! Tests internal tampers interruption */
-#define IS_TAMP_INTERNAL_TAMPERS_IT(interruption) (((((interruption) & HAL_TAMP_INTERNAL_IT_TAMPER_3)     \
-                                                     == HAL_TAMP_INTERNAL_IT_TAMPER_3)     \
-                                                    || (((interruption) & HAL_TAMP_INTERNAL_IT_TAMPER_4)  \
-                                                        == HAL_TAMP_INTERNAL_IT_TAMPER_4)  \
-                                                    || (((interruption) & HAL_TAMP_INTERNAL_IT_TAMPER_5)  \
-                                                        == HAL_TAMP_INTERNAL_IT_TAMPER_5)  \
-                                                    || (((interruption) & HAL_TAMP_INTERNAL_IT_TAMPER_6)  \
-                                                        == HAL_TAMP_INTERNAL_IT_TAMPER_6)  \
-                                                    || (((interruption) & HAL_TAMP_INTERNAL_IT_TAMPER_9)  \
-                                                        == HAL_TAMP_INTERNAL_IT_TAMPER_9)  \
-                                                    || (((interruption) & HAL_TAMP_INTERNAL_IT_TAMPER_11) \
-                                                        == HAL_TAMP_INTERNAL_IT_TAMPER_11) \
-                                                    || (interruption) == HAL_TAMP_INTERNAL_IT_NONE)       \
-                                                   && (((interruption) & (~HAL_TAMP_INTERNAL_IT_ALL)) == 0U))
+/*! Tests internal tampers interrupt */
+#define IS_TAMP_INTERNAL_TAMPERS_IT(interrupt) (((((interrupt) & HAL_TAMP_INTERNAL_IT_TAMPER_3)     \
+                                                  == HAL_TAMP_INTERNAL_IT_TAMPER_3)     \
+                                                 || (((interrupt) & HAL_TAMP_INTERNAL_IT_TAMPER_4)  \
+                                                     == HAL_TAMP_INTERNAL_IT_TAMPER_4)  \
+                                                 || (((interrupt) & HAL_TAMP_INTERNAL_IT_TAMPER_5)  \
+                                                     == HAL_TAMP_INTERNAL_IT_TAMPER_5)  \
+                                                 || (((interrupt) & HAL_TAMP_INTERNAL_IT_TAMPER_6)  \
+                                                     == HAL_TAMP_INTERNAL_IT_TAMPER_6)  \
+                                                 || (((interrupt) & HAL_TAMP_INTERNAL_IT_TAMPER_9)  \
+                                                     == HAL_TAMP_INTERNAL_IT_TAMPER_9)  \
+                                                 || (((interrupt) & HAL_TAMP_INTERNAL_IT_TAMPER_11) \
+                                                     == HAL_TAMP_INTERNAL_IT_TAMPER_11) \
+                                                 || (interrupt) == HAL_TAMP_INTERNAL_IT_NONE)       \
+                                                && (((interrupt) & (~HAL_TAMP_INTERNAL_IT_ALL)) == 0U))
 /*!< Tests internal tamper interrupts */
 
 /*! Tests internal tamper erase mode */
@@ -302,10 +302,12 @@ USE_ASSERT_DBG_PARAM          | PreProcessor env | NA                    | When 
   *
   * # Potential and confirmed mode.
   *
-  * Each tamper can work in two modes regarding device secrets erase. The confirmed mode means
-  * that when a tamper event occurs, the device secrets are automatically erased. The potential mode
-  * does not erase all the device secrets when a tamper event occurs. Instead, it blocks read and write
-  * access to the device secrets. Access is unblocked when the tamper event is cleared.
+  * Confirmed and potential modes select the tamper response for device secrets.
+  * The effect depends on the device and resource: a tamper event can erase a
+  * resource, block read and write access to it, or leave it unaffected.
+  * Potential mode does not guarantee that a resource is preserved, and confirmed
+  * mode does not guarantee that every resource is erased. Refer to the
+  * device-specific documentation for the behavior of each resource and mode.
   * To configure the erase mode, call @ref HAL_TAMP_PASSIVE_SetConfigTampers and configure
   * the hal_tamp_passive_individual_config_t::erase_secrets parameter.
   *
@@ -425,27 +427,27 @@ void HAL_TAMP_PASSIVE_GetConfigTamper(uint32_t tamper,
   *        @arg @ref HAL_TAMP_TAMPER_1
   *        @arg @ref HAL_TAMP_TAMPER_2
   *        @arg @ref HAL_TAMP_TAMPER_3
-  * @param interruption enable the interruption, can be a combination of
+  * @param interrupt enable the interrupt, can be a combination of
   *        @arg @ref HAL_TAMP_IT_NONE
   *        @arg @ref HAL_TAMP_IT_TAMPER_1
   *        @arg @ref HAL_TAMP_IT_TAMPER_2
   *        @arg @ref HAL_TAMP_IT_TAMPER_3
   * @retval HAL_OK
-  * @retval HAL_ERROR If trying to enable an interruption to a masked tamper.
+  * @retval HAL_ERROR If trying to enable an interrupt to a masked tamper.
   */
-hal_status_t HAL_TAMP_PASSIVE_Start(uint32_t tampers, uint32_t interruption)
+hal_status_t HAL_TAMP_PASSIVE_Start(uint32_t tampers, uint32_t interrupt)
 {
   uint32_t masked_tampers = LL_TAMP_GetMasked((tampers << LL_TAMP_POSITION_FIRST_MASKED));
 
   ASSERT_DBG_PARAM(IS_TAMP_TAMPERS(tampers));
-  ASSERT_DBG_PARAM(IS_TAMP_TAMPERS_IT(interruption));
+  ASSERT_DBG_PARAM(IS_TAMP_TAMPERS_IT(interrupt));
 
-  if ((masked_tampers & (interruption << LL_TAMP_POSITION_FIRST_MASKED)) != 0U)
+  if ((masked_tampers & (interrupt << LL_TAMP_POSITION_FIRST_MASKED)) != 0U)
   {
     return HAL_ERROR;
   }
   LL_TAMP_Enable(tampers);
-  LL_TAMP_EnableIT(interruption);
+  LL_TAMP_EnableIT(interrupt);
 
   return HAL_OK;
 }
@@ -516,10 +518,12 @@ hal_status_t HAL_TAMP_PASSIVE_PollForEvent(uint32_t tampers, uint32_t timeout_ms
   * the microcontroller device secrets in case of transient or environmental perturbation attacks.
   * They can work in potential or confirmed mode.
   *
-  * Each tamper can work in two modes regarding the device secrets erase. The confirmed mode means
-  * that when a tamper event occurs, the device secrets are automatically erased. The potential mode
-  * does not erase all the device secrets when a tamper event occurs. Instead, it blocks read and write
-  * access to the device secrets. The access is unblocked when the tamper event is cleared.
+  * Confirmed and potential modes select the tamper response for device secrets.
+  * The effect depends on the device and resource: a tamper event can erase a
+  * resource, block read and write access to it, or leave it unaffected.
+  * Potential mode does not guarantee that a resource is preserved, and confirmed
+  * mode does not guarantee that every resource is erased. Refer to the
+  * device-specific documentation for the behavior of each resource and mode.
   *
   * To configure the erase mode, call @ref HAL_TAMP_INTERNAL_SetConfigTampers and configure
   * the hal_tamp_internal_individual_config_t::erase_secrets parameter.
@@ -589,7 +593,7 @@ void HAL_TAMP_INTERNAL_GetConfigTamper(uint32_t internal_tamper,
   *        @arg @ref HAL_TAMP_INTERNAL_TAMPER_6
   *        @arg @ref HAL_TAMP_INTERNAL_TAMPER_9
   *        @arg @ref HAL_TAMP_INTERNAL_TAMPER_11
-  * @param interruption enable the interruption, can be a combination of
+  * @param interrupt enable the interrupt, can be a combination of
   *        @arg @ref HAL_TAMP_INTERNAL_IT_NONE
   *        @arg @ref HAL_TAMP_INTERNAL_IT_TAMPER_3
   *        @arg @ref HAL_TAMP_INTERNAL_IT_TAMPER_4
@@ -599,13 +603,13 @@ void HAL_TAMP_INTERNAL_GetConfigTamper(uint32_t internal_tamper,
   *        @arg @ref HAL_TAMP_INTERNAL_IT_TAMPER_11
   * @retval HAL_OK
   */
-hal_status_t HAL_TAMP_INTERNAL_Start(uint32_t internal_tampers, uint32_t interruption)
+hal_status_t HAL_TAMP_INTERNAL_Start(uint32_t internal_tampers, uint32_t interrupt)
 {
   ASSERT_DBG_PARAM(IS_TAMP_INTERNAL_TAMPERS(internal_tampers));
-  ASSERT_DBG_PARAM(IS_TAMP_INTERNAL_TAMPERS_IT(interruption));
+  ASSERT_DBG_PARAM(IS_TAMP_INTERNAL_TAMPERS_IT(interrupt));
 
   LL_TAMP_ITAMP_Enable(internal_tampers);
-  LL_TAMP_ITAMP_EnableIT(interruption);
+  LL_TAMP_ITAMP_EnableIT(interrupt);
 
   return HAL_OK;
 }
@@ -688,6 +692,7 @@ hal_status_t HAL_TAMP_INTERNAL_PollForEvent(uint32_t internal_tampers,
 
 /**
   * @brief IRQ handler of the different tamper interrupts.
+  *        Handles pending external tamper flags first, then internal tamper flags when no external flag is pending.
   */
 void HAL_TAMP_IRQHandler(void)
 {
@@ -712,6 +717,7 @@ void HAL_TAMP_IRQHandler(void)
 
 /**
   * @brief IRQ handler of the external tampers interrupts.
+  *        Handles pending external tamper flags and clears them after invoking the callback.
   */
 void HAL_TAMP_TamperIRQHandler(void)
 {
@@ -726,6 +732,7 @@ void HAL_TAMP_TamperIRQHandler(void)
 
 /**
   * @brief IRQ handler of the internal tampers interrupts.
+  *        Handles pending internal tamper flags and clears them after invoking the callback.
   */
 void HAL_TAMP_InternalTamperIRQHandler(void)
 {
@@ -742,25 +749,13 @@ void HAL_TAMP_InternalTamperIRQHandler(void)
   * @}
   */
 
-/** @addtogroup TAMP_Exported_Functions_Device_Secrets
+/** @addtogroup TAMP_Exported_Functions_Backup_Registers
   * @{
-  * The device secrets consist of different resources of the microcontroller
   *
-  * # Backup registers
-  *
-  * There are 32 backup registers.
-  * The backup registers are registers that the application can write anything it wants by
-  * calling @ref HAL_TAMP_WriteBackupRegisterValue .
-  *
-  *
-  * # Device secrets access and erase.
-  *
-  * The application can enable and disable the access of the different device secrets by calling
-  * @ref HAL_TAMP_UnblockDeviceSecretsAccess and @ref HAL_TAMP_BlockDeviceSecretsAccess respectively.
-  * By default they can be accessed.
-  *
-  * The application can also manually erase the different device secrets by calling
-  * the @ref HAL_TAMP_EraseDeviceSecrets function.
+  * The number of 32-bit backup registers is specified by TAMP_BACKUP_NB, which is defined in the DFP.
+  * This section provides functions to access the backup registers:
+  * - Call HAL_TAMP_WriteBackupRegisterValue() to program a backup register.
+  * - Call HAL_TAMP_ReadBackupRegisterValue() to retrieve the value of a backup register.
   *
   */
 
@@ -791,7 +786,25 @@ uint32_t HAL_TAMP_ReadBackupRegisterValue(hal_tamp_backup_register_idx_t backup_
 
   return LL_TAMP_BKP_GetRegister((uint32_t)backup_register_index);
 }
+/**
+  * @}
+  */
 
+/** @addtogroup TAMP_Exported_Functions_Device_Secrets
+  * @{
+  * The device secrets consist of different resources of the microcontroller
+  *
+  *
+  * # Device secrets access and erase.
+  *
+  * The application can enable and disable the access of the different device secrets by calling
+  * @ref HAL_TAMP_UnblockDeviceSecretsAccess and @ref HAL_TAMP_BlockDeviceSecretsAccess respectively.
+  * By default they can be accessed.
+  *
+  * The application can also manually erase the different device secrets by calling
+  * the @ref HAL_TAMP_EraseDeviceSecrets function.
+  *
+  */
 
 /**
   * @brief Unblock access to the backup registers and device secrets.
@@ -876,7 +889,7 @@ void HAL_TAMP_DisableRemap(uint32_t tamp_remap)
 
 /**
   * @brief  Check if remap TAMP INx / OUTx is enabled or disabled.
-  * @param  tamp_remap  Specifies tamp pins to get the remap status, can be a value of
+  * @param  tamp_remap  Specifies tamp pin to get the remap status, can be a value of
   *         @arg @ref HAL_TAMP_REMAP_TAMP_IN2_PA0_TO_PC1
   *         @arg @ref HAL_TAMP_REMAP_TAMP_IN3_PA1_TO_PA2
   * @retval hal_tamp_remap_status_t Tamp remap status.
@@ -951,17 +964,16 @@ hal_tamp_priv_attr_t HAL_TAMP_GetPrivAttr(uint32_t item)
   * This section provides functions to manage backup register
   * zones and their privilege configuration.
   * The backup register zone boundaries can be configured and retrieved using:
-  *  - HAL_TAMP_SetBackupRegisterZones() to configure the end index of Backup Register Zone 1 and Zone 2.
-  *  - HAL_TAMP_GetBackupRegisterZones() to get the last valid index
-  *    of Backup Register Zone 1 and Zone 2.
+  *  - HAL_TAMP_SetBackupRegisterZones() to configure the number of backup registers in zone 1 and zone 2.
+  *  - HAL_TAMP_GetBackupRegisterZones() to get the number of backup registers in zone 1 and zone 2.
   *
   */
 
 /**
   * @brief  Configure the protection boundaries for backup register zones.
-  * @param  zone1_backup_register_nbr  Last valid backup register index for Backup Register Zone 1.
+  * @param  zone1_backup_register_nbr  Number of backup registers in zone 1.
   *                                    Value from 0 to 32.
-  * @param  zone2_backup_register_nbr  Last valid backup register index for Backup Register Zone 2.
+  * @param  zone2_backup_register_nbr  Number of backup registers in zone 2.
   *                                    Value from 0 to 32.
   * @retval HAL_OK    Backup register zones have been set successfully.
   */
@@ -977,11 +989,9 @@ hal_status_t HAL_TAMP_SetBackupRegisterZones(uint32_t zone1_backup_register_nbr,
 
 /**
   * @brief  Retrieve backup register zones protection boundaries.
-  * @param  p_zone1_backup_register_nbr Pointer to a variable that will receive the last valid
-  *                                     backup register index of Backup Register Zone 1.
+  * @param  p_zone1_backup_register_nbr Pointer the number of backup registers in zone 1.
   *                                     Returned value is from 0 to 32.
-  * @param  p_zone2_backup_register_nbr Pointer to a variable that will receive the last valid
-  *                                     backup register index of Backup Register Zone 2.
+  * @param  p_zone2_backup_register_nbr Pointer the number of backup registers in zone 2.
   *                                     Returned value is from 0 to 32.
   * @retval HAL_OK            Backup register zones boundaries have been retrieved successfully.
   * @retval HAL_INVALID_PARAM Parameter value is NULL.

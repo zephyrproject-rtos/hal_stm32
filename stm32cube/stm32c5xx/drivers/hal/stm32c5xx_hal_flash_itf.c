@@ -502,7 +502,14 @@ hal_status_t HAL_FLASH_ITF_SetLatency(hal_flash_t instance, hal_flash_itf_latenc
 
   LL_FLASH_SetLatency(FLASH_GET_ITF_INSTANCE(instance), (uint32_t)latency);
 
-  return HAL_OK;
+  if (LL_FLASH_GetLatency(FLASH_GET_ITF_INSTANCE(instance)) != ((uint32_t)latency))
+  {
+    return HAL_ERROR;
+  }
+  else
+  {
+    return HAL_OK;
+  }
 }
 
 /**

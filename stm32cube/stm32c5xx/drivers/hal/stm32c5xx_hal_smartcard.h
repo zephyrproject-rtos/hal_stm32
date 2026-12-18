@@ -655,13 +655,15 @@ typedef struct
   * @{
   */
 
-/* Initialization and de-initialization functions *****************************/
-/** @defgroup SMARTCARD_Exported_Functions_Group1 Initialization and de-initialization functions
+/* Initialization, de-initialization and get instance functions ****************/
+/** @defgroup SMARTCARD_Exported_Functions_Group1 Initialization, de-initialization and get instance functions
   * @{
   */
 
 hal_status_t HAL_SMARTCARD_Init(hal_smartcard_handle_t *hsmartcard, hal_smartcard_t instance);
 hal_status_t HAL_SMARTCARD_DeInit(hal_smartcard_handle_t *hsmartcard);
+hal_smartcard_t HAL_SMARTCARD_GetInstance(const hal_smartcard_handle_t *hsmartcard);
+USART_TypeDef *HAL_SMARTCARD_GetLLInstance(const hal_smartcard_handle_t *hsmartcard);
 
 /**
   * @}

@@ -1181,7 +1181,7 @@ __STATIC_INLINE uint32_t LL_I2C_GetMode(const I2C_TypeDef *p_i2c)
   * @note   The macro IS_SMBUS_ALL_INSTANCE(p_i2c) can be used to check whether or not
   *         SMBus feature is supported by the p_i2c instance.
   * @note   SMBus Device mode:
-  *         - SMBus Alert pin is drived low and
+  *         - SMBus Alert pin is driven low and
   *           Alert Response Address Header acknowledge is enabled.
   *         SMBus Host mode:
   *         - SMBus Alert pin management is supported.
@@ -1199,7 +1199,7 @@ __STATIC_INLINE void LL_I2C_EnableSMBusAlert(I2C_TypeDef *p_i2c)
   * @note   The macro IS_SMBUS_ALL_INSTANCE(p_i2c) can be used to check whether or not
   *         SMBus feature is supported by the p_i2c instance.
   * @note   SMBus Device mode:
-  *         - SMBus Alert pin is not drived (can be used as a standard GPIO) and
+  *         - SMBus Alert pin is not driven (can be used as a standard GPIO) and
   *           Alert Response Address Header acknowledge is disabled.
   *         SMBus Host mode:
   *         - SMBus Alert pin management is not supported.

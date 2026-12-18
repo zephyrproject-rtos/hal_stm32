@@ -50,16 +50,16 @@ extern "C" {
 /** @defgroup  AES_Error_Code Error Code definition reflecting the process asynchronous errors
   * @{
   */
-#define  HAL_AES_ERROR_NONE   (0UL)             /*!< No error    */
-#define  HAL_AES_ERROR_KEY    AES_ISR_KEIF      /*!< Key error   */
+#define  HAL_AES_ERROR_NONE   (0UL)           /*!< No error    */
+#define  HAL_AES_ERROR_KEY    AES_ISR_KEIF   /*!< Key error   */
 #if defined(SAES)
-#define  HAL_AES_ERROR_RNG    AES_ISR_RNGEIF    /*!< RNG error   */
+#define  HAL_AES_ERROR_RNG    AES_ISR_RNGEIF /*!< RNG error   */
 #endif /* SAES */
 #if defined(USE_HAL_AES_DMA) && (USE_HAL_AES_DMA == 1)
-#define  HAL_AES_ERROR_DMA    (0x01UL << 4U)    /*!< DMA error   */
+#define  HAL_AES_ERROR_DMA    (0x01UL << 4U)  /*!< DMA error   */
 #endif /* USE_HAL_AES_DMA */
-#define  HAL_AES_ERROR_READ   AES_SR_RDERRF      /*!< Read error  */
-#define  HAL_AES_ERROR_WRITE  AES_SR_WRERRF      /*!< Write error */
+#define  HAL_AES_ERROR_READ   AES_SR_RDERRF  /*!< Read error  */
+#define  HAL_AES_ERROR_WRITE  AES_SR_WRERRF  /*!< Write error */
 
 /**
   * @}
@@ -68,18 +68,19 @@ extern "C" {
 #endif /* USE_HAL_AES_GET_LAST_ERRORS */
 
 /*! AES flag  definition */
-#define HAL_AES_FLAG_BUSY     AES_SR_BUSY                 /*!< Process suspension forbidden
+#define HAL_AES_FLAG_BUSY     AES_SR_BUSY      /*!< Process suspension forbidden
                                                                also set when transferring a shared key
                                                                from SAES peripheral
-                                                               */
-#define HAL_AES_FLAG_WRERR    (AES_SR_WRERRF | 0x80000000U) /*!< Write Error flag */
-#define HAL_AES_FLAG_RDERR    (AES_SR_RDERRF | 0x80000000U) /*!< Read error  flag */
-#define HAL_AES_FLAG_KEYVALID AES_SR_KEYVALID              /*!< Key valid flag */
-#define HAL_AES_FLAG_CC       AES_ISR_CCF                  /*!< Computation completed flag */
-#define HAL_AES_FLAG_KERR     AES_ISR_KEIF                 /*!< Key error interrupt flag */
-#define HAL_AES_FLAG_RDWRERR  AES_ISR_RWEIF                /*!< Read or write error interrupt flag */
+                                                                                    */
+#define HAL_AES_FLAG_WRERR    AES_SR_WRERRF    /*!< Write Error flag */
+#define HAL_AES_FLAG_RDERR    AES_SR_RDERRF    /*!< Read error  flag */
+#define HAL_AES_FLAG_KEYVALID AES_SR_KEYVALID  /*!< Key valid flag              */
+#define HAL_AES_FLAG_ISR_MASK 0x80000000U                               /*!< ISR Mask Register                  */
+#define HAL_AES_FLAG_CC       (AES_ISR_CCF    | HAL_AES_FLAG_ISR_MASK) /*!< Computation completed flag         */
+#define HAL_AES_FLAG_KERR     (AES_ISR_KEIF   | HAL_AES_FLAG_ISR_MASK) /*!< Key error interrupt flag           */
+#define HAL_AES_FLAG_RDWRERR  (AES_ISR_RWEIF  | HAL_AES_FLAG_ISR_MASK) /*!< Read or write error interrupt flag */
 #if defined(SAES)
-#define HAL_AES_FLAG_RNGERR   AES_ISR_RNGEIF               /*!< RNG error interrupt flag */
+#define HAL_AES_FLAG_RNGERR   (AES_ISR_RNGEIF | HAL_AES_FLAG_ISR_MASK) /*!< RNG error interrupt flag           */
 #endif /* SAES */
 
 /*! AES key interrupts definition */
@@ -521,27 +522,17 @@ __STATIC_INLINE uint32_t HAL_AES_GetFlag(const hal_aes_handle_t *haes, uint32_t 
 {
   uint32_t status;
 
-  if ((flag == (uint32_t)HAL_AES_FLAG_KEYVALID) || (flag == (uint32_t)HAL_AES_FLAG_BUSY)
-      || (flag == (uint32_t)HAL_AES_FLAG_WRERR) || (flag == (uint32_t)HAL_AES_FLAG_RDERR))
+  if ((flag & HAL_AES_FLAG_ISR_MASK) == HAL_AES_FLAG_ISR_MASK)
   {
-    status = ((STM32_READ_BIT(((AES_TypeDef *)((uint32_t)haes->instance))->SR,
-                              (flag & 0x7FFFFFFFU)) == (flag & 0x7FFFFFFFU)) ? 1U : 0U);
-  }
-#if defined(SAES)
-  else if ((flag == (uint32_t)HAL_AES_FLAG_CC) || (flag == (uint32_t)HAL_AES_FLAG_KERR)
-           || (flag == (uint32_t)HAL_AES_FLAG_RDWRERR) || (flag == (uint32_t)HAL_AES_FLAG_RNGERR))
-#else
-  else if ((flag == (uint32_t)HAL_AES_FLAG_CC) || (flag == (uint32_t)HAL_AES_FLAG_KERR)
-           || (flag == (uint32_t)HAL_AES_FLAG_RDWRERR))
-#endif /* SAES */
-  {
-    status = ((STM32_READ_BIT(((AES_TypeDef *)((uint32_t)haes->instance))->ISR, flag) == flag) ? 1U : 0U);
+    uint32_t isr_flag = flag & ~HAL_AES_FLAG_ISR_MASK;
+    status = ((STM32_READ_BIT(((AES_TypeDef *)((uint32_t)haes->instance))->ISR, isr_flag) == isr_flag) ? 1U : 0U);
   }
   else
   {
-    status = 0;
+    status = ((STM32_READ_BIT(((AES_TypeDef *)((uint32_t)haes->instance))->SR, flag) == flag) ? 1U : 0U);
   }
-  return (status);
+
+  return status;
 }
 
 /** @brief  Clear the AES Read/write error flag.
@@ -635,7 +626,7 @@ __STATIC_INLINE void HAL_AES_DisableIT(hal_aes_handle_t *haes, uint32_t interrup
 /**
   * @}
   */
-#endif /* USE_HAL_AES_ECB_CBC_ALGO || USE_HAL_AES_CTR_ALGO || USE_HAL_AES_GCM_GMAC_ALGO || USE_HAL_AES_CCM_ALGO*/
+#endif /* USE_HAL_AES_ECB_CBC_ALGO || USE_HAL_AES_CTR_ALGO || USE_HAL_AES_GCM_GMAC_ALGO || USE_HAL_AES_CCM_ALGO */
 #endif /* AES or SAES */
 /**
   * @}

@@ -28,18 +28,18 @@
 /** @addtogroup STM32C5xx_HAL_Driver
   * @{
   */
-#if defined(USART1) || defined(USART2) || defined(USART3) || defined(UART4) || defined(UART5) || defined(USART6) \
- || defined(UART7) || defined (LPUART1)
+
 /** @addtogroup UART
   * @{
   */
 
 /** @defgroup UART_Introduction UART Introduction
   * @{
-   - The UART hardware abstraction layer provides a set of APIs to interface with STM32 peripherals such as **UART**
-     (Universal Asynchronous Receiver Transmitter), **LPUART** (Low-Power UART) and **USART** (Universal
-     Synchronous/Asynchronous Receiver Transmitter) supporting the UART communications (asynchronous, half-duplex
-     single-wire, multiprocessor, LIN, ModBus, ...).
+
+  - The UART hardware abstraction layer provides a set of APIs to interface with STM32 peripherals such as **UART**
+    (Universal Asynchronous Receiver Transmitter), **LPUART** (Low-Power UART) and **USART** (Universal
+    Synchronous/Asynchronous Receiver Transmitter) supporting the UART communications (asynchronous, half-duplex
+    single-wire, multiprocessor, LIN, ModBus, ...).
 
   - It simplifies the configuration, initialization, and management of asynchronous UART communications by supporting
     various modes, such as polling, interrupt, and DMA, for efficient data transfer.
@@ -225,7 +225,8 @@ USE_ASSERT_DBG_STATE            |    Not defined    | Enable state checking for 
 /**
   * @}
   */
-
+#if defined(USART1) || defined(USART2) || defined(USART3) || defined(UART4) || defined(UART5) || defined(USART6) \
+ || defined(UART7) || defined (LPUART1)
 #if defined(USE_HAL_UART_MODULE) && (USE_HAL_UART_MODULE == 1)
 
 /* Private constants ------------------------------------------------------------*/
@@ -287,7 +288,7 @@ const uint16_t UARTPrescTable[16] = {1U, 2U, 4U, 6U, 8U, 10U, 12U, 16U, 32U, 64U
   *         divided by the smallest oversampling used on the USART (i.e. 8)
   * @retval SET (baud_rate is valid) or RESET (baud_rate is invalid)
   */
-#define IS_UART_BAUD_RATE(baud_rate) ((baud_rate) <= 18000000U && ((baud_rate) != 0U))
+#define IS_UART_BAUD_RATE(baud_rate) (((baud_rate) <= 18000000U) && ((baud_rate) != 0U))
 
 /** @brief  Check UART assertion time.
   * @param  time 5-bit value assertion time.
@@ -431,7 +432,7 @@ const uint16_t UARTPrescTable[16] = {1U, 2U, 4U, 6U, 8U, 10U, 12U, 16U, 32U, 64U
   * @param prescaler IRDA Prescaler.
   * @retval SET (prescaler is valid) or RESET (prescaler is invalid)
   */
-#define IS_UART_IRDA_PRESCALER(prescaler) (((prescaler) <= 0xFFU) && (prescaler != 0U))
+#define IS_UART_IRDA_PRESCALER(prescaler) (((prescaler) <= 0xFFU) && ((prescaler) != 0U))
 
 /**
   * @brief Ensure that UART LIN break detection length is valid.
@@ -533,6 +534,12 @@ const uint16_t UARTPrescTable[16] = {1U, 2U, 4U, 6U, 8U, 10U, 12U, 16U, 32U, 64U
                                         || ((interrupt) == HAL_UART_OPT_DMA_TX_IT_SILENT)   \
                                         || ((interrupt) == HAL_UART_OPT_DMA_TX_IT_DEFAULT))
 
+/**
+  * @brief Ensure that the UART DMA Transmit silent mode request matches a circular linked-list transfer.
+  * @param handle_dma Pointer to the Transmit DMA handle.
+  * @param interrupt UART Optional Interrupt.
+  * @retval 0 (silent mode requested without a circular linked-list transfer) or 1 (request is valid)
+  */
 #define IS_UART_DMA_TX_VALID_SILENT_MODE(handle_dma, interrupt)                \
   (((interrupt) == HAL_UART_OPT_DMA_TX_IT_SILENT)                              \
    && (handle_dma->xfer_mode != HAL_DMA_XFER_MODE_LINKEDLIST_CIRCULAR) ? 0U : 1U)
@@ -555,6 +562,12 @@ const uint16_t UARTPrescTable[16] = {1U, 2U, 4U, 6U, 8U, 10U, 12U, 16U, 32U, 64U
                                           || ((interrupt) == HAL_UART_OPT_DMA_RX_IT_SILENT)   \
                                           || ((interrupt) == HAL_UART_OPT_DMA_RX_IT_DEFAULT))
 
+/**
+  * @brief Ensure that the UART DMA Receive silent mode request matches a circular linked-list transfer.
+  * @param handle_dma Pointer to the Receive DMA handle.
+  * @param interrupts UART Optional Interrupt.
+  * @retval 0 (silent mode requested without a circular linked-list transfer) or 1 (request is valid)
+  */
 #define IS_UART_DMA_RX_VALID_SILENT_MODE(handle_dma ,interrupts)                  \
   (((interrupts) == HAL_UART_OPT_DMA_RX_IT_SILENT)                                \
    && (handle_dma->xfer_mode != HAL_DMA_XFER_MODE_LINKEDLIST_CIRCULAR) ? 0U : 1U)
@@ -769,10 +782,10 @@ static hal_status_t UART_WaitOnFlagUntilTimeout(hal_uart_handle_t *huart, uint32
 static void UART_InitCallbacksToDefault(hal_uart_handle_t *huart);
 #endif /* USE_HAL_UART_REGISTER_CALLBACKS */
 #if defined(USE_ASSERT_DBG_PARAM)
-hal_status_t UART_Check_lpuart_baudrate_validity(uint32_t instance_clock_freq, uint32_t baud_rate,
-                                                 uint32_t instance_clock_prescaler);
-hal_status_t UART_Check_uart_baudrate_validity(uint32_t instance_clock_freq, uint32_t baud_rate,
-                                               uint32_t instance_clock_prescaler,
+hal_status_t UART_Check_lpuart_baudrate_validity(uint32_t instance_clock_freq, uint32_t instance_clock_prescaler,
+                                                 uint32_t baud_rate);
+hal_status_t UART_Check_uart_baudrate_validity(uint32_t instance_clock_freq, uint32_t instance_clock_prescaler,
+                                               uint32_t baud_rate,
                                                hal_uart_oversampling_t oversampling);
 #endif /* USE_ASSERT_DBG_PARAM */
 void UART_Parity_Computation(hal_uart_handle_t *huart, uint8_t *p_character);
@@ -787,14 +800,42 @@ void UART_Parity_Computation(hal_uart_handle_t *huart, uint8_t *p_character);
   * @{
   */
 
-/** @addtogroup UART_Exported_Functions_Group1
+/** @addtogroup UART_Exported_Functions_Group1 Initialization, de-initialization and get instance functions
   * @{
-This subsection provides a set of functions to initialize and deinitialize the USARTx in
-asynchronous mode.
-  - Call the function HAL_UART_Init() to initialize the selected USARTx handle and associate an instance.
-  - Call the function HAL_UART_DeInit() to deinitialize the given HAL UART instance by stopping any ongoing process
-  and resetting the state machine.
+  A set of functions allowing to initialize and deinitialize the UARTx peripheral:
+  - HAL_UART_Init(): initialize the selected device with the UART instance.
+  - HAL_UART_DeInit(): disable the peripheral.
+  - HAL_UART_GetInstance() : Return the HAL UART instance from the handle.
+  - HAL_UART_GetLLInstance() : Return the HAL UART handle state.
   */
+
+/**
+  * @brief  Return the HAL UART instance from the handle.
+  * @param  huart Pointer to a @ref hal_uart_handle_t.
+  * @return HAL UART instance.
+  */
+hal_uart_t HAL_UART_GetInstance(const hal_uart_handle_t *huart)
+{
+  ASSERT_DBG_PARAM(huart != NULL);
+  ASSERT_DBG_PARAM(((IS_UART_INSTANCE((USART_TypeDef *)((uint32_t)huart->instance))))
+                   || (IS_LPUART_INSTANCE((USART_TypeDef *)((uint32_t)huart->instance))));
+
+  return huart->instance;
+}
+
+/**
+  * @brief  Return the LL UART instance from the handle.
+  * @param  huart Pointer to a @ref hal_uart_handle_t.
+  * @return Pointer to USART_TypeDef instance.
+  */
+USART_TypeDef *HAL_UART_GetLLInstance(const hal_uart_handle_t *huart)
+{
+  ASSERT_DBG_PARAM(huart != NULL);
+  ASSERT_DBG_PARAM(((IS_UART_INSTANCE((USART_TypeDef *)((uint32_t)huart->instance))))
+                   || (IS_LPUART_INSTANCE((USART_TypeDef *)((uint32_t)huart->instance))));
+
+  return UART_GET_INSTANCE(huart);
+}
 
 /**
   * @brief Initialize the UART handler for the associated instance.
@@ -1155,6 +1196,12 @@ hal_status_t HAL_UART_SetWordLength(const hal_uart_handle_t *huart, hal_uart_wor
 
   ASSERT_DBG_PARAM(huart != NULL);
   ASSERT_DBG_PARAM(IS_UART_WORD_LENGTH(word_length));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_WORD_LENGTH(word_length))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1201,6 +1248,12 @@ hal_status_t HAL_UART_SetParity(const hal_uart_handle_t *huart, hal_uart_parity_
 
   ASSERT_DBG_PARAM(huart != NULL);
   ASSERT_DBG_PARAM(IS_UART_PARITY(parity));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_PARITY(parity))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1257,6 +1310,13 @@ hal_status_t HAL_UART_SetStopBits(const hal_uart_handle_t *huart, hal_uart_stop_
     ASSERT_DBG_PARAM(IS_UART_STOP_BITS(stop_bits));
   }
 #endif /* USE_ASSERT_DBG_PARAM */
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if ((IS_LPUART_INSTANCE(p_uartx) && !IS_LPUART_STOP_BITS(stop_bits))
+      || (IS_UART_INSTANCE(p_uartx) && !IS_UART_STOP_BITS(stop_bits)))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1300,6 +1360,12 @@ hal_status_t HAL_UART_SetXferDirection(const hal_uart_handle_t *huart, hal_uart_
   USART_TypeDef *p_uartx;
   ASSERT_DBG_PARAM(huart != NULL);
   ASSERT_DBG_PARAM(IS_UART_DIRECTION(direction));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_DIRECTION(direction))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1331,7 +1397,7 @@ hal_uart_direction_t HAL_UART_GetXferDirection(const hal_uart_handle_t *huart)
 }
 
 /**
-  * @brief Set the Hardwre Flow Control configuration passed in parameters into the handler instance registers.
+  * @brief Set the Hardware Flow Control configuration passed in parameters into the handler instance registers.
   * @param huart Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
   * @param hw_flow_ctl Hardware Flow Control to be applied.
   * @retval HAL_OK UART instance has been correctly configured.
@@ -1342,6 +1408,12 @@ hal_status_t HAL_UART_SetHwFlowCtl(const hal_uart_handle_t *huart, hal_uart_hw_c
 
   ASSERT_DBG_PARAM(huart != NULL);
   ASSERT_DBG_PARAM(IS_UART_HARDWARE_FLOW_CONTROL(hw_flow_ctl));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_HARDWARE_FLOW_CONTROL(hw_flow_ctl))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1396,6 +1468,12 @@ hal_status_t HAL_UART_SetOneBitSample(const hal_uart_handle_t *huart, hal_uart_o
 
 #endif /* USE_ASSERT_DBG_PARAM */
   ASSERT_DBG_PARAM(IS_UART_ONE_BIT_SAMPLE(one_bit_sample));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (IS_LPUART_INSTANCE(p_uartx) || !IS_UART_ONE_BIT_SAMPLE(one_bit_sample))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1465,6 +1543,12 @@ hal_status_t HAL_UART_SetBaudRate(const hal_uart_handle_t *huart, uint32_t baud_
 
   ASSERT_DBG_PARAM(huart != NULL);
   ASSERT_DBG_PARAM(IS_UART_BAUD_RATE(baud_rate));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_BAUD_RATE(baud_rate))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1558,6 +1642,7 @@ uint32_t HAL_UART_GetBaudRate(const hal_uart_handle_t *huart)
   * @param p_config Pointer to a hal_uart_irda_config_t structure containing the IRDA configuration.
   * @retval HAL_OK UART instance has been correctly configured.
   * @retval HAL_INVALID_PARAM p_config is NULL.
+  * @retval HAL_ERROR Kernel clock is not set.
   */
 hal_status_t HAL_UART_IRDA_SetConfig(hal_uart_handle_t *huart, const hal_uart_irda_config_t *p_config)
 {
@@ -1681,6 +1766,12 @@ hal_status_t HAL_UART_IRDA_SetPrescaler(const hal_uart_handle_t *huart, uint32_t
 
   ASSERT_DBG_PARAM(IS_IRDA_INSTANCE(p_uartx));
   ASSERT_DBG_PARAM(IS_UART_IRDA_PRESCALER(irda_prescaler));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_IRDA_PRESCALER(irda_prescaler))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1714,7 +1805,7 @@ uint32_t HAL_UART_IRDA_GetPrescaler(const hal_uart_handle_t *huart)
 }
 
 /**
-  * @brief Get the IRDA power mode according to the handler instance registers.
+  * @brief Set the IRDA power mode according to the handler instance registers.
   * @param huart Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
   * @param irda_power_mode Irda power mode to set from \ref hal_uart_irda_power_mode_t
   * @retval HAL_OK UART instance has been correctly configured.
@@ -1728,6 +1819,12 @@ hal_status_t HAL_UART_IRDA_SetPowerMode(const hal_uart_handle_t *huart,
   p_uartx = UART_GET_INSTANCE(huart);
   ASSERT_DBG_PARAM(IS_IRDA_INSTANCE(p_uartx));
   ASSERT_DBG_PARAM(IS_UART_IRDA_POWER_MODE(irda_power_mode));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_IRDA_POWER_MODE(irda_power_mode))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -1895,6 +1992,12 @@ hal_status_t HAL_UART_SetLINModeBreakDetectLength(const hal_uart_handle_t *huart
   p_uartx = UART_GET_INSTANCE(huart);
   ASSERT_DBG_PARAM(IS_UART_LIN_INSTANCE(p_uartx));
   ASSERT_DBG_PARAM(IS_UART_LIN_BREAK_DETECT_LENGTH(break_detect_length));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_LIN_BREAK_DETECT_LENGTH(break_detect_length))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -2911,6 +3014,12 @@ hal_status_t HAL_UART_SetConfigReceiverTimeout(const hal_uart_handle_t *huart, u
   p_uartx = UART_GET_INSTANCE(huart);
   ASSERT_DBG_PARAM(IS_UART_INSTANCE(p_uartx));
   ASSERT_DBG_PARAM(IS_UART_RECEIVER_TIMEOUT_VALUE(timeout_bit));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_RECEIVER_TIMEOUT_VALUE(timeout_bit))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -3251,7 +3360,7 @@ hal_uart_auto_baud_rate_status_t HAL_UART_IsEnabledAutoBaudRate(const hal_uart_h
   * @brief Return the Auto Baud Rate Detection state according to the handler instance registers.
   * @param huart Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
   * @note  This feature is not available for LPUART instances.
-  * @note  Baud Rate Value is available though HAL_UART_GetBaudRate().
+  * @note  Baud Rate Value is available through HAL_UART_GetBaudRate().
   * @retval hal_uart_auto_baud_rate_detection_status_t Current Auto Baud Rate detection state.
   */
 hal_uart_auto_baud_rate_detection_status_t HAL_UART_GetAutoBaudRateStatus(const hal_uart_handle_t *huart)
@@ -3298,6 +3407,12 @@ hal_status_t HAL_UART_SetConfigAutoBaudRateMode(const hal_uart_handle_t *huart,
   p_uartx = UART_GET_INSTANCE(huart);
   ASSERT_DBG_PARAM(IS_USART_AUTOBAUDRATE_DETECTION_INSTANCE(p_uartx));
   ASSERT_DBG_PARAM(IS_UART_AUTO_BAUD_RATE_MODE(auto_baud_rate_mode));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_AUTO_BAUD_RATE_MODE(auto_baud_rate_mode))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -3436,6 +3551,12 @@ hal_status_t HAL_UART_SetStopModeWkUpSource(const hal_uart_handle_t *huart, cons
   p_uartx = UART_GET_INSTANCE(huart);
   ASSERT_DBG_PARAM(IS_UART_WAKEUP_FROMSTOP_INSTANCE(p_uartx));
   ASSERT_DBG_PARAM(IS_UART_WAKEUP_SELECTION(source));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_WAKEUP_SELECTION(source))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -3484,6 +3605,12 @@ hal_status_t HAL_UART_SetStopModeWkUpAddrLength(const hal_uart_handle_t *huart,
   p_uartx = UART_GET_INSTANCE(huart);
   ASSERT_DBG_PARAM(IS_UART_WAKEUP_FROMSTOP_INSTANCE(p_uartx));
   ASSERT_DBG_PARAM(IS_UART_ADDRESS_LENGTH_DETECT(address_length));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_ADDRESS_LENGTH_DETECT(address_length))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -3675,6 +3802,12 @@ hal_status_t HAL_UART_SetTxFifoThreshold(hal_uart_handle_t *huart, hal_uart_fifo
   ASSERT_DBG_PARAM(huart != NULL);
   p_uartx = UART_GET_INSTANCE(huart);
   ASSERT_DBG_PARAM(IS_UART_FIFO_THRESHOLD(tx_fifo_threshold));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_FIFO_THRESHOLD(tx_fifo_threshold))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -3719,6 +3852,12 @@ hal_status_t HAL_UART_SetRxFifoThreshold(hal_uart_handle_t *huart, hal_uart_fifo
   ASSERT_DBG_PARAM(huart != NULL);
   p_uartx = UART_GET_INSTANCE(huart);
   ASSERT_DBG_PARAM(IS_UART_FIFO_THRESHOLD(rx_fifo_threshold));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_FIFO_THRESHOLD(rx_fifo_threshold))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
@@ -5845,7 +5984,7 @@ void HAL_UART_IRQHandler(hal_uart_handle_t *huart)
     - Receive until Character Match (CM) event is received or specified amount of data is received:
       - HAL_UART_ReceiveUntilCM(): in polling mode
       - HAL_UART_ReceiveUntilCM_IT(): in interrupt mode
-      - HAL_UART_ReceiveUntilCM_IT()_Opt: in interrupt mode, with optional interrupt selection
+      - HAL_UART_ReceiveUntilCM_IT_Opt(): in interrupt mode, with optional interrupt selection
       - HAL_UART_ReceiveUntilCM_DMA(): in DMA mode
       - HAL_UART_ReceiveUntilCM_DMA_Opt(): in DMA mode, with optional interrupt selection
 
@@ -5923,6 +6062,14 @@ hal_status_t HAL_UART_SendRequest(hal_uart_handle_t *huart, hal_uart_request_t r
 
   ASSERT_DBG_PARAM(IS_UART_REQUEST_PARAMETER(request));
   ASSERT_DBG_PARAM(!IS_LPUART_INSTANCE(p_uartx) || (request != HAL_UART_REQUEST_AUTO_BAUD_RATE));
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_UART_REQUEST_PARAMETER(request)
+      || (IS_LPUART_INSTANCE(p_uartx) && (request == HAL_UART_REQUEST_AUTO_BAUD_RATE))
+     )
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
   ASSERT_DBG_STATE(huart->global_state, HAL_UART_STATE_CONFIGURED);
   ASSERT_DBG_STATE(huart->rx_state, HAL_UART_RX_STATE_IDLE);
   ASSERT_DBG_STATE(huart->tx_state, HAL_UART_TX_STATE_IDLE);
@@ -6443,7 +6590,7 @@ hal_status_t HAL_UART_ReceiveUntilTMO_DMA_Opt(hal_uart_handle_t *huart, void *p_
 #endif /* USE_HAL_UART_DMA */
 
 /**
-  * @brief Receive an amount of data in blocking mode till the character passed in parameters match
+  * @brief Receive an amount of data in blocking mode till the character passed in parameters matches
   *        the received sequence or an amount of data is received.
   *        In this case, p_rx_size_byte output parameter indicates number of data available in reception buffer.
   * @param huart              Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
@@ -6508,7 +6655,7 @@ hal_status_t HAL_UART_ReceiveUntilCM(hal_uart_handle_t *huart, void *p_data, uin
 }
 
 /**
-  * @brief Receive an amount of data in interrupt mode till the character passed in parameters match
+  * @brief Receive an amount of data in interrupt mode till the character passed in parameters matches
   *        the received sequence or an amount of data is received.
   * @param huart      Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
   * @param p_data     Pointer to data buffer.
@@ -6568,7 +6715,7 @@ hal_status_t HAL_UART_ReceiveUntilCM_IT(hal_uart_handle_t *huart, void *p_data, 
 }
 
 /**
-  * @brief Receive an amount of data in interrupt mode till the character passed in parameters match
+  * @brief Receive an amount of data in interrupt mode till the character passed in parameters matches
   *        the received sequence or an amount of data is received, with optional interrupts selection.
   *        Allows the user to enable optional interrupts part of \ref UART_Receive_IT_Optional_Interrupts.
   * @param huart      Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
@@ -6632,7 +6779,7 @@ hal_status_t HAL_UART_ReceiveUntilCM_IT_Opt(hal_uart_handle_t *huart, void *p_da
 
 #if defined (USE_HAL_UART_DMA) && (USE_HAL_UART_DMA == 1)
 /**
-  * @brief Receive an amount of data in DMA mode till the character passed in parameters match
+  * @brief Receive an amount of data in DMA mode till the character passed in parameters matches
   *        the received sequence or an amount of data is received.
   * @param huart              Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
   * @param p_data             Pointer to data buffer.
@@ -6695,7 +6842,7 @@ hal_status_t HAL_UART_ReceiveUntilCM_DMA(hal_uart_handle_t *huart, void *p_data,
 }
 
 /**
-  * @brief Receive an amount of data in DMA mode till the character passed in parameters match
+  * @brief Receive an amount of data in DMA mode till the character passed in parameters matches
   *        the received sequence or an amount of data is received, with optional interrupts selection.
   *        Allows the user to enable optional interrupts part of \ref UART_Receive_DMA_Optional_Interrupts.
   * @param huart              Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
@@ -6839,7 +6986,7 @@ hal_uart_rx_state_t HAL_UART_GetRxState(const hal_uart_handle_t *huart)
 /**
   * @brief  Return the UART last errors.
   * @param  huart Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
-  * @retval Current last error codes.
+  * @retval uint32_t Current last RX/TX error code bitmask.
   */
 #if defined (USE_HAL_UART_GET_LAST_ERRORS) && (USE_HAL_UART_GET_LAST_ERRORS == 1)
 uint32_t HAL_UART_GetLastErrorCodes(const hal_uart_handle_t *huart)
@@ -6938,7 +7085,7 @@ void HAL_UART_SetUserData(hal_uart_handle_t *huart, const void *p_user_data)
 /**
   * @brief Retrieve the user data pointer from the handle.
   * @param huart Pointer to a \ref hal_uart_handle_t structure which contains the UART instance.
-  * @retval Pointer to the user data.
+  * @retval const void * Pointer to the user data.
   */
 const void *HAL_UART_GetUserData(const hal_uart_handle_t *huart)
 {

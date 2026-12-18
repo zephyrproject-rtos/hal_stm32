@@ -29,7 +29,7 @@
 /** @addtogroup STM32C5xx_HAL_Driver
   * @{
   */
-#if defined(DAC1)
+#if defined(DAC1) || defined(DAC2)
 #if defined(USE_HAL_DAC_MODULE) && (USE_HAL_DAC_MODULE == 1)
 
 /** @defgroup DAC DAC
@@ -298,6 +298,7 @@
 
 /** @defgroup DAC_Configuration_Table DAC Configuration Table
   * @{
+
 # Configuration in the DAC driver
 
   Config defines               | Description        | Default value | Note                                     |
@@ -329,7 +330,7 @@ DAC_NB_OF_CHANNEL              | DFP                | NA | DAC channel count (va
   * @{
   */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 #define DAC_STATE_ALL (((uint32_t) HAL_DAC_STATE_SEPARATE_CHANNEL_CONFIGURED) \
                        | ((uint32_t) HAL_DAC_STATE_DUAL_CHANNEL_CONFIGURED)   \
@@ -371,7 +372,6 @@ DAC_NB_OF_CHANNEL              | DFP                | NA | DAC channel count (va
 
 /* High frequency interface mode selection. */
 #define DAC_HFSEL_ENABLE_THRESHOLD_80MHZ   80000000U  /*!< High frequency clock selection:  80 MHz */
-#define DAC_HFSEL_ENABLE_THRESHOLD_160MHZ  160000000U /*!< High frequency clock selection: 160 MHz */
 
 /**
   * Delay for DAC channel voltage settling time from DAC channel startup
@@ -415,7 +415,7 @@ DAC_NB_OF_CHANNEL              | DFP                | NA | DAC channel count (va
                                                 )                                                            \
                                      ))  /*!< Retrieve alignment from register addresses for a channel */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 #define DAC_GET_ALIGNMENT_DUAL(hdac)                                                                          \
   (DAC_GET_ALIGNMENT_FROM_DHR_ADDRESS((uint32_t)((hdac)->channel_dhr_address[(uint32_t)(HAL_DAC_CHANNEL_1)]), \
@@ -424,24 +424,104 @@ DAC_NB_OF_CHANNEL              | DFP                | NA | DAC channel count (va
 #endif /* USE_HAL_DAC_DUAL_CHANNEL */
 #endif /* DAC_NB_OF_CHANNEL */
 
+#if defined(IS_DAC_INTERNAL_INSTANCE)
+/*! Instance type */
+#define IS_DAC_BUFFER_INSTANCE(hdac) (!IS_DAC_INTERNAL_INSTANCE(DAC_GET_INSTANCE(hdac)))
+#else
+/*! No internal instance, all instances use an output buffer */
+#define IS_DAC_BUFFER_INSTANCE(hdac) (1U)
+#endif /* IS_DAC_INTERNAL_INSTANCE */
+
+/*! Trigger specific TIM4_TRGO */
+#if defined(DAC1)
+#define IS_DAC_TRIGGER_INSTANCE_TIM4_TRGO(hdac)  \
+  (((hdac)->instance == HAL_DAC1))
+#else
+#define IS_DAC_TRIGGER_INSTANCE_TIM4_TRGO(hdac) (0U)
+#endif /* DAC1 */
+
+/*! Trigger specific LPTIM1_OC1 */
+#if defined(DAC1)
+#define IS_DAC_TRIGGER_INSTANCE_LPTIM1_OC1(hdac)  \
+  (((hdac)->instance == HAL_DAC1))
+#else
+#define IS_DAC_TRIGGER_INSTANCE_LPTIM1_OC1(hdac) (0U)
+#endif /* DAC1 */
+
+/*! Triggers common to all instances */
+#define IS_DAC_TRIGGER_COMMON(hdac, trigger)     \
+  (((trigger) == HAL_DAC_TRIGGER_NONE)           \
+   || ((trigger) == HAL_DAC_TRIGGER_SOFTWARE)    \
+   || ((trigger) == HAL_DAC_TRIGGER_TIM1_TRGO)   \
+   || ((trigger) == HAL_DAC_TRIGGER_TIM2_TRGO)   \
+   || ((trigger) == HAL_DAC_TRIGGER_TIM6_TRGO)   \
+   || ((trigger) == HAL_DAC_TRIGGER_TIM7_TRGO)   \
+   || ((trigger) == HAL_DAC_TRIGGER_TIM8_TRGO)   \
+   || ((trigger) == HAL_DAC_TRIGGER_TIM12_TRGO)  \
+   || ((trigger) == HAL_DAC_TRIGGER_TIM15_TRGO)  \
+   || ((trigger) == HAL_DAC_TRIGGER_EXTI9))
+
+/*! Trigger specific TIM3 */
+#if defined(TIM3)
+#define IS_DAC_TRIGGER_TIM3(hdac, trigger)  \
+  (((trigger) == HAL_DAC_TRIGGER_TIM3_TRGO))
+#else
+#define IS_DAC_TRIGGER_TIM3(hdac, trigger) (0U)
+#endif /* TIM3 */
+
+/*! Trigger specific TIM4 */
+#if defined(TIM4)
+#define IS_DAC_TRIGGER_TIM4(hdac, trigger)  \
+  ((((trigger) == HAL_DAC_TRIGGER_TIM4_TRGO) && IS_DAC_TRIGGER_INSTANCE_TIM4_TRGO((hdac))))
+#else
+#define IS_DAC_TRIGGER_TIM4(hdac, trigger) (0U)
+#endif /* TIM4 */
+
+/*! Trigger specific TIM5 */
+#if defined(TIM5)
+#define IS_DAC_TRIGGER_TIM5(hdac, trigger)  \
+  (((trigger) == HAL_DAC_TRIGGER_TIM5_TRGO))
+#else
+#define IS_DAC_TRIGGER_TIM5(hdac, trigger) (0U)
+#endif /* TIM5 */
+
+/*! Trigger specific LPTIM1 */
+#if defined(LPTIM1)
+#define IS_DAC_TRIGGER_LPTIM1(hdac, trigger)  \
+  ((((trigger) == HAL_DAC_TRIGGER_LPTIM1_OC1) && IS_DAC_TRIGGER_INSTANCE_LPTIM1_OC1((hdac))))
+#else
+#define IS_DAC_TRIGGER_LPTIM1(hdac, trigger) (0U)
+#endif /* LPTIM1 */
+
+/*! Trigger specific TIM20 */
+#if defined(TIM20)
+#define IS_DAC_TRIGGER_TIM20(hdac, trigger)  \
+  (((trigger) == HAL_DAC_TRIGGER_TIM20_TRGO))
+#else
+#define IS_DAC_TRIGGER_TIM20(hdac, trigger) (0U)
+#endif /* TIM20 */
+
+/*! Trigger specific PLAY1 */
+#if defined(PLAY1)
+#define IS_DAC_TRIGGER_PLAY1(hdac, trigger)  \
+  (((trigger) == HAL_DAC_TRIGGER_PLAY_OUT))
+#else
+#define IS_DAC_TRIGGER_PLAY1(hdac, trigger) (0U)
+#endif /* PLAY1 */
+
 /*! Triggers */
-#define IS_DAC_TRIGGER(hdac, trigger)  (((trigger) == HAL_DAC_TRIGGER_NONE)          \
-                                        || ((trigger) == HAL_DAC_TRIGGER_TIM1_TRGO)  \
-                                        || ((trigger) == HAL_DAC_TRIGGER_TIM2_TRGO)  \
-                                        || ((trigger) == HAL_DAC_TRIGGER_TIM5_TRGO)  \
-                                        || ((trigger) == HAL_DAC_TRIGGER_TIM6_TRGO)  \
-                                        || ((trigger) == HAL_DAC_TRIGGER_TIM7_TRGO)  \
-                                        || ((trigger) == HAL_DAC_TRIGGER_TIM8_TRGO)  \
-                                        || ((trigger) == HAL_DAC_TRIGGER_TIM12_TRGO) \
-                                        || ((trigger) == HAL_DAC_TRIGGER_TIM15_TRGO) \
-                                        || ((trigger) == HAL_DAC_TRIGGER_LPTIM1_OC1) \
-                                        || ((trigger) == HAL_DAC_TRIGGER_EXTI9)      \
-                                        || ((trigger) == HAL_DAC_TRIGGER_SOFTWARE))
+#define IS_DAC_TRIGGER(hdac, trigger)           \
+  (IS_DAC_TRIGGER_COMMON((hdac), (trigger))     \
+   || IS_DAC_TRIGGER_TIM3((hdac), (trigger))    \
+   || IS_DAC_TRIGGER_TIM4((hdac), (trigger))    \
+   || IS_DAC_TRIGGER_TIM5((hdac), (trigger))    \
+   || IS_DAC_TRIGGER_LPTIM1((hdac), (trigger))  \
+   || IS_DAC_TRIGGER_TIM20((hdac), (trigger))   \
+   || IS_DAC_TRIGGER_PLAY1((hdac), (trigger)))
 
 /*! High Frequencies mode selection */
-#define  IS_DAC_HIGH_FREQUENCY_MODE(mode) (((mode) == HAL_DAC_HIGH_FREQ_MODE_DISABLED)       \
-                                           || ((mode) == HAL_DAC_HIGH_FREQ_MODE_ABOVE_80MHZ) \
-                                           || ((mode) == HAL_DAC_HIGH_FREQ_MODE_ABOVE_160MHZ))
+#define  IS_DAC_HIGH_FREQUENCY_MODE(mode) (((mode) == HAL_DAC_HIGH_FREQ_MODE_DISABLED) \
+                                           || ((mode) == HAL_DAC_HIGH_FREQ_MODE_ABOVE_80MHZ))
 
 /*! Sample time when "sample and hold mode" is enabled */
 #define IS_DAC_SAMPLE_TIME(time)  ((time) <= 0x000003FFU)
@@ -457,8 +537,9 @@ DAC_NB_OF_CHANNEL              | DFP                | NA | DAC channel count (va
                                     || ((mode) == HAL_DAC_SAMPLE_AND_HOLD_ENABLED))
 
 /*! Output connection */
-#define IS_DAC_CHIP_CONNECTION(connect) (((connect) == HAL_DAC_OUTPUT_CONNECTION_EXTERNAL) \
-                                         || ((connect) == HAL_DAC_OUTPUT_CONNECTION_INTERNAL))
+#define IS_DAC_CHIP_CONNECTION(hdac, connect) ((IS_DAC_BUFFER_INSTANCE(hdac) \
+                                                && ((connect) == HAL_DAC_OUTPUT_CONNECTION_EXTERNAL)) \
+                                               || ((connect) == HAL_DAC_OUTPUT_CONNECTION_INTERNAL))
 
 /*! Calibration: check trimming value range */
 #define IS_DAC_TRIMMINGVALUE(trimming_value) ((trimming_value) <= 0x1FU)
@@ -486,11 +567,12 @@ DAC_NB_OF_CHANNEL              | DFP                | NA | DAC channel count (va
                                    || ((state) == HAL_DAC_SIGN_FORMAT_UNSIGNED))
 
 /*! State of the channel output buffer (enable/disable) */
-#define IS_DAC_OUTPUT_BUFFER_STATE(state) (((state) == HAL_DAC_OUTPUT_BUFFER_ENABLED) \
-                                           || ((state) == HAL_DAC_OUTPUT_BUFFER_DISABLED))
+#define IS_DAC_OUTPUT_BUFFER_STATE(hdac, state) ((IS_DAC_BUFFER_INSTANCE(hdac) \
+                                                  && ((state) == HAL_DAC_OUTPUT_BUFFER_ENABLED)) \
+                                                 || ((state) == HAL_DAC_OUTPUT_BUFFER_DISABLED))
 
 /*! Check DAC channel */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define IS_DAC_CHANNEL(hdac, channel) (((channel) == HAL_DAC_CHANNEL_1) \
                                        || ((channel) == HAL_DAC_CHANNEL_2))
 #else
@@ -505,7 +587,7 @@ DAC_NB_OF_CHANNEL              | DFP                | NA | DAC channel count (va
 /*! Check the data range */
 #define IS_DAC_DATA(data) ((data) <= 0x0000FFF0UL)  /* Maximum value of 12 bit left alignment */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 /*! Check the dual data range */
 #define IS_DAC_DATA_DUAL(data) ((data) <= 0xFFF0FFF0UL) /* Maximum value of 12 bit left alignment */
@@ -533,7 +615,7 @@ DAC_NB_OF_CHANNEL              | DFP                | NA | DAC channel count (va
   * @{
   */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /*! Lookup table for channel identifier, to convert channel index from HAL_DAC_CHANNEL_x to LL_DAC_CHANNEL_x */
 static const uint32_t lut_ch[DAC_NB_OF_CHANNEL] = {LL_DAC_CHANNEL_1,
                                                    LL_DAC_CHANNEL_2
@@ -575,7 +657,7 @@ static void DAC_WaitMicroSecond(uint32_t delay_us);
 static void DAC_SetChannelAlignment(hal_dac_handle_t *hdac, hal_dac_channel_t channel,
                                     hal_dac_data_alignment_t alignment);
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 static void DAC_SetDualChannelAlignment(hal_dac_handle_t *hdac, hal_dac_data_alignment_t alignment);
 
@@ -596,7 +678,7 @@ static hal_status_t DAC_StartChannel_DMA_Opt(hal_dac_handle_t *hdac, hal_dac_cha
                                              uint32_t size_byte, uint32_t dac_opt_interrupt);
 #endif /* USE_HAL_DAC_DMA */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 #if defined(USE_HAL_DAC_DMA) && (USE_HAL_DAC_DMA == 1)
 /* DAC_DMA_DualChannelConvCplt / DAC_DMA_DualChannelHalfConvCplt / DAC_DMA_DualChannelError */
@@ -672,7 +754,7 @@ hal_status_t HAL_DAC_Init(hal_dac_handle_t *hdac, hal_dac_t instance)
   hdac->p_conv_half_cplt_cb = HAL_DAC_ConvHalfCpltCallback;
   hdac->p_error_cb          = HAL_DAC_ErrorCallback;
   hdac->p_stop_cplt_cb      = HAL_DAC_StopCpltCallback;
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
   hdac->p_dual_channel_conv_cplt_cb      = HAL_DAC_DualChannelConvCpltCallback;
   hdac->p_dual_channel_conv_half_cplt_cb = HAL_DAC_DualChannelConvHalfCpltCallback;
@@ -682,7 +764,23 @@ hal_status_t HAL_DAC_Init(hal_dac_handle_t *hdac, hal_dac_t instance)
 #endif /* USE_HAL_DAC_REGISTER_CALLBACKS */
 
 #if defined(USE_HAL_DAC_CLK_ENABLE_MODEL) && (USE_HAL_DAC_CLK_ENABLE_MODEL > HAL_CLK_ENABLE_NO)
-  HAL_RCC_DAC1_EnableClock();
+  switch (instance)
+  {
+    case HAL_DAC1:
+    {
+      HAL_RCC_DAC1_EnableClock();
+      break;
+    }
+#if defined(DAC2)
+    case HAL_DAC2:
+    {
+      HAL_RCC_DAC2_EnableClock();
+      break;
+    }
+#endif /* DAC2 */
+    default:
+      break;
+  }
 #endif /* USE_HAL_DAC_CLK_ENABLE_MODEL */
 
   for (uint32_t index = 0; index < DAC_NB_OF_CHANNEL; index++)
@@ -715,7 +813,7 @@ void HAL_DAC_DeInit(hal_dac_handle_t *hdac)
   p_instance = DAC_GET_INSTANCE(hdac);
   ASSERT_DBG_PARAM(IS_DAC_ALL_INSTANCE(p_instance));
 
-#if defined (USE_HAL_DAC_USER_DATA) && (USE_HAL_DAC_USER_DATA == 1)
+#if defined(USE_HAL_DAC_USER_DATA) && (USE_HAL_DAC_USER_DATA == 1)
   hdac->p_user_data = NULL;
 #endif /* USE_HAL_DAC_USER_DATA */
 
@@ -731,6 +829,32 @@ void HAL_DAC_DeInit(hal_dac_handle_t *hdac)
   }
 
   hdac->global_state = HAL_DAC_STATE_RESET;
+}
+
+/**
+  * @brief  Return the HAL DAC instance from the handle.
+  * @param  hdac Pointer to a hal_dac_handle_t structure.
+  * @return HAL DAC instance (pointer to a @ref hal_dac_t)
+  */
+hal_dac_t HAL_DAC_GetInstance(const hal_dac_handle_t *hdac)
+{
+  ASSERT_DBG_PARAM((hdac != NULL));
+  ASSERT_DBG_PARAM(IS_DAC_ALL_INSTANCE(DAC_GET_INSTANCE(hdac)));
+
+  return hdac->instance;
+}
+
+/**
+  * @brief  Return the CMSIS/LL DAC instance from the handle.
+  * @param  hdac Pointer to a hal_dac_handle_t structure.
+  * @return CMSIS/LL DAC instance (pointer to a DAC_TypeDef)
+  */
+DAC_TypeDef *HAL_DAC_GetLLInstance(const hal_dac_handle_t *hdac)
+{
+  ASSERT_DBG_PARAM((hdac != NULL));
+  ASSERT_DBG_PARAM(IS_DAC_ALL_INSTANCE(DAC_GET_INSTANCE(hdac)));
+
+  return DAC_GET_INSTANCE(hdac);
 }
 
 /**
@@ -753,12 +877,7 @@ hal_dac_high_freq_mode_t HAL_DAC_GetOptimumFrequencyMode(const hal_dac_handle_t 
   /* Get the system core clock frequency */
   hclkfreq = HAL_RCC_GetHCLKFreq();
 
-  if (hclkfreq > DAC_HFSEL_ENABLE_THRESHOLD_160MHZ)
-  {
-    /* HCLK higher than 160 Mhz is available */
-    optimum_freq_mode = HAL_DAC_HIGH_FREQ_MODE_ABOVE_160MHZ;
-  }
-  else if (hclkfreq > DAC_HFSEL_ENABLE_THRESHOLD_80MHZ)
+  if (hclkfreq > DAC_HFSEL_ENABLE_THRESHOLD_80MHZ)
   {
     /* HCLK higher than 80 Mhz is available */
     optimum_freq_mode = HAL_DAC_HIGH_FREQ_MODE_ABOVE_80MHZ;
@@ -792,7 +911,7 @@ hal_status_t HAL_DAC_SetConfig(hal_dac_handle_t *hdac, const hal_dac_config_t *p
 
   ASSERT_DBG_STATE(hdac->global_state, (uint32_t)DAC_STATE_CONFIG);
   ASSERT_DBG_STATE(hdac->channel_state[HAL_DAC_CHANNEL_1], (uint32_t)HAL_DAC_CHANNEL_STATE_IDLE);
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   ASSERT_DBG_STATE(hdac->channel_state[HAL_DAC_CHANNEL_2], (uint32_t)HAL_DAC_CHANNEL_STATE_IDLE);
 
 #endif /* DAC_NB_OF_CHANNEL */
@@ -856,7 +975,7 @@ void HAL_DAC_ResetConfig(hal_dac_handle_t *hdac)
 
   ASSERT_DBG_STATE(hdac->global_state, (uint32_t)DAC_STATE_CONFIG);
   ASSERT_DBG_STATE(hdac->channel_state[HAL_DAC_CHANNEL_1], (uint32_t)HAL_DAC_CHANNEL_STATE_IDLE);
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   ASSERT_DBG_STATE(hdac->channel_state[HAL_DAC_CHANNEL_2], (uint32_t)HAL_DAC_CHANNEL_STATE_IDLE);
 
 #endif /* DAC_NB_OF_CHANNEL */
@@ -947,8 +1066,8 @@ hal_status_t HAL_DAC_CalibrateChannelBuffer(hal_dac_handle_t *hdac, hal_dac_chan
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
+  ASSERT_DBG_PARAM(IS_DAC_BUFFER_INSTANCE(hdac));
   ASSERT_DBG_PARAM(IS_DAC_CHANNEL(hdac, channel));
-
   ASSERT_DBG_STATE(hdac->global_state, HAL_DAC_STATE_SEPARATE_CHANNEL_CONFIGURED);
 
   p_instance = DAC_GET_INSTANCE(hdac);
@@ -1034,6 +1153,7 @@ hal_status_t HAL_DAC_SetChannelBufferCalibrationValue(hal_dac_handle_t *hdac, ha
   DAC_TypeDef *p_instance;
 
   ASSERT_DBG_PARAM((hdac != NULL));
+  ASSERT_DBG_PARAM(IS_DAC_BUFFER_INSTANCE(hdac));
   ASSERT_DBG_PARAM(IS_DAC_CHANNEL(hdac, channel));
   ASSERT_DBG_PARAM(IS_DAC_TRIMMINGVALUE(value));
 
@@ -1058,6 +1178,7 @@ uint32_t HAL_DAC_GetChannelBufferCalibrationValue(const hal_dac_handle_t *hdac, 
   DAC_TypeDef *p_instance;
 
   ASSERT_DBG_PARAM((hdac != NULL));
+  ASSERT_DBG_PARAM(IS_DAC_BUFFER_INSTANCE(hdac));
   ASSERT_DBG_PARAM(IS_DAC_CHANNEL(hdac, channel));
 
   ASSERT_DBG_STATE(hdac->global_state, DAC_STATE_ALL);
@@ -1106,11 +1227,12 @@ hal_status_t HAL_DAC_SetConfigChannel(hal_dac_handle_t *hdac, hal_dac_channel_t 
 #endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_PARAM(IS_DAC_TRIGGER(hdac, p_config->trigger));
-  ASSERT_DBG_PARAM(IS_DAC_OUTPUT_BUFFER_STATE(p_config->output_buffer));
-  ASSERT_DBG_PARAM(IS_DAC_CHIP_CONNECTION(p_config->output_connection));
+  ASSERT_DBG_PARAM(IS_DAC_OUTPUT_BUFFER_STATE(hdac, p_config->output_buffer));
+  ASSERT_DBG_PARAM(IS_DAC_CHIP_CONNECTION(hdac, p_config->output_connection));
   ASSERT_DBG_PARAM(IS_DAC_CHANNEL(hdac, channel));
   ASSERT_DBG_PARAM(IS_DAC_SIGN_FORMAT(p_config->data_sign_format));
   ASSERT_DBG_PARAM(IS_DAC_ALIGN(p_config->alignment));
+
   ASSERT_DBG_STATE(hdac->global_state, (uint32_t)DAC_STATE_CONFIG);
   ASSERT_DBG_STATE(hdac->channel_state[channel], (uint32_t)HAL_DAC_CHANNEL_STATE_IDLE);
 
@@ -1118,7 +1240,6 @@ hal_status_t HAL_DAC_SetConfigChannel(hal_dac_handle_t *hdac, hal_dac_channel_t 
   DAC_SetChannelAlignment(hdac, channel, p_config->alignment);
 
   /* Configure mode and trigger */
-
   reg_value = LL_DAC_READ_REG(p_instance, CR);
   reg_mask = ((DAC_CR_CEN1)     /* To set operation mode normal (disable calibration)*/
               | (DAC_CR_TSEL1)  /* To set trigger selection to HAL_DAC_TRIGGER_SOFTWARE */
@@ -1240,7 +1361,7 @@ hal_dac_data_alignment_t HAL_DAC_GetChannelAlignment(const hal_dac_handle_t *hda
   * @}
   */  /* Endgroup DAC_Exported_Functions_Group1_2 */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 /** @defgroup DAC_Exported_Functions_Group1_3 Dual channel mode configuration functions
   *     This section provides functions allowing to:
@@ -1269,6 +1390,14 @@ hal_status_t HAL_DAC_SetConfigDualChannel(hal_dac_handle_t *hdac, const hal_dac_
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
+  ASSERT_DBG_PARAM(IS_DAC_SIGN_FORMAT(p_config->channel1_config.data_sign_format));
+  ASSERT_DBG_PARAM(IS_DAC_SIGN_FORMAT(p_config->channel2_config.data_sign_format));
+  ASSERT_DBG_PARAM(IS_DAC_TRIGGER(hdac, p_config->channel1_config.trigger));
+  ASSERT_DBG_PARAM(IS_DAC_TRIGGER(hdac, p_config->channel2_config.trigger));
+  ASSERT_DBG_PARAM(IS_DAC_OUTPUT_BUFFER_STATE(hdac, p_config->channel1_config.output_buffer));
+  ASSERT_DBG_PARAM(IS_DAC_OUTPUT_BUFFER_STATE(hdac, p_config->channel2_config.output_buffer));
+  ASSERT_DBG_PARAM(IS_DAC_CHIP_CONNECTION(hdac, p_config->channel1_config.output_connection));
+  ASSERT_DBG_PARAM(IS_DAC_CHIP_CONNECTION(hdac, p_config->channel2_config.output_connection));
   ASSERT_DBG_PARAM(IS_DAC_ALIGN(p_config->alignment));
 
   ASSERT_DBG_STATE(hdac->global_state, (uint32_t)DAC_STATE_CONFIG);
@@ -1705,7 +1834,7 @@ hal_status_t HAL_DAC_StartChannel_DMA_Opt(hal_dac_handle_t *hdac, hal_dac_channe
   ASSERT_DBG_STATE(hdac->global_state, (uint32_t)HAL_DAC_STATE_SEPARATE_CHANNEL_CONFIGURED);
   ASSERT_DBG_STATE(hdac->channel_state[channel], (uint32_t)HAL_DAC_CHANNEL_STATE_IDLE);
 
-#if defined (USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
+#if defined(USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
   if (dac_opt_interrupt == HAL_DAC_OPT_DMA_IT_SILENT)
   {
     new_channel_state = HAL_DAC_CHANNEL_STATE_ACTIVE_SILENT;
@@ -1782,7 +1911,7 @@ hal_status_t HAL_DAC_StopChannel_DMA(hal_dac_handle_t *hdac, hal_dac_channel_t c
   * @}
   */   /* Endgroup DAC_Exported_Functions_Group2_1 */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /** @defgroup DAC_Exported_Functions_Group2_2 Dual mode, input and output operation functions
      This section provides functions allowing to:
    + Enable a "software trigger" for dual channel conversion,
@@ -1945,7 +2074,7 @@ uint32_t HAL_DAC_GetDualChannelData(const hal_dac_handle_t *hdac)
 #endif /* USE_HAL_DAC_DUAL_CHANNEL */
 
 #endif /* DAC_NB_OF_CHANNEL */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 #if defined(USE_HAL_DAC_DMA) && (USE_HAL_DAC_DMA == 1)
 /**
@@ -2055,7 +2184,7 @@ hal_status_t HAL_DAC_StartDualChannel_DMA_Opt(hal_dac_handle_t *hdac, const void
 
   HAL_CHECK_UPDATE_STATE(hdac, global_state, HAL_DAC_STATE_DUAL_CHANNEL_CONFIGURED, HAL_DAC_STATE_DUAL_CHANNEL_ACTIVE);
 
-#if defined (USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
+#if defined(USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
   if (dac_opt_interrupt == HAL_DAC_OPT_DMA_IT_SILENT)
   {
     new_channel_state = HAL_DAC_CHANNEL_STATE_ACTIVE_SILENT;
@@ -2341,7 +2470,6 @@ hal_status_t HAL_DAC_DisableChannelSampleAndHold(hal_dac_handle_t *hdac, hal_dac
   DAC_TypeDef *p_instance;
 
   ASSERT_DBG_PARAM((hdac != NULL));
-
   ASSERT_DBG_STATE(hdac->global_state, (uint32_t)DAC_STATE_ALL);
 
   p_instance = DAC_GET_INSTANCE(hdac);
@@ -2558,7 +2686,7 @@ __WEAK void HAL_DAC_StopCpltCallback(hal_dac_handle_t *hdac, hal_dac_channel_t c
    */
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 /**
   * @brief  Conversion complete callback in non-blocking mode for dual channel.
@@ -2702,7 +2830,7 @@ hal_status_t HAL_DAC_RegisterStopCpltCallback(hal_dac_handle_t *hdac, hal_dac_cb
   return HAL_OK;
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 /**
   * @brief  Register a user DAC callback to manage the dual completion conversion.
@@ -2885,7 +3013,7 @@ uint32_t HAL_DAC_GetClockFreq(const hal_dac_handle_t *hdac)
 void HAL_DAC_IRQHandler(hal_dac_handle_t *hdac)
 {
   DAC_IRQHandlerCH(hdac, HAL_DAC_CHANNEL_1);
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL > 1)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL > 1)
   DAC_IRQHandlerCH(hdac, HAL_DAC_CHANNEL_2);
 #endif /* DAC_NB_OF_CHANNEL */
 }
@@ -2912,7 +3040,7 @@ uint32_t HAL_DAC_GetLastErrorCodes(const hal_dac_handle_t *hdac)
 
   /* In two steps as last_error_codes is volatile */
   tmp  = hdac->last_error_codes[HAL_DAC_CHANNEL_1];
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   tmp |= hdac->last_error_codes[HAL_DAC_CHANNEL_2];
 #endif /* DAC_NB_OF_CHANNEL */
   return tmp;
@@ -3018,7 +3146,7 @@ static void DAC_SetChannelAlignment(hal_dac_handle_t *hdac, hal_dac_channel_t ch
   hdac->channel_dhr_address[(uint32_t)channel] += (uint32_t)(alignment);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 /**
   * @brief  Set the data width and alignment for the DAC channel.
@@ -3067,7 +3195,7 @@ static void DAC_DMA_ChConvCplt(hal_dma_handle_t *hdma)
   hal_dac_handle_t *hdac = DAC_GET_DMA_PARENT(hdma);
   hal_dac_channel_t channel = HAL_DAC_CHANNEL_1;
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   if (hdac->dma_ch[HAL_DAC_CHANNEL_2] == hdma)
   {
     channel = HAL_DAC_CHANNEL_2;
@@ -3092,7 +3220,7 @@ static void DAC_DMA_ChHalfConvCplt(hal_dma_handle_t *hdma)
   hal_dac_handle_t *hdac = DAC_GET_DMA_PARENT(hdma);
   hal_dac_channel_t channel = HAL_DAC_CHANNEL_1;
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   if (hdac->dma_ch[HAL_DAC_CHANNEL_2] == hdma)
   {
     channel = HAL_DAC_CHANNEL_2;
@@ -3117,7 +3245,7 @@ static void DAC_DMA_ChStopCplt(hal_dma_handle_t *hdma)
   hal_dac_handle_t *hdac = DAC_GET_DMA_PARENT(hdma);
   hal_dac_channel_t channel = HAL_DAC_CHANNEL_1;
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   if (hdac->dma_ch[HAL_DAC_CHANNEL_2] == hdma)
   {
     channel = HAL_DAC_CHANNEL_2;
@@ -3149,7 +3277,7 @@ static void DAC_DMA_ChError(hal_dma_handle_t *const hdma)
     /* The hdma is used with DAC channel 1 */
     hdac->last_error_codes[HAL_DAC_CHANNEL_1] |= (uint16_t)(HAL_DAC_ERROR_DMA_CH1);
   }
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   else
   {
     /* The hdma is used with DAC channel 2 */
@@ -3180,7 +3308,7 @@ static void DAC_DMA_ChError(hal_dma_handle_t *const hdma)
 static hal_status_t DAC_StartChannel_DMA_Opt(hal_dac_handle_t *hdac, hal_dac_channel_t channel, const void *p_data,
                                              uint32_t size_byte, uint32_t dma_opt_interrupt)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_GET_LAST_ERRORS) && (USE_HAL_DAC_GET_LAST_ERRORS == 1)
   static const uint16_t lut_ch_err_dma[DAC_NB_OF_CHANNEL] = {HAL_DAC_ERROR_DMA_CH1,
                                                              HAL_DAC_ERROR_DMA_CH2
@@ -3233,7 +3361,7 @@ static hal_status_t DAC_StartChannel_DMA_Opt(hal_dac_handle_t *hdac, hal_dac_cha
   return status;
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 /**
   * @brief  DMA conversion complete callback when in dual channel mode.
@@ -3377,7 +3505,7 @@ hal_status_t DAC_StartDualChannel_DMA_Opt(hal_dac_handle_t *hdac, const void *p_
   */
 __STATIC_INLINE void DAC_IRQHandlerCH(hal_dac_handle_t *const hdac, hal_dac_channel_t channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   static const uint32_t lut_ch_dma_underrun_flag[DAC_NB_OF_CHANNEL] = {LL_DAC_FLAG_DMAUDR1,
                                                                        LL_DAC_FLAG_DMAUDR2
                                                                       };

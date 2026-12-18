@@ -300,7 +300,9 @@ typedef struct __DMA_HandleTypeDef
 /*  Reserved                        38U                                           */
 /*  Reserved                        39U                                           */
 #define GPDMA1_REQUEST_OCTOSPI1     40U    /*!< GPDMA1 HW request is OCTOSPI1     */
-/*  Reserved                        41U                                           */
+#if defined (OCTOSPI2)
+#define GPDMA1_REQUEST_OCTOSPI2     41U    /*!< GPDMA1 HW request is OCTOSPI2     */
+#endif /* OCTOSPI2 */
 #define GPDMA1_REQUEST_TIM1_CH1     42U    /*!< GPDMA1 HW request is TIM1_CH1     */
 #define GPDMA1_REQUEST_TIM1_CH2     43U    /*!< GPDMA1 HW request is TIM1_CH2     */
 #define GPDMA1_REQUEST_TIM1_CH3     44U    /*!< GPDMA1 HW request is TIM1_CH3     */
@@ -386,6 +388,7 @@ typedef struct __DMA_HandleTypeDef
 
 /* Software request */
 #define DMA_REQUEST_SW              DMA_CTR2_SWREQ /*!< DMA SW request            */
+
 /**
   * @}
   */

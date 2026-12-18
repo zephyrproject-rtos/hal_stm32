@@ -44,8 +44,8 @@ extern "C" {
 /** @defgroup TAMP_LL_Exported_Constants LL TAMP Constants
   * @{
   */
-#define LL_POSITION_FIRST_ITAMP        TAMP_CR1_ITAMP3E_Pos
 #define LL_POSITION_OFFSET_REG_ITAMP   16U
+#define LL_POSITION_FIRST_ITAMP        LL_POSITION_OFFSET_REG_ITAMP
 #define TAMP_CR2_CFG_MSK               (LL_TAMP_NOERASE_TAMPER_ALL \
                                         | LL_TAMP_ACTIVELEVEL_TAMP_ALL | LL_TAMP_MASK_TAMPER_ALL)
 
@@ -156,9 +156,8 @@ extern "C" {
 #define LL_TAMP_ACTIVELEVEL_TAMP            TAMP_CR2_TAMP1TRG /*!< Tamper 1 input falling edge (if TAMPFLT = 00) or staying high (if TAMPFLT != 00) triggers a tamper detection event */
 #define LL_TAMP_ACTIVELEVEL_TAMP1    TAMP_CR2_TAMP1TRG /*!< Tamper 1 input falling edge (if TAMPFLT = 00) or staying high (if TAMPFLT != 00) triggers a tamper detection event */
 #define LL_TAMP_ACTIVELEVEL_TAMP2    TAMP_CR2_TAMP2TRG /*!< Tamper 2 input falling edge (if TAMPFLT = 00) or staying high (if TAMPFLT != 00) triggers a tamper detection event */
-#define LL_TAMP_ACTIVELEVEL_TAMP3    TAMP_CR2_TAMP3TRG /*!< Tamper 2 input falling edge (if TAMPFLT = 00) or staying high (if TAMPFLT != 00) triggers a tamper detection event */
-#define LL_TAMP_ACTIVELEVEL_TAMP_ALL (TAMP_CR2_TAMP1TRG | TAMP_CR2_TAMP2TRG | TAMP_CR2_TAMP3TRG)
-/*!< All tamper input falling edges (if TAMPFLT = 00) or staying high (if TAMPFLT != 00) trigger a tamper detection event */
+#define LL_TAMP_ACTIVELEVEL_TAMP3    TAMP_CR2_TAMP3TRG /*!< Tamper 3 input falling edge (if TAMPFLT = 00) or staying high (if TAMPFLT != 00) triggers a tamper detection event */
+#define LL_TAMP_ACTIVELEVEL_TAMP_ALL (TAMP_CR2_TAMP1TRG | TAMP_CR2_TAMP2TRG | TAMP_CR2_TAMP3TRG) /*!< All tamper input falling edge (if TAMPFLT = 00) or staying high (if TAMPFLT != 00) triggers a tamper detection event */
 /**
   * @}
   */
@@ -241,39 +240,39 @@ extern "C" {
 /** @defgroup TAMP_LL_EC_BKP  BACKUP REGISTER
   * @{
   */
-#define LL_TAMP_BKP_NUMBER                  TAMP_BACKUP_NB /*!< Number of TAMP backup registers */
-#define LL_TAMP_BKP_DR0                     0U /*!< TAMP backup registers 0 */
-#define LL_TAMP_BKP_DR1                     1U /*!< TAMP backup registers 1 */
-#define LL_TAMP_BKP_DR2                     2U /*!< TAMP backup registers 2 */
-#define LL_TAMP_BKP_DR3                     3U /*!< TAMP backup registers 3 */
-#define LL_TAMP_BKP_DR4                     4U /*!< TAMP backup registers 4 */
-#define LL_TAMP_BKP_DR5                     5U /*!< TAMP backup registers 5 */
-#define LL_TAMP_BKP_DR6                     6U /*!< TAMP backup registers 6 */
-#define LL_TAMP_BKP_DR7                     7U /*!< TAMP backup registers 7 */
-#define LL_TAMP_BKP_DR8                     8U   /*!< TAMP backup registers 8 */
-#define LL_TAMP_BKP_DR9                     9U   /*!< TAMP backup registers 9 */
-#define LL_TAMP_BKP_DR10                    10U  /*!< TAMP backup registers 10 */
-#define LL_TAMP_BKP_DR11                    11U  /*!< TAMP backup registers 11 */
-#define LL_TAMP_BKP_DR12                    12U  /*!< TAMP backup registers 12 */
-#define LL_TAMP_BKP_DR13                    13U  /*!< TAMP backup registers 13 */
-#define LL_TAMP_BKP_DR14                    14U  /*!< TAMP backup registers 14 */
-#define LL_TAMP_BKP_DR15                    15U  /*!< TAMP backup registers 15 */
-#define LL_TAMP_BKP_DR16                    16U  /*!< TAMP backup registers 16 */
-#define LL_TAMP_BKP_DR17                    17U  /*!< TAMP backup registers 17 */
-#define LL_TAMP_BKP_DR18                    18U  /*!< TAMP backup registers 18 */
-#define LL_TAMP_BKP_DR19                    19U  /*!< TAMP backup registers 19 */
-#define LL_TAMP_BKP_DR20                    20U  /*!< TAMP backup registers 20 */
-#define LL_TAMP_BKP_DR21                    21U  /*!< TAMP backup registers 21 */
-#define LL_TAMP_BKP_DR22                    22U  /*!< TAMP backup registers 22 */
-#define LL_TAMP_BKP_DR23                    23U  /*!< TAMP backup registers 23 */
-#define LL_TAMP_BKP_DR24                    24U  /*!< TAMP backup registers 24 */
-#define LL_TAMP_BKP_DR25                    25U  /*!< TAMP backup registers 25 */
-#define LL_TAMP_BKP_DR26                    26U  /*!< TAMP backup registers 26 */
-#define LL_TAMP_BKP_DR27                    27U  /*!< TAMP backup registers 27 */
-#define LL_TAMP_BKP_DR28                    28U  /*!< TAMP backup registers 28 */
-#define LL_TAMP_BKP_DR29                    29U  /*!< TAMP backup registers 29 */
-#define LL_TAMP_BKP_DR30                    30U  /*!< TAMP backup registers 30 */
-#define LL_TAMP_BKP_DR31                    31U  /*!< TAMP backup registers 31 */
+#define LL_TAMP_BKP_NUMBER                  TAMP_BACKUP_NB        /*!< Number of TAMP backup registers */
+#define LL_TAMP_BKP_DR0                     0U                    /*!< TAMP backup register 0 */
+#define LL_TAMP_BKP_DR1                     1U                    /*!< TAMP backup register 1 */
+#define LL_TAMP_BKP_DR2                     2U                    /*!< TAMP backup register 2 */
+#define LL_TAMP_BKP_DR3                     3U                    /*!< TAMP backup register 3 */
+#define LL_TAMP_BKP_DR4                     4U                    /*!< TAMP backup register 4 */
+#define LL_TAMP_BKP_DR5                     5U                    /*!< TAMP backup register 5 */
+#define LL_TAMP_BKP_DR6                     6U                    /*!< TAMP backup register 6 */
+#define LL_TAMP_BKP_DR7                     7U                    /*!< TAMP backup register 7 */
+#define LL_TAMP_BKP_DR8                     8U                    /*!< TAMP backup register 8 */
+#define LL_TAMP_BKP_DR9                     9U                    /*!< TAMP backup register 9 */
+#define LL_TAMP_BKP_DR10                    10U                   /*!< TAMP backup register 10 */
+#define LL_TAMP_BKP_DR11                    11U                   /*!< TAMP backup register 11 */
+#define LL_TAMP_BKP_DR12                    12U                   /*!< TAMP backup register 12 */
+#define LL_TAMP_BKP_DR13                    13U                   /*!< TAMP backup register 13 */
+#define LL_TAMP_BKP_DR14                    14U                   /*!< TAMP backup register 14 */
+#define LL_TAMP_BKP_DR15                    15U                   /*!< TAMP backup register 15 */
+#define LL_TAMP_BKP_DR16                    16U                   /*!< TAMP backup register 16 */
+#define LL_TAMP_BKP_DR17                    17U                   /*!< TAMP backup register 17 */
+#define LL_TAMP_BKP_DR18                    18U                   /*!< TAMP backup register 18 */
+#define LL_TAMP_BKP_DR19                    19U                   /*!< TAMP backup register 19 */
+#define LL_TAMP_BKP_DR20                    20U                   /*!< TAMP backup register 20 */
+#define LL_TAMP_BKP_DR21                    21U                   /*!< TAMP backup register 21 */
+#define LL_TAMP_BKP_DR22                    22U                   /*!< TAMP backup register 22 */
+#define LL_TAMP_BKP_DR23                    23U                   /*!< TAMP backup register 23 */
+#define LL_TAMP_BKP_DR24                    24U                   /*!< TAMP backup register 24 */
+#define LL_TAMP_BKP_DR25                    25U                   /*!< TAMP backup register 25 */
+#define LL_TAMP_BKP_DR26                    26U                   /*!< TAMP backup register 26 */
+#define LL_TAMP_BKP_DR27                    27U                   /*!< TAMP backup register 27 */
+#define LL_TAMP_BKP_DR28                    28U                   /*!< TAMP backup register 28 */
+#define LL_TAMP_BKP_DR29                    29U                   /*!< TAMP backup register 29 */
+#define LL_TAMP_BKP_DR30                    30U                   /*!< TAMP backup register 30 */
+#define LL_TAMP_BKP_DR31                    31U                   /*!< TAMP backup register 31 */
 /**
   * @}
   */
@@ -871,8 +870,9 @@ __STATIC_INLINE uint32_t LL_TAMP_IsEnabledActiveLevel(uint32_t Tamper)
   */
 __STATIC_INLINE void LL_TAMP_SetConfigInternalTampers(uint32_t InternalTampers, uint32_t EraseSecrets)
 {
-  uint32_t temp = InternalTampers >> LL_POSITION_FIRST_ITAMP;
-  STM32_MODIFY_REG(TAMP->CR3, temp, temp * EraseSecrets);
+  uint32_t mask = InternalTampers >> LL_POSITION_OFFSET_REG_ITAMP;
+
+  STM32_MODIFY_REG(TAMP->CR3, mask, (EraseSecrets == LL_TAMP_ITAMP_NOERASE_TAMPER) ? mask : 0U);
 }
 
 /**

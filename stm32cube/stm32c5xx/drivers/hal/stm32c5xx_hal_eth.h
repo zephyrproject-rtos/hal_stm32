@@ -91,6 +91,7 @@ extern "C" {
   * @{
   */
 #define HAL_ETH_TX_Q0                    0x00000000UL              /*!< ETH Tx Queue0 Index */
+#define HAL_ETH_TX_Q_NONE                0x0FFFFFFFUL              /*!< ETH Tx Queue None Index */
 #define HAL_ETH_RX_Q0                    0x00000000UL              /*!< ETH Rx Queue0 Index */
 /**
   * @}
@@ -423,6 +424,19 @@ extern "C" {
                                                                       This status indicates that the timestamp was
                                                                       captured for this packet but got dropped in the
                                                                       MTL Rx FIFO because of overflow. */
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+#define HAL_ETH_RX_STATUS_LT_LEN         0UL                       /*!< The packet is a length packet. */
+#define HAL_ETH_RX_STATUS_LT_TYPE        (1UL << 16U)              /*!< The packet is a type packet. */
+#define HAL_ETH_RX_STATUS_LT_ARP         (3UL << 16U)              /*!< The packet is a ARP request packet type. */
+#define HAL_ETH_RX_STATUS_LT_VLAN        (4UL << 16U)              /*!< The packet is a type packet with single VLAN
+                                                                      Tag. */
+#define HAL_ETH_RX_STATUS_LT_DVLAN       (5UL << 16U)              /*!< The packet is a type packet with double VLAN
+                                                                      Tag. */
+#define HAL_ETH_RX_STATUS_LT_MAC_CTRL    (6UL << 16U)              /*!< The packet is a MAC Control packet type. */
+#define HAL_ETH_RX_STATUS_LT_OAM         (7UL << 16U)              /*!< The packet is a OAM packet type. */
+#define HAL_ETH_RX_STATUS_LT_MASK        HAL_ETH_RX_STATUS_LT_OAM  /*!< Mask for the packet type/length indication in
+                                                                      the status. */
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 #define HAL_ETH_RX_STATUS_VLAN           (1UL << 25U)              /*!< Outer (and Inner) VLAG Tag Present.
                                                                       This status indicates that an Outer VLAG tag is
                                                                       detected. If Double VLAN tag processing and VLAN
@@ -1569,6 +1583,284 @@ typedef enum
                                                                                 pending */
 } hal_eth_wakeup_trigger_t;
 
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+/************************** MAC VLAN Tx Configuration ************************************/
+/**
+  * @brief  VLAN tag mode.
+  *
+  * Selects the VLAN tagging mode used by the Ethernet MAC VLAN processing
+  * logic.
+  *
+  * This setting defines whether VLAN processing is performed on:
+  * - @ref HAL_ETH_VLAN_TAG_MODE_SINGLE: a single-tagged Ethernet frame,
+  *   where the outer VLAN tag is located in the standard VLAN position.
+  * - @ref HAL_ETH_VLAN_TAG_MODE_DOUBLE: a double-tagged Ethernet frame,
+  *   where the inner VLAN tag is located after the outer VLAN tag.
+  *
+  * @note   In double-tag mode, VLAN processing applies to the inner VLAN tag
+  *         of the stacked VLAN frame.
+  */
+typedef enum
+{
+  /**
+    * @brief  Single VLAN tag mode.
+    *
+    * VLAN processing uses the standard VLAN tag location in the Ethernet
+    * header.
+    */
+  HAL_ETH_MAC_VLAN_TAG_SINGLE = 0x0UL,
+
+  /**
+    * @brief  Double VLAN tag mode.
+    *
+    * VLAN processing uses the inner VLAN tag location of a double-tagged
+    * Ethernet frame.
+    */
+  HAL_ETH_MAC_VLAN_TAG_DOUBLE = ETH_MACVTR_EDVLP
+} hal_eth_mac_vlan_tag_mode_t;
+
+/**
+  * @brief VLAN Tag Input control for Tx path (VLTI bit).
+  *
+  * This enum represents the VLTI bit at position 20 in the corresponding
+  * MAC VLAN Tag control register (device-specific register, e.g. Tx VLAN
+  * control).
+  *
+  * Bit 20 VLTI: VLAN Tag Input
+  * -----------------------------------------------
+  * When this bit is set, it indicates that the VLAN tag to be inserted or
+  * replaced in the Tx packet must be taken from one of the following,
+  * depending on the configuration:
+  *   - The mti_vlan_tag_i signal in EQOS-CORE configurations.
+  *   - The control word in EQOS-MTL configurations.
+  *   - The Tx descriptor in EQOS-AHB, EQOS-AXI, or EQOS-DMA configurations.
+  *
+  * Values:
+  *   - 0x0 (DISABLE): VLAN Tag Input is disabled.
+  *   - 0x1 (ENABLE) : VLAN Tag Input is enabled.
+  *
+  * Reset value:
+  *   - 0x0 (DISABLE): VLAN Tag Input is disabled after reset.
+  */
+typedef enum
+{
+  HAL_ETH_MAC_TX_VLAN_TAG_INPUT_MAC          = 0x0UL,           /*!< VLTI = 0: VLAN Tag Input from MAC VLAN Tag
+                                                                     configuration register. */
+  HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET = ETH_MACVIR_VLTI        /*!< VLTI = 1: VLAN Tag Input from Tx packet
+                                                                     (descriptor). */
+} hal_eth_mac_tx_vlan_tag_input_t;
+
+/**
+  * @brief VLAN Inner Tag Input control for Tx path (VLTI bit).
+  *
+  * This enum represents the VLTI bit at position 20 in the corresponding
+  * MAC Inner VLAN inclusion register register (ETH_MACIVIR).
+  *
+  * Bit 20 VLTI: VLAN Tag Input
+  * -----------------------------------------------
+  * When this bit is set, it indicates that the Inner VLAN tag to be inserted or
+  * replaced in the Tx packet must be taken from the Tx descriptor.
+  *
+  * Values:
+  *   - HAL_ETH_MAC_TX_VLAN_TAG_INPUT_MAC    : Inner VLAN Tag Input from MAC register.
+  *   - HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET : Inner VLAN Tag Input from Tx descriptor.
+  *
+  * Reset value:
+  *   - HAL_ETH_MAC_TX_VLAN_TAG_INPUT_MAC: Inner VLAN Tag Input from MAC register after reset.
+  *
+  * Default value (after calling HAL_ETH_SetConfig):
+  *   - HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET: Inner VLAN Tag Input from Tx descriptor after SetConfig.
+  */
+typedef enum
+{
+  HAL_ETH_MAC_TX_INNER_VLAN_TAG_INPUT_MAC    = 0x0UL,           /*!< VLTI = 0: VLAN Tag Input from MAC Inner VLAN
+                                                                  inclusion register. */
+
+  HAL_ETH_MAC_TX_INNER_VLAN_TAG_INPUT_PACKET = ETH_MACIVIR_VLTI /*!< VLTI = 1: VLAN Tag Input from Tx packet
+                                                                  (descriptor). */
+} hal_eth_mac_tx_inner_vlan_tag_input_t;
+
+/**
+  * @brief  ETH MAC S-VLAN detection configuration
+  */
+typedef enum
+{
+  HAL_ETH_MAC_SVLAN_DISABLE       = 0UL,                     /*!< S-VLAN packets (EtherType = 0x88A8)
+                                                                  are not considered as valid VLAN-tagged packets */
+  HAL_ETH_MAC_SVLAN_ENABLE        = ETH_MACVTR_ESVL         /*!< S-VLAN packets (EtherType = 0x88A8)
+                                                                  are considered as valid VLAN-tagged packets */
+} hal_eth_mac_svlan_ctrl_t;
+
+/**
+  * @brief  VLAN Tag Control (VLC) mode for transmit packets.
+  *
+  * This enumeration encodes the VLAN Tag Control field VLC[1:0] used by the MAC
+  * to decide whether to delete, insert, or replace VLAN tags in transmit packets.
+  *
+  * It maps to bits:
+  * - [17:16] of ETH_MACVIR (outer VLAN inclusion register),
+  * - [17:16] of ETH_MACIVIR (inner VLAN inclusion register).
+  *
+  * Encoding (according to the register description):
+  * - 00: No VLAN tag deletion, insertion, or replacement.
+  * - 01: VLAN tag deletion.
+  * - 10: VLAN tag insertion.
+  * - 11: VLAN tag replacement.
+  */
+typedef enum
+{
+  /**
+    * @brief  No VLAN tag deletion, insertion, or replacement.
+    *
+    * VLC = 00.
+    *
+    * In this mode, the MAC transmits packets without modifying VLAN tags.
+    * Any existing VLAN tags remain unchanged and no new tags are added.
+    */
+  HAL_ETH_VLAN_TAG_CTRL_NONE    = 0x0UL,
+
+  /**
+    * @brief  VLAN tag deletion mode.
+    *
+    * VLC = 01.
+    *
+    * - For outer VLAN (ETH_MACVIR): The MAC removes the VLAN type
+    *   (bytes 13 and 14) and VLAN tag (bytes 15 and 16) of all transmitted
+    *   packets that carry a VLAN tag.
+    *
+    * - For inner VLAN (ETH_MACIVIR): The MAC removes the VLAN type
+    *   (bytes 17 and 18) and VLAN tag (bytes 19 and 20) of all transmitted
+    *   packets with VLAN tags.
+    */
+  HAL_ETH_VLAN_TAG_CTRL_DELETE  = (0x00010000UL | ETH_MACVIR_VLP),
+
+  /**
+    * @brief  VLAN tag insertion mode.
+    *
+    * VLC = 10.
+    *
+    * - For outer VLAN (ETH_MACVIR):
+    *   The MAC inserts the type field (0x8100 for CVLAN or 0x88A8 for SVLAN)
+    *   into bytes 13 and 14 of every transmitted packet, and inserts the VLAN
+    *   tag value from VLT[15:0] into bytes 15 and 16.
+    *
+    * - For inner VLAN (ETH_MACIVIR):
+    *   The MAC inserts the type field (0x8100 or 0x88A8) into bytes 17 and 18,
+    *   and inserts the VLAN tag value from VLT[15:0] into bytes 19 and 20.
+    *
+    * This operation is performed on all transmitted packets, irrespective of
+    * whether they already contain a VLAN tag.
+    */
+  HAL_ETH_VLAN_TAG_CTRL_INSERT  = (0x00020000UL | ETH_MACVIR_VLP),
+
+  /**
+    * @brief  VLAN tag replacement mode.
+    *
+    * VLC = 11.
+    *
+    * - For outer VLAN (ETH_MACVIR):
+    *   The MAC replaces the VLAN tag (VLT[15:0]) in bytes 15 and 16 of all
+    *   VLAN-type transmitted packets, i.e., packets for which bytes 13 and 14
+    *   are 0x8100 (CVLAN) or 0x88A8 (SVLAN).
+    *
+    * - For inner VLAN (ETH_MACIVIR):
+    *   The MAC replaces the VLAN tag (VLT[15:0]) in bytes 19 and 20 of all
+    *   VLAN-type transmitted packets for which bytes 17 and 18 are 0x8100
+    *   or 0x88A8.
+    */
+  HAL_ETH_VLAN_TAG_CTRL_REPLACE = (ETH_MACVIR_VLC | ETH_MACVIR_VLP)
+} hal_eth_vlan_tag_ctrl_t;
+
+/**
+  * @brief  VLAN tag type selection used for CSVL.
+  *
+  * Controls which EtherType is inserted or replaced as the VLAN type field:
+  * - CVLAN: EtherType 0x8100.
+  * - SVLAN: EtherType 0x88A8.
+  *
+  * This maps to the CSVL bit (bit 19) of:
+  * - ETH_MACVIR for outer VLAN,
+  * - ETH_MACIVIR for inner VLAN,
+  * - the alternate per-channel VLAN inclusion register for outer VLAN.
+  */
+typedef enum
+{
+  /**
+    * @brief  CVLAN (0x8100).
+    *
+    * CSVL = 0.
+    * When selected, the MAC inserts or expects the VLAN type 0x8100.
+    */
+  HAL_ETH_VLAN_TAG_TYPE_CVLAN = 0x0UL,
+
+  /**
+    * @brief  SVLAN (0x88A8).
+    *
+    * CSVL = 1.
+    * When selected, the MAC inserts or expects the VLAN type 0x88A8.
+    */
+  HAL_ETH_VLAN_TAG_TYPE_SVLAN = ETH_MACVIR_CSVL
+} hal_eth_vlan_tag_type_t;
+
+/************************** MAC VLAN Rx Configuration ************************************/
+/**
+  * @brief VLAN tag stripping mode on Rx path.
+  *
+  * Maps to:
+  *   - EVLS[1:0] bits (outer VLAN tag stripping) in ETH_MACVTCR.
+  *
+  * EVLS/EIVLS description:
+  *   - 00: Do not strip
+  *   - 01: Strip if Outer VLAN filter passes (To be supported once VLAN Filtering is implemented)
+  *   - 10: Strip if Outer VLAN filter fails  (To be supported once VLAN Filtering is implemented)
+  *   - 11: Always strip
+  */
+typedef enum
+{
+  HAL_ETH_RX_VLAN_TAG_STRIP_NONE          = 0x0UL,           /**< 00: Do not strip Outer VLAN tag (EVLS/EIVLS = 00). */
+  HAL_ETH_RX_VLAN_TAG_STRIP_ALWAYS        = ETH_MACVTR_EVLS /**< 11: Always strip Outer VLAN tag
+                                                                  (EVLS/EIVLS = 11). */
+} hal_eth_rx_vlan_tag_strip_mode_t;
+
+/**
+  * @brief Inner VLAN tag stripping mode on Rx path.
+  *
+  * Maps to:
+  *   - EIVLS[1:0] bits (inner VLAN tag stripping) in ETH_MACVTCR.
+  *
+  * EIVLS description:
+  *   - 00: Do not strip
+  *   - 01: Strip if Inner VLAN filter passes (To be supported once VLAN Filtering is implemented)
+  *   - 10: Strip if Inner VLAN filter fails  (To be supported once VLAN Filtering is implemented)
+  *   - 11: Always strip
+  */
+typedef enum
+{
+  HAL_ETH_RX_INNER_VLAN_TAG_STRIP_NONE    = 0x0UL,             /**< 00: Do not strip Inner VLAN tag
+                                                                    (EVLS/EIVLS = 00). */
+  HAL_ETH_RX_INNER_VLAN_TAG_STRIP_ALWAYS  = ETH_MACVTR_EIVLS   /**< 11: Always strip Inner VLAN tag
+                                                                    (EVLS/EIVLS = 11). */
+} hal_eth_rx_inner_vlan_tag_strip_mode_t;
+
+/**
+  * @brief VLAN tag reporting selection for Rx status.
+  *
+  * Controls whether Inner/Outer VLAN Tag is reported
+  * in Rx status when present.
+  *
+  * Maps to ETH_MACVTCR bits:
+  *   - EIVLRXS: Enable Inner VLAN Tag in Rx status
+  *   - EVLRXS : Enable Outer VLAN Tag in Rx status
+  */
+typedef enum
+{
+  HAL_ETH_RX_VLAN_TAG_STATUS_DISABLE       = 0UL,                 /*!< VLAN tag in Rx status is disabled */
+  HAL_ETH_RX_VLAN_TAG_OUTER_STATUS_ENABLE  = ETH_MACVTR_EVLRXS,   /*!< VLAN tag in Rx status is enabled */
+  HAL_ETH_RX_VLAN_TAG_INNER_STATUS_ENABLE  = ETH_MACVTR_EIVLRXS,  /*!< Inner VLAN tag in Rx status is enabled */
+  HAL_ETH_RX_VLAN_TAG_BOTH_STATUS_ENABLE   = (ETH_MACVTR_EVLRXS | \
+                                              ETH_MACVTR_EIVLRXS)  /*!< Both VLAN tags in Rx status are enabled */
+} hal_eth_rx_vlan_tag_status_ctrl_t;
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 /**
   * @}
   */
@@ -1661,8 +1953,17 @@ typedef struct
                                                                 This parameter can be a combination
                                                                 of @ref ETH_Channel_Rx_Errors */
   void                             *p_data;                /*!< Specifies Application packet pointer */
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
   uint32_t                          vlan_tag_ids;          /*!< ETH Reception VLAN Tag ID.
                                                                 This parameter can be a value from 0x0 to 0xFFFF */
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+  uint16_t                          vlan_tag;              /*!< ETH Reception Outer VLAN Tag (PCP, DEI and VID) only when
+                                                                VLAN is enabled.
+                                                                This parameter can be a value from 0x0 to 0xFFFF */
+  uint16_t                          inner_vlan_tag;        /*!< ETH Reception Inner VLAN Tag (PCP, DEI and VID) only when
+                                                                double VLAN is enabled.
+                                                                This parameter can be a value from 0x0 to 0xFFFF */
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT */
 } hal_eth_rx_cb_pkt_data_t;
 /**
   * @}
@@ -2136,9 +2437,9 @@ struct hal_eth_handle_s
 {
   hal_eth_t                         instance;                             /*!< Peripheral instance */
 
-  hal_eth_tx_channel_handle_t       tx_channels[ETH_NB_OF_TX_CHANNEL]; /*!< Tx Channels Handles    */
+  hal_eth_tx_channel_handle_t       tx_channels[ETH_NB_OF_TX_CHANNEL];    /*!< Tx Channels Handles    */
 
-  hal_eth_rx_channel_handle_t       rx_channels[ETH_NB_OF_RX_CHANNEL]; /*!< Rx Channels Handles    */
+  hal_eth_rx_channel_handle_t       rx_channels[ETH_NB_OF_RX_CHANNEL];    /*!< Rx Channels Handles    */
 
   volatile hal_eth_state_t          global_state;                         /*!< ETH state information related to global
                                                                                Handle management */
@@ -2146,6 +2447,17 @@ struct hal_eth_handle_s
 #if defined (USE_HAL_ETH_USER_DATA) && (USE_HAL_ETH_USER_DATA == 1)
   const void                       *p_user_data;                          /*!< User data pointer */
 #endif /* USE_HAL_ETH_USER_DATA */
+
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+  hal_eth_mac_vlan_tag_mode_t       vlan_tag_mode;                        /*!< Current the VLAN tag mode for MAC VLAN
+                                                                               processing */
+
+  hal_eth_mac_tx_vlan_tag_input_t   tx_vlan_tag_input;                    /*!< Current Tx Outer VLAN tag selection */
+
+  hal_eth_mac_tx_inner_vlan_tag_input_t tx_inner_vlan_tag_input;          /*!< Current Tx Inner VLAN tag selection */
+
+  hal_eth_vlan_tag_type_t           tx_inner_vlan_tag_type;               /*!< Current Inner VLAN tag type */
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 
 #if defined (USE_HAL_ETH_REGISTER_CALLBACKS) && (USE_HAL_ETH_REGISTER_CALLBACKS == 1)
   hal_eth_cb_t                      p_data_cb;                            /*!< ETH Data Event Callback       */
@@ -2430,6 +2742,146 @@ typedef struct
 
   hal_eth_mtl_rx_queue_mode_t       receive_queue_mode;    /*!< Specifies the Receive Queue operating mode */
 } hal_eth_mtl_rx_queue_config_t;
+
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+/**
+  * @brief Global VLAN configuration for the Rx path of an Ethernet channel.
+  *
+  * This structure configures:
+  *   - VLAN behavior via ETH_MACVTR (Inner/Outer tag selection,
+  *     stripping, status reporting).
+  *
+  * It maps to ETH_MACVTR fields:
+  *   - EIVLRXS   : Enable Inner VLAN Tag in Rx Status (bit 31).
+  *   - EIVLS[1:0]: Enable Inner VLAN Tag Stripping on Receive (bits 29:28).
+  *   - EVLRXS    : Enable VLAN (Outer) Tag in Rx Status (bit 24).
+  *   - EVLS[1:0] : Enable VLAN (Outer) Tag Stripping on Receive (bits 22:21).
+  */
+typedef struct
+{
+  /**
+    * @brief VLAN tag reporting selection in Rx status (RDES3).
+    *
+    * Selects whether the MAC reports the outer VLAN tag, inner VLAN tag,
+    * or both in the Rx status when present.
+    *
+    * Maps to EVLRXS and EIVLRXS bits in ETH_MACVTR:
+    *   - HAL_ETH_RX_VLAN_TAG_STS_DISABLE: Do not report VLAN tag in Rx status.
+    *   - HAL_ETH_RX_VLAN_TAG_OUTER_STS_ENABLE: Report outer VLAN tag in Rx status.
+    *   - HAL_ETH_RX_VLAN_TAG_INNER_STS_ENABLE: Report inner VLAN tag in Rx status.
+    *   - HAL_ETH_RX_VLAN_TAG_BOTH_STS_ENABLE: Report both outer and inner VLAN tags in Rx status.
+    */
+  hal_eth_rx_vlan_tag_status_ctrl_t       vlan_tag_in_status_ctrl;
+
+  /**
+    * @brief Outer VLAN Tag stripping mode on Rx path.
+    *
+    * Maps to EVLS[1:0] bits in ETH_MACVTR; see @ref hal_eth_rx_vlan_tag_strip_mode_t
+    * for detailed description of the encoding.
+    */
+  hal_eth_rx_vlan_tag_strip_mode_t        vlan_tag_strip;
+
+  /**
+    * @brief Inner VLAN Tag stripping mode on Rx path.
+    *
+    * Maps to EIVLS[1:0] bits in ETH_MACVTR; see @ref hal_eth_rx_inner_vlan_tag_strip_mode_t
+    * for detailed description of the encoding.
+    */
+  hal_eth_rx_inner_vlan_tag_strip_mode_t inner_vlan_tag_strip;
+} hal_eth_mac_rx_vlan_config_t;
+
+/**
+  * @brief  ETH MAC Tx Inner VLAN configuration structure for all Tx channels.
+  *
+  * Used by @ref HAL_ETH_MAC_SetConfigVlan to configure Inner VLAN insertion
+  * for a all Tx channels via the Tx Inner VLAN Inclusion register (ETH_MACIVIR).
+  *
+  * Layout of the MAC Tx Inner VLAN inclusion register:
+  * - Bits 31:21: Reserved (must be 0),
+  * - Bits 20   : VLTI (must be 0),
+  * - Bit  19   : CSVL: CVLAN / SVLAN,
+  * - Bits 18:16: Reserved (must be 0),
+  * - Bits 15:0 : IVLT[15:0]: Inner VLAN Tag for all Tx channels/queues.
+  */
+typedef struct
+{
+
+  hal_eth_mac_tx_inner_vlan_tag_input_t inner_vlan_tag_input;    /*!< Selects whether the Tx Inner VLAN tag fields
+                                                                      inserted in transmitted frames are taken from the
+                                                                      Tx descriptor or from the MAC register */
+
+  hal_eth_vlan_tag_type_t               inner_vlan_tag_type;     /*!< Inner VLAN tag type selection for all Tx
+                                                                      channels/queues.
+                                                                      Selects whether the Inner VLAN tag handled by the
+                                                                      MAC is a C-VLAN or an S-VLAN tag.
+
+                                                                      The MAC controller supports processing of any
+                                                                      sequence of outer and inner VLAN tags. However,
+                                                                      the C-VLAN followed by S-VLAN sequence is not
+                                                                      supported.
+
+                                                                      The MAC does not validate whether:
+                                                                      - the packet provided by the application contains
+                                                                      a valid VLAN tag sequence, or
+                                                                      - VLAN tag insertion or replacement results in a
+                                                                      valid VLAN tag sequence.
+                                                                      Therefore, the application must provide and
+                                                                      program a valid VLAN tag type sequence in the
+                                                                      transmitted packet.
+
+                                                                      The application must ensure that:
+                                                                      - the inner tag is not S-VLAN when outer C-VLAN
+                                                                      tag insertion is enabled
+                                                                      - the outer tag is not C-VLAN when inner S-VLAN
+                                                                      tag insertion is enabled
+                                                                      - the inner tag is not S-VLAN when replacement of
+                                                                      the outer tag with C-VLAN is enabled
+                                                                      - the outer tag is not C-VLAN when replacement of
+                                                                      the inner tag with S-VLAN is enabled */
+
+  hal_eth_vlan_tag_ctrl_t               inner_vlan_tag_ctrl;     /*!< Inner VLAN Tag Control (VLC[1:0]) in transmit
+                                                                     path */
+
+  uint16_t                              inner_vlan_tag;          /*!< Inner VLAN tag value applied to All transmitted
+                                                                      packets.
+                                                                       This field corresponds to bits [15:0] as
+                                                                       follows:
+                                                                       - [15:13]: Priority Code Point (PCP)
+                                                                       - [12]   : Canonical Format Indicator (CFI) /
+                                                                       Drop Eligible Indicator (DEI)
+                                                                       - [11:0] : VLAN Identifier (VID)
+                                                                       @note This field must only be updated when the
+                                                                       Tx channels are inactive. */
+} hal_eth_mac_tx_inner_vlan_config_t;
+
+/**
+  * @brief  ETH MAC VLAN Configuration Structure definition
+  */
+typedef struct
+{
+  hal_eth_mac_vlan_tag_mode_t           vlan_tag_mode;           /*!< Selects the VLAN tag mode for MAC VLAN
+                                                                      processing.
+                                                                      Single VLAN tagging uses the standard VLAN
+                                                                      tag position, while stacked VLAN tagging uses
+                                                                      the inner VLAN tag of a frame. */
+
+  hal_eth_mac_tx_vlan_tag_input_t       tx_vlan_tag_input;       /*!< Selects the source of the Tx Outer VLAN tag
+                                                                      fields inserted in transmitted frames:
+                                                                      - MAC VLAN Tag configuration register
+                                                                        (HAL_ETH_MAC_TX_VLAN_TAG_INPUT_MAC)
+                                                                      - Tx packet descriptor
+                                                                        (HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET) */
+
+  hal_eth_mac_svlan_ctrl_t              svlan_ctrl;              /*!< Enables or disables S-VLAN packet recognition.
+                                                                      When enabled, packets with EtherType = 0x88A8
+                                                                      are considered as valid VLAN-tagged packets */
+
+  hal_eth_mac_tx_inner_vlan_config_t    tx_inner_vlan_config;    /*!< Global Inner VLAN configuration for the Tx
+                                                                      path */
+
+  hal_eth_mac_rx_vlan_config_t          rx_vlan_config;          /*!< Global VLAN configuration for the Rx path */
+} hal_eth_mac_vlan_config_t;
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 /**
   * @}
   */
@@ -2515,6 +2967,62 @@ typedef struct
   uint32_t                          len_byte;              /*!< The ETH Frame buffer length in bytes */
 
 } hal_eth_buffer_t;
+
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+/**
+  * @brief  Queue-based Tx VLAN configuration structure for one Tx queue.
+  *
+  * Used by @ref HAL_ETH_SetConfigVlanTxQueue to configure VLAN insertion
+  * for a specific Tx queuevia the Tx Queue x VLAN Tag Inclusion
+  * register, which is accessed indirectly through ETH_MACVIR when CBTI is set.
+  *
+  * Layout of the Tx Queue x VLAN Tag Inclusion register (alternate):
+  * - Bits 31:20: Reserved (must be 0),
+  * - Bit  19   : CSVL: CVLAN / SVLAN,
+  * - Bits 18:16: Reserved (must be 0),
+  * - Bits 15:0 : VLT[15:0]: VLAN Tag for Tx packets from this queue.
+  */
+typedef struct
+{
+  hal_eth_vlan_tag_type_t         vlan_tag_type;          /*!< VLAN tag type selection for Tx packet processing.
+                                                                Selects whether the VLAN tag handled by the MAC is
+                                                                a C-VLAN or an S-VLAN tag.
+
+                                                                The MAC controller supports processing of any sequence
+                                                                of outer and inner VLAN tags. However, the C-VLAN
+                                                                followed by S-VLAN sequence is not supported.
+
+                                                                The MAC does not validate whether:
+                                                                - the packet provided by the application contains a
+                                                                valid VLAN tag sequence, or
+                                                                - VLAN tag insertion or replacement results in a valid
+                                                                VLAN tag sequence.
+
+                                                                Therefore, the application must provide and program a
+                                                                valid VLAN tag type sequence in the transmitted packet.
+
+                                                                The application must ensure that:
+                                                                - the inner tag is not S-VLAN when outer C-VLAN tag
+                                                                insertion is enabled
+                                                                - the outer tag is not C-VLAN when inner S-VLAN tag
+                                                                insertion is enabled
+                                                                - the inner tag is not S-VLAN when replacement of the
+                                                                outer tag with C-VLAN is enabled
+                                                                - the outer tag is not C-VLAN when replacement of the
+                                                                inner tag with S-VLAN is enabled */
+
+  hal_eth_vlan_tag_ctrl_t         vlan_tag_ctrl;          /*!< VLAN Tag Control (VLC[1:0]) in transmit packets. */
+
+  uint16_t                        vlan_tag;               /*!< VLAN tag value applied to transmitted packets.
+                                                                This field corresponds to bits [15:0] as follows:
+                                                                - [15:13]: Priority Code Point (PCP)
+                                                                - [12]   : Canonical Format Indicator (CFI) / Drop
+                                                                Eligible Indicator (DEI)
+                                                                - [11:0] : VLAN Identifier (VID)
+                                                                @note This field must only be updated when the Tx
+                                                                channels are inactive. */
+} hal_eth_tx_queue_vlan_config_t;
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 /**
   * @}
   */
@@ -2538,19 +3046,40 @@ typedef struct
 
   hal_eth_tx_pkt_csum_ctrl_t        csum_ctrl;             /*!< Specifies the checksum insertion control */
 
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
   uint16_t                          vlan_tag_id;           /*!< Sets VLAN Tag ID only when VLAN is
                                                                 enabled.
                                                                 This parameter can be a value from 0x0 to 0xFFFF */
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+  uint16_t                          vlan_tag;              /*!< Sets VLAN Tag fields when VLAN tagging is enabled.
+                                                                This value maps to bits [15:0] of the ETH_MACVIR
+                                                                register:
+                                                                - [15:13]: User Priority (PCP),
+                                                                - [12]   : CFI / DEI,
+                                                                - [11:0] : VLAN Identifier (VID).
+                                                                This parameter can be a value from 0x0000 to 0xFFFF */
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT */
 
-  hal_eth_tx_pkt_vlan_ctrl_t        vlan_ctrl;             /*!< Specifies VLAN Tag insertion control only when VLAN is
-                                                                enabled */
+  hal_eth_tx_pkt_vlan_ctrl_t        vlan_ctrl;             /*!< Specifies VLAN Tag insertion control only when VLAN
+                                                                tagging is enabled */
 
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
   uint32_t                          inner_vlan_tag_id;     /*!< Sets Inner VLAN Tag ID only when Inner
                                                                 VLAN is enabled.
                                                                 This parameter can be a value from 0x0 to 0x3FFFF */
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+  uint16_t                          inner_vlan_tag;        /*!< Sets Inner VLAN Tag fields when Inner VLAN tagging is
+                                                                enabled.
+                                                                This value maps to bits [15:0] of the ETH_MACIVIR
+                                                                register:
+                                                                - [15:13]: User Priority (PCP),
+                                                                - [12]   : CFI / DEI,
+                                                                - [11:0] : VLAN Identifier (VID).
+                                                                This parameter can be a value from 0x0000 to 0xFFFF */
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT */
 
   hal_eth_tx_pkt_inner_vlan_ctrl_t  inner_vlan_ctrl;       /*!< Specifies Inner VLAN Tag insertion control only when
-                                                                Inner VLAN is enabled */
+                                                                Inner VLAN tagging is enabled */
 
   void                             *p_data;                /*!< Specifies Application packet pointer to save for
                                                                 completion notification */
@@ -2781,6 +3310,10 @@ void HAL_ETH_DMA_GetConfig(const hal_eth_handle_t *heth, hal_eth_dma_config_t *p
 hal_status_t HAL_ETH_DMA_SetConfig(hal_eth_handle_t *heth, const hal_eth_dma_config_t *p_dmaconf);
 void HAL_ETH_MTL_GetConfig(const hal_eth_handle_t *heth, hal_eth_mtl_config_t *p_mtlconf);
 hal_status_t HAL_ETH_MTL_SetConfig(hal_eth_handle_t *heth, const hal_eth_mtl_config_t *p_mtlconf);
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+void HAL_ETH_MAC_GetConfigVlan(const hal_eth_handle_t *heth, hal_eth_mac_vlan_config_t *p_vlanconf);
+hal_status_t HAL_ETH_MAC_SetConfigVlan(hal_eth_handle_t *heth, const hal_eth_mac_vlan_config_t *p_vlanconf);
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 /**
   * @}
   */
@@ -2798,6 +3331,12 @@ void HAL_ETH_GetConfigRxChannel(const hal_eth_handle_t *heth, uint32_t channel,
                                 hal_eth_rx_channel_config_t *p_chconf);
 void HAL_ETH_GetChannelAllocNeeds(const hal_eth_handle_t *heth, uint32_t channel,
                                   hal_eth_channel_alloc_needs_t *p_ch_alloc_req);
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+hal_status_t HAL_ETH_SetConfigVlanTxQueue(hal_eth_handle_t *heth, uint32_t queue,
+                                          const hal_eth_tx_queue_vlan_config_t *p_vlanconf);
+void HAL_ETH_GetConfigVlanTxQueue(const hal_eth_handle_t *heth, uint32_t queue,
+                                  hal_eth_tx_queue_vlan_config_t *p_vlanconf);
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 /**
   * @}
   */

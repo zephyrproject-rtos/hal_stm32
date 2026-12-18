@@ -604,7 +604,7 @@ __weak void HAL_LCD_StartOfFrameCallback(LCD_HandleTypeDef *hlcd)
   * @param hlcd LCD handle
   * @retval HAL state
   */
-HAL_LCD_StateTypeDef HAL_LCD_GetState(LCD_HandleTypeDef *hlcd)
+HAL_LCD_StateTypeDef HAL_LCD_GetState(const LCD_HandleTypeDef *hlcd)
 {
   /* Return LCD handle state */
   return hlcd->State;
@@ -615,7 +615,7 @@ HAL_LCD_StateTypeDef HAL_LCD_GetState(LCD_HandleTypeDef *hlcd)
   * @param hlcd LCD handle
   * @retval LCD Error Code
   */
-uint32_t HAL_LCD_GetError(LCD_HandleTypeDef *hlcd)
+uint32_t HAL_LCD_GetError(const LCD_HandleTypeDef *hlcd)
 {
   return hlcd->ErrorCode;
 }

@@ -463,6 +463,7 @@ void HAL_IWDG_IRQHandler(IWDG_HandleTypeDef *hiwdg)
   if ((hiwdg->Instance->SR & IWDG_SR_EWIF) != 0x00u)
   {
     /* Clear the IWDG Early Wakeup flag */
+    IWDG_ENABLE_WRITE_ACCESS(hiwdg);
     hiwdg->Instance->EWCR |= IWDG_EWCR_EWIC;
 
 #if (USE_HAL_IWDG_REGISTER_CALLBACKS == 1)

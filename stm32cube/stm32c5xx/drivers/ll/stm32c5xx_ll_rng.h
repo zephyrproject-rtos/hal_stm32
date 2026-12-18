@@ -756,7 +756,7 @@ __STATIC_INLINE uint32_t LL_RNG_GetHealthTestStatus(const RNG_TypeDef *rngx, uin
 }
 /**
   * @brief  Set RNG noise source mask.
-  * @rmtoll NSMR    htsr_idx      LL_RNG_GetNoiseSourceMask
+  * @rmtoll NSMR    NSMR      LL_RNG_GetNoiseSourceMask
   * @param  rngx       RNG Instance
   * @param  nsmr      can be values of 32 bits
   */
@@ -766,7 +766,7 @@ __STATIC_INLINE void LL_RNG_SetNoiseSourceMask(RNG_TypeDef *rngx, uint32_t nsmr)
 }
 /**
   * @brief  Get RNG noise source mask.
-  * @rmtoll NSMR    htsr_idx      LL_RNG_GetNoiseSourceMask
+  * @rmtoll NSMR    NSMR      LL_RNG_GetNoiseSourceMask
   * @param  rngx       RNG Instance
   * @retval Return 32-bit RNG Noise Source Mask
   */

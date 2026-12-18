@@ -19,16 +19,19 @@
                         ##### LL DMA driver acronyms #####
   ==============================================================================
   [..]  Acronyms table :
-      (+)  SRC    Source
-      (+)  DEST   Destination
-      (+)  ADDR   Address
-      (+)  ADDRS  Addresses
-      (+)  INC    Increment / Incremented
-      (+)  DEC    Decrement / Decremented
-      (+)  BLK    Block
-      (+)  RPT    Repeat / Repeated
-      (+)  TRIG   Trigger
-
+                   ==========================================
+                   || Acronym ||                           ||
+                   ==========================================
+                   || SRC     ||   Source                  ||
+                   ||  DEST   ||   Destination             ||
+                   ||  ADDR   ||   Address                 ||
+                   ||  ADDRS  ||   Addresses               ||
+                   ||  INC    ||   Increment / Incremented ||
+                   ||  DEC    ||   Decrement / Decremented ||
+                   ||  BLK    ||   Block                   ||
+                   ||  RPT    ||   Repeat / Repeated       ||
+                   ||  TRIG   ||   Trigger                 ||
+                   ==========================================
  @endverbatim
   ******************************************************************************
   */
@@ -1002,7 +1005,9 @@ typedef struct
 /*  Reserved                            38U                                           */
 /*  Reserved                            39U                                           */
 #define LL_GPDMA1_REQUEST_OCTOSPI1      40U    /*!< GPDMA1 HW request is OCTOSPI1     */
-/*  Reserved                            41U                                           */
+#if defined (OCTOSPI2)
+#define LL_GPDMA1_REQUEST_OCTOSPI2      41U    /*!< GPDMA1 HW request is OCTOSPI2     */
+#endif /* OCTOSPI2 */
 #define LL_GPDMA1_REQUEST_TIM1_CH1      42U    /*!< GPDMA1 HW request is TIM1_CH1     */
 #define LL_GPDMA1_REQUEST_TIM1_CH2      43U    /*!< GPDMA1 HW request is TIM1_CH2     */
 #define LL_GPDMA1_REQUEST_TIM1_CH3      44U    /*!< GPDMA1 HW request is TIM1_CH3     */
@@ -1085,6 +1090,7 @@ typedef struct
 #define LL_GPDMA1_REQUEST_LPTIM3_IC1    111U   /*!< GPDMA1 HW request is LPTIM3_IC1   */
 #define LL_GPDMA1_REQUEST_LPTIM3_IC2    112U   /*!< GPDMA1 HW request is LPTIM3_IC2   */
 #define LL_GPDMA1_REQUEST_LPTIM3_UE     113U   /*!< GPDMA1 HW request is LPTIM3_UE    */
+
 /**
   * @}
   */
@@ -1146,13 +1152,15 @@ typedef struct
 #define LL_GPDMA1_TRIGGER_TIM12_TRGO        45U   /*!< GPDMA1 HW Trigger signal is TIM12_TRGO      */
 #endif /* TIM12 */
 /* Reserved                                 46U                                                    */
-/* Reserved                                 47U                                                    */
-/* Reserved                                 48U                                                    */
-/* Reserved                                 49U                                                    */
-/* Reserved                                 50U                                                    */
-/* Reserved                                 51U                                                    */
-/* Reserved                                 52U                                                    */
-/* Reserved                                 53U                                                    */
+#if defined(DMA2D)
+#define LL_GPDMA1_TRIGGER_DMA2D_TC          47U   /*!< DMA2D transfer complete trigger             */
+#define LL_GPDMA1_TRIGGER_DMA2D_CTC         48U   /*!< DMA2D clipped transfer complete trigger     */
+#define LL_GPDMA1_TRIGGER_DMA2D_TW          49U   /*!< DMA2D trigger watermark                     */
+#define LL_GPDMA1_TRIGGER_DMA2D_GPFLAG0     50U   /*!< DMA2D general-purpose flag 0 trigger        */
+#define LL_GPDMA1_TRIGGER_DMA2D_GPFLAG1     51U   /*!< DMA2D general-purpose flag 1 trigger        */
+#define LL_GPDMA1_TRIGGER_DMA2D_GPFLAG2     52U   /*!< DMA2D general-purpose flag 2 trigger        */
+#define LL_GPDMA1_TRIGGER_DMA2D_GPFLAG3     53U   /*!< DMA2D general-purpose flag 3 trigger        */
+#endif /* DMA2D */
 /* Reserved                                 54U                                                    */
 /* Reserved                                 55U                                                    */
 /* Reserved                                 56U                                                    */
@@ -3353,6 +3361,13 @@ __STATIC_INLINE  uint32_t LL_DMA_GetPeriphRequest(const DMA_TypeDef *DMAx, uint3
   *         @arg @ref LL_GPDMA1_TRIGGER_TIM15_TRGO
   *         @arg @ref LL_GPDMA1_TRIGGER_TIM8_TRGO (*)
   *         @arg @ref LL_GPDMA1_TRIGGER_TIM12_TRGO (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_TC (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_CTC (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_TW (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_GPFLAG0 (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_GPFLAG1 (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_GPFLAG2 (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_GPFLAG3 (*)
   *         @arg @ref LL_GPDMA1_TRIGGER_ADC2_AWD1
   *         @arg @ref LL_GPDMA1_TRIGGER_ADC1_AWD1
   *
@@ -3431,6 +3446,13 @@ __STATIC_INLINE void LL_DMA_SetHWTrigger(const DMA_TypeDef *DMAx, uint32_t Chann
   *         @arg @ref LL_GPDMA1_TRIGGER_TIM15_TRGO
   *         @arg @ref LL_GPDMA1_TRIGGER_TIM8_TRGO (*)
   *         @arg @ref LL_GPDMA1_TRIGGER_TIM12_TRGO (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_TC (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_CTC (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_TW (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_GPFLAG0 (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_GPFLAG1 (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_GPFLAG2 (*)
+  *         @arg @ref LL_GPDMA1_TRIGGER_DMA2D_GPFLAG3 (*)
   *         @arg @ref LL_GPDMA1_TRIGGER_ADC2_AWD1
   *         @arg @ref LL_GPDMA1_TRIGGER_ADC1_AWD1
   *

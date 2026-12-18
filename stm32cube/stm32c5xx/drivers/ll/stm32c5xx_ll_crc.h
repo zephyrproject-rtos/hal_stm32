@@ -50,10 +50,10 @@ extern "C" {
 /** @defgroup CRC_LL_EC_POLYSIZE Polynomial size
   * @{
   */
-#define LL_CRC_POLY_SIZE_32B              0x00000000U                              /*!< 32-bit polynomial size */
-#define LL_CRC_POLY_SIZE_16B              CRC_CR_POLYSIZE_0                        /*!< 16-bit polynomial size */
-#define LL_CRC_POLY_SIZE_8B               CRC_CR_POLYSIZE_1                        /*!< 8-bit polynomial size */
-#define LL_CRC_POLY_SIZE_7B               (CRC_CR_POLYSIZE_1 | CRC_CR_POLYSIZE_0)  /*!< 7-bit polynomial size */
+#define LL_CRC_POLY_SIZE_32B              0x00000000U                               /*!< 32-bit polynomial size */
+#define LL_CRC_POLY_SIZE_16B              CRC_CR_POLYSIZE_0                         /*!< 16-bit polynomial size */
+#define LL_CRC_POLY_SIZE_8B               CRC_CR_POLYSIZE_1                         /*!< 8-bit polynomial size */
+#define LL_CRC_POLY_SIZE_7B               (CRC_CR_POLYSIZE_1 | CRC_CR_POLYSIZE_0)   /*!< 7-bit polynomial size */
 /**
   * @}
   */

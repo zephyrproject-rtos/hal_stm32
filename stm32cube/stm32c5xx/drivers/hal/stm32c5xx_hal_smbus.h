@@ -76,8 +76,10 @@ typedef enum
 {
   /*! First Frame Transfer Option */
   HAL_SMBUS_XFER_FIRST_FRAME                   = LL_I2C_MODE_SOFTEND,
+  /*! First and Next Frame Transfer Option */
+  HAL_SMBUS_XFER_FIRST_AND_NEXT_FRAME          = ((uint32_t)(LL_I2C_MODE_SOFTEND | LL_I2C_MODE_RELOAD)),
   /*! Next Frame Transfer Option */
-  HAL_SMBUS_XFER_NEXT_FRAME                    = ((uint32_t)(LL_I2C_MODE_RELOAD | LL_I2C_MODE_SOFTEND)),
+  HAL_SMBUS_XFER_NEXT_FRAME                    = HAL_SMBUS_XFER_FIRST_AND_NEXT_FRAME,
   /*! First and Last Frame Transfer Option without PEC */
   HAL_SMBUS_XFER_FIRST_AND_LAST_FRAME_NO_PEC   = LL_I2C_MODE_AUTOEND,
   /*! Last Frame Transfer Option without PEC */
@@ -94,7 +96,7 @@ typedef enum
   HAL_SMBUS_XFER_OTHER_FRAME_WITH_PEC          = (0x0000AA00U),
   /*! Other and last Frame Transfer Option without PEC ended with stop condition */
   HAL_SMBUS_XFER_OTHER_AND_LAST_FRAME_NO_PEC   = (0x00AA0000U),
-  /*! Other and last Frame Transfer Option without PEC ended with stop condition */
+  /*! Other and last Frame Transfer Option with PEC ended with stop condition */
   HAL_SMBUS_XFER_OTHER_AND_LAST_FRAME_WITH_PEC = (0xAA000000U)
 } hal_smbus_xfer_opt_t;
 
@@ -141,7 +143,11 @@ struct hal_smbus_handle_s
   volatile uint32_t               last_error_codes;       /*!< Errors limited to the last process.
                                                            This parameter can be a combination
                                                            of @ref SMBUS_Error_Codes */
-#if defined (USE_HAL_SMBUS_USER_DATA) && (USE_HAL_SMBUS_USER_DATA == 1)
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+  hal_dma_handle_t            *hdma_tx;                   /*!< Tx DMA handle */
+  hal_dma_handle_t            *hdma_rx;                   /*!< Rx DMA handle */
+#endif /* USE_HAL_SMBUS_DMA */
+#if defined(USE_HAL_SMBUS_USER_DATA) && (USE_HAL_SMBUS_USER_DATA == 1)
   const void                      *p_user_data;                          /*!< User Data Pointer */
 #endif /* USE_HAL_SMBUS_USER_DATA */
 
@@ -149,7 +155,7 @@ struct hal_smbus_handle_s
   hal_os_semaphore_t              semaphore;                             /*!< SMBUS OS semaphore */
 #endif /* USE_HAL_MUTEX */
 
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
   hal_smbus_cb_t p_master_tx_cplt_cb;                                    /*!< SMBUS Master Tx Completed callback   */
   hal_smbus_cb_t p_master_rx_cplt_cb;                                    /*!< SMBUS Master Rx Completed callback   */
   hal_smbus_cb_t p_slave_tx_cplt_cb;                                     /*!< SMBUS Slave Tx Completed callback    */
@@ -158,6 +164,9 @@ struct hal_smbus_handle_s
   hal_smbus_slave_addr_cb_t p_slave_addr_cb;                             /*!< SMBUS Slave Address Match callback   */
   hal_smbus_cb_t p_abort_cplt_cb;                                        /*!< SMBUS Abort callback                 */
   hal_smbus_cb_t p_error_cb;                                             /*!< SMBUS Error callback                 */
+#if defined(USE_HAL_SMBUS_MASTER_ALERT_CALLBACK) && (USE_HAL_SMBUS_MASTER_ALERT_CALLBACK == 1)
+  hal_smbus_cb_t p_master_alert_cb;                                      /*!< SMBUS Master Alert callback          */
+#endif /* USE_HAL_SMBUS_MASTER_ALERT_CALLBACK */
 #endif  /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
 };
 
@@ -213,12 +222,12 @@ typedef enum
 } hal_smbus_pec_status_t;
 
 /**
-  * @brief SMBUS AlertIT Status.
+  * @brief SMBUS master alert management or slave alert status.
   */
 typedef enum
 {
-  HAL_SMBUS_ALERT_DISABLED  = 0U,                                        /*!< SMBUS Alert IT is disabled */
-  HAL_SMBUS_ALERT_ENABLED   = 1U                                         /*!< SMBUS Alert IT is enabled  */
+  HAL_SMBUS_ALERT_DISABLED  = 0U,                                        /*!< Master alert management disabled or slave alert not ongoing */
+  HAL_SMBUS_ALERT_ENABLED   = 1U                                         /*!< Master alert management enabled or slave alert ongoing */
 } hal_smbus_alert_status_t;
 
 /**
@@ -318,6 +327,10 @@ typedef struct
 #define HAL_SMBUS_ERROR_BUSTIMEOUT        (0x01UL << 4U)                 /*!< Bus Timeout error        */
 #define HAL_SMBUS_ERROR_ALERT             (0x01UL << 5U)                 /*!< Alert error              */
 #define HAL_SMBUS_ERROR_PECERR            (0x01UL << 6U)                 /*!< Packet error check error */
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+#define  HAL_SMBUS_ERROR_DMA              (0x01UL << 7U)                 /*!< DMA transfer error       */
+#endif /* USE_HAL_SMBUS_DMA */
+#define HAL_SMBUS_ERROR_SIZE              (0x01UL << 8U)                 /*!< Size/sequence error      */
 /**
   * @}
   */
@@ -338,6 +351,8 @@ typedef struct
 /* Initialization and de-initialization functions  ****************************/
 hal_status_t HAL_SMBUS_Init(hal_smbus_handle_t *hsmbus, hal_smbus_t instance);
 void HAL_SMBUS_DeInit(hal_smbus_handle_t *hsmbus);
+hal_smbus_t HAL_SMBUS_GetInstance(const hal_smbus_handle_t *hsmbus);
+I2C_TypeDef *HAL_SMBUS_GetLLInstance(const hal_smbus_handle_t *hsmbus);
 /**
   * @}
   */
@@ -393,6 +408,10 @@ hal_status_t HAL_SMBUS_MASTER_EnableAlertIT(hal_smbus_handle_t *hsmbus);
 hal_status_t HAL_SMBUS_MASTER_DisableAlertIT(hal_smbus_handle_t *hsmbus);
 hal_smbus_alert_status_t HAL_SMBUS_MASTER_IsEnabledAlertIT(const hal_smbus_handle_t *hsmbus);
 
+hal_status_t HAL_SMBUS_SLAVE_StartAlert(hal_smbus_handle_t *hsmbus);
+hal_status_t HAL_SMBUS_SLAVE_StopAlert(hal_smbus_handle_t *hsmbus);
+hal_smbus_alert_status_t HAL_SMBUS_SLAVE_IsAlertOngoing(const hal_smbus_handle_t *hsmbus);
+
 /* Own Address 2 */
 hal_status_t HAL_SMBUS_SetConfigOwnAddress2(hal_smbus_handle_t *hsmbus, uint32_t addr, hal_smbus_own_addr2_mask_t mask);
 void HAL_SMBUS_GetConfigOwnAddress2(const hal_smbus_handle_t *hsmbus, uint32_t *p_addr,
@@ -402,7 +421,7 @@ hal_status_t HAL_SMBUS_DisableOwnAddress2(hal_smbus_handle_t *hsmbus);
 hal_smbus_own_addr2_status_t HAL_SMBUS_IsEnabledOwnAddress2(const hal_smbus_handle_t *hsmbus);
 
 /* Callbacks Register/UnRegister functions  ***********************************/
-#if defined (USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_SMBUS_REGISTER_CALLBACKS) && (USE_HAL_SMBUS_REGISTER_CALLBACKS == 1)
 hal_status_t HAL_SMBUS_MASTER_RegisterTxCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback);
 hal_status_t HAL_SMBUS_MASTER_RegisterRxCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback);
 hal_status_t HAL_SMBUS_SLAVE_RegisterTxCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback);
@@ -412,10 +431,18 @@ hal_status_t HAL_SMBUS_SLAVE_RegisterAddrMatchCallback(hal_smbus_handle_t *hsmbu
                                                        hal_smbus_slave_addr_cb_t p_callback);
 hal_status_t HAL_SMBUS_RegisterAbortCpltCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback);
 hal_status_t HAL_SMBUS_RegisterErrorCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback);
+#if defined(USE_HAL_SMBUS_MASTER_ALERT_CALLBACK) && (USE_HAL_SMBUS_MASTER_ALERT_CALLBACK == 1)
+hal_status_t HAL_SMBUS_MASTER_RegisterAlertCallback(hal_smbus_handle_t *hsmbus, hal_smbus_cb_t p_callback);
+#endif /* USE_HAL_SMBUS_MASTER_ALERT_CALLBACK */
 #endif /* USE_HAL_SMBUS_REGISTER_CALLBACKS */
 
 hal_status_t HAL_SMBUS_SetMode(hal_smbus_handle_t *hsmbus, const hal_smbus_mode_t mode);
 hal_smbus_mode_t HAL_SMBUS_GetMode(const hal_smbus_handle_t *hsmbus);
+
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+hal_status_t HAL_SMBUS_SetTxDMA(hal_smbus_handle_t *hsmbus, hal_dma_handle_t *hdma);
+hal_status_t HAL_SMBUS_SetRxDMA(hal_smbus_handle_t *hsmbus, hal_dma_handle_t *hdma);
+#endif /* USE_HAL_SMBUS_DMA */
 /**
   * @}
   */
@@ -443,6 +470,17 @@ hal_status_t HAL_SMBUS_SLAVE_SEQ_Receive_IT(hal_smbus_handle_t *hsmbus, void *p_
 hal_status_t HAL_SMBUS_SLAVE_EnableListen_IT(hal_smbus_handle_t *hsmbus);
 hal_status_t HAL_SMBUS_SLAVE_DisableListen_IT(hal_smbus_handle_t *hsmbus);
 
+#if defined(USE_HAL_SMBUS_DMA) && (USE_HAL_SMBUS_DMA == 1)
+/******* Non-Blocking mode: DMA */
+hal_status_t HAL_SMBUS_MASTER_SEQ_Transmit_DMA(hal_smbus_handle_t *hsmbus, uint32_t device_addr, const void *p_data,
+                                               uint32_t size_byte, hal_smbus_xfer_opt_t xfer_opt);
+hal_status_t HAL_SMBUS_MASTER_SEQ_Receive_DMA(hal_smbus_handle_t *hsmbus, uint32_t device_addr, void *p_data,
+                                              uint32_t size_byte, hal_smbus_xfer_opt_t xfer_opt);
+hal_status_t HAL_SMBUS_SLAVE_SEQ_Transmit_DMA(hal_smbus_handle_t *hsmbus, const void *p_data, uint32_t size_byte,
+                                              hal_smbus_xfer_opt_t xfer_opt);
+hal_status_t HAL_SMBUS_SLAVE_SEQ_Receive_DMA(hal_smbus_handle_t *hsmbus, void *p_data, uint32_t size_byte,
+                                             hal_smbus_xfer_opt_t xfer_opt);
+#endif /* USE_HAL_SMBUS_DMA */
 /**
   * @}
   */
@@ -469,6 +507,9 @@ void HAL_SMBUS_SLAVE_AddrCallback(hal_smbus_handle_t *hsmbus, hal_smbus_slave_xf
 void HAL_SMBUS_SLAVE_ListenCpltCallback(hal_smbus_handle_t *hsmbus);
 void HAL_SMBUS_ErrorCallback(hal_smbus_handle_t *hsmbus);
 void HAL_SMBUS_AbortCpltCallback(hal_smbus_handle_t *hsmbus);
+#if defined(USE_HAL_SMBUS_MASTER_ALERT_CALLBACK) && (USE_HAL_SMBUS_MASTER_ALERT_CALLBACK == 1)
+void HAL_SMBUS_MASTER_AlertCallback(hal_smbus_handle_t *hsmbus);
+#endif /* USE_HAL_SMBUS_MASTER_ALERT_CALLBACK */
 
 /**
   * @}
@@ -478,7 +519,7 @@ void HAL_SMBUS_AbortCpltCallback(hal_smbus_handle_t *hsmbus);
   */
 /* Peripheral State and Errors functions  **************************************************/
 hal_smbus_state_t HAL_SMBUS_GetState(const hal_smbus_handle_t *hsmbus);
-#if defined (USE_HAL_SMBUS_GET_LAST_ERRORS) && (USE_HAL_SMBUS_GET_LAST_ERRORS == 1)
+#if defined(USE_HAL_SMBUS_GET_LAST_ERRORS) && (USE_HAL_SMBUS_GET_LAST_ERRORS == 1)
 uint32_t HAL_SMBUS_GetLastErrorCodes(const hal_smbus_handle_t *hsmbus);
 #endif /* USE_HAL_SMBUS_GET_LAST_ERRORS */
 uint32_t HAL_SMBUS_GetClockFreq(const hal_smbus_handle_t *hsmbus);
@@ -497,7 +538,7 @@ hal_status_t HAL_SMBUS_ReleaseBus(hal_smbus_handle_t *hsmbus);
   */
 #endif /* USE_HAL_MUTEX */
 
-#if defined (USE_HAL_SMBUS_USER_DATA) && (USE_HAL_SMBUS_USER_DATA == 1)
+#if defined(USE_HAL_SMBUS_USER_DATA) && (USE_HAL_SMBUS_USER_DATA == 1)
 /** @defgroup SMBUS_Exported_Functions_Group8 Set and get user data functions
   * @{
   */

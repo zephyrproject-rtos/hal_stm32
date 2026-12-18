@@ -413,8 +413,8 @@ HAL_StatusTypeDef   HAL_RNGEx_SetHealthFactorConfig(RNG_HandleTypeDef *hrng, uin
   */
 
 /* Private functions -------------------------------------------------------------------------------------------------*/
-/** @defgroup RNG_Private_Functions RNG Private Functions
-  * @brief    RNG Private Functions
+/** @defgroup RNGEx_Private_Functions RNGEx Private Functions
+  * @brief    RNGEx Private Functions
   * @{
   */
 

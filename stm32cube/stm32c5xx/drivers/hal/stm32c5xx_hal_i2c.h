@@ -313,6 +313,8 @@ struct hal_i2c_handle_s
   */
 hal_status_t HAL_I2C_Init(hal_i2c_handle_t *hi2c, hal_i2c_t instance);
 void HAL_I2C_DeInit(hal_i2c_handle_t *hi2c);
+hal_i2c_t HAL_I2C_GetInstance(const hal_i2c_handle_t *hi2c);
+I2C_TypeDef *HAL_I2C_GetLLInstance(const hal_i2c_handle_t *hi2c);
 /**
   * @}
   */

@@ -306,6 +306,13 @@ USE_HAL_ETH_MAX_RX_CH_NB        | from hal_conf.h |     Defined     | User-defin
                                                                      - unit: milliseconds. */
 #endif /* ETH_MDIO_BUS_TIMEOUT */
 
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+#ifndef ETH_VLAN_ACCESS_TIMEOUT
+#define ETH_VLAN_ACCESS_TIMEOUT          (1000UL)               /*!< Timeout value for VLAN indirect access operations
+                                                                     - unit: milliseconds. */
+#endif /* ETH_VLAN_ACCESS_TIMEOUT */
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+
 #ifndef ETH_DMA_RX_BUFFER_SIZE_BYTE
 #define ETH_DMA_RX_BUFFER_SIZE_BYTE      (1520UL)               /*!< ETH receive buffer size in bytes. */
 #endif /* ETH_DMA_RX_BUFFER_SIZE_BYTE */
@@ -368,6 +375,13 @@ USE_HAL_ETH_MAX_RX_CH_NB        | from hal_conf.h |     Defined     | User-defin
 /** ETH_MACRXFCR Register Mask value */
 #define ETH_MACRXFCR_MASK                (ETH_MACRXFCR_UP | ETH_MACRXFCR_RFE)
 
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+/** ETH_MACVIR Register Mask value */
+#define ETH_MACVIR_MASK  (ETH_MACVIR_VLT  | ETH_MACVIR_VLC | ETH_MACVIR_VLP  | ETH_MACVIR_CSVL)
+/** ETH_MACIVIR Register Mask value */
+#define ETH_MACIVIR_MASK (ETH_MACIVIR_VLT | ETH_MACIVIR_VLC | ETH_MACIVIR_VLP | ETH_MACIVIR_CSVL | ETH_MACIVIR_VLTI)
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+
 /** ETH Error Mask */
 #define ETH_ERROR_DMA_MASK                (ETH_DMACSR_FBE | ETH_DMACSR_CDE  \
                                            | ETH_DMACSR_REB | ETH_DMACSR_TEB)
@@ -403,6 +417,16 @@ USE_HAL_ETH_MAX_RX_CH_NB        | from hal_conf.h |     Defined     | User-defin
                                            | ETH_MACRXTXSR_EXDEF | ETH_MACRXTXSR_LCARR | ETH_MACRXTXSR_NCARR \
                                            | ETH_MACRXTXSR_TJT)
 
+/** ETH MAC RCWE Event mask */
+#define ETH_MACISR_RCWE_EVENT_MASK        (ETH_MACISR_MDIOIS | ETH_MACISR_RXSTSIS | ETH_MACISR_TXSTSIS \
+                                           | ETH_MACISR_TSIS | ETH_MACISR_LPIIS | ETH_MACISR_PHYIS)
+#define ETH_MACRXTXSR_RCWE_EVENT_MASK     (ETH_MACRXTXSR_RWT | ETH_MACRXTXSR_EXCOL | ETH_MACRXTXSR_LCOL \
+                                           | ETH_MACRXTXSR_EXDEF | ETH_MACRXTXSR_LCARR | ETH_MACRXTXSR_NCARR \
+                                           | ETH_MACRXTXSR_TJT)
+#define ETH_MACPCSR_RCWE_EVENT_MASK       (ETH_MACPCSR_RWKPRCVD | ETH_MACPCSR_MGKPRCVD)
+#define ETH_MACLCSR_RCWE_EVENT_MASK       (ETH_MACLCSR_RLPIEX | ETH_MACLCSR_RLPIEN | ETH_MACLCSR_TLPIEX \
+                                           | ETH_MACLCSR_TLPIEN)
+
 /** PMT control bits mask: RWKPFE | GLBLUCAST | RWKPKTEN | MGKPKTEN */
 #define ETH_PMT_CTRL_MASK               (ETH_MACPCSR_RWKPFE | ETH_MACPCSR_GLBLUCAST   \
                                          | ETH_MACPCSR_RWKPKTEN | ETH_MACPCSR_MGKPKTEN)
@@ -420,8 +444,21 @@ USE_HAL_ETH_MAX_RX_CH_NB        | from hal_conf.h |     Defined     | User-defin
 #define ETH_RWK_OFFSET_MASK              (0xFFUL)          /*!< RWK offset field mask (8 bits) */
 #define ETH_RWK_CRC16_MASK               (0xFFFFUL)        /*!< RWK CRC16 field mask (16 bits) */
 
-#define ETH_MIN_DESC_CNT                 (4UL)             /*!< ETH Minimum requested desc number */
-#define ETH_MAX_DESC_PER_APP_BUF_CNT     (2UL)             /*!< Max descriptor count per application buffer */
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+/** MAC VLAN Input selection mask */
+#define ETH_MAC_VLAN_INPUT_MASK (ETH_MACVIR_VLTI)
+/**< MAC Inner VLAN configuration mask */
+#define ETH_MACIVIR_INNER_MASK  (ETH_MACIVIR_VLTI | ETH_MACIVIR_CSVL \
+                                 | ETH_MACIVIR_VLC | ETH_MACIVIR_VLT \
+                                 | ETH_MACIVIR_VLP)
+
+/**< MAC VLAN Tag Control Register mask */
+#define ETH_MAC_VLAN_CTRL_MASK           (ETH_MACVTR_EVLRXS | ETH_MACVTR_EIVLRXS | \
+                                          ETH_MACVTR_EVLS   | ETH_MACVTR_EIVLS   | \
+                                          ETH_MACVTR_EDVLP  | ETH_MACVTR_ESVL)
+#define ETH_VLAN_TAG_TCI_MASK            (0xFFFFUL)        /*!< VLAN Tag Control Information mask (16 bits) */
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+
 #define ETH_RX_CHANNEL_ID_POS            (16UL)            /*!< ETH the Bit position of RX channel */
 
 #define ETH_TPS_FIELD_WIDTH_BITS         (8UL)             /*!< TX DMA process state field: width in bits and
@@ -457,6 +494,11 @@ USE_HAL_ETH_MAX_RX_CH_NB        | from hal_conf.h |     Defined     | User-defin
 #define ETH_DMA_TX_DESC_CTXT_VLTV        0x00010000UL      /*!< TDES3 CTXT : VLAN Tag Valid */
 #define ETH_DMA_TX_DESC_CTXT_VT          0x0000FFFFUL      /*!< TDES3 CTXT : VLAN Tag */
 #define ETH_DMA_TX_DESC_CTXT_IVT         0xFFFF0000UL      /*!< TDES2 CTXT : Inner VLAN Tag Mask */
+
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+#define ETH_DMA_RX_DESC_CTXT_VT          0x0000FFFFUL      /*!< RDES0 CTXT : VLAN Tag */
+#define ETH_DMA_RX_DESC_CTXT_IVT         0xFFFF0000UL      /*!< RDES0 CTXT : Inner VLAN Tag Mask */
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 
 #define ETH_MACMDIOAR_BUSY               ETH_MACMDIOAR_MB  /*!< MII Busy.
                                                                 The application sets this bit to instruct the SMA to
@@ -879,6 +921,56 @@ USE_HAL_ETH_MAX_RX_CH_NB        | from hal_conf.h |     Defined     | User-defin
                                            || ((rxmode) == HAL_ETH_MTL_RX_Q_THRESHOLD_96)                            \
                                            || ((rxmode) == HAL_ETH_MTL_RX_Q_THRESHOLD_128) )
 
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+#define IS_ETH_MAC_VLAN_TAG_MODE(tag_mode) ( ((tag_mode) == HAL_ETH_MAC_VLAN_TAG_SINGLE)                             \
+                                             || ((tag_mode) == HAL_ETH_MAC_VLAN_TAG_DOUBLE))
+#define IS_ETH_MAC_VLAN_TAG_INPUT(tag_input) ( ((tag_input) == HAL_ETH_MAC_TX_VLAN_TAG_INPUT_MAC)        \
+                                               || ((tag_input) == HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET))
+#define IS_ETH_MAC_INNER_VLAN_TAG_INPUT(tag_input) ( ((tag_input) == HAL_ETH_MAC_TX_INNER_VLAN_TAG_INPUT_MAC)        \
+                                                     || ((tag_input) == HAL_ETH_MAC_TX_INNER_VLAN_TAG_INPUT_PACKET))
+
+#define IS_ETH_MAC_SVALN_CTRL(svlan_ctrl) ( ((svlan_ctrl) == HAL_ETH_MAC_SVLAN_DISABLE)    \
+                                            || ((svlan_ctrl) == HAL_ETH_MAC_SVLAN_ENABLE))
+
+#define IS_ETH_VLAN_TAG_CTRL(vlan_tag_ctrl)( ((vlan_tag_ctrl) == HAL_ETH_VLAN_TAG_CTRL_NONE)          \
+                                             || ((vlan_tag_ctrl) == HAL_ETH_VLAN_TAG_CTRL_INSERT)     \
+                                             || ((vlan_tag_ctrl) == HAL_ETH_VLAN_TAG_CTRL_REPLACE)    \
+                                             || ((vlan_tag_ctrl) == HAL_ETH_VLAN_TAG_CTRL_DELETE))
+
+#define IS_ETH_VLAN_TAG_TYPE(type)  ( ((type) == HAL_ETH_VLAN_TAG_TYPE_CVLAN)           \
+                                      || ((type) == HAL_ETH_VLAN_TAG_TYPE_SVLAN) )
+
+#define IS_ETH_VLAN_TAG_IN_STATUS(status) ( ((status) == HAL_ETH_RX_VLAN_TAG_STATUS_DISABLE)         \
+                                            || ((status) == HAL_ETH_RX_VLAN_TAG_OUTER_STATUS_ENABLE) \
+                                            || ((status) == HAL_ETH_RX_VLAN_TAG_INNER_STATUS_ENABLE) \
+                                            || ((status) == HAL_ETH_RX_VLAN_TAG_BOTH_STATUS_ENABLE))
+
+#define IS_ETH_VLAN_TAG_INNER_STRIP(strip) ( ((strip) == HAL_ETH_RX_INNER_VLAN_TAG_STRIP_NONE)   \
+                                             || ((strip) == HAL_ETH_RX_INNER_VLAN_TAG_STRIP_ALWAYS))
+
+#define IS_ETH_VLAN_TAG_STRIP(strip) ( ((strip) == HAL_ETH_RX_VLAN_TAG_STRIP_NONE)   \
+                                       || ((strip) == HAL_ETH_RX_VLAN_TAG_STRIP_ALWAYS))
+
+#define IS_ETH_TX_QUEUE_INDEX(queue) ((queue) < USE_HAL_ETH_MAX_TX_CH_NB)
+
+#define IS_ETH_TX_QUEUE_NONE_INDEX(queue, tag_input) ( ((queue) == HAL_ETH_TX_Q_NONE) )
+#define IS_ETH_RX_QUEUE_INDEX(queue) ((queue) < USE_HAL_ETH_MAX_RX_CH_NB)
+#define IS_VALID_OUTER_VLAN_TYPE(vlan_tag_mode, outer_vlan_type, inner_vlan_type)      \
+  (                                                                                    \
+      ((vlan_tag_mode == HAL_ETH_MAC_VLAN_TAG_DOUBLE) ?                                \
+       ((((outer_vlan_type) == HAL_ETH_VLAN_TAG_TYPE_CVLAN)                            \
+         && ((inner_vlan_type) == HAL_ETH_VLAN_TAG_TYPE_SVLAN)) ? 0U : 1U)             \
+       : 1U)                                                                           \
+  )
+
+#define IS_VALID_VLAN_CONFIG(tx_vlan_tag_input, tx_attributes)                                                   \
+  (                                                                                                              \
+      ((tx_vlan_tag_input != HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET) ?                                             \
+       ((((tx_attributes) & (HAL_ETH_TX_PKT_CTRL_VLANTAG | HAL_ETH_TX_PKT_CTRL_INNERVLANTAG)) != 0UL) ? 0U : 1U) \
+       : 1U)                                                                                                     \
+  )
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+
 /**
   * @brief  Return the RX channel identifier bit mask for a given zero-based index.
   * @param  ch  Zero-based RX channel index (0 .. USE_HAL_ETH_MAX_RX_CH_NB-1).
@@ -1195,6 +1287,16 @@ typedef enum
   */
 static void ETH_MAC_SetConfigDefault(struct hal_eth_handle_s *heth);
 static void ETH_MAC_SetConfig(const hal_eth_handle_t *heth, const hal_eth_mac_config_t *p_mac_conf);
+static hal_status_t ETH_MDIO_C22WriteData(const hal_eth_handle_t *heth, uint8_t phy_dev_addr, uint8_t reg_addr,
+                                          uint16_t data);
+static hal_status_t ETH_MDIO_C22ReadData(hal_eth_handle_t *heth, uint8_t phy_dev_addr, uint8_t reg_addr,
+                                         uint16_t *p_data);
+static hal_status_t ETH_MDIO_C45WriteData(const hal_eth_handle_t *heth, uint8_t phy_addr, uint8_t dev_addr,
+                                          uint16_t reg_addr, uint16_t data);
+static hal_status_t ETH_MDIO_C45ReadData(hal_eth_handle_t *heth, uint8_t phy_addr, uint8_t dev_addr,
+                                         uint16_t reg_addr, uint16_t *p_data);
+static hal_status_t ETH_MDIO_C45ReadDataRange(hal_eth_handle_t *heth, uint8_t phy_addr, uint8_t dev_addr,
+                                              uint16_t start_reg_addr, uint16_t *p_data, uint16_t count);
 static void ETH_SetMDIOClockRange(hal_eth_handle_t *heth);
 static uint32_t ETH_GetMDIOClockRange(uint32_t eth_hclk_freq);
 static void ETH_MTL_SetConfigDefault(struct hal_eth_handle_s *heth);
@@ -1256,6 +1358,15 @@ __STATIC_INLINE hal_status_t ETH_LockChannel(volatile uint32_t *p_channel_lock_s
 __STATIC_INLINE void ETH_UnlockChannel(volatile uint32_t *p_channel_lock_state);
 __STATIC_INLINE uint32_t ETH_WakeupGetPendingIT(void);
 __STATIC_INLINE void ETH_WakeupClearPendingIT(uint32_t edge);
+
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+static void ETH_MAC_SetConfigVlanDefault(struct hal_eth_handle_s *heth);
+static void ETH_MAC_SetConfigVlan(hal_eth_handle_t *heth, const hal_eth_mac_vlan_config_t *p_vlanconf);
+static hal_status_t ETH_SetConfigVlanTxQueue(hal_eth_handle_t *heth, uint32_t queue,
+                                             const hal_eth_tx_queue_vlan_config_t *p_vlanconf);
+static hal_status_t ETH_GetConfigVlanTxQueue(const hal_eth_handle_t *heth, uint32_t queue,
+                                             hal_eth_tx_queue_vlan_config_t *p_vlanconf);
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 /**
   * @}
   */
@@ -1578,6 +1689,9 @@ hal_status_t HAL_ETH_SetConfig(hal_eth_handle_t *heth, const hal_eth_config_t *p
   /* MDIO clock range depends on HCLK; configure before any PHY transactions. */
   ETH_SetMDIOClockRange(heth);
   ETH_MAC_SetConfigDefault(heth);
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+  ETH_MAC_SetConfigVlanDefault(heth);
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
   ETH_MTL_SetConfigDefault(heth);
   ETH_DMA_SetConfigDefault(heth);
 
@@ -1942,6 +2056,79 @@ hal_status_t HAL_ETH_MAC_SetConfig(hal_eth_handle_t *heth, const hal_eth_mac_con
   return HAL_OK;
 }
 
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+void HAL_ETH_MAC_GetConfigVlan(const hal_eth_handle_t *heth, hal_eth_mac_vlan_config_t *p_vlanconf)
+{
+  ASSERT_DBG_PARAM(heth != NULL);
+  ASSERT_DBG_PARAM(p_vlanconf != NULL);
+  ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (p_vlanconf == NULL)
+  {
+    return;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  const ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+
+  /* Read VLAN Control register */
+  uint32_t reg_val = (uint32_t)STM32_READ_BIT(p_ethx->MACVTR, ETH_MAC_VLAN_CTRL_MASK);
+
+  p_vlanconf->vlan_tag_mode = (hal_eth_mac_vlan_tag_mode_t)
+                              ((uint32_t)STM32_READ_BIT(reg_val, ETH_MACVTR_EDVLP));
+  p_vlanconf->svlan_ctrl = (hal_eth_mac_svlan_ctrl_t)
+                           ((uint32_t)STM32_READ_BIT(reg_val, ETH_MACVTR_ESVL));
+  p_vlanconf->rx_vlan_config.vlan_tag_in_status_ctrl = (hal_eth_rx_vlan_tag_status_ctrl_t)
+                                                       ((uint32_t)STM32_READ_BIT(reg_val, (ETH_MACVTR_EVLRXS
+                                                                                 | ETH_MACVTR_EIVLRXS)));
+  p_vlanconf->rx_vlan_config.vlan_tag_strip       = (hal_eth_rx_vlan_tag_strip_mode_t)
+                                                    ((uint32_t)STM32_READ_BIT(reg_val, ETH_MACVTR_EVLS));
+  p_vlanconf->rx_vlan_config.inner_vlan_tag_strip = (hal_eth_rx_inner_vlan_tag_strip_mode_t)
+                                                    ((uint32_t)STM32_READ_BIT(reg_val, ETH_MACVTR_EIVLS));
+
+  p_vlanconf->tx_vlan_tag_input       = (hal_eth_mac_tx_vlan_tag_input_t)
+                                        ((uint32_t)STM32_READ_BIT(p_ethx->MACVIR, ETH_MAC_VLAN_INPUT_MASK));
+  p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_input = (hal_eth_mac_tx_inner_vlan_tag_input_t)
+                                                          ((uint32_t)STM32_READ_BIT(p_ethx->MACIVIR,
+                                                              ETH_MACIVIR_VLTI));
+  p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_type = (hal_eth_vlan_tag_type_t)
+                                                         ((uint32_t)STM32_READ_BIT(p_ethx->MACIVIR, ETH_MACVIR_CSVL));
+  p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_ctrl = (hal_eth_vlan_tag_ctrl_t)
+                                                         ((uint32_t)STM32_READ_BIT(p_ethx->MACIVIR,
+                                                             (ETH_MACIVIR_VLC | ETH_MACIVIR_VLP)));
+  p_vlanconf->tx_inner_vlan_config.inner_vlan_tag = (uint16_t)STM32_READ_BIT(p_ethx->MACIVIR, ETH_VLAN_TAG_TCI_MASK);
+}
+
+hal_status_t HAL_ETH_MAC_SetConfigVlan(hal_eth_handle_t *heth, const hal_eth_mac_vlan_config_t *p_vlanconf)
+{
+  ASSERT_DBG_PARAM(heth != NULL);
+  ASSERT_DBG_PARAM(p_vlanconf != NULL);
+  ASSERT_DBG_PARAM(IS_ETH_MAC_VLAN_TAG_MODE(p_vlanconf->vlan_tag_mode));
+  ASSERT_DBG_PARAM(IS_ETH_MAC_VLAN_TAG_INPUT(p_vlanconf->tx_vlan_tag_input));
+  ASSERT_DBG_PARAM(IS_ETH_MAC_SVALN_CTRL(p_vlanconf->svlan_ctrl));
+  ASSERT_DBG_PARAM(IS_ETH_VLAN_TAG_IN_STATUS(p_vlanconf->rx_vlan_config.vlan_tag_in_status_ctrl));
+  ASSERT_DBG_PARAM(IS_ETH_VLAN_TAG_STRIP(p_vlanconf->rx_vlan_config.vlan_tag_strip));
+  ASSERT_DBG_PARAM(IS_ETH_VLAN_TAG_INNER_STRIP(p_vlanconf->rx_vlan_config.inner_vlan_tag_strip));
+  ASSERT_DBG_PARAM(IS_ETH_MAC_INNER_VLAN_TAG_INPUT(p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_input));
+  ASSERT_DBG_PARAM(IS_ETH_VLAN_TAG_TYPE(p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_type));
+  ASSERT_DBG_PARAM(IS_ETH_VLAN_TAG_CTRL(p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_ctrl));
+  ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (p_vlanconf == NULL)
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  /* Apply global VLAN configuration */
+  ETH_MAC_SetConfigVlan(heth, p_vlanconf);
+
+  return HAL_OK;
+}
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+
 /**
   * @brief  Get the DMA configuration of the ETH peripheral.
   *
@@ -2235,11 +2422,14 @@ This subsection provides functions allowing to configure the Ethernet Channels:
   *       `HAL_INVALID_PARAM` status is returned if @p p_chconf is @c NULL
   *       or @p channel is invalid, or if descriptor alignment fails.
   *
-  * @note The internal descriptor ring size is multiplied by
-  *       @ref ETH_MAX_DESC_PER_APP_BUF_CNT to account for both context
-  *       descriptors and data descriptors.Therefore, the application can
-  *       start the channel with a descriptor ring size that differs from the
-  *       size implied by @p p_chconf->max_app_buffers_num.
+  * @note When double VLAN tagging is enabled, the internal descriptor list size for
+  *       the Tx channel is set to twice the number of application buffers specified
+  *       by @p p_chconf->max_app_buffers_num. This ensures there are enough
+  *       descriptors for all application buffers, as each Tx buffer would require up
+  *       to two descriptors (one normal descriptor and one context descriptor).
+  *       When double VLAN tagging is disabled, only one descriptor per application
+  *       buffer is required. For the Rx channel, this does not apply, as the driver
+  *       currently uses one descriptor per application buffer.
   *
   * @retval HAL_OK           Tx channel configuration has been successfully applied.
   * @retval HAL_INVALID_PARAM
@@ -2287,8 +2477,29 @@ hal_status_t HAL_ETH_SetConfigTxChannel(hal_eth_handle_t *heth, uint32_t channel
   ASSERT_DBG_STATE(heth->tx_channels[ch].channel_state, (uint32_t)HAL_ETH_CHANNEL_STATE_RESET |
                    (uint32_t)HAL_ETH_CHANNEL_STATE_CONFIGURED);
 
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
+  /* Partial VLAN support implementation: the descriptor allocation is based on the
+     worst-case scenario, with two descriptors assigned to each application buffer. */
+  heth->tx_channels[ch].tx_desc_list.total_desc_cnt = p_chconf->max_app_buffers_num * 2U;
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+  if ((heth->tx_vlan_tag_input == HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET)
+      || (heth->tx_inner_vlan_tag_input == HAL_ETH_MAC_TX_INNER_VLAN_TAG_INPUT_PACKET))
+  {
+    /* When double VLAN tagging is enabled and the VLAN tag input selection is set
+       to per packet, each application buffer would require up to two descriptors:
+       one normal descriptor and one context descriptor. Therefore, the total
+       descriptor count is configured as twice the number of application buffers
+       specified by the user. */
+    heth->tx_channels[ch].tx_desc_list.total_desc_cnt = p_chconf->max_app_buffers_num * 2U;
+  }
+  else
+  {
+    /* Only one descriptor per application buffer is required when double VLAN tagging
+       is disabled or when the VLAN tag input selection is not set to per packet. */
+    heth->tx_channels[ch].tx_desc_list.total_desc_cnt = p_chconf->max_app_buffers_num;
+  }
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT && USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 1 */
   heth->tx_channels[ch].tx_desc_list.desc_len_byte = desc_size_aligned;
-  heth->tx_channels[ch].tx_desc_list.total_desc_cnt = p_chconf->max_app_buffers_num * ETH_MAX_DESC_PER_APP_BUF_CNT;
   heth->tx_channels[ch].fifo_event_config.event_mode = p_chconf->fifo_event_config.event_mode;
   heth->tx_channels[ch].fifo_event_config.event_params = p_chconf->fifo_event_config.event_params;
 
@@ -2347,12 +2558,6 @@ hal_status_t HAL_ETH_SetConfigTxChannel(hal_eth_handle_t *heth, uint32_t channel
   *       `HAL_INVALID_PARAM` status is returned if @p p_chconf is @c NULL,
   *       @p channel is invalid, or if buffer or descriptor alignment checks fail.
   *
-  * @note The internal descriptor ring size is multiplied by
-  *       @ref ETH_MAX_DESC_PER_APP_BUF_CNT to account for both context
-  *       descriptors and data descriptors.Therefore, the application can
-  *       start the channel with a descriptor ring size that differs from the
-  *       size implied by @p p_chconf->max_app_buffers_num.
-  *
   * @retval HAL_OK           Rx channel configuration has been successfully applied.
   * @retval HAL_INVALID_PARAM
   *         - @p p_chconf is @c NULL when `USE_HAL_CHECK_PARAM` is enabled.
@@ -2408,7 +2613,7 @@ hal_status_t HAL_ETH_SetConfigRxChannel(hal_eth_handle_t *heth, uint32_t channel
   }
 
   heth->rx_channels[ch].rx_desc_list.desc_len_byte = desc_size_aligned;
-  heth->rx_channels[ch].rx_desc_list.total_desc_cnt = p_chconf->max_app_buffers_num * ETH_MAX_DESC_PER_APP_BUF_CNT;
+  heth->rx_channels[ch].rx_desc_list.total_desc_cnt = p_chconf->max_app_buffers_num;
   heth->rx_channels[ch].fifo_event_config.event_mode = p_chconf->fifo_event_config.event_mode;
   heth->rx_channels[ch].fifo_event_config.event_params = p_chconf->fifo_event_config.event_params;
   ETH_DMA_SetConfigRxChannel(heth, ch, &p_chconf->dma_channel_config);
@@ -2465,7 +2670,25 @@ void HAL_ETH_GetConfigTxChannel(const hal_eth_handle_t *heth, uint32_t channel,
 
   ETH_GetTXChIndex(&ch, channel);
 
-  p_chconf->max_app_buffers_num = heth->tx_channels[ch].tx_desc_list.total_desc_cnt / ETH_MAX_DESC_PER_APP_BUF_CNT;
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
+  /* Partial VLAN support implementation: the descriptor allocation is based on the
+     worst-case scenario, with two descriptors assigned to each application buffer. */
+  p_chconf->max_app_buffers_num = heth->tx_channels[ch].tx_desc_list.total_desc_cnt / 2U;
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+  if ((heth->tx_vlan_tag_input == HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET)
+      || (heth->tx_inner_vlan_tag_input == HAL_ETH_MAC_TX_INNER_VLAN_TAG_INPUT_PACKET))
+  {
+    /* When double VLAN tagging is enabled, the total descriptor count is set to twice the number
+       of application buffers specified by the user. */
+    p_chconf->max_app_buffers_num = heth->tx_channels[ch].tx_desc_list.total_desc_cnt / 2U;
+  }
+  else
+  {
+    /* Only one descriptor per application buffer is required when double VLAN tagging
+       is disabled or when the VLAN tag input selection is not set to per packet. */
+    p_chconf->max_app_buffers_num = heth->tx_channels[ch].tx_desc_list.total_desc_cnt;
+  }
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT && USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 1 */
   p_chconf->req_desc_size_align_byte = heth->tx_channels[ch].tx_desc_list.desc_len_byte;
   p_chconf->fifo_event_config.event_mode = heth->tx_channels[ch].fifo_event_config.event_mode;
   p_chconf->fifo_event_config.event_params = heth->tx_channels[ch].fifo_event_config.event_params;
@@ -2520,7 +2743,7 @@ void HAL_ETH_GetConfigRxChannel(const hal_eth_handle_t *heth, uint32_t channel,
 
   ETH_GetRXChIndex(&ch, channel);
 
-  p_chconf->max_app_buffers_num = heth->rx_channels[ch].rx_desc_list.total_desc_cnt / ETH_MAX_DESC_PER_APP_BUF_CNT;
+  p_chconf->max_app_buffers_num = heth->rx_channels[ch].rx_desc_list.total_desc_cnt;
   p_chconf->req_desc_size_align_byte = heth->rx_channels[ch].rx_desc_list.desc_len_byte;
   p_chconf->fifo_event_config.event_mode = heth->rx_channels[ch].fifo_event_config.event_mode;
   p_chconf->fifo_event_config.event_params = heth->rx_channels[ch].fifo_event_config.event_params;
@@ -2604,6 +2827,48 @@ void HAL_ETH_GetChannelAllocNeeds(const hal_eth_handle_t *heth, uint32_t channel
                                           : desc_len_byte;
   }
 }
+
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+hal_status_t HAL_ETH_SetConfigVlanTxQueue(hal_eth_handle_t *heth, uint32_t queue,
+                                          const hal_eth_tx_queue_vlan_config_t *p_vlanconf)
+{
+  ASSERT_DBG_PARAM(heth != NULL);
+  ASSERT_DBG_PARAM(IS_ETH_TX_QUEUE_NONE_INDEX(queue, heth->tx_vlan_tag_input));
+  ASSERT_DBG_PARAM(p_vlanconf != NULL);
+  ASSERT_DBG_PARAM(IS_ETH_VLAN_TAG_TYPE(p_vlanconf->vlan_tag_type));
+  ASSERT_DBG_PARAM(IS_ETH_VLAN_TAG_CTRL(p_vlanconf->vlan_tag_ctrl));
+  ASSERT_DBG_PARAM(IS_VALID_OUTER_VLAN_TYPE(heth->vlan_tag_mode,
+                                            p_vlanconf->vlan_tag_type, heth->tx_inner_vlan_tag_type));
+  ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if ((p_vlanconf == NULL) || (IS_ETH_TX_QUEUE_NONE_INDEX(queue, heth->tx_vlan_tag_input) == 0UL))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  return ETH_SetConfigVlanTxQueue(heth, queue, p_vlanconf);
+}
+
+void HAL_ETH_GetConfigVlanTxQueue(const hal_eth_handle_t *heth, uint32_t queue,
+                                  hal_eth_tx_queue_vlan_config_t *p_vlanconf)
+{
+  ASSERT_DBG_PARAM(heth != NULL);
+  ASSERT_DBG_PARAM(p_vlanconf != NULL);
+  ASSERT_DBG_PARAM(IS_ETH_TX_QUEUE_NONE_INDEX(queue, heth->tx_vlan_tag_input));
+  ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if ((p_vlanconf == NULL) || (IS_ETH_TX_QUEUE_NONE_INDEX(queue, heth->tx_vlan_tag_input) == 0UL))
+  {
+    return;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
+  (void)ETH_GetConfigVlanTxQueue(heth, queue, p_vlanconf);
+}
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 /**
   * @}
   */
@@ -3767,6 +4032,14 @@ This subsection provides Interrupts management functions.
   *       service routine. It must not be called directly from non-interrupt
   *       context unless the same preconditions and mutual exclusion
   *       requirements are guaranteed by the caller.
+  * @note Several status register bitfields use RCWE (Read-Clear
+  *       Write-Enable) behavior: they must be explicitly cleared by writing
+  *       '1', instead of the default clear-on-read behavior.
+  *       The impacted registers and bitfields are:
+  *       - MACISR       : MDIOIS, RXSTSIS, TXSTSIS, TSIS, LPIIS, PHYIS
+  *       - MACRXTXSR    : RWT, EXCOL, LCOL, EXDEF, LCARR, NCARR, TJT
+  *       - MACPCSR      : RWKPRCVD, MGKPRCVD
+  *       - MACLCSR      : RLPIEX, RLPIEN, TLPIEX, TLPIEN
   */
 void HAL_ETH_IRQHandler(hal_eth_handle_t *heth)
 {
@@ -3780,6 +4053,11 @@ void HAL_ETH_IRQHandler(hal_eth_handle_t *heth)
   /* Snapshot MAC global interrupt status (PMT/LPI and other MAC-level sources). */
   uint32_t mac_status_flag = STM32_READ_REG(p_ethx->MACISR);
   uint32_t mac_event_code = STM32_READ_REG(p_ethx->MACRXTXSR) & ETH_MAC_EVENT_MASK;
+
+  /* Write 1 to clear MACISR raised events */
+  STM32_MODIFY_REG(p_ethx->MACISR, 0UL, ETH_MACISR_RCWE_EVENT_MASK);
+  /* Write 1 to clear MACRXTXSR raised events */
+  STM32_MODIFY_REG(p_ethx->MACRXTXSR, 0UL, ETH_MACRXTXSR_RCWE_EVENT_MASK);
 
   for (uint32_t dma_ch_id = 0; dma_ch_id < max_ch_nb; dma_ch_id++)
   {
@@ -3875,6 +4153,8 @@ void HAL_ETH_IRQHandler(hal_eth_handle_t *heth)
   if ((mac_status_flag & ETH_MACISR_PMTIS) != 0UL)
   {
     mac_pmt_csr = STM32_READ_BIT(p_ethx->MACPCSR, ETH_PMT_EVENT_MASK);
+    /* Write 1 to clear MACPCSR raised events */
+    STM32_MODIFY_REG(p_ethx->MACPCSR, 0UL, ETH_MACPCSR_RCWE_EVENT_MASK);
 #if defined (USE_HAL_ETH_REGISTER_CALLBACKS) && (USE_HAL_ETH_REGISTER_CALLBACKS == 1)
     heth->p_pmt_cb(heth, mac_pmt_csr);
 #else /* USE_HAL_ETH_REGISTER_CALLBACKS */
@@ -3886,6 +4166,8 @@ void HAL_ETH_IRQHandler(hal_eth_handle_t *heth)
   if ((mac_status_flag & ETH_MACISR_LPIIS) != 0UL)
   {
     mac_eee_csr = STM32_READ_BIT(p_ethx->MACLCSR, ETH_LPI_EVENT_MASK);
+    /* Write 1 to clear MACLCSR raised events */
+    STM32_MODIFY_REG(p_ethx->MACLCSR, 0UL, ETH_MACLCSR_RCWE_EVENT_MASK);
 #if defined (USE_HAL_ETH_REGISTER_CALLBACKS) && (USE_HAL_ETH_REGISTER_CALLBACKS == 1)
     heth->p_eee_cb(heth, mac_eee_csr);
 #else /* USE_HAL_ETH_REGISTER_CALLBACKS */
@@ -4488,7 +4770,11 @@ __WEAK void HAL_ETH_RxEventCallback(hal_eth_handle_t *heth, uint32_t channel, ui
   *           - Copy additional status bits (IPCB, IPv4, IPv6, ARPNR, VLAN)
   *             from desc1/desc2/desc3.
   *           - If VLAN present:
-  *             - Copy VLAN tag value from desc0 into @c vlan_tag_ids.
+  *             - If @c USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1, handle VLAN tag
+  *               extraction according to the partial VLAN support mode and
+  *               copy VLAN tag(s) value(s) from desc0 into @c vlan_tag_ids.
+  *             - Copy VLAN tag(s) value from desc0 into @c vlan_tag and
+  *               @c inner_vlan_tag.
   *         - Set error bits using desc1/desc3 (IPH, IPC, DB, REC, OFL, RWT, GP, CRC).
   *         - Set application context from @c p_app_data.
   *       - Call the RX complete callback
@@ -4678,6 +4964,9 @@ hal_status_t HAL_ETH_RequestTx(hal_eth_handle_t *heth, uint32_t channel, hal_eth
   ASSERT_DBG_PARAM(heth != NULL);
   ASSERT_DBG_PARAM(p_buff_array != NULL);
   ASSERT_DBG_PARAM(p_tx_conf != NULL);
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+  ASSERT_DBG_PARAM(IS_VALID_VLAN_CONFIG(heth->tx_vlan_tag_input, p_tx_conf->attributes));
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0 */
   ASSERT_DBG_PARAM(IS_ETH_CHANNEL_TX_INDEX(channel));
 
 #if defined (USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -5675,48 +5964,10 @@ void HAL_ETH_MDIO_SetOpAttributes(hal_eth_handle_t *heth, uint32_t cmd_attribute
 hal_status_t HAL_ETH_MDIO_C22WriteData(const hal_eth_handle_t *heth, uint8_t phy_dev_addr, uint8_t reg_addr,
                                        uint16_t data)
 {
-  uint32_t tick_start = 0UL;
-  uint32_t tmpreg = 0UL;
-  ETH_TypeDef *p_ethx;
-
   ASSERT_DBG_PARAM(heth != NULL);
   ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
 
-  p_ethx = ETH_GET_INSTANCE(heth);
-  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    return HAL_ERROR;
-  }
-
-  STM32_CLEAR_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
-  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_DATA, data);
-  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
-
-  /* Prepare the MDIO Address Register value:
-     - Set the PHY device address
-     - Set the PHY register address
-     - Set the write mode */
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_dev_addr) << ETH_MACMDIOAR_PA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)reg_addr) << ETH_MACMDIOAR_RDA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_WRITE);
-
-  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
-  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
-
-  tick_start = HAL_GetTick();
-
-  while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
-    {
-      if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-      {
-        return HAL_ERROR;
-      }
-    }
-  }
-
-  return HAL_OK;
+  return ETH_MDIO_C22WriteData(heth, phy_dev_addr, reg_addr, data);
 }
 
 /**
@@ -5779,10 +6030,6 @@ hal_status_t HAL_ETH_MDIO_C22WriteData(const hal_eth_handle_t *heth, uint8_t phy
   */
 hal_status_t HAL_ETH_MDIO_C22ReadData(hal_eth_handle_t *heth, uint8_t phy_dev_addr, uint8_t reg_addr, uint16_t *p_data)
 {
-  uint32_t tick_start = 0UL;
-  uint32_t tmpreg = 0UL;
-  ETH_TypeDef *p_ethx;
-
   ASSERT_DBG_PARAM(heth != NULL);
   ASSERT_DBG_PARAM(p_data != NULL);
   ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
@@ -5794,42 +6041,7 @@ hal_status_t HAL_ETH_MDIO_C22ReadData(hal_eth_handle_t *heth, uint8_t phy_dev_ad
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  p_ethx = ETH_GET_INSTANCE(heth);
-
-  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    return HAL_ERROR;
-  }
-  STM32_CLEAR_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
-  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
-
-  /* Prepare the MDIO Address Register value:
-     - Set the PHY address
-     - Set the register address
-     - Set the read access operation */
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_dev_addr) << ETH_MACMDIOAR_PA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)reg_addr) << ETH_MACMDIOAR_RDA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_READ);
-  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
-
-  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
-
-  tick_start = HAL_GetTick();
-
-  while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
-    {
-      if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-      {
-        return HAL_ERROR;
-      }
-    }
-  }
-
-  STM32_WRITE_REG(*p_data, (uint16_t)p_ethx->MACMDIODR);
-
-  return HAL_OK;
+  return ETH_MDIO_C22ReadData(heth, phy_dev_addr, reg_addr, p_data);
 }
 
 /**
@@ -5896,49 +6108,10 @@ hal_status_t HAL_ETH_MDIO_C22ReadData(hal_eth_handle_t *heth, uint8_t phy_dev_ad
 hal_status_t HAL_ETH_MDIO_C45WriteData(const hal_eth_handle_t *heth, uint8_t phy_addr, uint8_t dev_addr,
                                        uint16_t reg_addr, uint16_t data)
 {
-  uint32_t tick_start = 0UL;
-  uint32_t tmpreg = 0UL;
-  ETH_TypeDef *p_ethx;
-
   ASSERT_DBG_PARAM(heth != NULL);
   ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
 
-  p_ethx = ETH_GET_INSTANCE(heth);
-
-  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    return HAL_ERROR;
-  }
-  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
-  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_RA, (((uint32_t)reg_addr) << ETH_MACMDIODR_RA_Pos));
-  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_DATA, data);
-  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
-
-  /* Prepare the MDIO Address Register value:
-     - Set the PHY address
-     - Set the device (MMD) address
-     - Set the write access operation */
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_addr) << ETH_MACMDIOAR_PA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)dev_addr) << ETH_MACMDIOAR_RDA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_WRITE);
-  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
-
-  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
-
-  tick_start = HAL_GetTick();
-
-  while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
-    {
-      if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-      {
-        return HAL_ERROR;
-      }
-    }
-  }
-
-  return HAL_OK;
+  return ETH_MDIO_C45WriteData(heth, phy_addr, dev_addr, reg_addr, data);
 }
 
 /**
@@ -6004,10 +6177,6 @@ hal_status_t HAL_ETH_MDIO_C45WriteData(const hal_eth_handle_t *heth, uint8_t phy
 hal_status_t HAL_ETH_MDIO_C45ReadData(hal_eth_handle_t *heth, uint8_t phy_addr, uint8_t dev_addr, uint16_t reg_addr,
                                       uint16_t *p_data)
 {
-  uint32_t tick_start = 0UL;
-  uint32_t tmpreg = 0UL;
-  ETH_TypeDef *p_ethx;
-
   ASSERT_DBG_PARAM(heth != NULL);
   ASSERT_DBG_PARAM(p_data != NULL);
   ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
@@ -6019,40 +6188,7 @@ hal_status_t HAL_ETH_MDIO_C45ReadData(hal_eth_handle_t *heth, uint8_t phy_addr, 
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  p_ethx = ETH_GET_INSTANCE(heth);
-  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    return HAL_ERROR;
-  }
-  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
-  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_RA, (((uint32_t)reg_addr) << ETH_MACMDIODR_RA_Pos));
-  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
-
-  /* Prepare the MDIO Address Register value:
-     - Set the PHY address
-     - Set the device (MMD) address
-     - Set the Read access operation */
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_addr) << ETH_MACMDIOAR_PA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)dev_addr) << ETH_MACMDIOAR_RDA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_READ);
-  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
-
-  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
-
-  tick_start = HAL_GetTick();
-
-  while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
-    {
-      if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-      {
-        return HAL_ERROR;
-      }
-    }
-  }
-  STM32_WRITE_REG(*p_data, (uint16_t)p_ethx->MACMDIODR);
-  return HAL_OK;
+  return ETH_MDIO_C45ReadData(heth, phy_addr, dev_addr, reg_addr, p_data);
 }
 
 /**
@@ -6121,11 +6257,6 @@ hal_status_t HAL_ETH_MDIO_C45ReadDataRange(hal_eth_handle_t *heth, uint8_t phy_a
                                            uint16_t start_reg_addr,
                                            uint16_t *p_data, uint16_t count)
 {
-  uint32_t tick_start = 0UL;
-  uint32_t tmpreg = 0UL;
-  uint32_t index;
-  ETH_TypeDef *p_ethx;
-
   ASSERT_DBG_PARAM(heth != NULL);
   ASSERT_DBG_PARAM(p_data != NULL);
   ASSERT_DBG_STATE(heth->global_state, (uint32_t)HAL_ETH_STATE_CONFIGURED);
@@ -6137,47 +6268,7 @@ hal_status_t HAL_ETH_MDIO_C45ReadDataRange(hal_eth_handle_t *heth, uint8_t phy_a
   }
 #endif /* USE_HAL_CHECK_PARAM */
 
-  p_ethx = ETH_GET_INSTANCE(heth);
-
-  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-  {
-    return HAL_ERROR;
-  }
-  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
-  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
-
-  /* Prepare the MDIO Address Register value:
-     - Set the PHY address
-     - Set the device (MMD) address
-     - Set the Post Read Increment Address for Clause 45 PHY */
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_addr) << ETH_MACMDIOAR_PA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)dev_addr) << ETH_MACMDIOAR_RDA_Pos));
-  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_PRIAC45);
-  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
-
-  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_RA,
-                   (((uint32_t)start_reg_addr) << ETH_MACMDIODR_RA_Pos));
-
-  for (index = 0UL; index < count; index++)
-  {
-    STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
-
-    tick_start = HAL_GetTick();
-
-    while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-    {
-      if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
-      {
-        if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
-        {
-          return HAL_ERROR;
-        }
-      }
-    }
-    p_data[index] = (uint16_t) STM32_READ_REG(p_ethx->MACMDIODR);
-  }
-
-  return HAL_OK;
+  return ETH_MDIO_C45ReadDataRange(heth, phy_addr, dev_addr, start_reg_addr, p_data, count);
 }
 /**
   * @}
@@ -6353,13 +6444,14 @@ const void *HAL_ETH_GetUserData(const hal_eth_handle_t *heth)
 /**
   * @brief  Initialize MAC registers with driver default values.
   * @param  heth Pointer to a hal_eth_handle_t structure which contains the ETH instance.
+  * @param  media_interface Media interface type used to select the default MAC speed configuration.
   */
 static void ETH_MAC_SetConfigDefault(struct hal_eth_handle_s *heth)
 {
   hal_eth_mac_config_t mac_default_conf;
 
-  mac_default_conf.link_config.speed = HAL_ETH_MAC_SPEED_100M;
   mac_default_conf.link_config.duplex_mode = HAL_ETH_MAC_FULL_DUPLEX_MODE;
+  mac_default_conf.link_config.speed = HAL_ETH_MAC_SPEED_100M;
   mac_default_conf.loopback_mode = HAL_ETH_MAC_LOOPBACK_DISABLE;
   mac_default_conf.src_addr_ctrl = HAL_ETH_MAC_SA_MAC0_REP;
   mac_default_conf.inter_pkt_gap_value = HAL_ETH_MAC_INTER_PKT_GAP_96_BIT;
@@ -6395,6 +6487,30 @@ static void ETH_MAC_SetConfigDefault(struct hal_eth_handle_s *heth)
 
   ETH_MAC_SetConfig(heth, &mac_default_conf);
 }
+
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+/**
+  * @brief  Initialize MAC VLAN registers with driver default values.
+  * @param  heth Pointer to a hal_eth_handle_t structure which contains the ETH instance.
+  */
+static void ETH_MAC_SetConfigVlanDefault(struct hal_eth_handle_s *heth)
+{
+  hal_eth_mac_vlan_config_t mac_vlan_default_conf;
+
+  mac_vlan_default_conf.vlan_tag_mode = HAL_ETH_MAC_VLAN_TAG_DOUBLE;
+  mac_vlan_default_conf.svlan_ctrl = HAL_ETH_MAC_SVLAN_DISABLE;
+  mac_vlan_default_conf.tx_vlan_tag_input       = HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET;
+  mac_vlan_default_conf.tx_inner_vlan_config.inner_vlan_tag_input = HAL_ETH_MAC_TX_INNER_VLAN_TAG_INPUT_PACKET;
+  mac_vlan_default_conf.tx_inner_vlan_config.inner_vlan_tag_type = HAL_ETH_VLAN_TAG_TYPE_CVLAN;
+  mac_vlan_default_conf.tx_inner_vlan_config.inner_vlan_tag_ctrl = HAL_ETH_VLAN_TAG_CTRL_NONE;
+  mac_vlan_default_conf.tx_inner_vlan_config.inner_vlan_tag = 0x0000U;
+  mac_vlan_default_conf.rx_vlan_config.vlan_tag_in_status_ctrl = HAL_ETH_RX_VLAN_TAG_BOTH_STATUS_ENABLE;
+  mac_vlan_default_conf.rx_vlan_config.vlan_tag_strip = HAL_ETH_RX_VLAN_TAG_STRIP_NONE;
+  mac_vlan_default_conf.rx_vlan_config.inner_vlan_tag_strip = HAL_ETH_RX_INNER_VLAN_TAG_STRIP_NONE;
+
+  ETH_MAC_SetConfigVlan(heth, &mac_vlan_default_conf);
+}
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 
 /**
   * @brief  Apply MAC configuration to hardware registers.
@@ -6455,8 +6571,13 @@ static void ETH_MAC_SetConfig(const hal_eth_handle_t *heth, const hal_eth_mac_co
 
   STM32_MODIFY_REG(p_ethx->MACRXFCR, ETH_MACRXFCR_MASK, macregval);
 
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
   /* Enable MAC to provide the outer VLAN tag in the RX status */
   STM32_SET_BIT(p_ethx->MACVTR, ETH_MACVTR_EVLRXS);
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT && USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 1 */
+
+  /* Enable Register Cleared on Write (RCW) */
+  STM32_SET_BIT(p_ethx->MACCSRSWCR, ETH_MACCSRSWCR_RCWE);
 }
 
 /**
@@ -6830,7 +6951,12 @@ static uint32_t ETH_ExecRxDataHandler(hal_eth_handle_t *heth, uint32_t ch)
         hal_eth_rx_cb_pkt_data_t rx_pkt_data = {0};
         uint32_t rec_pkt_size = p_dma_rx_desc->desc3 & ETH_DMA_RX_DESC_WBF_PL;
 
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
         ETH_COPY_BITS(rx_pkt_data.status, (HAL_ETH_RX_STATUS_FD | HAL_ETH_RX_STATUS_LD), p_dma_rx_desc->desc3);
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+        ETH_COPY_BITS(rx_pkt_data.status, (HAL_ETH_RX_STATUS_FD | HAL_ETH_RX_STATUS_LD | HAL_ETH_RX_STATUS_LT_MASK),
+                      p_dma_rx_desc->desc3);
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT && USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 1 */
         if ((p_dma_rx_desc->desc3 & HAL_ETH_RX_STATUS_LD) != 0UL)
         {
           ETH_COPY_BITS(rx_pkt_data.status, (HAL_ETH_RX_STATUS_IPCB | HAL_ETH_RX_STATUS_IPV4
@@ -6839,7 +6965,12 @@ static uint32_t ETH_ExecRxDataHandler(hal_eth_handle_t *heth, uint32_t ch)
           if ((p_dma_rx_desc->desc3 & HAL_ETH_RX_STATUS_VLAN) != 0UL)
           {
             ETH_COPY_BITS(rx_pkt_data.status, HAL_ETH_RX_STATUS_VLAN, p_dma_rx_desc->desc3);
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
             rx_pkt_data.vlan_tag_ids = p_dma_rx_desc->desc0;
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+            rx_pkt_data.vlan_tag       = (uint16_t)(p_dma_rx_desc->desc0 & ETH_DMA_RX_DESC_CTXT_VT);
+            rx_pkt_data.inner_vlan_tag = (uint16_t)((p_dma_rx_desc->desc0 & ETH_DMA_RX_DESC_CTXT_IVT) >> 16U);
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT */
           }
         }
         if ((p_dma_rx_desc->desc1 & (HAL_ETH_RX_STATUS_IPV4 | HAL_ETH_RX_STATUS_IPV6)) != 0UL)
@@ -7213,13 +7344,33 @@ static hal_status_t ETH_RequestTxDMA(hal_eth_handle_t *heth, uint32_t ch, hal_et
   eth_dma_descriptor_t *p_dma_tx_desc = NULL;
   uint32_t desc_idx = 0UL;
   ETH_DMA_Channel_TypeDef *p_dma_instance = NULL;
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
   ETH_TypeDef *p_ethx = NULL;
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT && USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 1 */
   uint32_t needed_desc_cnt = buffer_count;
+  uint32_t attributes = p_tx_conf->attributes;
 
   p_dma_instance = ETH_DMA_GET_TX_INSTANCE(heth, ch);
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
   p_ethx = ETH_GET_INSTANCE(heth);
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+  if (heth->tx_vlan_tag_input != HAL_ETH_MAC_TX_VLAN_TAG_INPUT_PACKET)
+  {
+    /* The outer VLAN tag is not provided by the Tx descriptor, so any VLAN tag
+       value set in the Tx packet configuration is ignored. */
+    attributes &= ~HAL_ETH_TX_PKT_CTRL_VLANTAG;
+  }
 
-  if ((p_tx_conf->attributes & (HAL_ETH_TX_PKT_CTRL_VLANTAG | HAL_ETH_TX_PKT_CTRL_INNERVLANTAG)) != 0UL)
+  if ((heth->tx_inner_vlan_tag_input != HAL_ETH_MAC_TX_INNER_VLAN_TAG_INPUT_PACKET)
+      || (heth->vlan_tag_mode == HAL_ETH_MAC_VLAN_TAG_SINGLE))
+  {
+    /* The inner VLAN tag is not provided by the Tx descriptor, so any VLAN tag
+       value set in the Tx packet configuration is ignored. */
+    attributes &= ~HAL_ETH_TX_PKT_CTRL_INNERVLANTAG;
+  }
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT && USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 1 */
+
+  if ((attributes & (HAL_ETH_TX_PKT_CTRL_VLANTAG | HAL_ETH_TX_PKT_CTRL_INNERVLANTAG)) != 0UL)
   {
     /* VLAN/inner-VLAN control requires one extra context descriptor before data descriptors. */
     needed_desc_cnt++;
@@ -7233,24 +7384,32 @@ static hal_status_t ETH_RequestTxDMA(hal_eth_handle_t *heth, uint32_t ch, hal_et
   p_dma_tx_desc = ETH_GET_DESC_INDEX(heth->tx_channels[ch].tx_desc_list, desc_idx);
 
   /*****************    Context descriptor configuration *****************************/
-  if ((p_tx_conf->attributes & HAL_ETH_TX_PKT_CTRL_VLANTAG) != 0UL)
+  if ((attributes & HAL_ETH_TX_PKT_CTRL_VLANTAG) != 0UL)
   {
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
     ETH_COPY_BITS(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_VT, p_tx_conf->vlan_tag_id);
-    STM32_SET_BIT(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_VLTV);
     /* Set the descriptor as the vlan input source */
     STM32_SET_BIT(p_ethx->MACVIR, ETH_MACVIR_VLTI);
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+    ETH_COPY_BITS(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_VT, p_tx_conf->vlan_tag);
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT */
+    STM32_SET_BIT(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_VLTV);
   }
-  if ((p_tx_conf->attributes & HAL_ETH_TX_PKT_CTRL_INNERVLANTAG) != 0UL)
+  if ((attributes & HAL_ETH_TX_PKT_CTRL_INNERVLANTAG) != 0UL)
   {
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
     ETH_COPY_BITS(p_dma_tx_desc->desc2, ETH_DMA_TX_DESC_CTXT_IVT, (p_tx_conf->inner_vlan_tag_id << 16U));
-    ETH_COPY_BITS(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_IVTIR, (uint32_t)p_tx_conf->inner_vlan_ctrl);
-    STM32_SET_BIT(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_IVLTV);
     /* Set the descriptor as the inner vlan input source */
     STM32_SET_BIT(p_ethx->MACIVIR, ETH_MACIVIR_VLTI);
     /* Enable double VLAN processing */
     STM32_SET_BIT(p_ethx->MACVTR, ETH_MACVTR_EDVLP);
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+    ETH_COPY_BITS(p_dma_tx_desc->desc2, ETH_DMA_TX_DESC_CTXT_IVT, ((uint32_t)p_tx_conf->inner_vlan_tag << 16U));
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT */
+    ETH_COPY_BITS(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_IVTIR, (uint32_t)p_tx_conf->inner_vlan_ctrl);
+    STM32_SET_BIT(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_IVLTV);
   }
-  if ((p_tx_conf->attributes & (HAL_ETH_TX_PKT_CTRL_VLANTAG | HAL_ETH_TX_PKT_CTRL_INNERVLANTAG)) != 0UL)
+  if ((attributes & (HAL_ETH_TX_PKT_CTRL_VLANTAG | HAL_ETH_TX_PKT_CTRL_INNERVLANTAG)) != 0UL)
   {
     /* Set as context descriptor */
     STM32_SET_BIT(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_CTXT_CTXT);
@@ -7274,7 +7433,7 @@ static hal_status_t ETH_RequestTxDMA(hal_eth_handle_t *heth, uint32_t ch, hal_et
   /*****************    Normal descriptors configuration     ******************************/
   STM32_SET_BIT(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_RF_FD);
   /* Check for CRC Padding feature, Valid only for first descriptor */
-  if ((p_tx_conf->attributes & HAL_ETH_TX_PKT_CTRL_CRCPAD) != 0UL)
+  if ((attributes & HAL_ETH_TX_PKT_CTRL_CRCPAD) != 0UL)
   {
     ETH_COPY_BITS(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_RF_CPC, (uint32_t)p_tx_conf->crc_pad_ctrl);
   }
@@ -7285,17 +7444,17 @@ static hal_status_t ETH_RequestTxDMA(hal_eth_handle_t *heth, uint32_t ch, hal_et
     p_dma_tx_desc->p_pkt_addr = p_eth_buffer[index].p_buffer;
     p_dma_tx_desc->p_app_data = p_tx_conf->p_data;
     /* Check CSUM feature */
-    if ((p_tx_conf->attributes & HAL_ETH_TX_PKT_CTRL_CSUM) != 0UL)
+    if ((attributes & HAL_ETH_TX_PKT_CTRL_CSUM) != 0UL)
     {
       ETH_COPY_BITS(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_RF_CIC, (uint32_t)p_tx_conf->csum_ctrl);
     }
     /* Check source address insertion/replacement */
-    if ((p_tx_conf->attributes & HAL_ETH_TX_PKT_CTRL_SAIC) != 0UL)
+    if ((attributes & HAL_ETH_TX_PKT_CTRL_SAIC) != 0UL)
     {
       ETH_COPY_BITS(p_dma_tx_desc->desc3, ETH_DMA_TX_DESC_RF_SAIC, (uint32_t)p_tx_conf->src_addr_ctrl);
     }
     /* Check for VLAN Tag feature */
-    if ((p_tx_conf->attributes & HAL_ETH_TX_PKT_CTRL_VLANTAG) != 0UL)
+    if ((attributes & HAL_ETH_TX_PKT_CTRL_VLANTAG) != 0UL)
     {
       ETH_COPY_BITS(p_dma_tx_desc->desc2, ETH_DMA_TX_DESC_RF_VTIR, (uint32_t)p_tx_conf->vlan_ctrl);
     }
@@ -7679,7 +7838,12 @@ static void ETH_RecycleRxDesc(hal_eth_handle_t *heth, uint32_t ch)
         if (STM32_READ_BIT(p_dma_rx_desc->desc3, HAL_ETH_RX_STATUS_VLAN) != 0UL)
         {
           ETH_COPY_BITS(rx_pkt_data.status, HAL_ETH_RX_STATUS_VLAN, p_dma_rx_desc->desc3);
+#if defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) && (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 1)
           rx_pkt_data.vlan_tag_ids =  p_dma_rx_desc->desc0;
+#else /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
+          rx_pkt_data.vlan_tag       = (uint16_t)(p_dma_rx_desc->desc0 & ETH_DMA_RX_DESC_CTXT_VT);
+          rx_pkt_data.inner_vlan_tag = (uint16_t)((p_dma_rx_desc->desc0 & ETH_DMA_RX_DESC_CTXT_IVT) >> 16U);
+#endif /* USE_HAL_ETH_PARTIAL_VLAN_SUPPORT */
         }
       }
       if (STM32_READ_BIT(p_dma_rx_desc->desc1, (HAL_ETH_RX_STATUS_IPV4 | HAL_ETH_RX_STATUS_IPV6)) != 0UL)
@@ -7767,6 +7931,241 @@ static void ETH_RecycleTxDesc(hal_eth_handle_t *heth, uint32_t ch)
   heth->tx_channels[ch].tx_desc_list.buff_in_use = 0UL;
   heth->tx_channels[ch].tx_desc_list.built_desc_id = 0UL;
   heth->tx_channels[ch].tx_desc_list.curr_desc_id = 0UL;
+}
+
+/**
+  * @brief Write one PHY register through an internal MDIO Clause 22 transaction.
+  */
+static hal_status_t ETH_MDIO_C22WriteData(const hal_eth_handle_t *heth, uint8_t phy_dev_addr, uint8_t reg_addr,
+                                          uint16_t data)
+{
+  uint32_t tick_start = 0UL;
+  uint32_t tmpreg = 0UL;
+  ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+
+  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    return HAL_ERROR;
+  }
+
+  STM32_CLEAR_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
+  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_DATA, data);
+  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
+
+  /* Prepare the MDIO Address Register value:
+     - Set the PHY device address
+     - Set the PHY register address
+     - Set the write mode */
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_dev_addr) << ETH_MACMDIOAR_PA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)reg_addr) << ETH_MACMDIOAR_RDA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_WRITE);
+
+  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
+  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
+
+  tick_start = HAL_GetTick();
+
+  while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
+    {
+      if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+      {
+        return HAL_ERROR;
+      }
+    }
+  }
+
+  return HAL_OK;
+}
+
+/**
+  * @brief Read one PHY register through an internal MDIO Clause 22 transaction.
+  */
+static hal_status_t ETH_MDIO_C22ReadData(hal_eth_handle_t *heth, uint8_t phy_dev_addr, uint8_t reg_addr,
+                                         uint16_t *p_data)
+{
+  uint32_t tick_start = 0UL;
+  uint32_t tmpreg = 0UL;
+  ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+
+  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    return HAL_ERROR;
+  }
+  STM32_CLEAR_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
+  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
+
+  /* Prepare the MDIO Address Register value:
+     - Set the PHY address
+     - Set the register address
+     - Set the read access operation */
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_dev_addr) << ETH_MACMDIOAR_PA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)reg_addr) << ETH_MACMDIOAR_RDA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_READ);
+  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
+
+  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
+
+  tick_start = HAL_GetTick();
+
+  while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
+    {
+      if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+      {
+        return HAL_ERROR;
+      }
+    }
+  }
+
+  STM32_WRITE_REG(*p_data, (uint16_t)p_ethx->MACMDIODR);
+
+  return HAL_OK;
+}
+
+/**
+  * @brief Write one PHY register through an internal MDIO Clause 45 transaction.
+  */
+static hal_status_t ETH_MDIO_C45WriteData(const hal_eth_handle_t *heth, uint8_t phy_addr, uint8_t dev_addr,
+                                          uint16_t reg_addr, uint16_t data)
+{
+  uint32_t tick_start = 0UL;
+  uint32_t tmpreg = 0UL;
+  ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+
+  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    return HAL_ERROR;
+  }
+  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
+  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_RA, (((uint32_t)reg_addr) << ETH_MACMDIODR_RA_Pos));
+  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_DATA, data);
+  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
+
+  /* Prepare the MDIO Address Register value:
+     - Set the PHY address
+     - Set the device (MMD) address
+     - Set the write access operation */
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_addr) << ETH_MACMDIOAR_PA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)dev_addr) << ETH_MACMDIOAR_RDA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_WRITE);
+  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
+
+  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
+
+  tick_start = HAL_GetTick();
+
+  while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
+    {
+      if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+      {
+        return HAL_ERROR;
+      }
+    }
+  }
+
+  return HAL_OK;
+}
+
+/**
+  * @brief Read one PHY register through an internal MDIO Clause 45 transaction.
+  */
+static hal_status_t ETH_MDIO_C45ReadData(hal_eth_handle_t *heth, uint8_t phy_addr, uint8_t dev_addr,
+                                         uint16_t reg_addr, uint16_t *p_data)
+{
+  uint32_t tick_start = 0UL;
+  uint32_t tmpreg = 0UL;
+  ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    return HAL_ERROR;
+  }
+  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
+  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_RA, (((uint32_t)reg_addr) << ETH_MACMDIODR_RA_Pos));
+  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
+
+  /* Prepare the MDIO Address Register value:
+     - Set the PHY address
+     - Set the device (MMD) address
+     - Set the Read access operation */
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_addr) << ETH_MACMDIOAR_PA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)dev_addr) << ETH_MACMDIOAR_RDA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_READ);
+  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
+
+  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
+
+  tick_start = HAL_GetTick();
+
+  while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
+    {
+      if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+      {
+        return HAL_ERROR;
+      }
+    }
+  }
+  STM32_WRITE_REG(*p_data, (uint16_t)p_ethx->MACMDIODR);
+  return HAL_OK;
+}
+
+/**
+  * @brief Read a consecutive range of PHY registers through internal MDIO Clause 45 transactions.
+  */
+static hal_status_t ETH_MDIO_C45ReadDataRange(hal_eth_handle_t *heth, uint8_t phy_addr, uint8_t dev_addr,
+                                              uint16_t start_reg_addr, uint16_t *p_data, uint16_t count)
+{
+  uint32_t tick_start = 0UL;
+  uint32_t tmpreg = 0UL;
+  uint32_t index;
+  ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+
+  if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+  {
+    return HAL_ERROR;
+  }
+  STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_C45E);
+  STM32_MODIFY_REG(p_ethx->MACMDIODR, ETH_MACMDIODR_RA,
+                   (((uint32_t)start_reg_addr) << ETH_MACMDIODR_RA_Pos));
+  STM32_WRITE_REG(tmpreg, p_ethx->MACMDIOAR);
+
+  /* Prepare the MDIO Address Register value:
+     - Set the PHY address
+     - Set the device (MMD) address
+     - Set the Post Read Increment Address for Clause 45 PHY */
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_PA, (((uint32_t)phy_addr) << ETH_MACMDIOAR_PA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_RDA, (((uint32_t)dev_addr) << ETH_MACMDIOAR_RDA_Pos));
+  STM32_MODIFY_REG(tmpreg, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_PRIAC45);
+  STM32_WRITE_REG(p_ethx->MACMDIOAR, tmpreg);
+
+  for (index = 0UL; index < count; index++)
+  {
+    STM32_SET_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY);
+
+    tick_start = HAL_GetTick();
+
+    while (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+    {
+      if (((HAL_GetTick() - tick_start) > ETH_MDIO_BUS_TIMEOUT))
+      {
+        if (STM32_READ_BIT(p_ethx->MACMDIOAR, ETH_MACMDIOAR_BUSY) != 0UL)
+        {
+          return HAL_ERROR;
+        }
+      }
+    }
+    p_data[index] = (uint16_t) STM32_READ_REG(p_ethx->MACMDIODR);
+  }
+
+  /* Restore to Read Operation Command */
+  STM32_MODIFY_REG(p_ethx->MACMDIOAR, ETH_MACMDIOAR_GOC, ETH_GOC_OPERATION_READ);
+  return HAL_OK;
 }
 
 /**
@@ -8083,6 +8482,72 @@ static void ETH_InitRxCallbacksToDefault(hal_eth_rx_channel_handle_t *hchannel)
   hchannel->p_ch_event_cb      = HAL_ETH_RxEventCallback;   /* Legacy weak ErrorCallback    */
 }
 #endif /* USE_HAL_ETH_REGISTER_CALLBACKS */
+
+#if !defined(USE_HAL_ETH_PARTIAL_VLAN_SUPPORT) || (USE_HAL_ETH_PARTIAL_VLAN_SUPPORT == 0)
+static void ETH_MAC_SetConfigVlan(hal_eth_handle_t *heth, const hal_eth_mac_vlan_config_t *p_vlanconf)
+{
+  ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+
+  uint32_t reg_val = (((uint32_t) p_vlanconf->vlan_tag_mode)                       |
+                      ((uint32_t) p_vlanconf->svlan_ctrl)                          |
+                      ((uint32_t) p_vlanconf->rx_vlan_config.vlan_tag_in_status_ctrl)   |
+                      ((uint32_t) p_vlanconf->rx_vlan_config.vlan_tag_strip)       |
+                      ((uint32_t) p_vlanconf->rx_vlan_config.inner_vlan_tag_strip));
+
+  /* Update VLAN tag control mode */
+  STM32_MODIFY_REG(p_ethx->MACVTR, ETH_MAC_VLAN_CTRL_MASK, reg_val);
+
+  /* Update Outer VLAN tag input for transmitted frames */
+  STM32_MODIFY_REG(p_ethx->MACVIR, ETH_MAC_VLAN_INPUT_MASK, (uint32_t)p_vlanconf->tx_vlan_tag_input);
+
+  reg_val = (((uint32_t) p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_input) |
+             ((uint32_t) p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_type)  |
+             ((uint32_t) p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_ctrl)  |
+             ((uint32_t) p_vlanconf->tx_inner_vlan_config.inner_vlan_tag));
+
+  /* Update Inner VLAN tag input for transmitted frames */
+  STM32_MODIFY_REG(p_ethx->MACIVIR, ETH_MACIVIR_INNER_MASK, reg_val);
+
+  /* Save the new VLAN settings in the handle. These parameters represent the
+     current Tx configuration at runtime and are cached by the driver to avoid
+     re-reading the corresponding registers. */
+  heth->vlan_tag_mode           = p_vlanconf->vlan_tag_mode;
+  heth->tx_vlan_tag_input       = p_vlanconf->tx_vlan_tag_input;
+  heth->tx_inner_vlan_tag_input = p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_input;
+  heth->tx_inner_vlan_tag_type  = p_vlanconf->tx_inner_vlan_config.inner_vlan_tag_type;
+}
+
+static hal_status_t ETH_SetConfigVlanTxQueue(hal_eth_handle_t *heth, uint32_t queue,
+                                             const hal_eth_tx_queue_vlan_config_t *p_vlanconf)
+{
+  ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+  uint32_t regval = ((uint32_t) p_vlanconf->vlan_tag_type) |
+                    ((uint32_t) p_vlanconf->vlan_tag_ctrl) |
+                    ((uint32_t) p_vlanconf->vlan_tag);
+
+  STM32_UNUSED(queue);
+
+  STM32_MODIFY_REG(p_ethx->MACVIR, ETH_MACVIR_MASK, regval);
+
+  return HAL_OK;
+}
+
+static hal_status_t ETH_GetConfigVlanTxQueue(const hal_eth_handle_t *heth, uint32_t queue,
+                                             hal_eth_tx_queue_vlan_config_t *p_vlanconf)
+{
+  const ETH_TypeDef *p_ethx = ETH_GET_INSTANCE(heth);
+
+  STM32_UNUSED(queue);
+
+  /* Read the VLAN Tag and VLAN Type: VLT, VLC, VLP and CSVL fields in ETH_MACVIR */
+  p_vlanconf->vlan_tag_type = (hal_eth_vlan_tag_type_t)((uint32_t)STM32_READ_BIT(p_ethx->MACVIR, ETH_MACVIR_CSVL));
+  p_vlanconf->vlan_tag_ctrl = (hal_eth_vlan_tag_ctrl_t)((uint32_t)STM32_READ_BIT(p_ethx->MACVIR,
+                                                                                 (ETH_MACVIR_VLC | ETH_MACVIR_VLP)));
+  p_vlanconf->vlan_tag      = (uint16_t)STM32_READ_BIT(p_ethx->MACVIR, ETH_VLAN_TAG_TCI_MASK);
+
+  return HAL_OK;
+}
+#endif /* !USE_HAL_ETH_PARTIAL_VLAN_SUPPORT || USE_HAL_ETH_PARTIAL_VLAN_SUPPORT = 0 */
 /**
   * @}
   */

@@ -126,8 +126,11 @@ struct hal_iwdg_handle_s
 /** @defgroup IWDG_Exported_Functions_Group1 Initialization and start functions
   * @{
   */
-hal_status_t HAL_IWDG_Init(hal_iwdg_handle_t *hiwdg, hal_iwdg_t instance);
-hal_status_t HAL_IWDG_Start(hal_iwdg_handle_t *hiwdg, uint32_t min_time, uint32_t max_time, uint32_t early_wakeup_time);
+hal_status_t  HAL_IWDG_Init(hal_iwdg_handle_t *hiwdg, hal_iwdg_t instance);
+hal_status_t  HAL_IWDG_Start(hal_iwdg_handle_t *hiwdg, uint32_t min_time, uint32_t max_time,
+                             uint32_t early_wakeup_time);
+hal_iwdg_t    HAL_IWDG_GetInstance(const hal_iwdg_handle_t *hiwdg);
+IWDG_TypeDef *HAL_IWDG_GetLLInstance(const hal_iwdg_handle_t *hiwdg);
 /**
   * @}
   */

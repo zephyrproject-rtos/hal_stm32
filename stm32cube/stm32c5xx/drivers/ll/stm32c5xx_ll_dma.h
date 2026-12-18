@@ -498,6 +498,21 @@ extern "C" {
 #if defined(XSPI1)
 #define LL_LPDMA1_REQUEST_XSPI1        94U /*!< LPDMA1 HW Request is XSPI1        */
 #endif /* XSPI1 */
+#if defined(TIM20)
+#define LL_LPDMA1_REQUEST_TIM20_CC1    95U /*!< LPDMA1 HW Request is TIM20_CC1    */
+#define LL_LPDMA1_REQUEST_TIM20_CC2    96U /*!< LPDMA1 HW Request is TIM20_CC2    */
+#define LL_LPDMA1_REQUEST_TIM20_CC3    97U /*!< LPDMA1 HW Request is TIM20_CC3    */
+#define LL_LPDMA1_REQUEST_TIM20_CC4    98U /*!< LPDMA1 HW Request is TIM20_CC4    */
+#define LL_LPDMA1_REQUEST_TIM20_UPD    99U /*!< LPDMA1 HW Request is TIM20_UPD    */
+#define LL_LPDMA1_REQUEST_TIM20_TRGI   100U /*!< LPDMA1 HW Request is TIM20_TRGI  */
+#define LL_LPDMA1_REQUEST_TIM20_COM    101U /*!< LPDMA1 HW Request is TIM20_COM   */
+#endif /* TIM20 */
+#if defined(DAC2)
+#define LL_LPDMA1_REQUEST_DAC2_CH1     102U /*!< LPDMA1 HW Request is DAC2_CH1    */
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2UL)
+#define LL_LPDMA1_REQUEST_DAC2_CH2     103U /*!< LPDMA1 HW Request is DAC2_CH2    */
+#endif /* DAC_NB_OF_CHANNEL == 2UL */
+#endif /* DAC2 */
 
 #if defined(LPDMA2)
 /* LPDMA2 Hardware Requests */
@@ -629,6 +644,21 @@ extern "C" {
 #if defined(XSPI1)
 #define LL_LPDMA2_REQUEST_XSPI1        94U /*!< LPDMA2 HW Request is XSPI1        */
 #endif /* XSPI1 */
+#if defined(TIM20)
+#define LL_LPDMA2_REQUEST_TIM20_CC1    95U /*!< LPDMA2 HW Request is TIM20_CC1    */
+#define LL_LPDMA2_REQUEST_TIM20_CC2    96U /*!< LPDMA2 HW Request is TIM20_CC2    */
+#define LL_LPDMA2_REQUEST_TIM20_CC3    97U /*!< LPDMA2 HW Request is TIM20_CC3    */
+#define LL_LPDMA2_REQUEST_TIM20_CC4    98U /*!< LPDMA2 HW Request is TIM20_CC4    */
+#define LL_LPDMA2_REQUEST_TIM20_UPD    99U /*!< LPDMA2 HW Request is TIM20_UPD    */
+#define LL_LPDMA2_REQUEST_TIM20_TRGI   100U /*!< LPDMA2 HW Request is TIM20_TRGI  */
+#define LL_LPDMA2_REQUEST_TIM20_COM    101U /*!< LPDMA2 HW Request is TIM20_COM   */
+#endif /* TIM20 */
+#if defined(DAC2)
+#define LL_LPDMA2_REQUEST_DAC2_CH1     102U /*!< LPDMA2 HW Request is DAC2_CH1    */
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2UL)
+#define LL_LPDMA2_REQUEST_DAC2_CH2     103U /*!< LPDMA2 HW Request is DAC2_CH2    */
+#endif /* DAC_NB_OF_CHANNEL == 2UL */
+#endif /* DAC2 */
 #endif /* LPDMA2 */
 /**
   * @}
@@ -697,6 +727,15 @@ extern "C" {
 #if defined(COMP2)
 #define LL_LPDMA1_TRIGGER_COMP2_OUT        36U /*!< LPDMA1 HW Trigger is COMP2_OUT       */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_LPDMA1_TRIGGER_COMP3_OUT        37U /*!< LPDMA1 HW Trigger is COMP3_OUT       */
+#endif /* COMP3 */
+#if defined(COMP4)
+#define LL_LPDMA1_TRIGGER_COMP4_OUT        38U /*!< LPDMA1 HW Trigger is COMP4_OUT       */
+#endif /* COMP4 */
+#if defined(PLAY1)
+#define LL_LPDMA1_TRIGGER_PLAY_OUT3        39U /*!< LPDMA1 HW Trigger is PLAY_OUT3       */
+#endif /* PLAY1 */
 
 #if defined(LPDMA2)
 /* LPDMA2 Hardware Triggers */
@@ -757,6 +796,15 @@ extern "C" {
 #if defined(COMP2)
 #define LL_LPDMA2_TRIGGER_COMP2_OUT        36U /*!< LPDMA2 HW Trigger is COMP2_OUT       */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_LPDMA2_TRIGGER_COMP3_OUT        37U /*!< LPDMA2 HW Trigger is COMP3_OUT       */
+#endif /* COMP3 */
+#if defined(COMP4)
+#define LL_LPDMA2_TRIGGER_COMP4_OUT        38U /*!< LPDMA2 HW Trigger is COMP4_OUT       */
+#endif /* COMP4 */
+#if defined(PLAY1)
+#define LL_LPDMA2_TRIGGER_PLAY_OUT15       39U /*!< LPDMA2 HW Trigger is PLAY_OUT15      */
+#endif /* PLAY1 */
 #endif /* LPDMA2 */
 /**
   * @}
@@ -920,7 +968,9 @@ extern "C" {
    (((uint32_t)(dma_instance) == ((uint32_t)LPDMA2)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_6))) \
    ? LPDMA2_CH6  :                                                                                             \
    (((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_7))) \
-   ? LPDMA1_CH7 :  LPDMA2_CH7)
+   ? LPDMA1_CH7  :                                                                                             \
+   (((uint32_t)(dma_instance) == ((uint32_t)LPDMA2)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_7))) \
+   ? LPDMA2_CH7  :  NULL)
 #elif defined (LPDMA1_CH7)
 #define LL_DMA_GET_CHANNEL_INSTANCE(dma_instance, channel) \
   ((((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_0))) \
@@ -944,7 +994,9 @@ extern "C" {
    (((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_5))) \
    ? LPDMA1_CH5  :                                                                                             \
    (((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_6))) \
-   ? LPDMA1_CH6 :  LPDMA1_CH7)
+   ? LPDMA1_CH6  :                                                                                             \
+   (((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_7))) \
+   ? LPDMA1_CH7  :  NULL)
 #else
 #define LL_DMA_GET_CHANNEL_INSTANCE(dma_instance, channel) \
   ((((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_0))) \
@@ -960,7 +1012,9 @@ extern "C" {
    (((uint32_t)(dma_instance) == ((uint32_t)LPDMA2)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_2))) \
    ? LPDMA2_CH2  :                                                                                             \
    (((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_3))) \
-   ? LPDMA1_CH3 :  LPDMA2_CH3)
+   ? LPDMA1_CH3  :                                                                                             \
+   (((uint32_t)(dma_instance) == ((uint32_t)LPDMA2)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_3))) \
+   ? LPDMA2_CH3  :  NULL)
 #endif /* LPDMA1_CH7 */
 #else
 #define LL_DMA_GET_CHANNEL_INSTANCE(dma_instance, channel) \
@@ -977,7 +1031,9 @@ extern "C" {
    (((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_5))) \
    ? LPDMA1_CH5  :                                                                                             \
    (((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_6))) \
-   ? LPDMA1_CH6 :  LPDMA1_CH7)
+   ? LPDMA1_CH6  :                                                                                             \
+   (((uint32_t)(dma_instance) == ((uint32_t)LPDMA1)) && ((uint32_t)(channel) == ((uint32_t)LL_DMA_CHANNEL_7))) \
+   ? LPDMA1_CH7  :  NULL)
 #endif /* LPDMA2 */
 
 /**
@@ -6267,7 +6323,7 @@ __STATIC_INLINE uint32_t LL_DMA_IsLockedAttr(const DMA_TypeDef *dmax, uint32_t c
   * @endif
   *         @note (*) Availability depends on the selected device. \n
   *                   Please refer to the reference manual for more details.
-  * @param  flag This parameter must be a combination of all the following values:
+  * @param  flag This parameter can be a combination of all the following values:
   *         @arg @ref LL_DMA_FLAG_TO
   *         @arg @ref LL_DMA_FLAG_SUSP
   *         @arg @ref LL_DMA_FLAG_USE
@@ -7119,13 +7175,13 @@ __STATIC_INLINE uint32_t LL_DMA_IsActiveFlag_MIS(const DMA_TypeDef *dmax, uint32
 /**
   * @brief  Enable interrupts.
   * @rmtoll
-  *  CCR           TOIF      LL_DMA_EnableIT \n
-  *  CCR           SUSPIF    LL_DMA_EnableIT \n
-  *  CCR           USEIF     LL_DMA_EnableIT \n
-  *  CCR           ULEIF     LL_DMA_EnableIT \n
-  *  CCR           DTEIF     LL_DMA_EnableIT \n
-  *  CCR           HTIF      LL_DMA_EnableIT \n
-  *  CCR           TCIF      LL_DMA_EnableIT
+  *  CCR           TOIE      LL_DMA_EnableIT \n
+  *  CCR           SUSPIE    LL_DMA_EnableIT \n
+  *  CCR           USEIE     LL_DMA_EnableIT \n
+  *  CCR           ULEIE     LL_DMA_EnableIT \n
+  *  CCR           DTEIE     LL_DMA_EnableIT \n
+  *  CCR           HTIE      LL_DMA_EnableIT \n
+  *  CCR           TCIE      LL_DMA_EnableIT
   * @param  channel This parameter can be one of the following values:
   *         @arg @ref LL_LPDMA1_CH0
   *         @arg @ref LL_LPDMA1_CH1
@@ -7169,7 +7225,7 @@ __STATIC_INLINE uint32_t LL_DMA_IsActiveFlag_MIS(const DMA_TypeDef *dmax, uint32
   * @endif
   *         @note (*) Availability depends on the selected device. \n
   *                   Please refer to the reference manual for more details.
-  * @param  interrupt This parameter must be a combination of all the following values:
+  * @param  interrupt This parameter can be a combination of all the following values:
   *         @arg @ref LL_DMA_IT_TO
   *         @arg @ref LL_DMA_IT_SUSP
   *         @arg @ref LL_DMA_IT_USE
@@ -7181,19 +7237,19 @@ __STATIC_INLINE uint32_t LL_DMA_IsActiveFlag_MIS(const DMA_TypeDef *dmax, uint32
   */
 __STATIC_INLINE void LL_DMA_EnableIT(DMA_Channel_TypeDef *channel, uint32_t interrupt)
 {
-  STM32_SET_BIT(channel->CCR, interrupt);
+  STM32_MODIFY_REG(channel->CCR, (interrupt | DMA_CCR_EN), interrupt);
 }
 
 /**
-  * @brief  Enable interrupts.
+  * @brief  Disable interrupts.
   * @rmtoll
-  *  CCR           TOIF      LL_DMA_DisableIT \n
-  *  CCR           SUSPIF    LL_DMA_DisableIT \n
-  *  CCR           USEIF     LL_DMA_DisableIT \n
-  *  CCR           ULEIF     LL_DMA_DisableIT \n
-  *  CCR           DTEIF     LL_DMA_DisableIT \n
-  *  CCR           HTIF      LL_DMA_DisableIT \n
-  *  CCR           TCIF      LL_DMA_DisableIT
+  *  CCR           TOIE      LL_DMA_DisableIT \n
+  *  CCR           SUSPIE    LL_DMA_DisableIT \n
+  *  CCR           USEIE     LL_DMA_DisableIT \n
+  *  CCR           ULEIE     LL_DMA_DisableIT \n
+  *  CCR           DTEIE     LL_DMA_DisableIT \n
+  *  CCR           HTIE      LL_DMA_DisableIT \n
+  *  CCR           TCIE      LL_DMA_DisableIT
   * @param  channel This parameter can be one of the following values:
   *         @arg @ref LL_LPDMA1_CH0
   *         @arg @ref LL_LPDMA1_CH1
@@ -7237,7 +7293,7 @@ __STATIC_INLINE void LL_DMA_EnableIT(DMA_Channel_TypeDef *channel, uint32_t inte
   * @endif
   *         @note (*) Availability depends on the selected device. \n
   *                   Please refer to the reference manual for more details.
-  * @param  interrupt This parameter must be a combination of all the following values:
+  * @param  interrupt This parameter can be a combination of all the following values:
   *         @arg @ref LL_DMA_IT_TO
   *         @arg @ref LL_DMA_IT_SUSP
   *         @arg @ref LL_DMA_IT_USE
@@ -7249,7 +7305,75 @@ __STATIC_INLINE void LL_DMA_EnableIT(DMA_Channel_TypeDef *channel, uint32_t inte
   */
 __STATIC_INLINE void LL_DMA_DisableIT(DMA_Channel_TypeDef *channel, uint32_t interrupt)
 {
-  STM32_CLEAR_BIT(channel->CCR, interrupt);
+  STM32_CLEAR_BIT(channel->CCR, (DMA_CCR_EN | interrupt));
+}
+
+/**
+  * @brief  Check if an interrupt is enabled.
+  * @rmtoll
+  *  CCR           TOIE      LL_DMA_IsEnabledIT \n
+  *  CCR           SUSPIE    LL_DMA_IsEnabledIT \n
+  *  CCR           USEIE     LL_DMA_IsEnabledIT \n
+  *  CCR           ULEIE     LL_DMA_IsEnabledIT \n
+  *  CCR           DTEIE     LL_DMA_IsEnabledIT \n
+  *  CCR           HTIE      LL_DMA_IsEnabledIT \n
+  *  CCR           TCIE      LL_DMA_IsEnabledIT
+  * @param  channel This parameter can be one of the following values:
+  *         @arg @ref LL_LPDMA1_CH0
+  *         @arg @ref LL_LPDMA1_CH1
+  *         @arg @ref LL_LPDMA1_CH2
+  *         @arg @ref LL_LPDMA1_CH3
+  * @if LPDMA1_CH4
+  *         @arg @ref LL_LPDMA1_CH4 (*)
+  * @endif
+  * @if LPDMA1_CH5
+  *         @arg @ref LL_LPDMA1_CH5 (*)
+  * @endif
+  * @if LPDMA1_CH6
+  *         @arg @ref LL_LPDMA1_CH6 (*)
+  * @endif
+  * @if LPDMA1_CH7
+  *         @arg @ref LL_LPDMA1_CH7 (*)
+  * @endif
+  * @if LPDMA2_CH0
+  *         @arg @ref LL_LPDMA2_CH0 (*)
+  * @endif
+  * @if LPDMA2_CH1
+  *         @arg @ref LL_LPDMA2_CH1 (*)
+  * @endif
+  * @if LPDMA2_CH2
+  *         @arg @ref LL_LPDMA2_CH2 (*)
+  * @endif
+  * @if LPDMA2_CH3
+  *         @arg @ref LL_LPDMA2_CH3 (*)
+  * @endif
+  * @if LPDMA2_CH4
+  *         @arg @ref LL_LPDMA2_CH4 (*)
+  * @endif
+  * @if LPDMA2_CH5
+  *         @arg @ref LL_LPDMA2_CH5 (*)
+  * @endif
+  * @if LPDMA2_CH6
+  *         @arg @ref LL_LPDMA2_CH6 (*)
+  * @endif
+  * @if LPDMA2_CH7
+  *         @arg @ref LL_LPDMA2_CH7 (*)
+  * @endif
+  *         @note (*) Availability depends on the selected device. \n
+  *                   Please refer to the reference manual for more details.
+  * @param  interrupt This parameter can be one of the following values:
+  *         @arg @ref LL_DMA_IT_TO
+  *         @arg @ref LL_DMA_IT_SUSP
+  *         @arg @ref LL_DMA_IT_USE
+  *         @arg @ref LL_DMA_IT_ULE
+  *         @arg @ref LL_DMA_IT_DTE
+  *         @arg @ref LL_DMA_IT_HT
+  *         @arg @ref LL_DMA_IT_TC
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_DMA_IsEnabledIT(const DMA_Channel_TypeDef *channel, uint32_t interrupt)
+{
+  return ((STM32_READ_BIT(channel->CCR, interrupt) == interrupt) ? 1UL : 0UL);
 }
 
 /**
@@ -7302,7 +7426,7 @@ __STATIC_INLINE void LL_DMA_DisableIT(DMA_Channel_TypeDef *channel, uint32_t int
   */
 __STATIC_INLINE void LL_DMA_EnableIT_TO(DMA_Channel_TypeDef *channel)
 {
-  STM32_SET_BIT(channel->CCR, DMA_CCR_TOIE);
+  STM32_MODIFY_REG(channel->CCR, (DMA_CCR_TOIE | DMA_CCR_EN), DMA_CCR_TOIE);
 }
 
 /**
@@ -7355,7 +7479,7 @@ __STATIC_INLINE void LL_DMA_EnableIT_TO(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_EnableIT_SUSP(DMA_Channel_TypeDef *channel)
 {
-  STM32_SET_BIT(channel->CCR, DMA_CCR_SUSPIE);
+  STM32_MODIFY_REG(channel->CCR, (DMA_CCR_SUSPIE | DMA_CCR_EN), DMA_CCR_SUSPIE);
 }
 
 /**
@@ -7408,7 +7532,7 @@ __STATIC_INLINE void LL_DMA_EnableIT_SUSP(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_EnableIT_USE(DMA_Channel_TypeDef *channel)
 {
-  STM32_SET_BIT(channel->CCR, DMA_CCR_USEIE);
+  STM32_MODIFY_REG(channel->CCR, (DMA_CCR_USEIE | DMA_CCR_EN), DMA_CCR_USEIE);
 }
 
 /**
@@ -7461,7 +7585,7 @@ __STATIC_INLINE void LL_DMA_EnableIT_USE(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_EnableIT_ULE(DMA_Channel_TypeDef *channel)
 {
-  STM32_SET_BIT(channel->CCR, DMA_CCR_ULEIE);
+  STM32_MODIFY_REG(channel->CCR, (DMA_CCR_ULEIE | DMA_CCR_EN), DMA_CCR_ULEIE);
 }
 
 /**
@@ -7514,7 +7638,7 @@ __STATIC_INLINE void LL_DMA_EnableIT_ULE(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_EnableIT_DTE(DMA_Channel_TypeDef *channel)
 {
-  STM32_SET_BIT(channel->CCR, DMA_CCR_DTEIE);
+  STM32_MODIFY_REG(channel->CCR, (DMA_CCR_DTEIE | DMA_CCR_EN), DMA_CCR_DTEIE);
 }
 
 /**
@@ -7567,7 +7691,7 @@ __STATIC_INLINE void LL_DMA_EnableIT_DTE(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_EnableIT_HT(DMA_Channel_TypeDef *channel)
 {
-  STM32_SET_BIT(channel->CCR, DMA_CCR_HTIE);
+  STM32_MODIFY_REG(channel->CCR, (DMA_CCR_HTIE | DMA_CCR_EN), DMA_CCR_HTIE);
 }
 
 /**
@@ -7620,7 +7744,7 @@ __STATIC_INLINE void LL_DMA_EnableIT_HT(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_EnableIT_TC(DMA_Channel_TypeDef *channel)
 {
-  STM32_SET_BIT(channel->CCR, DMA_CCR_TCIE);
+  STM32_MODIFY_REG(channel->CCR, (DMA_CCR_TCIE | DMA_CCR_EN), DMA_CCR_TCIE);
 }
 
 /**
@@ -7673,7 +7797,7 @@ __STATIC_INLINE void LL_DMA_EnableIT_TC(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_DisableIT_TO(DMA_Channel_TypeDef *channel)
 {
-  STM32_CLEAR_BIT(channel->CCR, DMA_CCR_TOIE);
+  STM32_CLEAR_BIT(channel->CCR, (DMA_CCR_EN | DMA_CCR_TOIE));
 }
 
 /**
@@ -7726,7 +7850,7 @@ __STATIC_INLINE void LL_DMA_DisableIT_TO(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_DisableIT_SUSP(DMA_Channel_TypeDef *channel)
 {
-  STM32_CLEAR_BIT(channel->CCR, DMA_CCR_SUSPIE);
+  STM32_CLEAR_BIT(channel->CCR, (DMA_CCR_EN | DMA_CCR_SUSPIE));
 }
 
 /**
@@ -7779,7 +7903,7 @@ __STATIC_INLINE void LL_DMA_DisableIT_SUSP(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_DisableIT_USE(DMA_Channel_TypeDef *channel)
 {
-  STM32_CLEAR_BIT(channel->CCR, DMA_CCR_USEIE);
+  STM32_CLEAR_BIT(channel->CCR, (DMA_CCR_EN | DMA_CCR_USEIE));
 }
 
 /**
@@ -7832,7 +7956,7 @@ __STATIC_INLINE void LL_DMA_DisableIT_USE(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_DisableIT_ULE(DMA_Channel_TypeDef *channel)
 {
-  STM32_CLEAR_BIT(channel->CCR, DMA_CCR_ULEIE);
+  STM32_CLEAR_BIT(channel->CCR, (DMA_CCR_EN | DMA_CCR_ULEIE));
 }
 
 /**
@@ -7885,7 +8009,7 @@ __STATIC_INLINE void LL_DMA_DisableIT_ULE(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_DisableIT_DTE(DMA_Channel_TypeDef *channel)
 {
-  STM32_CLEAR_BIT(channel->CCR, DMA_CCR_DTEIE);
+  STM32_CLEAR_BIT(channel->CCR, (DMA_CCR_EN | DMA_CCR_DTEIE));
 }
 
 /**
@@ -7938,7 +8062,7 @@ __STATIC_INLINE void LL_DMA_DisableIT_DTE(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_DisableIT_HT(DMA_Channel_TypeDef *channel)
 {
-  STM32_CLEAR_BIT(channel->CCR, DMA_CCR_HTIE);
+  STM32_CLEAR_BIT(channel->CCR, (DMA_CCR_EN | DMA_CCR_HTIE));
 }
 
 /**
@@ -7991,7 +8115,7 @@ __STATIC_INLINE void LL_DMA_DisableIT_HT(DMA_Channel_TypeDef *channel)
   */
 __STATIC_INLINE void LL_DMA_DisableIT_TC(DMA_Channel_TypeDef *channel)
 {
-  STM32_CLEAR_BIT(channel->CCR, DMA_CCR_TCIE);
+  STM32_CLEAR_BIT(channel->CCR, (DMA_CCR_EN | DMA_CCR_TCIE));
 }
 
 /**

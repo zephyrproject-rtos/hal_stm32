@@ -38,6 +38,14 @@
 #define USB_DRD_CORE_MIN(a,b) (((a) < (b)) ? (a) : (b))
 #define USB_DRD_CORE_MAX(a,b) (((a) > (b)) ? (a) : (b))
 
+/**
+  * @brief  Convert a millisecond timeout to a worst-case loop iteration count.
+  *         Uses SystemCoreClock so the bound scales with the CPU frequency.
+  *         the result is a conservative upper bound safe across all supported speeds.
+  */
+#define USB_DRD_SYSTEMCLOCK_MS(timeout_ms) \
+  (((SystemCoreClock / 1000U) / USB_DRD_CYCLES_PER_POLL) * (timeout_ms))
+
 /* Private variables ---------------------------------------------------------*/
 /** @defgroup USB_DRD_CORE_Private_variables Private variables
   * @{
@@ -930,7 +938,8 @@ usb_core_status_t USB_DRD_SetCurrentMode(uint32_t instance, usb_core_mode_t core
   do
   {
     count++;
-    if (count >= USB_CORE_CURRENT_MODE_MAX_DELAY_CYCLES)
+
+    if (count > USB_DRD_SYSTEMCLOCK_MS(USB_DRD_TIMEOUT))
     {
       return USB_CORE_ERROR;
     }
@@ -3287,7 +3296,9 @@ usb_core_status_t USB_DRD_PortSuspend(uint32_t instance)
   /* Wait for Suspend Ready */
   while ((p_usb->CNTR & USB_CNTR_SUSPRDY) == 0U)
   {
-    if (++count > USB_DRD_TIMEOUT)
+    count++;
+
+    if (count > USB_DRD_SYSTEMCLOCK_MS(USB_DRD_TIMEOUT))
     {
       return USB_CORE_ERROR;
     }

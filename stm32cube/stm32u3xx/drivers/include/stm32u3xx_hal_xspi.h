@@ -107,8 +107,10 @@ typedef struct
   uint8_t                    *pBuffPtr;     /*!< Address of the XSPI buffer for transfer               */
   __IO uint32_t              XferSize;      /*!< Number of data to transfer                            */
   __IO uint32_t              XferCount;     /*!< Counter of data transferred                           */
+#if defined(HAL_DMA_MODULE_ENABLED)
   DMA_HandleTypeDef          *hdmatx;       /*!< Handle of the DMA channel used for transmit           */
   DMA_HandleTypeDef          *hdmarx;       /*!< Handle of the DMA channel used for receive            */
+#endif /* HAL_DMA_MODULE_ENABLED */
   __IO uint32_t              State;         /*!< Internal state of the XSPI HAL driver                 */
   __IO uint32_t              ErrorCode;     /*!< Error code in case of HAL driver internal error       */
   uint32_t                   Timeout;       /*!< Timeout used for the XSPI external device access      */
@@ -248,6 +250,30 @@ typedef struct
                                            This parameter can be any value between 0 and 0xFFFFU */
 } XSPI_MemoryMappedTypeDef;
 
+#if defined(OCTOSPIM)
+/**
+  * @brief HAL XSPI IO Manager Configuration structure definition
+  */
+typedef struct
+{
+  uint32_t ClkPort;                   /*!< It indicates which port of the XSPI IO Manager is used for the CLK pins.
+                                           This parameter can be a value between 1 and 8 */
+  uint32_t DQSPort;                   /*!< It indicates which port of the XSPI IO Manager is used for the DQS pin.
+                                           This parameter can be a value between 1 and 8,
+                                           0 means that signal not used */
+  uint32_t NCSPort;                   /*!< It indicates which port of the XSPI IO Manager is used for the NCS pin.
+                                           This parameter can be a value between 1 and 8 */
+  uint32_t IOLowPort;                 /*!< It indicates which port of the XSPI IO Manager is used for the IO[3:0] pins.
+                                           This parameter can be a value of @ref XSPIM_IOPort */
+  uint32_t IOHighPort;                /*!< It indicates which port of the XSPI IO Manager is used for the IO[7:4] pins.
+                                           This parameter can be a value of @ref XSPIM_IOPort */
+  uint32_t Req2AckTime;               /*!< It indicates the minimum switching duration (in number of clock cycles)
+                                           expected if some signals are multiplexed in the XSPI IO Manager with the
+                                           other XSPI.
+                                           This parameter can be a value between 1 and 256 */
+} XSPIM_CfgTypeDef;
+
+#endif /* OCTOSPIM */
 #if defined(USE_HAL_XSPI_REGISTER_CALLBACKS) && (USE_HAL_XSPI_REGISTER_CALLBACKS == 1U)
 /**
   * @brief  HAL XSPI Callback ID enumeration definition
@@ -740,6 +766,32 @@ typedef struct
   * @}
   */
 
+#if defined(OCTOSPIM)
+/** @defgroup XSPI_IO_Manger_IOPort XSPI IO Port
+  * @{
+  */
+#define HAL_XSPIM_IOPORT_NONE              (0x00000000U)                         /*!< IOs not used     */
+#define HAL_XSPIM_IOPORT_1_LOW             ((uint32_t)(OCTOSPIM_PCR_IOLEN | 0x1U))  /*!< Port 1 - IO[3:0] */
+#define HAL_XSPIM_IOPORT_1_HIGH            ((uint32_t)(OCTOSPIM_PCR_IOHEN | 0x1U))  /*!< Port 1 - IO[7:4] */
+#define HAL_XSPIM_IOPORT_2_LOW             ((uint32_t)(OCTOSPIM_PCR_IOLEN | 0x2U))  /*!< Port 2 - IO[3:0] */
+#define HAL_XSPIM_IOPORT_2_HIGH            ((uint32_t)(OCTOSPIM_PCR_IOHEN | 0x2U))  /*!< Port 2 - IO[7:4] */
+#define HAL_XSPIM_IOPORT_3_LOW             ((uint32_t)(OCTOSPIM_PCR_IOLEN | 0x3U))  /*!< Port 3 - IO[3:0] */
+#define HAL_XSPIM_IOPORT_3_HIGH            ((uint32_t)(OCTOSPIM_PCR_IOHEN | 0x3U))  /*!< Port 3 - IO[7:4] */
+#define HAL_XSPIM_IOPORT_4_LOW             ((uint32_t)(OCTOSPIM_PCR_IOLEN | 0x4U))  /*!< Port 4 - IO[3:0] */
+#define HAL_XSPIM_IOPORT_4_HIGH            ((uint32_t)(OCTOSPIM_PCR_IOHEN | 0x4U))  /*!< Port 4 - IO[7:4] */
+#define HAL_XSPIM_IOPORT_5_LOW             ((uint32_t)(OCTOSPIM_PCR_IOLEN | 0x5U))  /*!< Port 5 - IO[3:0] */
+#define HAL_XSPIM_IOPORT_5_HIGH            ((uint32_t)(OCTOSPIM_PCR_IOHEN | 0x5U))  /*!< Port 5 - IO[7:4] */
+#define HAL_XSPIM_IOPORT_6_LOW             ((uint32_t)(OCTOSPIM_PCR_IOLEN | 0x6U))  /*!< Port 6 - IO[3:0] */
+#define HAL_XSPIM_IOPORT_6_HIGH            ((uint32_t)(OCTOSPIM_PCR_IOHEN | 0x6U))  /*!< Port 6 - IO[7:4] */
+#define HAL_XSPIM_IOPORT_7_LOW             ((uint32_t)(OCTOSPIM_PCR_IOLEN | 0x7U))  /*!< Port 7 - IO[3:0] */
+#define HAL_XSPIM_IOPORT_7_HIGH            ((uint32_t)(OCTOSPIM_PCR_IOHEN | 0x7U))  /*!< Port 7 - IO[7:4] */
+#define HAL_XSPIM_IOPORT_8_LOW             ((uint32_t)(OCTOSPIM_PCR_IOLEN | 0x8U))  /*!< Port 8 - IO[3:0] */
+#define HAL_XSPIM_IOPORT_8_HIGH            ((uint32_t)(OCTOSPIM_PCR_IOHEN | 0x8U))  /*!< Port 8 - IO[7:4] */
+/**
+  * @}
+  */
+
+#endif /* OCTOSPIM */
 #if defined(HSPI_CALFCR_FINE)
 
 /** @defgroup XSPI_DelayType XSPI Calibration Delay Type
@@ -968,8 +1020,20 @@ uint32_t              HAL_XSPI_GetState(const XSPI_HandleTypeDef *hxspi);
   * @}
   */
 
+#if defined(OCTOSPIM)
+/* XSPI IO Manager configuration function  ************************************/
+/** @addtogroup XSPI_Exported_Functions_Group4  IO Manager configuration function
+  * @{
+  */
+HAL_StatusTypeDef     HAL_XSPIM_Config(XSPI_HandleTypeDef *hxspi, const XSPIM_CfgTypeDef *pCfg, uint32_t Timeout);
+
+/**
+  * @}
+  */
+
+#endif /* OCTOSPIM */
 /* XSPI Delay Block functions  ************************************/
-/** @addtogroup XSPI_Exported_Functions_Group4
+/** @addtogroup XSPI_Exported_Functions_Group5 Delay Block function
   * @{
   */
 
@@ -1213,6 +1277,31 @@ HAL_StatusTypeDef     HAL_XSPI_SetDelayValue(XSPI_HandleTypeDef *hxspi, const XS
 
 #define IS_XSPI_PROG_ADDR(SET_ADDR, REQ_ADDR)     ((SET_ADDR) == (REQ_ADDR))
 
+#if defined(OCTOSPIM)
+#define IS_XSPIM_PORT(NUMBER)                     (((NUMBER) >= 1U) && ((NUMBER) <= 8U))
+
+#define IS_XSPIM_DQS_PORT(NUMBER)                 ((NUMBER) <= 8U)
+
+#define IS_XSPIM_IO_PORT(PORT)                    (((PORT) == HAL_XSPIM_IOPORT_1_LOW)  || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_1_HIGH) || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_2_LOW)  || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_2_HIGH) || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_3_LOW)  || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_3_HIGH) || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_4_LOW)  || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_4_HIGH) || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_5_LOW)  || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_5_HIGH) || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_6_LOW)  || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_6_HIGH) || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_7_LOW)  || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_7_HIGH) || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_8_LOW)  || \
+                                                   ((PORT) == HAL_XSPIM_IOPORT_8_HIGH))
+
+#define IS_XSPIM_REQ2ACKTIME(TIME)                (((TIME) >= 1U) && ((TIME) <= 256U))
+
+#endif /* OCTOSPIM */
 #define IS_XSPI_DELAY_TYPE(TYPE)                  (((TYPE) == HAL_XSPI_CAL_FULL_CYCLE_DELAY)   || \
                                                    ((TYPE) == HAL_XSPI_CAL_FEEDBACK_CLK_DELAY) || \
                                                    ((TYPE) == HAL_XSPI_CAL_DATA_OUTPUT_DELAY)  || \

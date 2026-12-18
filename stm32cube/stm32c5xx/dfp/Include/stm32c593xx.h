@@ -37,6 +37,7 @@ extern "C" {
   * @{
   */
 
+#define STM32C5_DEVICE_ID  0x45AU  /* Device identifier */
 
 /** @addtogroup Configuration_of_CMSIS
   * @{
@@ -262,15 +263,14 @@ typedef struct
 
 
 /**
-  * @brief Comparator
+  * @brief Comparator (COMP)
   */
 typedef struct
 {
-  __IM  uint32_t SR;         /*!< Comparator status register,                   Address offset: 0x00 */
-  __IOM uint32_t ICFR;       /*!< Comparator interrupt clear flag register,     Address offset: 0x04 */
-        uint32_t RESERVED1;  /*!< Reserved,                                     Address offset: 0x08 */
-  __IOM uint32_t CFGR1;      /*!< Comparator configuration register 1,          Address offset: 0x0C */
-  __IOM uint32_t CFGR2;      /*!< Comparator configuration register 2,          Address offset: 0x10 */
+  __IM  uint32_t SR;              /*!< Comparator status register,                              Address offset: 0x000 */
+  __IOM uint32_t ICFR;            /*!< Comparator interrupt clear flag register,                Address offset: 0x004 */
+        uint32_t RESERVED1;       /*!< Reserved,                                                Address offset: 0x008 */
+  __IOM uint32_t CFGR1;           /*!< Comparator configuration register 1,                     Address offset: 0x00C */
 } COMP_TypeDef;
 
 /**
@@ -385,19 +385,20 @@ typedef struct
 
 typedef struct
 {
-  __IOM uint32_t CLBAR;          /*!< DMA channel x linked-list base address register, Address offset: 0x50 + (x * 0x80) */
-        uint32_t RESERVED1[2];   /*!< Reserved 1,                                      Address offset: 0x54 -- 0x58      */
-  __OM  uint32_t CFCR;           /*!< DMA channel x flag clear register,               Address offset: 0x5C + (x * 0x80) */
-  __IM  uint32_t CSR;            /*!< DMA channel x flag status register,              Address offset: 0x60 + (x * 0x80) */
-  __IOM uint32_t CCR;            /*!< DMA channel x control register,                  Address offset: 0x64 + (x * 0x80) */
-        uint32_t RESERVED2[10];  /*!< Reserved 2,                                      Address offset: 0x68 -- 0x8C      */
-  __IOM uint32_t CTR1;           /*!< DMA channel x transfer register 1,               Address offset: 0x90 + (x * 0x80) */
-  __IOM uint32_t CTR2;           /*!< DMA channel x transfer register 2,               Address offset: 0x94 + (x * 0x80) */
-  __IOM uint32_t CBR1;           /*!< DMA channel x block register 1,                  Address offset: 0x98 + (x * 0x80) */
-  __IOM uint32_t CSAR;           /*!< DMA channel x source address register,           Address offset: 0x9C + (x * 0x80) */
-  __IOM uint32_t CDAR;           /*!< DMA channel x destination address register,      Address offset: 0xA0 + (x * 0x80) */
-        uint32_t RESERVED3[10];  /*!< Reserved 3,                                      Address offset: 0xA4 -- 0xC8      */
-  __IOM uint32_t CLLR;           /*!< DMA channel x linked-list address register,      Address offset: 0xCC + (x * 0x80) */
+  __IOM uint32_t CLBAR;          /*!< DMA channel x linked-list base address register,
+                                                                                    Address offset: 0x50 + (x * 0x80) */
+        uint32_t RESERVED1[2];   /*!< Reserved 1,                                   Address offset: 0x54 -- 0x58      */
+  __OM  uint32_t CFCR;           /*!< DMA channel x flag clear register,            Address offset: 0x5C + (x * 0x80) */
+  __IM  uint32_t CSR;            /*!< DMA channel x flag status register,           Address offset: 0x60 + (x * 0x80) */
+  __IOM uint32_t CCR;            /*!< DMA channel x control register,               Address offset: 0x64 + (x * 0x80) */
+        uint32_t RESERVED2[10];  /*!< Reserved 2,                                   Address offset: 0x68 -- 0x8C      */
+  __IOM uint32_t CTR1;           /*!< DMA channel x transfer register 1,            Address offset: 0x90 + (x * 0x80) */
+  __IOM uint32_t CTR2;           /*!< DMA channel x transfer register 2,            Address offset: 0x94 + (x * 0x80) */
+  __IOM uint32_t CBR1;           /*!< DMA channel x block register 1,               Address offset: 0x98 + (x * 0x80) */
+  __IOM uint32_t CSAR;           /*!< DMA channel x source address register,        Address offset: 0x9C + (x * 0x80) */
+  __IOM uint32_t CDAR;           /*!< DMA channel x destination address register,   Address offset: 0xA0 + (x * 0x80) */
+        uint32_t RESERVED3[10];  /*!< Reserved 3,                                   Address offset: 0xA4 -- 0xC8      */
+  __IOM uint32_t CLLR;           /*!< DMA channel x linked-list address register,   Address offset: 0xCC + (x * 0x80) */
 } DMA_Channel_TypeDef;
 
 /**
@@ -721,7 +722,7 @@ typedef struct
 } FDCAN_Config_TypeDef;
 
 /**
-  * @brief FLASH Registers
+  * @brief Embedded flash memory (FLASH)
   */
 typedef struct
 {
@@ -753,21 +754,21 @@ typedef struct
         uint32_t RESERVED10[2];   /*!< Reserved,                                                Address offset: 0x088 */
   __IM  uint32_t OTPBLR_CUR;      /*!< FLASH OTP block lock,                                    Address offset: 0x090 */
   __IOM uint32_t OTPBLR_PRG;      /*!< FLASH OTP block lock,                                    Address offset: 0x094 */
-  __IM  uint32_t BL_COM_CFG_CUR;  /*!< FLASH Bootloader interface selection,                    Address offset: 0x098 */
-  __IOM uint32_t BL_COM_CFG_PRG;  /*!< FLASH Bootloader interface selection,                    Address offset: 0x09C */
+  __IM  uint32_t BL_COM_CFG_CUR;  /*!< FLASH bootloader interface selection,                    Address offset: 0x098 */
+  __IOM uint32_t BL_COM_CFG_PRG;  /*!< FLASH bootloader interface selection,                    Address offset: 0x09C */
         uint32_t RESERVED11;      /*!< Reserved,                                                Address offset: 0x0A0 */
-  __OM  uint32_t OEMKEYR1_PRG;    /*!< FLASH OEM Key register 1,                                Address offset: 0x0A4 */
+  __OM  uint32_t OEMKEYR1_PRG;    /*!< FLASH OEM key register 1,                                Address offset: 0x0A4 */
         uint32_t RESERVED12;      /*!< Reserved,                                                Address offset: 0x0A8 */
-  __OM  uint32_t OEMKEYR2_PRG;    /*!< FLASH OEM Key register 2,                                Address offset: 0x0AC */
+  __OM  uint32_t OEMKEYR2_PRG;    /*!< FLASH OEM key register 2,                                Address offset: 0x0AC */
         uint32_t RESERVED13;      /*!< Reserved,                                                Address offset: 0x0B0 */
-  __OM  uint32_t OEMKEYR3_PRG;    /*!< FLASH OEM Key register 3,                                Address offset: 0x0B4 */
+  __OM  uint32_t OEMKEYR3_PRG;    /*!< FLASH OEM key register 3,                                Address offset: 0x0B4 */
         uint32_t RESERVED14;      /*!< Reserved,                                                Address offset: 0x0B8 */
-  __OM  uint32_t OEMKEYR4_PRG;    /*!< FLASH OEM Key register 4,                                Address offset: 0x0BC */
+  __OM  uint32_t OEMKEYR4_PRG;    /*!< FLASH OEM key register 4,                                Address offset: 0x0BC */
         uint32_t RESERVED15;      /*!< Reserved,                                                Address offset: 0x0C0 */
-  __OM  uint32_t BSKEYR_PRG;      /*!< FLASH Boundary Scan key register,                        Address offset: 0x0C4 */
+  __OM  uint32_t BSKEYR_PRG;      /*!< FLASH boundary scan key register,                        Address offset: 0x0C4 */
         uint32_t RESERVED16[8];   /*!< Reserved,                                                Address offset: 0x0C8 */
   __IM  uint32_t WRP1R_CUR;       /*!< FLASH write page protection for bank1,                   Address offset: 0x0E8 */
-  __IOM uint32_t WRP1R_PRG;       /*!< FLASH write page protection for bank1,                   Address offset: 0x0EC */
+  __IOM uint32_t WRP1R_PRG;       /*!< FLASH write-page protection for bank1,                   Address offset: 0x0EC */
         uint32_t RESERVED17[2];   /*!< Reserved,                                                Address offset: 0x0F0 */
   __IM  uint32_t HDP1R_CUR;       /*!< FLASH HDP bank1 register,                                Address offset: 0x0F8 */
   __IOM uint32_t HDP1R_PRG;       /*!< FLASH HDP bank1 register,                                Address offset: 0x0FC */
@@ -961,7 +962,7 @@ typedef struct
   __IM  uint32_t SR;              /*!< PKA status register,                                    Address offset: 0x0004 */
   __OM  uint32_t CLRFR;           /*!< PKA clear flag register,                                Address offset: 0x0008 */
         uint32_t RESERVED1[253];  /*!< Reserved,                                               Address offset: 0x000C */
-  __IOM uint8_t RAM[5336];        /*!< PKA RAM,                                                Address offset: 0x0400 */
+  __IOM uint32_t RAM[1334];       /*!< PKA RAM,                                                Address offset: 0x0400 */
 } PKA_TypeDef;
 
 /**
@@ -1389,7 +1390,7 @@ typedef struct
   *        This value is the default HSI range value after Reset.
   */
 #if !defined(HSI_RESET_VALUE)
-#define HSI_RESET_VALUE          4800000UL /*!< HSI resetValue of the Internal oscillator in Hz */
+#define HSI_RESET_VALUE          48000000UL /*!< HSI resetValue of the Internal oscillator in Hz */
 #endif /* !HSI_RESET_VALUE */
 
 
@@ -1420,7 +1421,7 @@ typedef struct
 #if !defined(LSI_VALUE)
 #define LSI_VALUE                  32000UL    /*!< LSI Typical Value in Hz*/
 /*!< Value of the Internal Low Speed oscillator in Hz
-   The real value may vary depending on the variations
+   The real value can vary depending on the variations
    in voltage and temperature.*/
 #endif /* !LSI_VALUE */
 
@@ -1576,6 +1577,9 @@ typedef struct
 #define DLYB_XSPI1_BASE          (AHB4PERIPH_BASE + 0x000F000UL)
 #define XSPI1_R_BASE             (AHB4PERIPH_BASE + 0x1001400UL)
 
+
+/** @} */ /* End of group STM32C5xx_Peripheral_peripheralAddr */
+
 /*!< Exit Hide Protection Library */
 /* ***************************** EXITHDPLIB system Flash region definition constants ******************************** */
 #define EXITHDPLIB_SYS_FLASH_PFUNC_START   (0x0BF883E0UL)
@@ -1607,8 +1611,6 @@ typedef struct
   EXITHDPLIB_JumpHDP_TypeDef JumpHDPLvl2;    /*!< Address offset: 0x0C */
   EXITHDPLIB_JumpHDP_TypeDef JumpHDPLvl3;    /*!< Address offset: 0x10 */
 } EXITHDPLIB_pFunc_TypeDef;
-
-/** @} */ /* End of group STM32C5xx_Peripheral_peripheralAddr */
 
 
 /* ================================================================================================================== */
@@ -1666,6 +1668,7 @@ typedef struct
 #define TAMP                ((TAMP_TypeDef *) TAMP_BASE)
 
 /*!< AHB1 peripherals */
+#define CRC                 ((CRC_TypeDef *) CRC_BASE)
 #define LPDMA1              ((DMA_TypeDef *) LPDMA1_BASE)
 #define LPDMA1_CH0          ((DMA_Channel_TypeDef *) LPDMA1_CH0_BASE)
 #define LPDMA1_CH1          ((DMA_Channel_TypeDef *) LPDMA1_CH1_BASE)
@@ -1684,9 +1687,8 @@ typedef struct
 #define LPDMA2_CH5          ((DMA_Channel_TypeDef *) LPDMA2_CH5_BASE)
 #define LPDMA2_CH6          ((DMA_Channel_TypeDef *) LPDMA2_CH6_BASE)
 #define LPDMA2_CH7          ((DMA_Channel_TypeDef *) LPDMA2_CH7_BASE)
-#define FLASH               ((FLASH_TypeDef *) FLASH_R_BASE)
-#define CRC                 ((CRC_TypeDef *) CRC_BASE)
 #define CORDIC              ((CORDIC_TypeDef *) CORDIC_BASE)
+#define FLASH               ((FLASH_TypeDef *) FLASH_R_BASE)
 #define RAMCFG_SRAM1        ((RAMCFG_TypeDef *) RAMCFG_SRAM1_BASE)
 #define RAMCFG_SRAM2        ((RAMCFG_TypeDef *) RAMCFG_SRAM2_BASE)
 #define ETH1                ((ETH_TypeDef *) ETH1_BASE)
@@ -1718,8 +1720,10 @@ typedef struct
 #define RCC                 ((RCC_TypeDef *) RCC_BASE)
 
 /*!< AHB4 peripherals */
-#define XSPI1               ((XSPI_TypeDef *) XSPI1_R_BASE)
 #define DLYB_XSPI1          ((DLYB_TypeDef *) DLYB_XSPI1_BASE)
+#define XSPI1               ((XSPI_TypeDef *) XSPI1_R_BASE)
+
+/** @} */ /* End of group STM32C5xx_Peripheral_declaration */
 
 /** @addtogroup Hardware_Constant_Definition
   * @{
@@ -1729,6 +1733,10 @@ typedef struct
   * @}
   */
 
+/** @addtogroup STM32C5xx_Peripheral_Registers_Bits_Definition
+  * @{
+  */
+
 /**********************************************************************************************************************/
 /*                                                                                                                    */
 /*                                          Analog to Digital Converter (ADC)                                         */
@@ -1736,9 +1744,11 @@ typedef struct
 /**********************************************************************************************************************/
 #define ADC_INST_IN_COMMON_COUNT (2U) /*!< Number of ADC instances within ADC common instance
                                            Note: maximum number for all common instances (in case of multiple ADC
-                                                 common instances, some may encompass less ADC instances). */
+                                                 common instances, some can encompass less ADC instances). */
 #define ADC_MULTIMODE_SUPPORT    (1U) /*!< ADC feature available only on specific devices: multimode available
                                         on devices with several ADC instances */
+#define ADC_TIM3_TRIGGER_SUPPORT
+#define ADC_TIM4_TRIGGER_SUPPORT
 
 /* *************************************  Bit definition for ADC_ISR register  ************************************** */
 #define ADC_ISR_ADRDY_Pos        (0U)
@@ -2760,135 +2770,72 @@ typedef struct
 #define ADCC_CDR2_RDATA_ALT_Msk (0xFFFFFFFFUL << ADCC_CDR2_RDATA_ALT_Pos) /*!< 0xFFFFFFFF */
 #define ADCC_CDR2_RDATA_ALT     ADCC_CDR2_RDATA_ALT_Msk         /*!< Regular data of the master/slave alternated ADCs */
 
-/******************************************************************************/
-/*                                                                            */
-/*                          CRC calculation unit                              */
-/*                                                                            */
-/******************************************************************************/
-/*******************  Bit definition for CRC_DR register  *********************/
-#define CRC_DR_DR_Pos                       (0U)
-#define CRC_DR_DR_Msk                       (0xFFFFFFFFUL << CRC_DR_DR_Pos)         /*!< 0xFFFFFFFF */
-#define CRC_DR_DR                           CRC_DR_DR_Msk                           /*!< Data register bits */
+/* ****************************************************************************************************************** */
+/*                                                                                                                    */
+/*                                                 Comparator (COMP)                                                  */
+/*                                                                                                                    */
+/* ****************************************************************************************************************** */
+/* **************************************  Bit definition for COMP_SR register  ************************************* */
+#define COMP_SR_C1VAL_Pos       (0U)
+#define COMP_SR_C1VAL_Msk       (0x1UL << COMP_SR_C1VAL_Pos)          /*!< 0x00000001 */
+#define COMP_SR_C1VAL           COMP_SR_C1VAL_Msk                     /*!< COMP1 Channel output status bit */
+#define COMP_SR_C1IF_Pos        (16U)
+#define COMP_SR_C1IF_Msk        (0x1UL << COMP_SR_C1IF_Pos)           /*!< 0x00010000 */
+#define COMP_SR_C1IF            COMP_SR_C1IF_Msk                      /*!< COMP1 Channel interrupt flag */
 
-/*******************  Bit definition for CRC_IDR register  ********************/
-#define CRC_IDR_IDR_Pos                     (0U)
-#define CRC_IDR_IDR_Msk                     (0xFFFFFFFFUL << CRC_IDR_IDR_Pos)       /*!< 0xFFFFFFFF */
-#define CRC_IDR_IDR                         CRC_IDR_IDR_Msk                         /*!< General-purpose 32-bits data register bits */
+/* **************************************  Bit definition for COMP_ICFR register  *********************************** */
+#define COMP_ICFR_CC1IF_Pos     (16U)
+#define COMP_ICFR_CC1IF_Msk     (0x1UL << COMP_ICFR_CC1IF_Pos)       /*!< 0x00010000 */
+#define COMP_ICFR_CC1IF         COMP_ICFR_CC1IF_Msk                  /*!< Clear COMP1 channel interrupt flag */
 
-/********************  Bit definition for CRC_CR register  ********************/
-#define CRC_CR_RESET_Pos           (0U)
-#define CRC_CR_RESET_Msk           (0x1UL << CRC_CR_RESET_Pos)                 /*!< 0x00000001 */
-#define CRC_CR_RESET               CRC_CR_RESET_Msk                            /*!< RESET the CRC computation unit bit */
-#define CRC_CR_POLYSIZE_Pos        (3U)
-#define CRC_CR_POLYSIZE_Msk        (0x3UL << CRC_CR_POLYSIZE_Pos)              /*!< 0x00000018 */
-#define CRC_CR_POLYSIZE            CRC_CR_POLYSIZE_Msk                         /*!< Polynomial size bits */
-#define CRC_CR_POLYSIZE_0          (0x1UL << CRC_CR_POLYSIZE_Pos)              /*!< 0x00000008 */
-#define CRC_CR_POLYSIZE_1          (0x2UL << CRC_CR_POLYSIZE_Pos)              /*!< 0x00000010 */
-#define CRC_CR_REV_IN_Pos          (5U)
-#define CRC_CR_REV_IN_Msk          (0x3UL << CRC_CR_REV_IN_Pos)                /*!< 0x00000060 */
-#define CRC_CR_REV_IN              CRC_CR_REV_IN_Msk                           /*!< REV_IN Reverse Input Data bits */
-#define CRC_CR_REV_IN_0            (0x1UL << CRC_CR_REV_IN_Pos)                /*!< 0x00000020 */
-#define CRC_CR_REV_IN_1            (0x2UL << CRC_CR_REV_IN_Pos)                /*!< 0x00000040 */
-#define CRC_CR_REV_OUT_Pos         (7U)
-#define CRC_CR_REV_OUT_Msk         (0x3UL << CRC_CR_REV_OUT_Pos)               /*!< 0x00000180 */
-#define CRC_CR_REV_OUT             CRC_CR_REV_OUT_Msk                          /*!< REV_OUT Reverse Output Data bits */
-#define CRC_CR_REV_OUT_0           (0x1UL << CRC_CR_REV_OUT_Pos)               /*!< 0x00000080 */
-#define CRC_CR_REV_OUT_1           (0x2UL << CRC_CR_REV_OUT_Pos)               /*!< 0x00000100 */
-#define CRC_CR_RTYPE_IN_Pos        (9U)
-#define CRC_CR_RTYPE_IN_Msk        (0x1UL << CRC_CR_RTYPE_IN_Pos)              /*!< 0x00000200 */
-#define CRC_CR_RTYPE_IN            CRC_CR_RTYPE_IN_Msk                         /*!< Reverse type input */
-#define CRC_CR_RTYPE_OUT_Pos       (10U)
-#define CRC_CR_RTYPE_OUT_Msk       (0x1UL << CRC_CR_RTYPE_OUT_Pos)             /*!< 0x00000400 */
-#define CRC_CR_RTYPE_OUT           CRC_CR_RTYPE_OUT_Msk                        /*!< Reverse type output*/
-
-/*******************  Bit definition for CRC_INIT register  *******************/
-#define CRC_INIT_INIT_Pos                   (0U)
-#define CRC_INIT_INIT_Msk                   (0xFFFFFFFFUL << CRC_INIT_INIT_Pos)     /*!< 0xFFFFFFFF */
-#define CRC_INIT_INIT                       CRC_INIT_INIT_Msk                       /*!< Initial CRC value bits */
-
-/*******************  Bit definition for CRC_POL register  ********************/
-#define CRC_POL_POL_Pos                     (0U)
-#define CRC_POL_POL_Msk                     (0xFFFFFFFFUL << CRC_POL_POL_Pos)       /*!< 0xFFFFFFFF */
-#define CRC_POL_POL                         CRC_POL_POL_Msk                         /*!< Coefficients of the polynomial */
-
-/******************************************************************************/
-/*                                                                            */
-/*                         Analog comparators (COMP)                          */
-/*                                                                            */
-/******************************************************************************/
-
-/********************  Bit definition for COMP_SR register  ******************/
-#define COMP_SR_C1VAL_Pos                   (0U)
-#define COMP_SR_C1VAL_Msk                   (0x1UL << COMP_SR_C1VAL_Pos)          /*!< 0x00000001 */
-#define COMP_SR_C1VAL                       COMP_SR_C1VAL_Msk
-
-#define COMP_SR_C1IF_Pos                    (16U)
-#define COMP_SR_C1IF_Msk                    (0x1UL << COMP_SR_C1IF_Pos)           /*!< 0x00010000 */
-#define COMP_SR_C1IF                        COMP_SR_C1IF_Msk
-
-/********************  Bit definition for COMP_ICFR register ******************/
-#define COMP_ICFR_CC1IF_Pos                 (16U)
-#define COMP_ICFR_CC1IF_Msk                 (0x1UL << COMP_ICFR_CC1IF_Pos)        /*!< 0x00010000 */
-#define COMP_ICFR_CC1IF                     COMP_ICFR_CC1IF_Msk
-
-/********************  Bit definition for COMP_CFGR1 register  ******************/
-#define COMP_CFGR1_EN_Pos                   (0U)
-#define COMP_CFGR1_EN_Msk                   (0x1UL << COMP_CFGR1_EN_Pos)          /*!< 0x00000001 */
-#define COMP_CFGR1_EN                       COMP_CFGR1_EN_Msk                     /*!< Comparator enable */
-
-#define COMP_CFGR1_BRGEN_Pos                (1U)
-#define COMP_CFGR1_BRGEN_Msk                (0x1UL << COMP_CFGR1_BRGEN_Pos)       /*!< 0x00000002 */
-#define COMP_CFGR1_BRGEN                    COMP_CFGR1_BRGEN_Msk                  /*!< Comparator scaler bridge enable */
-
-#define COMP_CFGR1_SCALEN_Pos               (2U)
-#define COMP_CFGR1_SCALEN_Msk               (0x1UL << COMP_CFGR1_SCALEN_Pos)      /*!< 0x00000004 */
-#define COMP_CFGR1_SCALEN                   COMP_CFGR1_SCALEN_Msk                 /*!< Comparator voltage scaler enable */
-
-#define COMP_CFGR1_POLARITY_Pos             (3U)
-#define COMP_CFGR1_POLARITY_Msk             (0x1UL << COMP_CFGR1_POLARITY_Pos)    /*!< 0x00000008 */
-#define COMP_CFGR1_POLARITY                 COMP_CFGR1_POLARITY_Msk               /*!< Comparator polarity selection */
-
-#define COMP_CFGR1_ITEN_Pos                 (6U)
-#define COMP_CFGR1_ITEN_Msk                 (0x1UL << COMP_CFGR1_ITEN_Pos)        /*!< 0x00000040 */
-#define COMP_CFGR1_ITEN                     COMP_CFGR1_ITEN_Msk                   /*!< Comparator interrupt enable */
-
-#define COMP_CFGR1_HYST_Pos                 (8U)
-#define COMP_CFGR1_HYST_Msk                 (0x3UL << COMP_CFGR1_HYST_Pos)        /*!< 0x00000300 */
-#define COMP_CFGR1_HYST                     COMP_CFGR1_HYST_Msk                   /*!< Comparator hysteresis selection */
-#define COMP_CFGR1_HYST_0                   (0x1UL << COMP_CFGR1_HYST_Pos)        /*!< 0x00000100 */
-#define COMP_CFGR1_HYST_1                   (0x2UL << COMP_CFGR1_HYST_Pos)        /*!< 0x00000200 */
-
-#define COMP_CFGR1_PWRMODE_Pos              (12U)
-#define COMP_CFGR1_PWRMODE_Msk              (0x3UL << COMP_CFGR1_PWRMODE_Pos)     /*!< 0x00003000 */
-#define COMP_CFGR1_PWRMODE                  COMP_CFGR1_PWRMODE_Msk                /*!< Comparator power mode selection */
-#define COMP_CFGR1_PWRMODE_0                (0x1UL << COMP_CFGR1_PWRMODE_Pos)     /*!< 0x00001000 */
-#define COMP_CFGR1_PWRMODE_1                (0x2UL << COMP_CFGR1_PWRMODE_Pos)     /*!< 0x00002000 */
-
-#define COMP_CFGR1_INMSEL_Pos               (16U)
-#define COMP_CFGR1_INMSEL_Msk               (0xFUL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x000F0000 */
-#define COMP_CFGR1_INMSEL                   COMP_CFGR1_INMSEL_Msk                 /*!< Comparator input minus selection */
-#define COMP_CFGR1_INMSEL_0                 (0x1UL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x00010000 */
-#define COMP_CFGR1_INMSEL_1                 (0x2UL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x00020000 */
-#define COMP_CFGR1_INMSEL_2                 (0x4UL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x00040000 */
-#define COMP_CFGR1_INMSEL_3                 (0x8UL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x00080000 */
-
-#define COMP_CFGR1_INPSEL_Pos               (20U)
-#define COMP_CFGR1_INPSEL_Msk               (0x3UL << COMP_CFGR1_INPSEL_Pos)      /*!< 0x00300000 */
-#define COMP_CFGR1_INPSEL                   COMP_CFGR1_INPSEL_Msk                 /*!< Comparator input plus selection */
-#define COMP_CFGR1_INPSEL_0                 (0x1UL << COMP_CFGR1_INPSEL_Pos)      /*!< 0x00100000 */
-#define COMP_CFGR1_INPSEL_1                 (0x2UL << COMP_CFGR1_INPSEL_Pos)      /*!< 0x00200000 */
-
-#define COMP_CFGR1_BLANKING_Pos             (24U)
-#define COMP_CFGR1_BLANKING_Msk             (0xFUL << COMP_CFGR1_BLANKING_Pos)    /*!< 0x0F000000 */
-#define COMP_CFGR1_BLANKING                 COMP_CFGR1_BLANKING_Msk               /*!< Comparator blanking source selection */
-#define COMP_CFGR1_BLANKING_0               (0x1UL << COMP_CFGR1_BLANKING_Pos)    /*!< 0x01000000 */
-#define COMP_CFGR1_BLANKING_1               (0x2UL << COMP_CFGR1_BLANKING_Pos)    /*!< 0x02000000 */
-#define COMP_CFGR1_BLANKING_2               (0x4UL << COMP_CFGR1_BLANKING_Pos)    /*!< 0x04000000 */
-#define COMP_CFGR1_BLANKING_3               (0x8UL << COMP_CFGR1_BLANKING_Pos)    /*!< 0x08000000 */
-
-#define COMP_CFGR1_LOCK_Pos                 (31U)
-#define COMP_CFGR1_LOCK_Msk                 (0x1UL << COMP_CFGR1_LOCK_Pos)        /*!< 0x80000000 */
-#define COMP_CFGR1_LOCK                     COMP_CFGR1_LOCK_Msk                   /*!< Comparator lock */
+/* ************************************  Bit definition for COMP_CFGR1 register  ************************************ */
+#define COMP_CFGR1_EN_Pos       (0U)
+#define COMP_CFGR1_EN_Msk       (0x1UL << COMP_CFGR1_EN_Pos)         /*!< 0x00000001 */
+#define COMP_CFGR1_EN           COMP_CFGR1_EN_Msk                    /*!< Comparator enable */
+#define COMP_CFGR1_BRGEN_Pos    (1U)
+#define COMP_CFGR1_BRGEN_Msk    (0x1UL << COMP_CFGR1_BRGEN_Pos)      /*!< 0x00000002 */
+#define COMP_CFGR1_BRGEN        COMP_CFGR1_BRGEN_Msk                 /*!< Comparator scaler bridge enable */
+#define COMP_CFGR1_SCALEN_Pos   (2U)
+#define COMP_CFGR1_SCALEN_Msk   (0x1UL << COMP_CFGR1_SCALEN_Pos)     /*!< 0x00000004 */
+#define COMP_CFGR1_SCALEN       COMP_CFGR1_SCALEN_Msk                /*!< Comparator voltage scaler enable */
+#define COMP_CFGR1_POLARITY_Pos (3U)
+#define COMP_CFGR1_POLARITY_Msk (0x1UL << COMP_CFGR1_POLARITY_Pos)   /*!< 0x00000008 */
+#define COMP_CFGR1_POLARITY     COMP_CFGR1_POLARITY_Msk              /*!< Comparator polarity selection */
+#define COMP_CFGR1_ITEN_Pos     (6U)
+#define COMP_CFGR1_ITEN_Msk     (0x1UL << COMP_CFGR1_ITEN_Pos)       /*!< 0x00000040 */
+#define COMP_CFGR1_ITEN         COMP_CFGR1_ITEN_Msk                  /*!< Comparator interrupt enable */
+#define COMP_CFGR1_HYST_Pos     (8U)
+#define COMP_CFGR1_HYST_Msk     (0x3UL << COMP_CFGR1_HYST_Pos)       /*!< 0x00000300 */
+#define COMP_CFGR1_HYST         COMP_CFGR1_HYST_Msk                  /*!< Comparator hysteresis selection */
+#define COMP_CFGR1_HYST_0       (0x1UL << COMP_CFGR1_HYST_Pos)       /*!< 0x00000100 */
+#define COMP_CFGR1_HYST_1       (0x2UL << COMP_CFGR1_HYST_Pos)       /*!< 0x00000200 */
+#define COMP_CFGR1_PWRMODE_Pos  (12U)
+#define COMP_CFGR1_PWRMODE_Msk  (0x3UL << COMP_CFGR1_PWRMODE_Pos)    /*!< 0x00003000 */
+#define COMP_CFGR1_PWRMODE      COMP_CFGR1_PWRMODE_Msk               /*!< Comparator power mode selection */
+#define COMP_CFGR1_PWRMODE_0    (0x1UL << COMP_CFGR1_PWRMODE_Pos)    /*!< 0x00001000 */
+#define COMP_CFGR1_PWRMODE_1    (0x2UL << COMP_CFGR1_PWRMODE_Pos)    /*!< 0x00002000 */
+#define COMP_CFGR1_INMSEL_Pos   (16U)
+#define COMP_CFGR1_INMSEL_Msk   (0xFUL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x000F0000 */
+#define COMP_CFGR1_INMSEL       COMP_CFGR1_INMSEL_Msk                 /*!< Comparator input minus selection */
+#define COMP_CFGR1_INMSEL_0     (0x1UL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x00010000 */
+#define COMP_CFGR1_INMSEL_1     (0x2UL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x00020000 */
+#define COMP_CFGR1_INMSEL_2     (0x4UL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x00040000 */
+#define COMP_CFGR1_INMSEL_3     (0x8UL << COMP_CFGR1_INMSEL_Pos)      /*!< 0x00080000 */
+#define COMP_CFGR1_INPSEL_Pos   (20U)
+#define COMP_CFGR1_INPSEL_Msk   (0x3UL << COMP_CFGR1_INPSEL_Pos)     /*!< 0x00300000 */
+#define COMP_CFGR1_INPSEL       COMP_CFGR1_INPSEL_Msk                /*!< Comparator input plus selection */
+#define COMP_CFGR1_INPSEL_0     (0x1UL << COMP_CFGR1_INPSEL_Pos)     /*!< 0x00100000 */
+#define COMP_CFGR1_INPSEL_1     (0x2UL << COMP_CFGR1_INPSEL_Pos)     /*!< 0x00200000 */
+#define COMP_CFGR1_BLANKING_Pos (24U)
+#define COMP_CFGR1_BLANKING_Msk (0xFUL << COMP_CFGR1_BLANKING_Pos)   /*!< 0x0F000000 */
+#define COMP_CFGR1_BLANKING     COMP_CFGR1_BLANKING_Msk              /*!< Comparator blanking source selection */
+#define COMP_CFGR1_BLANKING_0   (0x1UL << COMP_CFGR1_BLANKING_Pos)   /*!< 0x01000000 */
+#define COMP_CFGR1_BLANKING_1   (0x2UL << COMP_CFGR1_BLANKING_Pos)   /*!< 0x02000000 */
+#define COMP_CFGR1_BLANKING_2   (0x4UL << COMP_CFGR1_BLANKING_Pos)   /*!< 0x04000000 */
+#define COMP_CFGR1_BLANKING_3   (0x8UL << COMP_CFGR1_BLANKING_Pos)   /*!< 0x08000000 */
+#define COMP_CFGR1_LOCK_Pos     (31U)
+#define COMP_CFGR1_LOCK_Msk     (0x1UL << COMP_CFGR1_LOCK_Pos)       /*!< 0x80000000 */
+#define COMP_CFGR1_LOCK         COMP_CFGR1_LOCK_Msk                  /*!< Comparator lock */
 
 /******************************************************************************/
 /*                                                                            */
@@ -2956,6 +2903,51 @@ typedef struct
 /*                            CRC calculation unit                            */
 /*                                                                            */
 /******************************************************************************/
+/*******************  Bit definition for CRC_DR register  *********************/
+#define CRC_DR_DR_Pos                       (0U)
+#define CRC_DR_DR_Msk                       (0xFFFFFFFFUL << CRC_DR_DR_Pos)         /*!< 0xFFFFFFFF */
+#define CRC_DR_DR                           CRC_DR_DR_Msk                           /*!< Data register bits */
+
+/*******************  Bit definition for CRC_IDR register  ********************/
+#define CRC_IDR_IDR_Pos                     (0U)
+#define CRC_IDR_IDR_Msk                     (0xFFFFFFFFUL << CRC_IDR_IDR_Pos)       /*!< 0xFFFFFFFF */
+#define CRC_IDR_IDR                         CRC_IDR_IDR_Msk                         /*!< General-purpose 32-bits data register bits */
+
+/********************  Bit definition for CRC_CR register  ********************/
+#define CRC_CR_RESET_Pos           (0U)
+#define CRC_CR_RESET_Msk           (0x1UL << CRC_CR_RESET_Pos)                 /*!< 0x00000001 */
+#define CRC_CR_RESET               CRC_CR_RESET_Msk                            /*!< RESET the CRC computation unit bit */
+#define CRC_CR_POLYSIZE_Pos        (3U)
+#define CRC_CR_POLYSIZE_Msk        (0x3UL << CRC_CR_POLYSIZE_Pos)              /*!< 0x00000018 */
+#define CRC_CR_POLYSIZE            CRC_CR_POLYSIZE_Msk                         /*!< Polynomial size bits */
+#define CRC_CR_POLYSIZE_0          (0x1UL << CRC_CR_POLYSIZE_Pos)              /*!< 0x00000008 */
+#define CRC_CR_POLYSIZE_1          (0x2UL << CRC_CR_POLYSIZE_Pos)              /*!< 0x00000010 */
+#define CRC_CR_REV_IN_Pos          (5U)
+#define CRC_CR_REV_IN_Msk          (0x3UL << CRC_CR_REV_IN_Pos)                /*!< 0x00000060 */
+#define CRC_CR_REV_IN              CRC_CR_REV_IN_Msk                           /*!< REV_IN Reverse Input Data bits */
+#define CRC_CR_REV_IN_0            (0x1UL << CRC_CR_REV_IN_Pos)                /*!< 0x00000020 */
+#define CRC_CR_REV_IN_1            (0x2UL << CRC_CR_REV_IN_Pos)                /*!< 0x00000040 */
+#define CRC_CR_REV_OUT_Pos         (7U)
+#define CRC_CR_REV_OUT_Msk         (0x3UL << CRC_CR_REV_OUT_Pos)               /*!< 0x00000180 */
+#define CRC_CR_REV_OUT             CRC_CR_REV_OUT_Msk                          /*!< REV_OUT Reverse Output Data bits */
+#define CRC_CR_REV_OUT_0           (0x1UL << CRC_CR_REV_OUT_Pos)               /*!< 0x00000080 */
+#define CRC_CR_REV_OUT_1           (0x2UL << CRC_CR_REV_OUT_Pos)               /*!< 0x00000100 */
+#define CRC_CR_RTYPE_IN_Pos        (9U)
+#define CRC_CR_RTYPE_IN_Msk        (0x1UL << CRC_CR_RTYPE_IN_Pos)              /*!< 0x00000200 */
+#define CRC_CR_RTYPE_IN            CRC_CR_RTYPE_IN_Msk                         /*!< Reverse type input */
+#define CRC_CR_RTYPE_OUT_Pos       (10U)
+#define CRC_CR_RTYPE_OUT_Msk       (0x1UL << CRC_CR_RTYPE_OUT_Pos)             /*!< 0x00000400 */
+#define CRC_CR_RTYPE_OUT           CRC_CR_RTYPE_OUT_Msk                        /*!< Reverse type output*/
+
+/*******************  Bit definition for CRC_INIT register  *******************/
+#define CRC_INIT_INIT_Pos                   (0U)
+#define CRC_INIT_INIT_Msk                   (0xFFFFFFFFUL << CRC_INIT_INIT_Pos)     /*!< 0xFFFFFFFF */
+#define CRC_INIT_INIT                       CRC_INIT_INIT_Msk                       /*!< Initial CRC value bits */
+
+/*******************  Bit definition for CRC_POL register  ********************/
+#define CRC_POL_POL_Pos                     (0U)
+#define CRC_POL_POL_Msk                     (0xFFFFFFFFUL << CRC_POL_POL_Pos)       /*!< 0xFFFFFFFF */
+#define CRC_POL_POL                         CRC_POL_POL_Msk                         /*!< Coefficients of the polynomial */
 
 /******************************************************************************/
 /*                                                                            */
@@ -4774,126 +4766,6 @@ typedef struct
 #define ETH_MACMDIODR_MD_Pos           (0U)
 #define ETH_MACMDIODR_MD_Msk           (0xFFFFUL << ETH_MACMDIODR_MD_Pos)          /*!< 0x0000FFFF */
 #define ETH_MACMDIODR_MD               ETH_MACMDIODR_MD_Msk                        /*!< MII Data */
-#define ETH_MACMDIODR_MAX_BC_Pos       (0U)
-#define ETH_MACMDIODR_MAX_BC_Msk       (0xFFUL << ETH_MACMDIODR_MAX_BC_Pos)        /*!< 0x000000FF */
-#define ETH_MACMDIODR_MAX_BC           ETH_MACMDIODR_MAX_BC_Msk                    /*!< Maximum additional packets in
-                                                                                        burst mode */
-#define ETH_MACMDIODR_PNC_Pos          (0U)
-#define ETH_MACMDIODR_PNC_Msk          (0xFFUL << ETH_MACMDIODR_PNC_Pos)           /*!< 0x000000FF */
-#define ETH_MACMDIODR_PNC              ETH_MACMDIODR_PNC_Msk                       /*!< PLCA node count */
-#define ETH_MACMDIODR_TOT_Pos          (0U)
-#define ETH_MACMDIODR_TOT_Msk          (0xFFUL << ETH_MACMDIODR_TOT_Pos)           /*!< 0x000000FF */
-#define ETH_MACMDIODR_TOT              ETH_MACMDIODR_TOT_Msk                       /*!< Transmit opportunity timer */
-#define ETH_MACMDIODR_PS_Pos           (0U)
-#define ETH_MACMDIODR_PS_Msk           (0x1UL << ETH_MACMDIODR_PS_Pos)             /*!< 0x00000001 */
-#define ETH_MACMDIODR_PS               ETH_MACMDIODR_PS_Msk                        /*!< PLCA status */
-#define ETH_MACMDIODR_PVBD_Pos         (0U)
-#define ETH_MACMDIODR_PVBD_Msk         (0x7FUL << ETH_MACMDIODR_PVBD_Pos)          /*!< 0x0000007F */
-#define ETH_MACMDIODR_PVBD             ETH_MACMDIODR_PVBD_Msk                      /*!< PLCA Variable Buffer Depth */
-#define ETH_MACMDIODR_RJC_Pos          (0U)
-#define ETH_MACMDIODR_RJC_Msk          (0xFFFFUL << ETH_MACMDIODR_RJC_Pos)         /*!< 0x0000FFFF */
-#define ETH_MACMDIODR_RJC              ETH_MACMDIODR_RJC_Msk                       /*!< Remote jabber counter */
-#define ETH_MACMDIODR_CTC_Pos          (0U)
-#define ETH_MACMDIODR_CTC_Msk          (0xFFFFUL << ETH_MACMDIODR_CTC_Pos)         /*!< 0x0000FFFF */
-#define ETH_MACMDIODR_CTC              ETH_MACMDIODR_CTC_Msk                       /*!< Corrupted TX count */
-#define ETH_MACMDIODR_PJT_Pos          (0U)
-#define ETH_MACMDIODR_PJT_Msk          (0xFFFFUL << ETH_MACMDIODR_PJT_Pos)         /*!< 0x0000FFFF */
-#define ETH_MACMDIODR_PJT              ETH_MACMDIODR_PJT_Msk                       /*!< PCS unjab timer */
-#define ETH_MACMDIODR_TS_Pos           (0U)
-#define ETH_MACMDIODR_TS_Msk           (0xFUL << ETH_MACMDIODR_TS_Pos)             /*!< 0x0000000F */
-#define ETH_MACMDIODR_TS               ETH_MACMDIODR_TS_Msk                        /*!< Type selection */
-#define ETH_MACMDIODR_ALT_LB_Pos       (0U)
-#define ETH_MACMDIODR_ALT_LB_Msk       (0x1UL << ETH_MACMDIODR_ALT_LB_Pos)         /*!< 0x00000001 */
-#define ETH_MACMDIODR_ALT_LB           ETH_MACMDIODR_ALT_LB_Msk                    /*!< Loopback enable */
-#define ETH_MACMDIODR_PSB_Pos          (0U)
-#define ETH_MACMDIODR_PSB_Msk          (0x1UL << ETH_MACMDIODR_PSB_Pos)            /*!< 0x00000001 */
-#define ETH_MACMDIODR_PSB              ETH_MACMDIODR_PSB_Msk                       /*!< PCS scrambler bypass */
-#define ETH_MACMDIODR_BCNBFTO_Pos      (1U)
-#define ETH_MACMDIODR_BCNBFTO_Msk      (0x1UL << ETH_MACMDIODR_BCNBFTO_Pos)        /*!< 0x00000002 */
-#define ETH_MACMDIODR_BCNBFTO          ETH_MACMDIODR_BCNBFTO_Msk                   /*!< PCLA BEACON received before
-                                                                                        transmit opportunity */
-#define ETH_MACMDIODR_EBRTH_Pos        (1U)
-#define ETH_MACMDIODR_EBRTH_Msk        (0x1FUL << ETH_MACMDIODR_EBRTH_Pos)         /*!< 0x0000003E */
-#define ETH_MACMDIODR_EBRTH            ETH_MACMDIODR_EBRTH_Msk                     /*!< Elastic buffer reading threshold
-                                                                                        */
-#define ETH_MACMDIODR_RFD_Pos          (1U)
-#define ETH_MACMDIODR_RFD_Msk          (0x1UL << ETH_MACMDIODR_RFD_Pos)            /*!< 0x00000002 */
-#define ETH_MACMDIODR_RFD              ETH_MACMDIODR_RFD_Msk                       /*!< Receive fault detection */
-#define ETH_MACMDIODR_PDB_Pos          (1U)
-#define ETH_MACMDIODR_PDB_Msk          (0x1UL << ETH_MACMDIODR_PDB_Pos)            /*!< 0x00000002 */
-#define ETH_MACMDIODR_PDB              ETH_MACMDIODR_PDB_Msk                       /*!< PCS descrambler bypass */
-#define ETH_MACMDIODR_UNEXPB_Pos       (2U)
-#define ETH_MACMDIODR_UNEXPB_Msk       (0x1UL << ETH_MACMDIODR_UNEXPB_Pos)         /*!< 0x00000004 */
-#define ETH_MACMDIODR_UNEXPB           ETH_MACMDIODR_UNEXPB_Msk                    /*!< Unexpected BEACON */
-#define ETH_MACMDIODR_RXINTO_Pos       (3U)
-#define ETH_MACMDIODR_RXINTO_Msk       (0x1UL << ETH_MACMDIODR_RXINTO_Pos)         /*!< 0x00000008 */
-#define ETH_MACMDIODR_RXINTO           ETH_MACMDIODR_RXINTO_Msk                    /*!< PLCA receive in assigned
-                                                                                        transmit opportunity */
-#define ETH_MACMDIODR_T1SA_Pos         (3U)
-#define ETH_MACMDIODR_T1SA_Msk         (0x1UL << ETH_MACMDIODR_T1SA_Pos)           /*!< 0x00000008 */
-#define ETH_MACMDIODR_T1SA             ETH_MACMDIODR_T1SA_Msk                      /*!< 10BASE-T1S ability */
-#define ETH_MACMDIODR_FAULT_Pos        (7U)
-#define ETH_MACMDIODR_FAULT_Msk        (0x1UL << ETH_MACMDIODR_FAULT_Pos)          /*!< 0x00000080 */
-#define ETH_MACMDIODR_FAULT            ETH_MACMDIODR_FAULT_Msk                     /*!< This bit indicates that the
-                                                                                        10BASE-T1S PCS has detected a
-                                                                                        fault condition either on the
-                                                                                        transmit or on the receive path.
-                                                                                        */
-#define ETH_MACMDIODR_LNI_Pos          (8U)
-#define ETH_MACMDIODR_LNI_Msk          (0xFFUL << ETH_MACMDIODR_LNI_Pos)           /*!< 0x0000FF00 */
-#define ETH_MACMDIODR_LNI              ETH_MACMDIODR_LNI_Msk                       /*!< Local_nodeID */
-#define ETH_MACMDIODR_BT_Pos           (8U)
-#define ETH_MACMDIODR_BT_Msk           (0xFFUL << ETH_MACMDIODR_BT_Pos)            /*!< 0x0000FF00 */
-#define ETH_MACMDIODR_BT               ETH_MACMDIODR_BT_Msk                        /*!< Burst timer */
-#define ETH_MACMDIODR_DM_Pos           (8U)
-#define ETH_MACMDIODR_DM_Msk           (0x1UL << ETH_MACMDIODR_DM_Pos)             /*!< 0x00000100 */
-#define ETH_MACMDIODR_DM               ETH_MACMDIODR_DM_Msk                        /*!< Duplex mode */
-#define ETH_MACMDIODR_PCB_Pos          (9U)
-#define ETH_MACMDIODR_PCB_Msk          (0x1UL << ETH_MACMDIODR_PCB_Pos)            /*!< 0x00000200 */
-#define ETH_MACMDIODR_PCB              ETH_MACMDIODR_PCB_Msk                       /*!< PCS collision bit */
-#define ETH_MACMDIODR_RFA_Pos          (9U)
-#define ETH_MACMDIODR_RFA_Msk          (0x1UL << ETH_MACMDIODR_RFA_Pos)            /*!< 0x00000200 */
-#define ETH_MACMDIODR_RFA              ETH_MACMDIODR_RFA_Msk                       /*!< Receive fault ability */
-#define ETH_MACMDIODR_MM_Pos           (10U)
-#define ETH_MACMDIODR_MM_Msk           (0x1UL << ETH_MACMDIODR_MM_Pos)             /*!< 0x00000400 */
-#define ETH_MACMDIODR_MM               ETH_MACMDIODR_MM_Msk                        /*!< Multidrop mode */
-#define ETH_MACMDIODR_MMA_Pos          (10U)
-#define ETH_MACMDIODR_MMA_Msk          (0x1UL << ETH_MACMDIODR_MMA_Pos)            /*!< 0x00000400 */
-#define ETH_MACMDIODR_MMA              ETH_MACMDIODR_MMA_Msk                       /*!< Multidrop mode ability */
-#define ETH_MACMDIODR_LP_Pos           (11U)
-#define ETH_MACMDIODR_LP_Msk           (0x1UL << ETH_MACMDIODR_LP_Pos)             /*!< 0x00000800 */
-#define ETH_MACMDIODR_LP               ETH_MACMDIODR_LP_Msk                        /*!< Low power */
-#define ETH_MACMDIODR_LPA_Pos          (11U)
-#define ETH_MACMDIODR_LPA_Msk          (0x1UL << ETH_MACMDIODR_LPA_Pos)            /*!< 0x00000800 */
-#define ETH_MACMDIODR_LPA              ETH_MACMDIODR_LPA_Msk                       /*!< Low-power ability */
-#define ETH_MACMDIODR_LBA_Pos          (13U)
-#define ETH_MACMDIODR_LBA_Msk          (0x1UL << ETH_MACMDIODR_LBA_Pos)            /*!< 0x00002000 */
-#define ETH_MACMDIODR_LBA              ETH_MACMDIODR_LBA_Msk                       /*!< Loopback ability */
-#define ETH_MACMDIODR_TMC_Pos          (13U)
-#define ETH_MACMDIODR_TMC_Msk          (0x7UL << ETH_MACMDIODR_TMC_Pos)            /*!< 0x0000E000 */
-#define ETH_MACMDIODR_TMC              ETH_MACMDIODR_TMC_Msk                       /*!< Test mode control */
-#define ETH_MACMDIODR_PLCA_EN_Pos      (14U)
-#define ETH_MACMDIODR_PLCA_EN_Msk      (0x1UL << ETH_MACMDIODR_PLCA_EN_Pos)        /*!< 0x00004000 */
-#define ETH_MACMDIODR_PLCA_EN          ETH_MACMDIODR_PLCA_EN_Msk                   /*!< PLCA functionality enable */
-#define ETH_MACMDIODR_LB_Pos           (14U)
-#define ETH_MACMDIODR_LB_Msk           (0x1UL << ETH_MACMDIODR_LB_Pos)             /*!< 0x00004000 */
-#define ETH_MACMDIODR_LB               ETH_MACMDIODR_LB_Msk                        /*!< Loopback mode */
-#define ETH_MACMDIODR_MSCV_Pos         (14U)
-#define ETH_MACMDIODR_MSCV_Msk         (0x1UL << ETH_MACMDIODR_MSCV_Pos)           /*!< 0x00004000 */
-#define ETH_MACMDIODR_MSCV             ETH_MACMDIODR_MSCV_Msk                      /*!< Master/slave configuration value
-                                                                                        */
-#define ETH_MACMDIODR_TD_Pos           (14U)
-#define ETH_MACMDIODR_TD_Msk           (0x1UL << ETH_MACMDIODR_TD_Pos)             /*!< 0x00004000 */
-#define ETH_MACMDIODR_TD               ETH_MACMDIODR_TD_Msk                        /*!< Transmit disable */
-#define ETH_MACMDIODR_PLCA_R_Pos       (15U)
-#define ETH_MACMDIODR_PLCA_R_Msk       (0x1UL << ETH_MACMDIODR_PLCA_R_Pos)         /*!< 0x00008000 */
-#define ETH_MACMDIODR_PLCA_R           ETH_MACMDIODR_PLCA_R_Msk                    /*!< PLCA software reset */
-#define ETH_MACMDIODR_PCS_R_Pos        (15U)
-#define ETH_MACMDIODR_PCS_R_Msk        (0x1UL << ETH_MACMDIODR_PCS_R_Pos)          /*!< 0x00008000 */
-#define ETH_MACMDIODR_PCS_R            ETH_MACMDIODR_PCS_R_Msk                     /*!< PCS reset */
-#define ETH_MACMDIODR_PMA_R_Pos        (15U)
-#define ETH_MACMDIODR_PMA_R_Msk        (0x1UL << ETH_MACMDIODR_PMA_R_Pos)          /*!< 0x00008000 */
-#define ETH_MACMDIODR_PMA_R            ETH_MACMDIODR_PMA_R_Msk                     /*!< PMA reset */
 #define ETH_MACMDIODR_RA_Pos           (16U)
 #define ETH_MACMDIODR_RA_Msk           (0xFFFFUL << ETH_MACMDIODR_RA_Pos)          /*!< 0xFFFF0000 */
 #define ETH_MACMDIODR_RA               ETH_MACMDIODR_RA_Msk                        /*!< Register Address */
@@ -7630,11 +7502,11 @@ typedef struct
 #define FDCAN_CKDIV_PDIV_Msk                (0xFUL << FDCAN_CKDIV_PDIV_Pos)         /*!< 0x0000000F */
 #define FDCAN_CKDIV_PDIV                    FDCAN_CKDIV_PDIV_Msk                    /*!<Input Clock Divider                      */
 
-/**********************************************************************************************************************/
+/* ****************************************************************************************************************** */
 /*                                                                                                                    */
-/*                                            Code FLASH registers (FLASH)                                            */
+/*                                           Embedded flash memory (FLASH)                                            */
 /*                                                                                                                    */
-/**********************************************************************************************************************/
+/* ****************************************************************************************************************** */
 #define FLASH_LATENCY_DEFAULT        FLASH_ACR_LATENCY_3WS                               /* FLASH Three
                                                                                             Latency cycles   */
 #define FLASH_BLOCKBASED_NB_REG      (1U)                                                /* 1 Block-based
@@ -7687,21 +7559,10 @@ typedef struct
 #define FLASH_ACR_LATENCY_Pos               (0U)
 #define FLASH_ACR_LATENCY_Msk               (0xFUL << FLASH_ACR_LATENCY_Pos)                 /*!< 0x0000000F */
 #define FLASH_ACR_LATENCY                   FLASH_ACR_LATENCY_Msk                            /*!< Read latency */
-#define FLASH_ACR_LATENCY_0                 (0x1UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_1                 (0x2UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_2                 (0x3UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_3                 (0x4UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_4                 (0x5UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_5                 (0x6UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_6                 (0x7UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_7                 (0x8UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_8                 (0x9UL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_9                 (0xAUL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_10                (0xBUL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_11                (0xCUL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_12                (0xDUL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_13                (0xEUL << FLASH_ACR_LATENCY_Pos)
-#define FLASH_ACR_LATENCY_14                (0xFUL << FLASH_ACR_LATENCY_Pos)
+#define FLASH_ACR_LATENCY_0                 (0x1UL << FLASH_ACR_LATENCY_Pos)                 /*!< 0x00000001 */
+#define FLASH_ACR_LATENCY_1                 (0x2UL << FLASH_ACR_LATENCY_Pos)                 /*!< 0x00000002 */
+#define FLASH_ACR_LATENCY_2                 (0x4UL << FLASH_ACR_LATENCY_Pos)                 /*!< 0x00000004 */
+#define FLASH_ACR_LATENCY_3                 (0x8UL << FLASH_ACR_LATENCY_Pos)                 /*!< 0x00000008 */
 #define FLASH_ACR_WRHIGHFREQ_Pos            (4U)
 #define FLASH_ACR_WRHIGHFREQ_Msk            (0x3UL << FLASH_ACR_WRHIGHFREQ_Pos)              /*!< 0x00000030 */
 #define FLASH_ACR_WRHIGHFREQ                FLASH_ACR_WRHIGHFREQ_Msk                         /*!< FLASH signal delay */
@@ -7712,16 +7573,16 @@ typedef struct
 #define FLASH_ACR_PRFTEN                    FLASH_ACR_PRFTEN_Msk                             /*!< Prefetch enable */
 #define FLASH_ACR_EMPTY_Pos                 (16U)
 #define FLASH_ACR_EMPTY_Msk                 (0x1UL << FLASH_ACR_EMPTY_Pos)                   /*!< 0x00010000 */
-#define FLASH_ACR_EMPTY                     FLASH_ACR_EMPTY_Msk                              /*!< Main Flash memory area
+#define FLASH_ACR_EMPTY                     FLASH_ACR_EMPTY_Msk                              /*!< Main flash memory area
                                                                                                   empty (not reset by
                                                                                                   system reset) */
 
 /* ************************************  Bit definition for FLASH_KEYR register  ************************************ */
 #define FLASH_KEYR_KEY_Pos                  (0U)
 #define FLASH_KEYR_KEY_Msk                  (0xFFFFFFFFUL << FLASH_KEYR_KEY_Pos)             /*!< 0xFFFFFFFF */
-#define FLASH_KEYR_KEY                      FLASH_KEYR_KEY_Msk                               /*!< Non-volatile
-                                                                                                  memoryconfiguration
-                                                                                                  access unlock key */
+#define FLASH_KEYR_KEY                      FLASH_KEYR_KEY_Msk                               /*!< Nonvolatile memory
+                                                                                                  configuration access
+                                                                                                  unlock key */
 
 /* **********************************  Bit definition for FLASH_OPTKEYR register  *********************************** */
 #define FLASH_OPTKEYR_OPTKEY_Pos            (0U)
@@ -7737,7 +7598,7 @@ typedef struct
                                                                                                   address */
 #define FLASH_OPSR_DATA_OP_Pos              (21U)
 #define FLASH_OPSR_DATA_OP_Msk              (0x1UL << FLASH_OPSR_DATA_OP_Pos)                /*!< 0x00200000 */
-#define FLASH_OPSR_DATA_OP                  FLASH_OPSR_DATA_OP_Msk                           /*!< Flash data area
+#define FLASH_OPSR_DATA_OP                  FLASH_OPSR_DATA_OP_Msk                           /*!< FLASH data area
                                                                                                   operation interrupted
                                                                                                   */
 #define FLASH_OPSR_BK_OP_Pos                (22U)
@@ -7769,20 +7630,20 @@ typedef struct
                                                                                                   configuration bit */
 #define FLASH_OPTCR_SWAP_BANK_Pos           (31U)
 #define FLASH_OPTCR_SWAP_BANK_Msk           (0x1UL << FLASH_OPTCR_SWAP_BANK_Pos)             /*!< 0x80000000 */
-#define FLASH_OPTCR_SWAP_BANK               FLASH_OPTCR_SWAP_BANK_Msk                        /*!< Bank swapping option
+#define FLASH_OPTCR_SWAP_BANK               FLASH_OPTCR_SWAP_BANK_Msk                        /*!< Bank-swapping option
                                                                                                   configuration bit */
 
 /* *************************************  Bit definition for FLASH_SR register  ************************************* */
 #define FLASH_SR_BSY_Pos                    (0U)
 #define FLASH_SR_BSY_Msk                    (0x1UL << FLASH_SR_BSY_Pos)                      /*!< 0x00000001 */
-#define FLASH_SR_BSY                        FLASH_SR_BSY_Msk                                 /*!< busy flag */
+#define FLASH_SR_BSY                        FLASH_SR_BSY_Msk                                 /*!< Busy flag */
 #define FLASH_SR_WBNE_Pos                   (1U)
 #define FLASH_SR_WBNE_Msk                   (0x1UL << FLASH_SR_WBNE_Pos)                     /*!< 0x00000002 */
-#define FLASH_SR_WBNE                       FLASH_SR_WBNE_Msk                                /*!< write buffer not empty
+#define FLASH_SR_WBNE                       FLASH_SR_WBNE_Msk                                /*!< Write buffer not empty
                                                                                                   flag */
 #define FLASH_SR_DBNE_Pos                   (3U)
 #define FLASH_SR_DBNE_Msk                   (0x1UL << FLASH_SR_DBNE_Pos)                     /*!< 0x00000008 */
-#define FLASH_SR_DBNE                       FLASH_SR_DBNE_Msk                                /*!< data buffer not empty
+#define FLASH_SR_DBNE                       FLASH_SR_DBNE_Msk                                /*!< Data buffer not empty
                                                                                                   flag */
 #define FLASH_SR_OEMLOCK_Pos                (8U)
 #define FLASH_SR_OEMLOCK_Msk                (0x1UL << FLASH_SR_OEMLOCK_Pos)                  /*!< 0x00000100 */
@@ -7792,19 +7653,19 @@ typedef struct
 #define FLASH_SR_BSLOCK                     FLASH_SR_BSLOCK_Msk                              /*!< BS lock */
 #define FLASH_SR_EOP_Pos                    (16U)
 #define FLASH_SR_EOP_Msk                    (0x1UL << FLASH_SR_EOP_Pos)                      /*!< 0x00010000 */
-#define FLASH_SR_EOP                        FLASH_SR_EOP_Msk                                 /*!< end of operation flag
+#define FLASH_SR_EOP                        FLASH_SR_EOP_Msk                                 /*!< End of operation flag
                                                                                                   */
 #define FLASH_SR_WRPERR_Pos                 (17U)
 #define FLASH_SR_WRPERR_Msk                 (0x1UL << FLASH_SR_WRPERR_Pos)                   /*!< 0x00020000 */
-#define FLASH_SR_WRPERR                     FLASH_SR_WRPERR_Msk                              /*!< write protection error
+#define FLASH_SR_WRPERR                     FLASH_SR_WRPERR_Msk                              /*!< Write protection error
                                                                                                   flag */
 #define FLASH_SR_PGSERR_Pos                 (18U)
 #define FLASH_SR_PGSERR_Msk                 (0x1UL << FLASH_SR_PGSERR_Pos)                   /*!< 0x00040000 */
-#define FLASH_SR_PGSERR                     FLASH_SR_PGSERR_Msk                              /*!< programming sequence
+#define FLASH_SR_PGSERR                     FLASH_SR_PGSERR_Msk                              /*!< Programming sequence
                                                                                                   error flag */
 #define FLASH_SR_STRBERR_Pos                (19U)
 #define FLASH_SR_STRBERR_Msk                (0x1UL << FLASH_SR_STRBERR_Pos)                  /*!< 0x00080000 */
-#define FLASH_SR_STRBERR                    FLASH_SR_STRBERR_Msk                             /*!< strobe error flag */
+#define FLASH_SR_STRBERR                    FLASH_SR_STRBERR_Msk                             /*!< Strobe error flag */
 #define FLASH_SR_INCERR_Pos                 (20U)
 #define FLASH_SR_INCERR_Msk                 (0x1UL << FLASH_SR_INCERR_Pos)                   /*!< 0x00100000 */
 #define FLASH_SR_INCERR                     FLASH_SR_INCERR_Msk                              /*!< Inconsistency error
@@ -7817,25 +7678,25 @@ typedef struct
 /* *************************************  Bit definition for FLASH_CR register  ************************************* */
 #define FLASH_CR_LOCK_Pos                   (0U)
 #define FLASH_CR_LOCK_Msk                   (0x1UL << FLASH_CR_LOCK_Pos)                     /*!< 0x00000001 */
-#define FLASH_CR_LOCK                       FLASH_CR_LOCK_Msk                                /*!< configuration lock bit
+#define FLASH_CR_LOCK                       FLASH_CR_LOCK_Msk                                /*!< Configuration lock bit
                                                                                                   */
 #define FLASH_CR_PG_Pos                     (1U)
 #define FLASH_CR_PG_Msk                     (0x1UL << FLASH_CR_PG_Pos)                       /*!< 0x00000002 */
-#define FLASH_CR_PG                         FLASH_CR_PG_Msk                                  /*!< programming control
+#define FLASH_CR_PG                         FLASH_CR_PG_Msk                                  /*!< Programming control
                                                                                                   bit */
 #define FLASH_CR_PER_Pos                    (2U)
 #define FLASH_CR_PER_Msk                    (0x1UL << FLASH_CR_PER_Pos)                      /*!< 0x00000004 */
-#define FLASH_CR_PER                        FLASH_CR_PER_Msk                                 /*!< page erase request */
+#define FLASH_CR_PER                        FLASH_CR_PER_Msk                                 /*!< Page-erase request */
 #define FLASH_CR_BER_Pos                    (3U)
 #define FLASH_CR_BER_Msk                    (0x1UL << FLASH_CR_BER_Pos)                      /*!< 0x00000008 */
-#define FLASH_CR_BER                        FLASH_CR_BER_Msk                                 /*!< Bank erase request */
+#define FLASH_CR_BER                        FLASH_CR_BER_Msk                                 /*!< Bank-erase request */
 #define FLASH_CR_FW_Pos                     (4U)
 #define FLASH_CR_FW_Msk                     (0x1UL << FLASH_CR_FW_Pos)                       /*!< 0x00000010 */
-#define FLASH_CR_FW                         FLASH_CR_FW_Msk                                  /*!< write forcing control
+#define FLASH_CR_FW                         FLASH_CR_FW_Msk                                  /*!< Write forcing control
                                                                                                   bit */
 #define FLASH_CR_STRT_Pos                   (5U)
 #define FLASH_CR_STRT_Msk                   (0x1UL << FLASH_CR_STRT_Pos)                     /*!< 0x00000020 */
-#define FLASH_CR_STRT                       FLASH_CR_STRT_Msk                                /*!< erase start control
+#define FLASH_CR_STRT                       FLASH_CR_STRT_Msk                                /*!< Erase start control
                                                                                                   bit */
 #define FLASH_CR_PNB_Pos                    (6U)
 #define FLASH_CR_PNB_Msk                    (0x3FUL << FLASH_CR_PNB_Pos)                     /*!< 0x00000FC0 */
@@ -7846,26 +7707,26 @@ typedef struct
 #define FLASH_CR_MER                        FLASH_CR_MER_Msk                                 /*!< Mass erase request */
 #define FLASH_CR_EOPIE_Pos                  (16U)
 #define FLASH_CR_EOPIE_Msk                  (0x1UL << FLASH_CR_EOPIE_Pos)                    /*!< 0x00010000 */
-#define FLASH_CR_EOPIE                      FLASH_CR_EOPIE_Msk                               /*!< end of operation
+#define FLASH_CR_EOPIE                      FLASH_CR_EOPIE_Msk                               /*!< End of operation
                                                                                                   interrupt control bit
                                                                                                   */
 #define FLASH_CR_WRPERRIE_Pos               (17U)
 #define FLASH_CR_WRPERRIE_Msk               (0x1UL << FLASH_CR_WRPERRIE_Pos)                 /*!< 0x00020000 */
-#define FLASH_CR_WRPERRIE                   FLASH_CR_WRPERRIE_Msk                            /*!< write protection error
+#define FLASH_CR_WRPERRIE                   FLASH_CR_WRPERRIE_Msk                            /*!< Write protection error
                                                                                                   interrupt enable bit
                                                                                                   */
 #define FLASH_CR_PGSERRIE_Pos               (18U)
 #define FLASH_CR_PGSERRIE_Msk               (0x1UL << FLASH_CR_PGSERRIE_Pos)                 /*!< 0x00040000 */
-#define FLASH_CR_PGSERRIE                   FLASH_CR_PGSERRIE_Msk                            /*!< programming sequence
+#define FLASH_CR_PGSERRIE                   FLASH_CR_PGSERRIE_Msk                            /*!< Programming sequence
                                                                                                   error interrupt enable
                                                                                                   bit */
 #define FLASH_CR_STRBERRIE_Pos              (19U)
 #define FLASH_CR_STRBERRIE_Msk              (0x1UL << FLASH_CR_STRBERRIE_Pos)                /*!< 0x00080000 */
-#define FLASH_CR_STRBERRIE                  FLASH_CR_STRBERRIE_Msk                           /*!< strobe error interrupt
+#define FLASH_CR_STRBERRIE                  FLASH_CR_STRBERRIE_Msk                           /*!< Strobe error interrupt
                                                                                                   enable bit */
 #define FLASH_CR_INCERRIE_Pos               (20U)
 #define FLASH_CR_INCERRIE_Msk               (0x1UL << FLASH_CR_INCERRIE_Pos)                 /*!< 0x00100000 */
-#define FLASH_CR_INCERRIE                   FLASH_CR_INCERRIE_Msk                            /*!< inconsistency error
+#define FLASH_CR_INCERRIE                   FLASH_CR_INCERRIE_Msk                            /*!< Inconsistency error
                                                                                                   interrupt enable bit
                                                                                                   */
 #define FLASH_CR_OPTCHANGEERRIE_Pos         (23U)
@@ -7903,29 +7764,25 @@ typedef struct
                                                                                                   */
 #define FLASH_CCR_CLR_OPTCHANGEERR_Pos      (23U)
 #define FLASH_CCR_CLR_OPTCHANGEERR_Msk      (0x1UL << FLASH_CCR_CLR_OPTCHANGEERR_Pos)        /*!< 0x00800000 */
-#define FLASH_CCR_CLR_OPTCHANGEERR          FLASH_CCR_CLR_OPTCHANGEERR_Msk                   /*!< Clear the flag
-                                                                                                  corresponding flag in
-                                                                                                  FLASH_SR by writing
-                                                                                                  this bit. */
+#define FLASH_CCR_CLR_OPTCHANGEERR          FLASH_CCR_CLR_OPTCHANGEERR_Msk                   /*!< OPTCHANGEERR clear bit
+                                                                                                  */
 
 /* **********************************  Bit definition for FLASH_PRIVCFGR register  ********************************** */
 #define FLASH_PRIVCFGR_PRIV_Pos             (1U)
 #define FLASH_PRIVCFGR_PRIV_Msk             (0x1UL << FLASH_PRIVCFGR_PRIV_Pos)               /*!< 0x00000002 */
-#define FLASH_PRIVCFGR_PRIV                 FLASH_PRIVCFGR_PRIV_Msk                          /*!< privilege attribute */
+#define FLASH_PRIVCFGR_PRIV                 FLASH_PRIVCFGR_PRIV_Msk                          /*!< Privilege attribute */
 
 /* **********************************  Bit definition for FLASH_HDPEXTR register  *********************************** */
 #define FLASH_HDPEXTR_HDP1_EXT_Pos          (0U)
 #define FLASH_HDPEXTR_HDP1_EXT_Msk          (0x7FUL << FLASH_HDPEXTR_HDP1_EXT_Pos)           /*!< 0x0000007F */
 #define FLASH_HDPEXTR_HDP1_EXT              FLASH_HDPEXTR_HDP1_EXT_Msk                       /*!< HDP area extension in
-                                                                                                  8 Kbytes pages in
-                                                                                                  bank1. Extension is
-                                                                                                  added after the
-                                                                                                  HDP1_END page
-                                                                                                  (included). */
+                                                                                                  8-Kbyte pages in bank1
+                                                                                                  */
 #define FLASH_HDPEXTR_HDP2_EXT_Pos          (16U)
 #define FLASH_HDPEXTR_HDP2_EXT_Msk          (0x7FUL << FLASH_HDPEXTR_HDP2_EXT_Pos)           /*!< 0x007F0000 */
 #define FLASH_HDPEXTR_HDP2_EXT              FLASH_HDPEXTR_HDP2_EXT_Msk                       /*!< HDP area extension in
-                                                                                                  8kB pages in bank 2 */
+                                                                                                  8-Kbyte pages in bank2
+                                                                                                  */
 
 /* *********************************  Bit definition for FLASH_OPTSR_CUR register  ********************************** */
 #define FLASH_OPTSR_CUR_IWDG_SW_Pos         (3U)
@@ -7968,15 +7825,15 @@ typedef struct
 #define FLASH_OPTSR_CUR_BOOT0               FLASH_OPTSR_CUR_BOOT0_Msk                        /*!< Boot 0 option bit */
 #define FLASH_OPTSR_CUR_EDATA_EN_Pos        (29U)
 #define FLASH_OPTSR_CUR_EDATA_EN_Msk        (0x1UL << FLASH_OPTSR_CUR_EDATA_EN_Pos)          /*!< 0x20000000 */
-#define FLASH_OPTSR_CUR_EDATA_EN            FLASH_OPTSR_CUR_EDATA_EN_Msk                     /*!< Flash data area enable
+#define FLASH_OPTSR_CUR_EDATA_EN            FLASH_OPTSR_CUR_EDATA_EN_Msk                     /*!< FLASH data area enable
                                                                                                   */
 #define FLASH_OPTSR_CUR_SINGLE_BANK_Pos     (30U)
 #define FLASH_OPTSR_CUR_SINGLE_BANK_Msk     (0x1UL << FLASH_OPTSR_CUR_SINGLE_BANK_Pos)       /*!< 0x40000000 */
-#define FLASH_OPTSR_CUR_SINGLE_BANK         FLASH_OPTSR_CUR_SINGLE_BANK_Msk                  /*!< Dual bank selection
+#define FLASH_OPTSR_CUR_SINGLE_BANK         FLASH_OPTSR_CUR_SINGLE_BANK_Msk                  /*!< Dual-bank selection
                                                                                                   option status bit */
 #define FLASH_OPTSR_CUR_SWAP_BANK_Pos       (31U)
 #define FLASH_OPTSR_CUR_SWAP_BANK_Msk       (0x1UL << FLASH_OPTSR_CUR_SWAP_BANK_Pos)         /*!< 0x80000000 */
-#define FLASH_OPTSR_CUR_SWAP_BANK           FLASH_OPTSR_CUR_SWAP_BANK_Msk                    /*!< Bank swapping option
+#define FLASH_OPTSR_CUR_SWAP_BANK           FLASH_OPTSR_CUR_SWAP_BANK_Msk                    /*!< Bank-swapping option
                                                                                                   status bit */
 
 /* *********************************  Bit definition for FLASH_OPTSR_PRG register  ********************************** */
@@ -8023,15 +7880,15 @@ typedef struct
 #define FLASH_OPTSR_PRG_BOOT0               FLASH_OPTSR_PRG_BOOT0_Msk                        /*!< Boot 0 option bit */
 #define FLASH_OPTSR_PRG_EDATA_EN_Pos        (29U)
 #define FLASH_OPTSR_PRG_EDATA_EN_Msk        (0x1UL << FLASH_OPTSR_PRG_EDATA_EN_Pos)          /*!< 0x20000000 */
-#define FLASH_OPTSR_PRG_EDATA_EN            FLASH_OPTSR_PRG_EDATA_EN_Msk                     /*!< Flash data area enable
+#define FLASH_OPTSR_PRG_EDATA_EN            FLASH_OPTSR_PRG_EDATA_EN_Msk                     /*!< FLASH data area enable
                                                                                                   */
 #define FLASH_OPTSR_PRG_SINGLE_BANK_Pos     (30U)
 #define FLASH_OPTSR_PRG_SINGLE_BANK_Msk     (0x1UL << FLASH_OPTSR_PRG_SINGLE_BANK_Pos)       /*!< 0x40000000 */
-#define FLASH_OPTSR_PRG_SINGLE_BANK         FLASH_OPTSR_PRG_SINGLE_BANK_Msk                  /*!< Dual bank option
+#define FLASH_OPTSR_PRG_SINGLE_BANK         FLASH_OPTSR_PRG_SINGLE_BANK_Msk                  /*!< Dual-bank option
                                                                                                   configuration bit */
 #define FLASH_OPTSR_PRG_SWAP_BANK_Pos       (31U)
 #define FLASH_OPTSR_PRG_SWAP_BANK_Msk       (0x1UL << FLASH_OPTSR_PRG_SWAP_BANK_Pos)         /*!< 0x80000000 */
-#define FLASH_OPTSR_PRG_SWAP_BANK           FLASH_OPTSR_PRG_SWAP_BANK_Msk                    /*!< Bank swapping option
+#define FLASH_OPTSR_PRG_SWAP_BANK           FLASH_OPTSR_PRG_SWAP_BANK_Msk                    /*!< Bank-swapping option
                                                                                                   configuration bit */
 
 /* *********************************  Bit definition for FLASH_OPTSR2_CUR register  ********************************* */
@@ -8067,27 +7924,25 @@ typedef struct
 /* *********************************  Bit definition for FLASH_BOOTR_CUR register  ********************************** */
 #define FLASH_BOOTR_CUR_BOOT_LOCK_Pos       (0U)
 #define FLASH_BOOTR_CUR_BOOT_LOCK_Msk       (0xFFUL << FLASH_BOOTR_CUR_BOOT_LOCK_Pos)        /*!< 0x000000FF */
-#define FLASH_BOOTR_CUR_BOOT_LOCK           FLASH_BOOTR_CUR_BOOT_LOCK_Msk                    /*!< A field locking the
-                                                                                                  values of BOOT0,
-                                                                                                  BOOT_SEL, SWAP_BANK,
-                                                                                                  and BOOTADD option
-                                                                                                  settings. */
+#define FLASH_BOOTR_CUR_BOOT_LOCK           FLASH_BOOTR_CUR_BOOT_LOCK_Msk                    /*!< BOOT0, BOOT_SEL,
+                                                                                                  SWAP_BANK, and BOOTADD
+                                                                                                  option settings lock
+                                                                                                  */
 #define FLASH_BOOTR_CUR_BOOTADD_Pos         (8U)
 #define FLASH_BOOTR_CUR_BOOTADD_Msk         (0xFFFFFFUL << FLASH_BOOTR_CUR_BOOTADD_Pos)      /*!< 0xFFFFFF00 */
-#define FLASH_BOOTR_CUR_BOOTADD             FLASH_BOOTR_CUR_BOOTADD_Msk                      /*!< unique boot entry
+#define FLASH_BOOTR_CUR_BOOTADD             FLASH_BOOTR_CUR_BOOTADD_Msk                      /*!< Unique boot-entry
                                                                                                   address */
 
 /* *********************************  Bit definition for FLASH_BOOTR_PRG register  ********************************** */
 #define FLASH_BOOTR_PRG_BOOT_LOCK_Pos       (0U)
 #define FLASH_BOOTR_PRG_BOOT_LOCK_Msk       (0xFFUL << FLASH_BOOTR_PRG_BOOT_LOCK_Pos)        /*!< 0x000000FF */
-#define FLASH_BOOTR_PRG_BOOT_LOCK           FLASH_BOOTR_PRG_BOOT_LOCK_Msk                    /*!< A field locking the
-                                                                                                  values of BOOT0,
-                                                                                                  BOOT_SEL, SWAP_BANK,
-                                                                                                  and BOOTADD option
-                                                                                                  settings. */
+#define FLASH_BOOTR_PRG_BOOT_LOCK           FLASH_BOOTR_PRG_BOOT_LOCK_Msk                    /*!< BOOT0, BOOT_SEL,
+                                                                                                  SWAP_BANK, and BOOTADD
+                                                                                                  option settings lock
+                                                                                                  */
 #define FLASH_BOOTR_PRG_BOOTADD_Pos         (8U)
 #define FLASH_BOOTR_PRG_BOOTADD_Msk         (0xFFFFFFUL << FLASH_BOOTR_PRG_BOOTADD_Pos)      /*!< 0xFFFFFF00 */
-#define FLASH_BOOTR_PRG_BOOTADD             FLASH_BOOTR_PRG_BOOTADD_Msk                      /*!< unique boot entry
+#define FLASH_BOOTR_PRG_BOOTADD             FLASH_BOOTR_PRG_BOOTADD_Msk                      /*!< Unique boot entry
                                                                                                   address */
 
 /* *********************************  Bit definition for FLASH_OTPBLR_CUR register  ********************************* */
@@ -8105,16 +7960,16 @@ typedef struct
 #define FLASH_BL_COM_CFG_CUR_BL_COM_CFG_Msk (0xFFFFFFFFUL << \
                                             FLASH_BL_COM_CFG_CUR_BL_COM_CFG_Pos)             /*!< 0xFFFFFFFF */
 #define FLASH_BL_COM_CFG_CUR_BL_COM_CFG     FLASH_BL_COM_CFG_CUR_BL_COM_CFG_Msk              /*!< Bootloader interface
-                                                                                                  selection/configuratio
-                                                                                                  n */
+                                                                                                  selection /
+                                                                                                  configuration */
 
 /* *******************************  Bit definition for FLASH_BL_COM_CFG_PRG register  ******************************* */
 #define FLASH_BL_COM_CFG_PRG_BL_COM_CFG_Pos (0U)
 #define FLASH_BL_COM_CFG_PRG_BL_COM_CFG_Msk (0xFFFFFFFFUL << \
                                             FLASH_BL_COM_CFG_PRG_BL_COM_CFG_Pos)             /*!< 0xFFFFFFFF */
 #define FLASH_BL_COM_CFG_PRG_BL_COM_CFG     FLASH_BL_COM_CFG_PRG_BL_COM_CFG_Msk              /*!< Bootloader interface
-                                                                                                  selection/configuratio
-                                                                                                  n */
+                                                                                                  selection /
+                                                                                                  configuration */
 
 /* ********************************  Bit definition for FLASH_OEMKEYR1_PRG register  ******************************** */
 #define FLASH_OEMKEYR1_PRG_OEMKEY_Pos       (0U)
@@ -8143,7 +7998,7 @@ typedef struct
 /* *********************************  Bit definition for FLASH_BSKEYR_PRG register  ********************************* */
 #define FLASH_BSKEYR_PRG_BSKEY_Pos          (0U)
 #define FLASH_BSKEYR_PRG_BSKEY_Msk          (0xFFFFFFFFUL << FLASH_BSKEYR_PRG_BSKEY_Pos)     /*!< 0xFFFFFFFF */
-#define FLASH_BSKEYR_PRG_BSKEY              FLASH_BSKEYR_PRG_BSKEY_Msk                       /*!< Boundary Scan KEY */
+#define FLASH_BSKEYR_PRG_BSKEY              FLASH_BSKEYR_PRG_BSKEY_Msk                       /*!< Boundary scan key */
 
 /* *********************************  Bit definition for FLASH_WRP1R_CUR register  ********************************** */
 #define FLASH_WRP1R_CUR_WRPSG1_Pos          (0U)
@@ -8190,7 +8045,7 @@ typedef struct
 #define FLASH_ECCCORR_EDATA_ECC_Pos         (21U)
 #define FLASH_ECCCORR_EDATA_ECC_Msk         (0x1UL << FLASH_ECCCORR_EDATA_ECC_Pos)           /*!< 0x00200000 */
 #define FLASH_ECCCORR_EDATA_ECC             FLASH_ECCCORR_EDATA_ECC_Msk                      /*!< ECC fail for corrected
-                                                                                                  ECC error in flash
+                                                                                                  ECC error in FLASH
                                                                                                   data area */
 #define FLASH_ECCCORR_BK_ECC_Pos            (22U)
 #define FLASH_ECCCORR_BK_ECC_Msk            (0x1UL << FLASH_ECCCORR_BK_ECC_Pos)              /*!< 0x00400000 */
@@ -8206,14 +8061,9 @@ typedef struct
 #define FLASH_ECCCORR_OTP_ECC               FLASH_ECCCORR_OTP_ECC_Msk                        /*!< OTP ECC error bit */
 #define FLASH_ECCCORR_ECCCIE_Pos            (25U)
 #define FLASH_ECCCORR_ECCCIE_Msk            (0x1UL << FLASH_ECCCORR_ECCCIE_Pos)              /*!< 0x02000000 */
-#define FLASH_ECCCORR_ECCCIE                FLASH_ECCCORR_ECCCIE_Msk                         /*!< ECC single correction
+#define FLASH_ECCCORR_ECCCIE                FLASH_ECCCORR_ECCCIE_Msk                         /*!< ECC single-correction
                                                                                                   error interrupt enable
-                                                                                                  bit When ECCCIE bit is
-                                                                                                  set to 1, an interrupt
-                                                                                                  is generated when an
-                                                                                                  ECC single correction
-                                                                                                  error occurs during a
-                                                                                                  read operation. */
+                                                                                                  bit */
 #define FLASH_ECCCORR_ECCC_Pos              (30U)
 #define FLASH_ECCCORR_ECCC_Msk              (0x1UL << FLASH_ECCCORR_ECCC_Pos)                /*!< 0x40000000 */
 #define FLASH_ECCCORR_ECCC                  FLASH_ECCCORR_ECCC_Msk                           /*!< ECC correction */
@@ -8225,7 +8075,7 @@ typedef struct
 #define FLASH_ECCDETR_EDATA_ECC_Pos         (21U)
 #define FLASH_ECCDETR_EDATA_ECC_Msk         (0x1UL << FLASH_ECCDETR_EDATA_ECC_Pos)           /*!< 0x00200000 */
 #define FLASH_ECCDETR_EDATA_ECC             FLASH_ECCDETR_EDATA_ECC_Msk                      /*!< ECC fail for double
-                                                                                                  ECC error in flash
+                                                                                                  ECC error in FLASH
                                                                                                   data area */
 #define FLASH_ECCDETR_BK_ECC_Pos            (22U)
 #define FLASH_ECCDETR_BK_ECC_Msk            (0x1UL << FLASH_ECCDETR_BK_ECC_Pos)              /*!< 0x00400000 */
@@ -8243,8 +8093,8 @@ typedef struct
 #define FLASH_ECCDETR_ECCD_Msk              (0x1UL << FLASH_ECCDETR_ECCD_Pos)                /*!< 0x80000000 */
 #define FLASH_ECCDETR_ECCD                  FLASH_ECCDETR_ECCD_Msk                           /*!< ECC detection set by
                                                                                                   hardware when two ECC
-                                                                                                  error has been
-                                                                                                  detected. */
+                                                                                                  errors have been
+                                                                                                  detected */
 
 /* ***********************************  Bit definition for FLASH_ECCDR register  ************************************ */
 #define FLASH_ECCDR_DATA_ECC_Pos            (0U)
@@ -10311,18 +10161,22 @@ typedef struct
 #define PWR_PMCR_SRAM2_3_SO_Msk    (0x1UL << PWR_PMCR_SRAM2_3_SO_Pos)      /*!< 0x00800000 */
 #define PWR_PMCR_SRAM2_3_SO        PWR_PMCR_SRAM2_3_SO_Msk                 /*!< AHB SRAM2 block 3 shut-off in Stop mode
                                                                                 */
+#define PWR_PMCR_SRAM2PDS3         PWR_PMCR_SRAM2_3_SO_Msk
 #define PWR_PMCR_SRAM2_1_SO_Pos    (24U)
 #define PWR_PMCR_SRAM2_1_SO_Msk    (0x1UL << PWR_PMCR_SRAM2_1_SO_Pos)      /*!< 0x01000000 */
 #define PWR_PMCR_SRAM2_1_SO        PWR_PMCR_SRAM2_1_SO_Msk                 /*!< AHB SRAM2 block 1 shut-off in Stop mode
                                                                                 */
+#define PWR_PMCR_SRAM2PDS1         PWR_PMCR_SRAM2_1_SO_Msk
 #define PWR_PMCR_SRAM2_2_SO_Pos    (25U)
 #define PWR_PMCR_SRAM2_2_SO_Msk    (0x1UL << PWR_PMCR_SRAM2_2_SO_Pos)      /*!< 0x02000000 */
 #define PWR_PMCR_SRAM2_2_SO        PWR_PMCR_SRAM2_2_SO_Msk                 /*!< AHB SRAM2 block 2 shut-off in Stop mode
                                                                                 */
+#define PWR_PMCR_SRAM2PDS2         PWR_PMCR_SRAM2_2_SO_Msk
 #define PWR_PMCR_SRAM1SO_Pos       (26U)
 #define PWR_PMCR_SRAM1SO_Msk       (0x1UL << PWR_PMCR_SRAM1SO_Pos)         /*!< 0x04000000 */
 #define PWR_PMCR_SRAM1SO           PWR_PMCR_SRAM1SO_Msk                    /*!< AHB SRAM1 block 1 shut-off in Stop mode
                                                                                 */
+#define PWR_PMCR_SRAM1PDS          PWR_PMCR_SRAM1SO_Msk
 
 /* *************************************  Bit definition for PWR_PMSR register  ************************************* */
 #define PWR_PMSR_STOPF_Pos         (5U)
@@ -13357,9 +13211,6 @@ typedef struct
 #define RTC_SR_TSOVF_Pos                    (4U)
 #define RTC_SR_TSOVF_Msk                    (0x1UL << RTC_SR_TSOVF_Pos)             /*!< 0x00000010 */
 #define RTC_SR_TSOVF                        RTC_SR_TSOVF_Msk                        /*!< Timestamp overflow flag */
-#define RTC_SR_ITSF_Pos                     (5U)
-#define RTC_SR_ITSF_Msk                     (0x1UL << RTC_SR_ITSF_Pos)              /*!< 0x00000020 */
-#define RTC_SR_ITSF                         RTC_SR_ITSF_Msk
 #define RTC_SR_SSRUF_Pos                    (6U)
 #define RTC_SR_SSRUF_Msk                    (0x1UL << RTC_SR_SSRUF_Pos)             /*!< 0x00000040 */
 #define RTC_SR_SSRUF                        RTC_SR_SSRUF_Msk                        /*!< SSR underflow flag */
@@ -13380,9 +13231,6 @@ typedef struct
 #define RTC_MISR_TSOVMF_Pos                 (4U)
 #define RTC_MISR_TSOVMF_Msk                 (0x1UL << RTC_MISR_TSOVMF_Pos)          /*!< 0x00000010 */
 #define RTC_MISR_TSOVMF                     RTC_MISR_TSOVMF_Msk                     /*!< Timestamp overflow masked flag */
-#define RTC_MISR_ITSMF_Pos                  (5U)
-#define RTC_MISR_ITSMF_Msk                  (0x1UL << RTC_MISR_ITSMF_Pos)           /*!< 0x00000020 */
-#define RTC_MISR_ITSMF                      RTC_MISR_ITSMF_Msk
 #define RTC_MISR_SSRUMF_Pos                 (6U)
 #define RTC_MISR_SSRUMF_Msk                 (0x1UL << RTC_MISR_SSRUMF_Pos)          /*!< 0x00000040 */
 #define RTC_MISR_SSRUMF                     RTC_MISR_SSRUMF_Msk                     /*!< SSR underflow masked flag */
@@ -13403,9 +13251,6 @@ typedef struct
 #define RTC_SCR_CTSOVF_Pos                  (4U)
 #define RTC_SCR_CTSOVF_Msk                  (0x1UL << RTC_SCR_CTSOVF_Pos)           /*!< 0x00000010 */
 #define RTC_SCR_CTSOVF                      RTC_SCR_CTSOVF_Msk                      /*!< Clear timestamp overflow flag */
-#define RTC_SCR_CITSF_Pos                   (5U)
-#define RTC_SCR_CITSF_Msk                   (0x1UL << RTC_SCR_CITSF_Pos)            /*!< 0x00000020 */
-#define RTC_SCR_CITSF                       RTC_SCR_CITSF_Msk                       /*!< Clear timestamp overflow flag */
 #define RTC_SCR_CSSRUF_Pos                  (6U)
 #define RTC_SCR_CSSRUF_Msk                  (0x1UL << RTC_SCR_CSSRUF_Pos)           /*!< 0x00000040 */
 #define RTC_SCR_CSSRUF                      RTC_SCR_CSSRUF_Msk                      /*!< Clear SSR underflow flag */
@@ -13870,7 +13715,8 @@ typedef struct
 /*******************  Bit definition for SPI_UDRDR register  ********************/
 #define SPI_UDRDR_UDRDR_Pos                 (0U)
 #define SPI_UDRDR_UDRDR_Msk                 (0xFFFFFFFFUL << SPI_UDRDR_UDRDR_Pos)   /*!< 0xFFFFFFFF */
-#define SPI_UDRDR_UDRDR                     SPI_UDRDR_UDRDR_Msk                     /* Data at slave underrun condition */
+#define SPI_UDRDR_UDRDR                     SPI_UDRDR_UDRDR_Msk                     /* Data at slave underrun
+                                                                                       condition */
 
 /******************  Bit definition for SPI_I2SCFGR register  *******************/
 #define SPI_I2SCFGR_I2SMOD_Pos      (0U)
@@ -13878,13 +13724,15 @@ typedef struct
 #define SPI_I2SCFGR_I2SMOD          SPI_I2SCFGR_I2SMOD_Msk                          /*!<I2S mode selection */
 #define SPI_I2SCFGR_I2SCFG_Pos      (1U)
 #define SPI_I2SCFGR_I2SCFG_Msk      (0x7UL << SPI_I2SCFGR_I2SCFG_Pos)               /*!< 0x0000000E */
-#define SPI_I2SCFGR_I2SCFG          SPI_I2SCFGR_I2SCFG_Msk                          /*!<I2SCFG[2:0] I2S configuration mode */
+#define SPI_I2SCFGR_I2SCFG          SPI_I2SCFGR_I2SCFG_Msk                          /*!<I2SCFG[2:0] I2S configuration
+                                                                                        mode */
 #define SPI_I2SCFGR_I2SCFG_0        (0x1UL << SPI_I2SCFGR_I2SCFG_Pos)               /*!< 0x00000002 */
 #define SPI_I2SCFGR_I2SCFG_1        (0x2UL << SPI_I2SCFGR_I2SCFG_Pos)               /*!< 0x00000004 */
 #define SPI_I2SCFGR_I2SCFG_2        (0x4UL << SPI_I2SCFGR_I2SCFG_Pos)               /*!< 0x00000008 */
 #define SPI_I2SCFGR_I2SSTD_Pos      (4U)
 #define SPI_I2SCFGR_I2SSTD_Msk      (0x3UL << SPI_I2SCFGR_I2SSTD_Pos)               /*!< 0x00000030 */
-#define SPI_I2SCFGR_I2SSTD          SPI_I2SCFGR_I2SSTD_Msk                          /*!<I2SSTD[1:0] I2S standard selection */
+#define SPI_I2SCFGR_I2SSTD          SPI_I2SCFGR_I2SSTD_Msk                          /*!<I2SSTD[1:0] I2S standard
+                                                                                        selection */
 #define SPI_I2SCFGR_I2SSTD_0        (0x1UL << SPI_I2SCFGR_I2SSTD_Pos)               /*!< 0x00000010 */
 #define SPI_I2SCFGR_I2SSTD_1        (0x2UL << SPI_I2SCFGR_I2SSTD_Pos)               /*!< 0x00000020 */
 #define SPI_I2SCFGR_PCMSYNC_Pos     (7U)
@@ -13892,12 +13740,14 @@ typedef struct
 #define SPI_I2SCFGR_PCMSYNC         SPI_I2SCFGR_PCMSYNC_Msk                         /*!<PCM frame synchronization */
 #define SPI_I2SCFGR_DATLEN_Pos      (8U)
 #define SPI_I2SCFGR_DATLEN_Msk      (0x3UL << SPI_I2SCFGR_DATLEN_Pos)               /*!< 0x00000300 */
-#define SPI_I2SCFGR_DATLEN          SPI_I2SCFGR_DATLEN_Msk                          /*!<DATLEN[1:0] Data length to be transferred */
+#define SPI_I2SCFGR_DATLEN          SPI_I2SCFGR_DATLEN_Msk                          /*!<DATLEN[1:0] Data length to be
+                                                                                        transferred */
 #define SPI_I2SCFGR_DATLEN_0        (0x1UL << SPI_I2SCFGR_DATLEN_Pos)               /*!< 0x00000100 */
 #define SPI_I2SCFGR_DATLEN_1        (0x2UL << SPI_I2SCFGR_DATLEN_Pos)               /*!< 0x00000200 */
 #define SPI_I2SCFGR_CHLEN_Pos       (10U)
 #define SPI_I2SCFGR_CHLEN_Msk       (0x1UL << SPI_I2SCFGR_CHLEN_Pos)                /*!< 0x00000400 */
-#define SPI_I2SCFGR_CHLEN           SPI_I2SCFGR_CHLEN_Msk                           /*!<Channel length (number of bits per audio channel) */
+#define SPI_I2SCFGR_CHLEN           SPI_I2SCFGR_CHLEN_Msk                           /*!<Channel length (number of bits
+                                                                                        per audio channel) */
 #define SPI_I2SCFGR_CKPOL_Pos       (11U)
 #define SPI_I2SCFGR_CKPOL_Msk       (0x1UL << SPI_I2SCFGR_CKPOL_Pos)                /*!< 0x00000800 */
 #define SPI_I2SCFGR_CKPOL           SPI_I2SCFGR_CKPOL_Msk                           /*!<Steady state clock polarity */
@@ -14573,7 +14423,8 @@ typedef struct
 /*!< SETPS configuration */
 #define TIM_SMCR_SETPS_Pos (26U)
 #define TIM_SMCR_SETPS_Msk (0xFUL << TIM_SMCR_SETPS_Pos)   /*!< 0x3C000000 */
-#define TIM_SMCR_SETPS     TIM_SMCR_SETPS_Msk              /*!< SETPS[3:0] bits (Synchronous External Trigger Prescaler) */
+#define TIM_SMCR_SETPS     TIM_SMCR_SETPS_Msk              /*!< SETPS[3:0] bits (Synchronous External Trigger
+                                                                Prescaler) */
 #define TIM_SMCR_SETPS_0   (0x01UL << TIM_SMCR_SETPS_Pos)  /*!< 0x04000000 */
 #define TIM_SMCR_SETPS_1   (0x02UL << TIM_SMCR_SETPS_Pos)  /*!< 0x08000000 */
 #define TIM_SMCR_SETPS_2   (0x04UL << TIM_SMCR_SETPS_Pos)  /*!< 0x10000000 */
@@ -15303,7 +15154,8 @@ typedef struct
 /*!< DTGF configuration */
 #define TIM_DTR2_DTGF_Pos     (0U)
 #define TIM_DTR2_DTGF_Msk     (0xFFUL << TIM_DTR2_DTGF_Pos)  /*!< 0x000000FF */
-#define TIM_DTR2_DTGF         TIM_DTR2_DTGF_Msk              /*!< DTGF[7:0] bits (Dead-time falling edge generator setup) */
+#define TIM_DTR2_DTGF         TIM_DTR2_DTGF_Msk              /*!< DTGF[7:0] bits (Dead-time falling edge generator
+                                                                  setup) */
 #define TIM_DTR2_DTGF_0       (0x001UL << TIM_DTR2_DTGF_Pos) /*!< 0x00000001 */
 #define TIM_DTR2_DTGF_1       (0x002UL << TIM_DTR2_DTGF_Pos) /*!< 0x00000002 */
 #define TIM_DTR2_DTGF_2       (0x004UL << TIM_DTR2_DTGF_Pos) /*!< 0x00000004 */
@@ -15789,7 +15641,8 @@ typedef struct
 /*!< DMAB configuration */
 #define TIM_DMAR_DMAB_Pos      (0U)
 #define TIM_DMAR_DMAB_Msk      (0xFFFFFFFFUL << TIM_DMAR_DMAB_Pos) /*!< 0xFFFFFFFF */
-#define TIM_DMAR_DMAB          TIM_DMAR_DMAB_Msk                   /*!< DMAB[31:0] bits (DMA register for burst accesses) */
+#define TIM_DMAR_DMAB          TIM_DMAR_DMAB_Msk                   /*!< DMAB[31:0] bits (DMA register for burst
+                                                                        accesses) */
 
 /******************************************************************************/
 /*                                                                            */
@@ -15975,9 +15828,6 @@ typedef struct
 #define LPTIM_CFGR_WAVE_Pos                 (20U)
 #define LPTIM_CFGR_WAVE_Msk                 (0x1UL << LPTIM_CFGR_WAVE_Pos)          /*!< 0x00100000 */
 #define LPTIM_CFGR_WAVE                     LPTIM_CFGR_WAVE_Msk                     /*!< Waveform shape */
-#define LPTIM_CFGR_WAVPOL_Pos               (21U)
-#define LPTIM_CFGR_WAVPOL_Msk               (0x1UL << LPTIM_CFGR_WAVPOL_Pos)        /*!< 0x00200000 */
-#define LPTIM_CFGR_WAVPOL                   LPTIM_CFGR_WAVPOL_Msk                   /*!< Waveform shape */
 #define LPTIM_CFGR_PRELOAD_Pos              (22U)
 #define LPTIM_CFGR_PRELOAD_Msk              (0x1UL << LPTIM_CFGR_PRELOAD_Pos)       /*!< 0x00400000 */
 #define LPTIM_CFGR_PRELOAD                  LPTIM_CFGR_PRELOAD_Msk                  /*!< Reg update mode */
@@ -17454,6 +17304,8 @@ typedef struct
 #define XSPI_HLCR_TRWR_Msk        (0xFFUL << XSPI_HLCR_TRWR_Pos)         /*!< 0x00FF0000 */
 #define XSPI_HLCR_TRWR            XSPI_HLCR_TRWR_Msk                     /*!< Read-write minimum recovery time */
 
+/** @} */ /* End of group Peripheral_Registers_Bits_Definition */
+
 /** @addtogroup STM32C5xx_Peripheral_Exported_macros
   * @{
   */
@@ -17493,51 +17345,48 @@ typedef struct
 #define IS_DLYB_ALL_INSTANCE(INSTANCE) ((INSTANCE) == DLYB_XSPI1)
 
 /******************************** DMA Instances *******************************/
-#define IS_DMA_ALL_INSTANCE(INSTANCE) (((INSTANCE) == LPDMA1_CH0)  || \
-                                       ((INSTANCE) == LPDMA1_CH1)  || \
-                                       ((INSTANCE) == LPDMA1_CH2)  || \
-                                       ((INSTANCE) == LPDMA1_CH3)  || \
-                                       ((INSTANCE) == LPDMA1_CH4)  || \
-                                       ((INSTANCE) == LPDMA1_CH5)  || \
-                                       ((INSTANCE) == LPDMA1_CH6)  || \
-                                       ((INSTANCE) == LPDMA1_CH7)  || \
-                                       ((INSTANCE) == LPDMA2_CH0)  || \
-                                       ((INSTANCE) == LPDMA2_CH1)  || \
-                                       ((INSTANCE) == LPDMA2_CH2)  || \
-                                       ((INSTANCE) == LPDMA2_CH3)  || \
-                                       ((INSTANCE) == LPDMA2_CH4)  || \
-                                       ((INSTANCE) == LPDMA2_CH5)  || \
-                                       ((INSTANCE) == LPDMA2_CH6)  || \
-                                       ((INSTANCE) == LPDMA2_CH7))
+#define IS_DMA_ALL_INSTANCE(INSTANCE) (((INSTANCE) == LPDMA1_CH0)    \
+                                       || ((INSTANCE) == LPDMA1_CH1) \
+                                       || ((INSTANCE) == LPDMA1_CH2) \
+                                       || ((INSTANCE) == LPDMA1_CH3) \
+                                       || ((INSTANCE) == LPDMA1_CH4) \
+                                       || ((INSTANCE) == LPDMA1_CH5) \
+                                       || ((INSTANCE) == LPDMA1_CH6) \
+                                       || ((INSTANCE) == LPDMA1_CH7) \
+                                       || ((INSTANCE) == LPDMA2_CH0) \
+                                       || ((INSTANCE) == LPDMA2_CH1) \
+                                       || ((INSTANCE) == LPDMA2_CH2) \
+                                       || ((INSTANCE) == LPDMA2_CH3) \
+                                       || ((INSTANCE) == LPDMA2_CH4) \
+                                       || ((INSTANCE) == LPDMA2_CH5) \
+                                       || ((INSTANCE) == LPDMA2_CH6) \
+                                       || ((INSTANCE) == LPDMA2_CH7))
 
-#define IS_LPDMA1_INSTANCE(INSTANCE)   (((INSTANCE) == LPDMA1_CH0)  || \
-                                        ((INSTANCE) == LPDMA1_CH1)  || \
-                                        ((INSTANCE) == LPDMA1_CH2)  || \
-                                        ((INSTANCE) == LPDMA1_CH3)  || \
-                                        ((INSTANCE) == LPDMA1_CH4)  || \
-                                        ((INSTANCE) == LPDMA1_CH5)  || \
-                                        ((INSTANCE) == LPDMA1_CH6)  || \
-                                        ((INSTANCE) == LPDMA1_CH7))
+#define IS_LPDMA1_INSTANCE(INSTANCE)   (((INSTANCE) == LPDMA1_CH0)    \
+                                        || ((INSTANCE) == LPDMA1_CH1) \
+                                        || ((INSTANCE) == LPDMA1_CH2) \
+                                        || ((INSTANCE) == LPDMA1_CH3) \
+                                        || ((INSTANCE) == LPDMA1_CH4) \
+                                        || ((INSTANCE) == LPDMA1_CH5) \
+                                        || ((INSTANCE) == LPDMA1_CH6) \
+                                        || ((INSTANCE) == LPDMA1_CH7))
 
-#define IS_LPDMA2_INSTANCE(INSTANCE)   (((INSTANCE) == LPDMA2_CH0)  || \
-                                        ((INSTANCE) == LPDMA2_CH1)  || \
-                                        ((INSTANCE) == LPDMA2_CH2)  || \
-                                        ((INSTANCE) == LPDMA2_CH3)  || \
-                                        ((INSTANCE) == LPDMA2_CH4)  || \
-                                        ((INSTANCE) == LPDMA2_CH5)  || \
-                                        ((INSTANCE) == LPDMA2_CH6)  || \
-                                        ((INSTANCE) == LPDMA2_CH7))
+#define IS_LPDMA2_INSTANCE(INSTANCE)   (((INSTANCE) == LPDMA2_CH0)    \
+                                        || ((INSTANCE) == LPDMA2_CH1) \
+                                        || ((INSTANCE) == LPDMA2_CH2) \
+                                        || ((INSTANCE) == LPDMA2_CH3) \
+                                        || ((INSTANCE) == LPDMA2_CH4) \
+                                        || ((INSTANCE) == LPDMA2_CH5) \
+                                        || ((INSTANCE) == LPDMA2_CH6) \
+                                        || ((INSTANCE) == LPDMA2_CH7))
 
-#define IS_DMA_PFREQ_INSTANCE(INSTANCE)   (((INSTANCE) == LPDMA1_CH0)  || \
-                                           ((INSTANCE) == LPDMA1_CH7)  || \
-                                           ((INSTANCE) == LPDMA2_CH0)  || \
-                                           ((INSTANCE) == LPDMA2_CH7))
+#define IS_DMA_PFREQ_INSTANCE(INSTANCE)   (((INSTANCE) == LPDMA1_CH0)    \
+                                           || ((INSTANCE) == LPDMA1_CH7) \
+                                           || ((INSTANCE) == LPDMA2_CH0) \
+                                           || ((INSTANCE) == LPDMA2_CH7))
 
 /******************************* ETH Instances *******************************/
 #define IS_ETH_ALL_INSTANCE(INSTANCE) ((INSTANCE) == ETH1)
-
-/* ************************************************* FLASH Instances ************************************************ */
-#define IS_FLASH_INSTANCE(INSTANCE)    (((INSTANCE) == FLASH))
 
 /* ************************************************* FDCAN Instances ************************************************ */
 #define IS_FDCAN_ALL_INSTANCE(INSTANCE) (((INSTANCE) == FDCAN1)    \
@@ -17546,6 +17395,8 @@ typedef struct
 #define FDCAN_MULTI_INSTANCE_CONFIG(INSTANCE) (IS_FDCAN_ALL_INSTANCE(INSTANCE) ? \
                                                (FDCAN_CONFIG) : (NULL))
 
+/* ************************************************* FLASH Instances ************************************************ */
+#define IS_FLASH_INSTANCE(INSTANCE) ((INSTANCE) == FLASH)
 
 /* ************************************************* GPIO Instances ************************************************* */
 #define IS_GPIO_ALL_INSTANCE(INSTANCE) (((INSTANCE) == GPIOA)     \
@@ -17561,14 +17412,14 @@ typedef struct
 #define IS_HASH_ALL_INSTANCE(INSTANCE) ((INSTANCE) == HASH)
 
 /******************************** I2C Instances *******************************/
-#define IS_I2C_ALL_INSTANCE(INSTANCE) (((INSTANCE) == I2C1) || \
-                                       ((INSTANCE) == I2C2))
+#define IS_I2C_ALL_INSTANCE(INSTANCE) (((INSTANCE) == I2C1) \
+                                       || ((INSTANCE) == I2C2))
 /****************** I2C Instances : wakeup capability from stop modes *********/
 #define IS_I2C_WAKEUP_FROMSTOP_INSTANCE(INSTANCE) IS_I2C_ALL_INSTANCE(INSTANCE)
 
 /******************************** SMBUS Instances *******************************/
-#define IS_SMBUS_ALL_INSTANCE(INSTANCE) (((INSTANCE) == I2C1) || \
-                                         ((INSTANCE) == I2C2))
+#define IS_SMBUS_ALL_INSTANCE(INSTANCE) (((INSTANCE) == I2C1) \
+                                         || ((INSTANCE) == I2C2))
 
 /******************************** I3C Instances *******************************/
 #define IS_I3C_ALL_INSTANCE(INSTANCE)   (((INSTANCE) == I3C1))
@@ -17596,7 +17447,7 @@ typedef struct
 #define IS_RAMCFG_ECC_INSTANCE(INSTANCE) ((INSTANCE) == RAMCFG_SRAM2)
 
 /* ****************************************** RAMCFG Write Protection Instances ************************************* */
-#define IS_RAMCFG_WP_INSTANCE(INSTANCE) (((INSTANCE) == RAMCFG_SRAM1)  || ((INSTANCE) == RAMCFG_SRAM2))
+#define IS_RAMCFG_WP_INSTANCE(INSTANCE) ((INSTANCE) == RAMCFG_SRAM2)
 
 /******************************* RNG Instances ********************************/
 #define IS_RNG_ALL_INSTANCE(INSTANCE) ((INSTANCE) == RNG)
@@ -17629,85 +17480,89 @@ typedef struct
 #define IS_PKA_ALL_INSTANCE(INSTANCE)  ((INSTANCE) == PKA)
 
 /******************************* SPI Instances ********************************/
-#define IS_SPI_ALL_INSTANCE(INSTANCE)     (((INSTANCE) == SPI1) || \
-                                           ((INSTANCE) == SPI2) || \
-                                           ((INSTANCE) == SPI3))
+#define IS_SPI_ALL_INSTANCE(INSTANCE)     (((INSTANCE) == SPI1)    \
+                                           || ((INSTANCE) == SPI2) \
+                                           || ((INSTANCE) == SPI3))
 
 /******************************** I2S Instances *******************************/
-#define IS_I2S_ALL_INSTANCE(INSTANCE)   (((INSTANCE) == SPI1) || \
-                                         ((INSTANCE) == SPI2) || \
-                                         ((INSTANCE) == SPI3))
+#define IS_I2S_ALL_INSTANCE(INSTANCE)   (((INSTANCE) == SPI1)    \
+                                         || ((INSTANCE) == SPI2) \
+                                         || ((INSTANCE) == SPI3))
 
 /***************************** TAMP Instances  ********************************/
 #define IS_TAMP_INSTANCE(INSTANCE)  ((INSTANCE) == TAMP)
 
-/****************** TIM Instances : All supported instances *******************/
-#define IS_TIM_INSTANCE(INSTANCE)       (((INSTANCE) == TIM1)  || \
-                                         ((INSTANCE) == TIM2)  || \
-                                         ((INSTANCE) == TIM3)  || \
-                                         ((INSTANCE) == TIM4)  || \
-                                         ((INSTANCE) == TIM5)  || \
-                                         ((INSTANCE) == TIM6)  || \
-                                         ((INSTANCE) == TIM7)  || \
-                                         ((INSTANCE) == TIM8)  || \
-                                         ((INSTANCE) == TIM12) || \
-                                         ((INSTANCE) == TIM15) || \
-                                         ((INSTANCE) == TIM16) || \
-                                         ((INSTANCE) == TIM17))
+/* *********************************** TIM Instances : All supported instances ************************************** */
+#define IS_TIM_ALL_INSTANCE(INSTANCE) (((INSTANCE) == TIM1)     \
+                                       || ((INSTANCE) == TIM2)  \
+                                       || ((INSTANCE) == TIM3)  \
+                                       || ((INSTANCE) == TIM4)  \
+                                       || ((INSTANCE) == TIM5)  \
+                                       || ((INSTANCE) == TIM6)  \
+                                       || ((INSTANCE) == TIM7)  \
+                                       || ((INSTANCE) == TIM8)  \
+                                       || ((INSTANCE) == TIM12) \
+                                       || ((INSTANCE) == TIM15) \
+                                       || ((INSTANCE) == TIM16) \
+                                       || ((INSTANCE) == TIM17))
+
+/* Legacy definition */
+#define IS_TIM_INSTANCE(INSTANCE) IS_TIM_ALL_INSTANCE(INSTANCE)
+
 /****************** TIM Instances : supporting 32 bits counter ****************/
-#define IS_TIM_32B_COUNTER_INSTANCE(INSTANCE) (((INSTANCE) == TIM2)  || \
-                                               ((INSTANCE) == TIM3)  || \
-                                               ((INSTANCE) == TIM4)  || \
-                                               ((INSTANCE) == TIM5))
+#define IS_TIM_32B_COUNTER_INSTANCE(INSTANCE) (((INSTANCE) == TIM2)    \
+                                               || ((INSTANCE) == TIM3) \
+                                               || ((INSTANCE) == TIM4) \
+                                               || ((INSTANCE) == TIM5))
 /****************** TIM Instances : supporting the break function *************/
-#define IS_TIM_BREAK_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM8)  || \
-                                            ((INSTANCE) == TIM15) || \
-                                            ((INSTANCE) == TIM16) || \
-                                            ((INSTANCE) == TIM17))
+#define IS_TIM_BREAK_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1)     \
+                                            || ((INSTANCE) == TIM8)  \
+                                            || ((INSTANCE) == TIM15) \
+                                            || ((INSTANCE) == TIM16) \
+                                            || ((INSTANCE) == TIM17))
 /************** TIM Instances : supporting Break source selection *************/
-#define IS_TIM_BREAKSOURCE_INSTANCE(INSTANCE) (((INSTANCE) == TIM1)  || \
-                                               ((INSTANCE) == TIM8)  || \
-                                               ((INSTANCE) == TIM15) || \
-                                               ((INSTANCE) == TIM16) || \
-                                               ((INSTANCE) == TIM17))
+#define IS_TIM_BREAKSOURCE_INSTANCE(INSTANCE) (((INSTANCE) == TIM1)     \
+                                               || ((INSTANCE) == TIM8)  \
+                                               || ((INSTANCE) == TIM15) \
+                                               || ((INSTANCE) == TIM16) \
+                                               || ((INSTANCE) == TIM17))
 /****************** TIM Instances : supporting 2 break inputs *****************/
-#define IS_TIM_BKIN2_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM8))
+#define IS_TIM_BKIN2_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1) \
+                                            || ((INSTANCE) == TIM8))
 
 /************* TIM Instances : at least 1 capture/compare channel *************/
-#define IS_TIM_CC1_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)  || \
-                                         ((INSTANCE) == TIM2)  || \
-                                         ((INSTANCE) == TIM3)  || \
-                                         ((INSTANCE) == TIM4)  || \
-                                         ((INSTANCE) == TIM5)  || \
-                                         ((INSTANCE) == TIM8)  || \
-                                         ((INSTANCE) == TIM12) || \
-                                         ((INSTANCE) == TIM15) || \
-                                         ((INSTANCE) == TIM16) || \
-                                         ((INSTANCE) == TIM17))
+#define IS_TIM_CC1_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)     \
+                                         || ((INSTANCE) == TIM2)  \
+                                         || ((INSTANCE) == TIM3)  \
+                                         || ((INSTANCE) == TIM4)  \
+                                         || ((INSTANCE) == TIM5)  \
+                                         || ((INSTANCE) == TIM8)  \
+                                         || ((INSTANCE) == TIM12) \
+                                         || ((INSTANCE) == TIM15) \
+                                         || ((INSTANCE) == TIM16) \
+                                         || ((INSTANCE) == TIM17))
 /************ TIM Instances : at least 2 capture/compare channels *************/
-#define IS_TIM_CC2_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)  || \
-                                         ((INSTANCE) == TIM2)  || \
-                                         ((INSTANCE) == TIM3)  || \
-                                         ((INSTANCE) == TIM4)  || \
-                                         ((INSTANCE) == TIM5)  || \
-                                         ((INSTANCE) == TIM8)  || \
-                                         ((INSTANCE) == TIM12) || \
-                                         ((INSTANCE) == TIM15))
+#define IS_TIM_CC2_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)     \
+                                         || ((INSTANCE) == TIM2)  \
+                                         || ((INSTANCE) == TIM3)  \
+                                         || ((INSTANCE) == TIM4)  \
+                                         || ((INSTANCE) == TIM5)  \
+                                         || ((INSTANCE) == TIM8)  \
+                                         || ((INSTANCE) == TIM12) \
+                                         || ((INSTANCE) == TIM15))
 /************ TIM Instances : at least 3 capture/compare channels *************/
-#define IS_TIM_CC3_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)  || \
-                                         ((INSTANCE) == TIM2)  || \
-                                         ((INSTANCE) == TIM3)  || \
-                                         ((INSTANCE) == TIM4)  || \
-                                         ((INSTANCE) == TIM5)  || \
-                                         ((INSTANCE) == TIM8))
+#define IS_TIM_CC3_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)    \
+                                         || ((INSTANCE) == TIM2) \
+                                         || ((INSTANCE) == TIM3) \
+                                         || ((INSTANCE) == TIM4) \
+                                         || ((INSTANCE) == TIM5) \
+                                         || ((INSTANCE) == TIM8))
 /************ TIM Instances : at least 4 capture/compare channels *************/
 #define IS_TIM_CC4_INSTANCE(INSTANCE)   IS_TIM_CC3_INSTANCE(INSTANCE)
 
 /****************** TIM Instances : at least 5 capture/compare channels *******/
-#define IS_TIM_CC5_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)  || \
-                                         ((INSTANCE) == TIM8))
+#define IS_TIM_CC5_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1) \
+                                         || ((INSTANCE) == TIM8))
 
 /****************** TIM Instances : at least 6 capture/compare channels *******/
 #define IS_TIM_CC6_INSTANCE(INSTANCE)   IS_TIM_CC5_INSTANCE(INSTANCE)
@@ -17716,14 +17571,14 @@ typedef struct
 #define IS_TIM_CC7_INSTANCE(INSTANCE)   IS_TIM_CC6_INSTANCE(INSTANCE)
 
 /****** TIM Instances : at least 1 capture/compare complementary channel ******/
-#define IS_TIM_CC1N_INSTANCE(INSTANCE)  (((INSTANCE) == TIM1)  || \
-                                         ((INSTANCE) == TIM8)  || \
-                                         ((INSTANCE) == TIM15) || \
-                                         ((INSTANCE) == TIM16) || \
-                                         ((INSTANCE) == TIM17))
+#define IS_TIM_CC1N_INSTANCE(INSTANCE)  (((INSTANCE) == TIM1)     \
+                                         || ((INSTANCE) == TIM8)  \
+                                         || ((INSTANCE) == TIM15) \
+                                         || ((INSTANCE) == TIM16) \
+                                         || ((INSTANCE) == TIM17))
 /****** TIM Instances : at least 2 capture/compare complementary channel ******/
-#define IS_TIM_CC2N_INSTANCE(INSTANCE)  (((INSTANCE) == TIM1)  || \
-                                         ((INSTANCE) == TIM8))
+#define IS_TIM_CC2N_INSTANCE(INSTANCE)  (((INSTANCE) == TIM1) \
+                                         || ((INSTANCE) == TIM8))
 
 /****** TIM Instances : at least 3 capture/compare complementary channel ******/
 #define IS_TIM_CC3N_INSTANCE(INSTANCE) IS_TIM_CC2N_INSTANCE(INSTANCE)
@@ -17732,263 +17587,267 @@ typedef struct
 #define IS_TIM_CC4N_INSTANCE(INSTANCE) IS_TIM_CC3N_INSTANCE(INSTANCE)
 
 /****************** TIM Instances : DMA requests generation (TIMx_DIER.UDE) ***/
-#define IS_TIM_DMA_INSTANCE(INSTANCE)      (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM2)  || \
-                                            ((INSTANCE) == TIM3)  || \
-                                            ((INSTANCE) == TIM4)  || \
-                                            ((INSTANCE) == TIM5)  || \
-                                            ((INSTANCE) == TIM6)  || \
-                                            ((INSTANCE) == TIM7)  || \
-                                            ((INSTANCE) == TIM8)  || \
-                                            ((INSTANCE) == TIM15) || \
-                                            ((INSTANCE) == TIM16) || \
-                                            ((INSTANCE) == TIM17))
+#define IS_TIM_DMA_INSTANCE(INSTANCE)      (((INSTANCE) == TIM1)     \
+                                            || ((INSTANCE) == TIM2)  \
+                                            || ((INSTANCE) == TIM3)  \
+                                            || ((INSTANCE) == TIM4)  \
+                                            || ((INSTANCE) == TIM5)  \
+                                            || ((INSTANCE) == TIM6)  \
+                                            || ((INSTANCE) == TIM7)  \
+                                            || ((INSTANCE) == TIM8)  \
+                                            || ((INSTANCE) == TIM15) \
+                                            || ((INSTANCE) == TIM16) \
+                                            || ((INSTANCE) == TIM17))
 /************ TIM Instances : DMA requests generation (TIMx_DIER.CCxDE) *******/
-#define IS_TIM_DMA_CC_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM2)  || \
-                                            ((INSTANCE) == TIM3)  || \
-                                            ((INSTANCE) == TIM4)  || \
-                                            ((INSTANCE) == TIM5)  || \
-                                            ((INSTANCE) == TIM8)  || \
-                                            ((INSTANCE) == TIM15) || \
-                                            ((INSTANCE) == TIM16) || \
-                                            ((INSTANCE) == TIM17))
+#define IS_TIM_DMA_CC_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)     \
+                                            || ((INSTANCE) == TIM2)  \
+                                            || ((INSTANCE) == TIM3)  \
+                                            || ((INSTANCE) == TIM4)  \
+                                            || ((INSTANCE) == TIM5)  \
+                                            || ((INSTANCE) == TIM8)  \
+                                            || ((INSTANCE) == TIM15) \
+                                            || ((INSTANCE) == TIM16) \
+                                            || ((INSTANCE) == TIM17))
 /******************** TIM Instances : DMA burst feature ***********************/
-#define IS_TIM_DMABURST_INSTANCE(INSTANCE) (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM2)  || \
-                                            ((INSTANCE) == TIM3)  || \
-                                            ((INSTANCE) == TIM4)  || \
-                                            ((INSTANCE) == TIM5)  || \
-                                            ((INSTANCE) == TIM8)  || \
-                                            ((INSTANCE) == TIM15) || \
-                                            ((INSTANCE) == TIM16) || \
-                                            ((INSTANCE) == TIM17))
+#define IS_TIM_DMABURST_INSTANCE(INSTANCE) (((INSTANCE) == TIM1)     \
+                                            || ((INSTANCE) == TIM2)  \
+                                            || ((INSTANCE) == TIM3)  \
+                                            || ((INSTANCE) == TIM4)  \
+                                            || ((INSTANCE) == TIM5)  \
+                                            || ((INSTANCE) == TIM8)  \
+                                            || ((INSTANCE) == TIM15) \
+                                            || ((INSTANCE) == TIM16) \
+                                            || ((INSTANCE) == TIM17))
 /****************** TIM Instances : supporting clock division *****************/
-#define IS_TIM_CLOCK_DIVISION_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)  || \
-                                                    ((INSTANCE) == TIM2)  || \
-                                                    ((INSTANCE) == TIM3)  || \
-                                                    ((INSTANCE) == TIM4)  || \
-                                                    ((INSTANCE) == TIM5)  || \
-                                                    ((INSTANCE) == TIM8)  || \
-                                                    ((INSTANCE) == TIM12) || \
-                                                    ((INSTANCE) == TIM15) || \
-                                                    ((INSTANCE) == TIM16) || \
-                                                    ((INSTANCE) == TIM17))
+#define IS_TIM_CLOCK_DIVISION_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)     \
+                                                    || ((INSTANCE) == TIM2)  \
+                                                    || ((INSTANCE) == TIM3)  \
+                                                    || ((INSTANCE) == TIM4)  \
+                                                    || ((INSTANCE) == TIM5)  \
+                                                    || ((INSTANCE) == TIM8)  \
+                                                    || ((INSTANCE) == TIM12) \
+                                                    || ((INSTANCE) == TIM15) \
+                                                    || ((INSTANCE) == TIM16) \
+                                                    || ((INSTANCE) == TIM17))
 /****************** TIM Instances : supporting commutation event generation ***/
-#define IS_TIM_COMMUTATION_EVENT_INSTANCE(INSTANCE) (((INSTANCE) == TIM1)  || \
-                                                     ((INSTANCE) == TIM8)  || \
-                                                     ((INSTANCE) == TIM15) || \
-                                                     ((INSTANCE) == TIM16) || \
-                                                     ((INSTANCE) == TIM17))
+#define IS_TIM_COMMUTATION_EVENT_INSTANCE(INSTANCE) (((INSTANCE) == TIM1)     \
+                                                     || ((INSTANCE) == TIM8)  \
+                                                     || ((INSTANCE) == TIM15) \
+                                                     || ((INSTANCE) == TIM16) \
+                                                     || ((INSTANCE) == TIM17))
+/****************** TIM Instances : supporting commutation DMA event (COMDE) generation ***/
+#define IS_TIM_COMMUTATION_DMA_EVENT_INSTANCE(INSTANCE) (((INSTANCE) == TIM1)     \
+                                                         || ((INSTANCE) == TIM8)  \
+                                                         || ((INSTANCE) == TIM15))
 /****************** TIM Instances : supporting counting mode selection ********/
-#define IS_TIM_COUNTER_MODE_SELECT_INSTANCE(INSTANCE)  (((INSTANCE) == TIM1)  || \
-                                                        ((INSTANCE) == TIM2)  || \
-                                                        ((INSTANCE) == TIM3)  || \
-                                                        ((INSTANCE) == TIM4)  || \
-                                                        ((INSTANCE) == TIM5)  || \
-                                                        ((INSTANCE) == TIM8)  || \
-                                                        ((INSTANCE) == TIM15) || \
-                                                        ((INSTANCE) == TIM16) || \
-                                                        ((INSTANCE) == TIM17))
+#define IS_TIM_COUNTER_MODE_SELECT_INSTANCE(INSTANCE)  (((INSTANCE) == TIM1)     \
+                                                        || ((INSTANCE) == TIM2)  \
+                                                        || ((INSTANCE) == TIM3)  \
+                                                        || ((INSTANCE) == TIM4)  \
+                                                        || ((INSTANCE) == TIM5)  \
+                                                        || ((INSTANCE) == TIM8)  \
+                                                        || ((INSTANCE) == TIM15) \
+                                                        || ((INSTANCE) == TIM16) \
+                                                        || ((INSTANCE) == TIM17))
 /****************** TIM Instances : supporting encoder interface **************/
-#define IS_TIM_ENCODER_INTERFACE_INSTANCE(INSTANCE)  (((INSTANCE) == TIM1)  || \
-                                                      ((INSTANCE) == TIM2)  || \
-                                                      ((INSTANCE) == TIM3)  || \
-                                                      ((INSTANCE) == TIM4)  || \
-                                                      ((INSTANCE) == TIM5)  || \
-                                                      ((INSTANCE) == TIM8)  || \
-                                                      ((INSTANCE) == TIM15))
+#define IS_TIM_ENCODER_INTERFACE_INSTANCE(INSTANCE)  (((INSTANCE) == TIM1)    \
+                                                      || ((INSTANCE) == TIM2) \
+                                                      || ((INSTANCE) == TIM3) \
+                                                      || ((INSTANCE) == TIM4) \
+                                                      || ((INSTANCE) == TIM5) \
+                                                      || ((INSTANCE) == TIM8) \
+                                                      || ((INSTANCE) == TIM15))
 /**************** TIM Instances : external trigger input available ************/
-#define IS_TIM_ETR_INSTANCE(INSTANCE)      (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM2)  || \
-                                            ((INSTANCE) == TIM3)  || \
-                                            ((INSTANCE) == TIM4)  || \
-                                            ((INSTANCE) == TIM5)  || \
-                                            ((INSTANCE) == TIM8))
+#define IS_TIM_ETR_INSTANCE(INSTANCE)      (((INSTANCE) == TIM1)    \
+                                            || ((INSTANCE) == TIM2) \
+                                            || ((INSTANCE) == TIM3) \
+                                            || ((INSTANCE) == TIM4) \
+                                            || ((INSTANCE) == TIM5) \
+                                            || ((INSTANCE) == TIM8))
 /****** TIM Instances : Master mode available (TIMx_CR2.MMS available )********/
-#define IS_TIM_MASTER_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM2)  || \
-                                            ((INSTANCE) == TIM3)  || \
-                                            ((INSTANCE) == TIM4)  || \
-                                            ((INSTANCE) == TIM5)  || \
-                                            ((INSTANCE) == TIM6)  || \
-                                            ((INSTANCE) == TIM7)  || \
-                                            ((INSTANCE) == TIM8)  || \
-                                            ((INSTANCE) == TIM12) || \
-                                            ((INSTANCE) == TIM15))
+#define IS_TIM_MASTER_INSTANCE(INSTANCE)   (((INSTANCE) == TIM1)     \
+                                            || ((INSTANCE) == TIM2)  \
+                                            || ((INSTANCE) == TIM3)  \
+                                            || ((INSTANCE) == TIM4)  \
+                                            || ((INSTANCE) == TIM5)  \
+                                            || ((INSTANCE) == TIM6)  \
+                                            || ((INSTANCE) == TIM7)  \
+                                            || ((INSTANCE) == TIM8)  \
+                                            || ((INSTANCE) == TIM12) \
+                                            || ((INSTANCE) == TIM15))
 /*********** TIM Instances : Slave mode available (TIMx_SMCR available )*******/
-#define IS_TIM_SLAVE_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM2)  || \
-                                            ((INSTANCE) == TIM3)  || \
-                                            ((INSTANCE) == TIM4)  || \
-                                            ((INSTANCE) == TIM5)  || \
-                                            ((INSTANCE) == TIM8)  || \
-                                            ((INSTANCE) == TIM12) || \
-                                            ((INSTANCE) == TIM15))
+#define IS_TIM_SLAVE_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1)     \
+                                            || ((INSTANCE) == TIM2)  \
+                                            || ((INSTANCE) == TIM3)  \
+                                            || ((INSTANCE) == TIM4)  \
+                                            || ((INSTANCE) == TIM5)  \
+                                            || ((INSTANCE) == TIM8)  \
+                                            || ((INSTANCE) == TIM12) \
+                                            || ((INSTANCE) == TIM15))
 /****************** TIM Instances : supporting OCxREF clear *******************/
-#define IS_TIM_OCXREF_CLEAR_INSTANCE(INSTANCE)        (((INSTANCE) == TIM1)  || \
-                                                       ((INSTANCE) == TIM2)  || \
-                                                       ((INSTANCE) == TIM3)  || \
-                                                       ((INSTANCE) == TIM4)  || \
-                                                       ((INSTANCE) == TIM5)  || \
-                                                       ((INSTANCE) == TIM8)  || \
-                                                       ((INSTANCE) == TIM15) || \
-                                                       ((INSTANCE) == TIM16) || \
-                                                       ((INSTANCE) == TIM17))
+#define IS_TIM_OCXREF_CLEAR_INSTANCE(INSTANCE)        (((INSTANCE) == TIM1)     \
+                                                       || ((INSTANCE) == TIM2)  \
+                                                       || ((INSTANCE) == TIM3)  \
+                                                       || ((INSTANCE) == TIM4)  \
+                                                       || ((INSTANCE) == TIM5)  \
+                                                       || ((INSTANCE) == TIM8)  \
+                                                       || ((INSTANCE) == TIM15) \
+                                                       || ((INSTANCE) == TIM16) \
+                                                       || ((INSTANCE) == TIM17))
 /**************** TIM Instances : supporting 16 bits repetition counter *******/
-#define IS_TIM_16B_REPETITION_COUNTER_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1)  || \
-                                                             ((INSTANCE) == TIM8))
+#define IS_TIM_16B_REPETITION_COUNTER_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1) \
+                                                             || ((INSTANCE) == TIM8))
 
 /**************** TIM Instances : supporting 8 bits repetition counter ********/
-#define IS_TIM_8B_REPETITION_COUNTER_INSTANCE(INSTANCE)     (((INSTANCE) == TIM15) || \
-                                                             ((INSTANCE) == TIM16) || \
-                                                             ((INSTANCE) == TIM17))
+#define IS_TIM_8B_REPETITION_COUNTER_INSTANCE(INSTANCE)     (((INSTANCE) == TIM15)    \
+                                                             || ((INSTANCE) == TIM16) \
+                                                             || ((INSTANCE) == TIM17))
 /****************** TIM Instances : supporting repetition counter *************/
-#define IS_TIM_REPETITION_COUNTER_INSTANCE(INSTANCE)   (IS_TIM_16B_REPETITION_COUNTER_INSTANCE(INSTANCE) || \
-                                                        IS_TIM_8B_REPETITION_COUNTER_INSTANCE(INSTANCE))
+#define IS_TIM_REPETITION_COUNTER_INSTANCE(INSTANCE)   (IS_TIM_16B_REPETITION_COUNTER_INSTANCE(INSTANCE) \
+                                                        || IS_TIM_8B_REPETITION_COUNTER_INSTANCE(INSTANCE))
 
 /****************** TIM Instances : supporting ADC triggering through TRGO2 ***/
-#define IS_TIM_TRGO2_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1) || \
-                                            ((INSTANCE) == TIM8))
+#define IS_TIM_TRGO2_INSTANCE(INSTANCE)    (((INSTANCE) == TIM1) \
+                                            || ((INSTANCE) == TIM8))
 
 /******************* TIM Instances : Timer input XOR function *****************/
-#define IS_TIM_XOR_INSTANCE(INSTANCE)      (((INSTANCE) == TIM1)  || \
-                                            ((INSTANCE) == TIM2)  || \
-                                            ((INSTANCE) == TIM3)  || \
-                                            ((INSTANCE) == TIM4)  || \
-                                            ((INSTANCE) == TIM5)  || \
-                                            ((INSTANCE) == TIM8)  || \
-                                            ((INSTANCE) == TIM12) || \
-                                            ((INSTANCE) == TIM15))
+#define IS_TIM_XOR_INSTANCE(INSTANCE)      (((INSTANCE) == TIM1)     \
+                                            || ((INSTANCE) == TIM2)  \
+                                            || ((INSTANCE) == TIM3)  \
+                                            || ((INSTANCE) == TIM4)  \
+                                            || ((INSTANCE) == TIM5)  \
+                                            || ((INSTANCE) == TIM8)  \
+                                            || ((INSTANCE) == TIM12) \
+                                            || ((INSTANCE) == TIM15))
 
 /* *********************************************** TIM APB1 Instances *********************************************** */
-#define IS_TIM_APB1_INSTANCE(INSTANCE)      (((INSTANCE) == TIM2)   || \
-                                             ((INSTANCE) == TIM3)   || \
-                                             ((INSTANCE) == TIM4)   || \
-                                             ((INSTANCE) == TIM5)   || \
-                                             ((INSTANCE) == TIM6)   || \
-                                             ((INSTANCE) == TIM7)   || \
-                                             ((INSTANCE) == TIM12))
+#define IS_TIM_APB1_INSTANCE(INSTANCE)      (((INSTANCE) == TIM2)    \
+                                             || ((INSTANCE) == TIM3) \
+                                             || ((INSTANCE) == TIM4) \
+                                             || ((INSTANCE) == TIM5) \
+                                             || ((INSTANCE) == TIM6) \
+                                             || ((INSTANCE) == TIM7) \
+                                             || ((INSTANCE) == TIM12))
 
 /* *********************************************** TIM APB2 Instances *********************************************** */
-#define IS_TIM_APB2_INSTANCE(INSTANCE)      (((INSTANCE) == TIM1)   || \
-                                             ((INSTANCE) == TIM8)   || \
-                                             ((INSTANCE) == TIM15)  || \
-                                             ((INSTANCE) == TIM16)  || \
-                                             ((INSTANCE) == TIM17))
+#define IS_TIM_APB2_INSTANCE(INSTANCE)      (((INSTANCE) == TIM1)     \
+                                             || ((INSTANCE) == TIM8)  \
+                                             || ((INSTANCE) == TIM15) \
+                                             || ((INSTANCE) == TIM16) \
+                                             || ((INSTANCE) == TIM17))
 
 /******************** USART Instances : Synchronous mode **********************/
-#define IS_USART_INSTANCE(INSTANCE) (((INSTANCE) == USART1)  || \
-                                     ((INSTANCE) == USART2)  || \
-                                     ((INSTANCE) == USART3)  || \
-                                     ((INSTANCE) == USART6))
+#define IS_USART_INSTANCE(INSTANCE) (((INSTANCE) == USART1)    \
+                                     || ((INSTANCE) == USART2) \
+                                     || ((INSTANCE) == USART3) \
+                                     || ((INSTANCE) == USART6))
 
 /******************** UART Instances : Asynchronous mode **********************/
-#define IS_UART_INSTANCE(INSTANCE) (((INSTANCE) == USART1)  || \
-                                    ((INSTANCE) == USART2)  || \
-                                    ((INSTANCE) == USART3)  || \
-                                    ((INSTANCE) == UART4)   || \
-                                    ((INSTANCE) == UART5)   || \
-                                    ((INSTANCE) == USART6)  || \
-                                    ((INSTANCE) == UART7))
+#define IS_UART_INSTANCE(INSTANCE) (((INSTANCE) == USART1)    \
+                                    || ((INSTANCE) == USART2) \
+                                    || ((INSTANCE) == USART3) \
+                                    || ((INSTANCE) == UART4)  \
+                                    || ((INSTANCE) == UART5)  \
+                                    || ((INSTANCE) == USART6) \
+                                    || ((INSTANCE) == UART7))
 
 /*********************** UART Instances : FIFO mode ***************************/
-#define IS_UART_FIFO_INSTANCE(INSTANCE) (((INSTANCE) == USART1)  || \
-                                         ((INSTANCE) == USART2)  || \
-                                         ((INSTANCE) == USART3)  || \
-                                         ((INSTANCE) == UART4)   || \
-                                         ((INSTANCE) == UART5)   || \
-                                         ((INSTANCE) == USART6)  || \
-                                         ((INSTANCE) == UART7)   || \
-                                         ((INSTANCE) == LPUART1))
+#define IS_UART_FIFO_INSTANCE(INSTANCE) (((INSTANCE) == USART1)    \
+                                         || ((INSTANCE) == USART2) \
+                                         || ((INSTANCE) == USART3) \
+                                         || ((INSTANCE) == UART4)  \
+                                         || ((INSTANCE) == UART5)  \
+                                         || ((INSTANCE) == USART6) \
+                                         || ((INSTANCE) == UART7)  \
+                                         || ((INSTANCE) == LPUART1))
 
 /*********************** UART Instances : SPI Slave mode **********************/
-#define IS_UART_SPI_SLAVE_INSTANCE(INSTANCE) (((INSTANCE) == USART1)  || \
-                                              ((INSTANCE) == USART2)  || \
-                                              ((INSTANCE) == USART3)  || \
-                                              ((INSTANCE) == USART6))
+#define IS_UART_SPI_SLAVE_INSTANCE(INSTANCE) (((INSTANCE) == USART1)    \
+                                              || ((INSTANCE) == USART2) \
+                                              || ((INSTANCE) == USART3) \
+                                              || ((INSTANCE) == USART6))
 
 /****************** UART Instances : Auto Baud Rate detection ****************/
-#define IS_USART_AUTOBAUDRATE_DETECTION_INSTANCE(INSTANCE) (((INSTANCE) == USART1)  || \
-                                                            ((INSTANCE) == USART2)  || \
-                                                            ((INSTANCE) == USART3)  || \
-                                                            ((INSTANCE) == UART4)   || \
-                                                            ((INSTANCE) == UART5)   || \
-                                                            ((INSTANCE) == USART6)  || \
-                                                            ((INSTANCE) == UART7))
+#define IS_USART_AUTOBAUDRATE_DETECTION_INSTANCE(INSTANCE) (((INSTANCE) == USART1)    \
+                                                            || ((INSTANCE) == USART2) \
+                                                            || ((INSTANCE) == USART3) \
+                                                            || ((INSTANCE) == UART4)  \
+                                                            || ((INSTANCE) == UART5)  \
+                                                            || ((INSTANCE) == USART6) \
+                                                            || ((INSTANCE) == UART7))
 
 /****************** UART Instances : Driver Enable *****************/
-#define IS_UART_DRIVER_ENABLE_INSTANCE(INSTANCE)     (((INSTANCE) == USART1)  || \
-                                                      ((INSTANCE) == USART2)  || \
-                                                      ((INSTANCE) == USART3)  || \
-                                                      ((INSTANCE) == UART4)   || \
-                                                      ((INSTANCE) == UART5)   || \
-                                                      ((INSTANCE) == USART6)  || \
-                                                      ((INSTANCE) == UART7)   || \
-                                                      ((INSTANCE) == LPUART1))
+#define IS_UART_DRIVER_ENABLE_INSTANCE(INSTANCE)     (((INSTANCE) == USART1)    \
+                                                      || ((INSTANCE) == USART2) \
+                                                      || ((INSTANCE) == USART3) \
+                                                      || ((INSTANCE) == UART4)  \
+                                                      || ((INSTANCE) == UART5)  \
+                                                      || ((INSTANCE) == USART6) \
+                                                      || ((INSTANCE) == UART7)  \
+                                                      || ((INSTANCE) == LPUART1))
 
 /******************** UART Instances : Half-Duplex mode **********************/
-#define IS_UART_HALFDUPLEX_INSTANCE(INSTANCE)   (((INSTANCE) == USART1)  || \
-                                                 ((INSTANCE) == USART2)  || \
-                                                 ((INSTANCE) == USART3)  || \
-                                                 ((INSTANCE) == UART4)   || \
-                                                 ((INSTANCE) == UART5)   || \
-                                                 ((INSTANCE) == USART6)  || \
-                                                 ((INSTANCE) == UART7)   || \
-                                                 ((INSTANCE) == LPUART1))
+#define IS_UART_HALFDUPLEX_INSTANCE(INSTANCE)   (((INSTANCE) == USART1)    \
+                                                 || ((INSTANCE) == USART2) \
+                                                 || ((INSTANCE) == USART3) \
+                                                 || ((INSTANCE) == UART4)  \
+                                                 || ((INSTANCE) == UART5)  \
+                                                 || ((INSTANCE) == USART6) \
+                                                 || ((INSTANCE) == UART7)  \
+                                                 || ((INSTANCE) == LPUART1))
 
 /****************** UART Instances : Hardware Flow control ********************/
-#define IS_UART_HWFLOW_INSTANCE(INSTANCE) (((INSTANCE) == USART1)  || \
-                                           ((INSTANCE) == USART2)  || \
-                                           ((INSTANCE) == USART3)  || \
-                                           ((INSTANCE) == UART4)   || \
-                                           ((INSTANCE) == UART5)   || \
-                                           ((INSTANCE) == USART6)  || \
-                                           ((INSTANCE) == UART7)   || \
-                                           ((INSTANCE) == LPUART1))
+#define IS_UART_HWFLOW_INSTANCE(INSTANCE) (((INSTANCE) == USART1)    \
+                                           || ((INSTANCE) == USART2) \
+                                           || ((INSTANCE) == USART3) \
+                                           || ((INSTANCE) == UART4)  \
+                                           || ((INSTANCE) == UART5)  \
+                                           || ((INSTANCE) == USART6) \
+                                           || ((INSTANCE) == UART7)  \
+                                           || ((INSTANCE) == LPUART1))
 
 /* **************************************  UART Instances : Receiver timeout **************************************** */
-#define IS_UART_RECEIVER_TIMEOUT_INSTANCE(INSTANCE)   (((INSTANCE) == USART1)  || \
-                                                       ((INSTANCE) == USART2)  || \
-                                                       ((INSTANCE) == USART3)  || \
-                                                       ((INSTANCE) == UART4)   || \
-                                                       ((INSTANCE) == UART5)   || \
-                                                       ((INSTANCE) == USART6)  || \
-                                                       ((INSTANCE) == UART7))
+#define IS_UART_RECEIVER_TIMEOUT_INSTANCE(INSTANCE)   (((INSTANCE) == USART1)    \
+                                                       || ((INSTANCE) == USART2) \
+                                                       || ((INSTANCE) == USART3) \
+                                                       || ((INSTANCE) == UART4)  \
+                                                       || ((INSTANCE) == UART5)  \
+                                                       || ((INSTANCE) == USART6) \
+                                                       || ((INSTANCE) == UART7))
 
 /******************** UART Instances : LIN mode **********************/
-#define IS_UART_LIN_INSTANCE(INSTANCE)   (((INSTANCE) == USART1)  || \
-                                          ((INSTANCE) == USART2)  || \
-                                          ((INSTANCE) == USART3)  || \
-                                          ((INSTANCE) == UART4)   || \
-                                          ((INSTANCE) == UART5)   || \
-                                          ((INSTANCE) == USART6)  || \
-                                          ((INSTANCE) == UART7))
+#define IS_UART_LIN_INSTANCE(INSTANCE)   (((INSTANCE) == USART1)    \
+                                          || ((INSTANCE) == USART2) \
+                                          || ((INSTANCE) == USART3) \
+                                          || ((INSTANCE) == UART4)  \
+                                          || ((INSTANCE) == UART5)  \
+                                          || ((INSTANCE) == USART6) \
+                                          || ((INSTANCE) == UART7))
 
 /******************** UART Instances : Wake-up from Stop mode **********************/
-#define IS_UART_WAKEUP_FROMSTOP_INSTANCE(INSTANCE)   (((INSTANCE) == USART1)  || \
-                                                      ((INSTANCE) == USART2)  || \
-                                                      ((INSTANCE) == USART3)  || \
-                                                      ((INSTANCE) == UART4)   || \
-                                                      ((INSTANCE) == UART5)   || \
-                                                      ((INSTANCE) == USART6)  || \
-                                                      ((INSTANCE) == UART7)   || \
-                                                      ((INSTANCE) == LPUART1))
+#define IS_UART_WAKEUP_FROMSTOP_INSTANCE(INSTANCE)   (((INSTANCE) == USART1)    \
+                                                      || ((INSTANCE) == USART2) \
+                                                      || ((INSTANCE) == USART3) \
+                                                      || ((INSTANCE) == UART4)  \
+                                                      || ((INSTANCE) == UART5)  \
+                                                      || ((INSTANCE) == USART6) \
+                                                      || ((INSTANCE) == UART7)  \
+                                                      || ((INSTANCE) == LPUART1))
 
 /*********************** UART Instances : IRDA mode ***************************/
-#define IS_IRDA_INSTANCE(INSTANCE) (((INSTANCE) == USART1)  || \
-                                    ((INSTANCE) == USART2)  || \
-                                    ((INSTANCE) == USART3)  || \
-                                    ((INSTANCE) == UART4)   || \
-                                    ((INSTANCE) == UART5)   || \
-                                    ((INSTANCE) == USART6)  || \
-                                    ((INSTANCE) == UART7))
+#define IS_IRDA_INSTANCE(INSTANCE) (((INSTANCE) == USART1)    \
+                                    || ((INSTANCE) == USART2) \
+                                    || ((INSTANCE) == USART3) \
+                                    || ((INSTANCE) == UART4)  \
+                                    || ((INSTANCE) == UART5)  \
+                                    || ((INSTANCE) == USART6) \
+                                    || ((INSTANCE) == UART7))
 
 /********************* USART Instances : Smard card mode ***********************/
-#define IS_SMARTCARD_INSTANCE(INSTANCE) (((INSTANCE) == USART1)  || \
-                                         ((INSTANCE) == USART2)  || \
-                                         ((INSTANCE) == USART3)  || \
-                                         ((INSTANCE) == USART6))
+#define IS_SMARTCARD_INSTANCE(INSTANCE) (((INSTANCE) == USART1)    \
+                                         || ((INSTANCE) == USART2) \
+                                         || ((INSTANCE) == USART3) \
+                                         || ((INSTANCE) == USART6))
 
 /******************************* USB DRD FS HCD Instances *********************/
 #define IS_HCD_ALL_INSTANCE(INSTANCE) ((INSTANCE) == USB_DRD_FS)

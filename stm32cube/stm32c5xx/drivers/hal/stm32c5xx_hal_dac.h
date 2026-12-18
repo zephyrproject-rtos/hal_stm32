@@ -35,7 +35,7 @@ extern "C" {
   * @{
   */
 
-#if defined(DAC1)
+#if defined(DAC1) || defined(DAC2)
 
 /* Exported types ------------------------------------------------------------*/
 
@@ -53,6 +53,9 @@ extern "C" {
 typedef enum
 {
   HAL_DAC1 = DAC1_BASE, /*!< DAC1 */
+#if defined(DAC2)
+  HAL_DAC2 = DAC2_BASE, /*!< DAC2 */
+#endif /* DAC2 */
 } hal_dac_t;
 
 /**
@@ -61,7 +64,7 @@ typedef enum
 typedef enum
 {
   HAL_DAC_CHANNEL_1  = 0U, /*!< DAC channel 1 */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   HAL_DAC_CHANNEL_2  = 1U  /*!< DAC channel 2 */
 #endif /* DAC_NB_OF_CHANNEL */
 } hal_dac_channel_t;
@@ -75,7 +78,7 @@ typedef enum
   HAL_DAC_STATE_SEPARATE_CHANNEL_CONFIGURED    = (1U << 31U),  /*!< DAC is initialized
                                                                     and a global configuration has been applied,
                                                                     the channels are used separately */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
   HAL_DAC_STATE_DUAL_CHANNEL_CONFIGURED        = (1U << 30U),  /*!< DAC is configured in dual channel mode */
   HAL_DAC_STATE_DUAL_CHANNEL_ACTIVE            = (1U << 28U)   /*!< DAC is Active in dual channel mode */
@@ -103,20 +106,50 @@ typedef enum
   */
 typedef enum
 {
-  HAL_DAC_TRIGGER_NONE                = 0xFFFFFFFFUL,                       /*!< Conversion is automatic once the DAC_DHRxxxx register*/
-  HAL_DAC_TRIGGER_SOFTWARE            = LL_DAC_TRIGGER_SOFTWARE,            /*!< conversion started by software trigger for DAC channel */
-  HAL_DAC_TRIGGER_TIM1_TRGO           = LL_DAC_TRIGGER_TIM1_TRGO,           /*!< TIM1 TRGO selected as external conversion trigger for DAC channel. */
-  HAL_DAC_TRIGGER_TIM2_TRGO           = LL_DAC_TRIGGER_TIM2_TRGO,           /*!< TIM2 TRGO selected as external conversion trigger for DAC channel. */
-  HAL_DAC_TRIGGER_TIM5_TRGO           = LL_DAC_TRIGGER_TIM5_TRGO,           /*!< TIM5 TRGO selected as external conversion trigger for DAC channel. */
-  HAL_DAC_TRIGGER_TIM6_TRGO           = LL_DAC_TRIGGER_TIM6_TRGO,           /*!< TIM6 TRGO selected as external conversion trigger for DAC channel. */
-  HAL_DAC_TRIGGER_TIM7_TRGO           = LL_DAC_TRIGGER_TIM7_TRGO,           /*!< TIM7 TRGO selected as external conversion trigger for DAC channel. */
-  HAL_DAC_TRIGGER_TIM8_TRGO           = LL_DAC_TRIGGER_TIM8_TRGO,           /*!< TIM8 TRGO selected as external conversion trigger for DAC channel. */
-  HAL_DAC_TRIGGER_TIM12_TRGO          = LL_DAC_TRIGGER_TIM12_TRGO,          /*!< TIM12 TRGO selected as external conversion trigger for DAC channel. */
-  HAL_DAC_TRIGGER_TIM15_TRGO          = LL_DAC_TRIGGER_TIM15_TRGO,          /*!< TIM15 TRGO selected as external conversion trigger for DAC channel. */
+  HAL_DAC_TRIGGER_NONE       = 0xFFFFFFFFUL, /*!< Conversion is automatic once the DAC_DHRxxxx register has been
+                                                  loaded, and not by external trigger */
+  HAL_DAC_TRIGGER_SOFTWARE   = LL_DAC_TRIGGER_SOFTWARE,   /*!< Conversion started by software trigger for DAC channel */
+  HAL_DAC_TRIGGER_TIM1_TRGO  = LL_DAC_TRIGGER_TIM1_TRGO, /*!< TIM1 TRGO selected as external conversion trigger for
+                                                              DAC channel. */
+  HAL_DAC_TRIGGER_TIM2_TRGO  = LL_DAC_TRIGGER_TIM2_TRGO, /*!< TIM2 TRGO selected as external conversion trigger for
+                                                              DAC channel. */
+#if defined(TIM3)
+  HAL_DAC_TRIGGER_TIM3_TRGO  = LL_DAC_TRIGGER_TIM3_TRGO, /*!< TIM3 TRGO selected as external conversion trigger for
+                                                              DAC channel. */
+#endif /* TIM3 */
+#if defined(TIM4)
+  HAL_DAC_TRIGGER_TIM4_TRGO  = LL_DAC_TRIGGER_TIM4_TRGO, /*!< TIM4 TRGO selected as external conversion trigger for
+                                                              DAC channel. */
+#endif /* TIM4 */
+#if defined(TIM5)
+  HAL_DAC_TRIGGER_TIM5_TRGO  = LL_DAC_TRIGGER_TIM5_TRGO, /*!< TIM5 TRGO selected as external conversion trigger for
+                                                              DAC channel. */
+#endif /* TIM5 */
+  HAL_DAC_TRIGGER_TIM6_TRGO  = LL_DAC_TRIGGER_TIM6_TRGO, /*!< TIM6 TRGO selected as external conversion trigger for
+                                                              DAC channel. */
+  HAL_DAC_TRIGGER_TIM7_TRGO  = LL_DAC_TRIGGER_TIM7_TRGO, /*!< TIM7 TRGO selected as external conversion trigger for
+                                                              DAC channel. */
+  HAL_DAC_TRIGGER_TIM8_TRGO  = LL_DAC_TRIGGER_TIM8_TRGO, /*!< TIM8 TRGO selected as external conversion trigger for
+                                                              DAC channel. */
+  HAL_DAC_TRIGGER_TIM12_TRGO = LL_DAC_TRIGGER_TIM12_TRGO, /*!< TIM12 TRGO selected as external conversion trigger for
+                                                               DAC channel. */
+  HAL_DAC_TRIGGER_TIM15_TRGO = LL_DAC_TRIGGER_TIM15_TRGO, /*!< TIM15 TRGO selected as external conversion trigger for
+                                                               DAC channel. */
 #if defined(LPTIM1)
-  HAL_DAC_TRIGGER_LPTIM1_OC1          = LL_DAC_TRIGGER_LPTIM1_OC1,          /*!< LPTIM1 CH1 selected as external conversion trigger for DAC channel. */
+  HAL_DAC_TRIGGER_LPTIM1_OC1 = LL_DAC_TRIGGER_LPTIM1_OC1, /*!< LPTIM1 OC1 selected as external conversion trigger for
+                                                               DAC channel. */
 #endif /* LPTIM1 */
-  HAL_DAC_TRIGGER_EXTI9               = LL_DAC_TRIGGER_EXTI9,               /*!< EXTI Line9 event selected as external conversion trigger for DAC channel. */
+  HAL_DAC_TRIGGER_EXTI9      = LL_DAC_TRIGGER_EXTI9, /*!< EXTI9 selected as external conversion trigger for DAC
+                                                          channel. */
+#if defined(TIM20)
+  HAL_DAC_TRIGGER_TIM20_TRGO = LL_DAC_TRIGGER_TIM20_TRGO, /*!< TIM20 TRGO selected as external conversion trigger for
+                                                               DAC channel. */
+#endif /* TIM20 */
+#if defined(PLAY1)
+  HAL_DAC_TRIGGER_PLAY_OUT   = LL_DAC_TRIGGER_PLAY_OUT, /*!< PLAY OUT selected as external conversion trigger for DAC
+                                                             channel. */
+
+#endif /* PLAY1 */
 } hal_dac_trigger_t;
 
 /**
@@ -180,8 +213,6 @@ typedef enum
   HAL_DAC_HIGH_FREQ_MODE_DISABLED     = LL_DAC_HIGH_FREQ_MODE_DISABLED,    /*!< High frequency interface mode disabled*/
   HAL_DAC_HIGH_FREQ_MODE_ABOVE_80MHZ  = LL_DAC_HIGH_FREQ_MODE_ABOVE_80MHZ, /*!< High frequency interface
                                                                                 mode compatible to AHB>80MHz enabled */
-  HAL_DAC_HIGH_FREQ_MODE_ABOVE_160MHZ = LL_DAC_HIGH_FREQ_MODE_ABOVE_160MHZ /*!< High frequency interface
-                                                                                mode compatible to AHB>160MHz enabled */
 } hal_dac_high_freq_mode_t;
 
 /**
@@ -238,7 +269,7 @@ typedef enum
 #define HAL_DAC_ERROR_NONE              (0UL)      /*!< No error */
 #define HAL_DAC_ERROR_DMA_UNDERRUN_CH1  (1UL << 0U) /*!< DMA underrun error on channel 1 */
 #define HAL_DAC_ERROR_DMA_CH1           (1UL << 1U) /*!< DMA transfer error on channel 1 */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define HAL_DAC_ERROR_DMA_UNDERRUN_CH2  (HAL_DAC_ERROR_DMA_UNDERRUN_CH1 << 8U) /*!< DMA underrun error on channel 2 */
 #define HAL_DAC_ERROR_DMA_CH2           (HAL_DAC_ERROR_DMA_CH1 << 8U)          /*!< DMA transfer error on channel 2 */
 #endif /* DAC_NB_OF_CHANNEL */
@@ -252,10 +283,39 @@ typedef enum
 #define HAL_DAC_OPT_DMA_IT_NONE     HAL_DMA_OPT_IT_NONE     /*!< All optional interrupts are disabled */
 #define HAL_DAC_OPT_DMA_IT_HT       HAL_DMA_OPT_IT_HT       /*!< Enable optional IT half completed transfer */
 #define HAL_DAC_OPT_DMA_IT_DEFAULT  HAL_DMA_OPT_IT_DEFAULT  /*!< Enable all optional IT */
-#if defined (USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
+#if defined(USE_HAL_DMA_LINKEDLIST) && (USE_HAL_DMA_LINKEDLIST == 1)
 #define HAL_DAC_OPT_DMA_IT_SILENT   HAL_DMA_OPT_IT_SILENT   /*!< DMA in silent mode */
 #endif /* USE_HAL_DMA_LINKEDLIST */
 #endif /*  USE_HAL_DAC_DMA */
+
+/**
+  * @}
+  */
+
+/* Exported macro --------------------------------------------------------*/
+/** @defgroup DAC_Exported_Macro DAC Exported Macro
+  * @{
+  */
+
+/**
+  * @brief  Helper macro to calculate the DAC conversion data (unit: digital
+  *         value) corresponding to a voltage (unit: mVolt).
+  * @param  vrefanalog_voltage Analog reference voltage (unit: mV)
+  * @param  dac_voltage Voltage to be generated by DAC channel (unit: mVolt).
+  * @param  dac_resolution This parameter can be one of the following values:
+  *         @arg @ref HAL_DAC_DATA_ALIGN_12_BITS_RIGHT
+  *         @arg @ref HAL_DAC_DATA_ALIGN_8_BITS_RIGHT
+  * @note   This helper macro is intended to provide input data in voltage
+  *         rather than digital value,
+  *         to be used with HAL DAC functions such as
+  *         @ref HAL_DAC_SetChannelData().
+  * @note   Analog reference voltage (Vref+) must be either known from
+  *         user board environment or can be calculated using ADC measurement
+  *         and ADC helper macro HAL_ADC_CALC_VREFANALOG_VOLTAGE().
+  * @retval DAC conversion data (unit: digital value)
+  */
+#define HAL_DAC_CALC_VOLTAGE_TO_DATA(vrefanalog_voltage, dac_voltage, dac_resolution) \
+  LL_DAC_CALC_VOLTAGE_TO_DATA(vrefanalog_voltage, dac_voltage, (uint32_t)(dac_resolution))
 
 /**
   * @}
@@ -280,7 +340,7 @@ typedef struct hal_dac_handle_s hal_dac_handle_t; /*!< DAC handle type definitio
 /* DAC callback prototype and error callback prototype */
 typedef void (* hal_dac_cb_t)(hal_dac_handle_t *hdac, hal_dac_channel_t channel); /*!< Callback prototype
                                                                                        for converter completed */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 typedef void (* hal_dac_dual_channel_cb_t)(hal_dac_handle_t *hdac); /*!< Callback prototype
                                                                          for dual channel converter completed */
@@ -321,11 +381,11 @@ struct hal_dac_handle_s
 #endif /* USE_HAL_DAC_DUAL_CHANNEL */
 #endif /* USE_HAL_DAC_DMA  */
 
-#if defined (USE_HAL_DAC_REGISTER_CALLBACKS) && (USE_HAL_DAC_REGISTER_CALLBACKS == 1)
+#if defined(USE_HAL_DAC_REGISTER_CALLBACKS) && (USE_HAL_DAC_REGISTER_CALLBACKS == 1)
   hal_dac_cb_t                 p_conv_cplt_cb;      /*!< Converter completed callback */
   hal_dac_cb_t                 p_conv_half_cplt_cb; /*!< Converter half completed callback */
   hal_dac_cb_t                 p_stop_cplt_cb;      /*!< Stop completed callback */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
   hal_dac_dual_channel_cb_t    p_dual_channel_conv_cplt_cb;      /*!< Dual channel converter completed callback */
   hal_dac_dual_channel_cb_t    p_dual_channel_conv_half_cplt_cb; /*!< Dual channel converter half completed callback */
@@ -393,7 +453,7 @@ typedef struct
                                                           12bit right or left align, 8bit right align */
 } hal_dac_channel_config_t;
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 /**
   * @brief   DAC dual channel configuration structure definition
@@ -444,6 +504,8 @@ typedef struct
 /* Initialization and de-initialization functions *****************************/
 hal_status_t HAL_DAC_Init(hal_dac_handle_t *hdac, hal_dac_t instance);
 void         HAL_DAC_DeInit(hal_dac_handle_t *hdac);
+hal_dac_t    HAL_DAC_GetInstance(const hal_dac_handle_t *hdac);
+DAC_TypeDef *HAL_DAC_GetLLInstance(const hal_dac_handle_t *hdac);
 /* Peripheral configuration */
 hal_dac_high_freq_mode_t HAL_DAC_GetOptimumFrequencyMode(const hal_dac_handle_t *hdac);
 hal_status_t HAL_DAC_SetConfig(hal_dac_handle_t *hdac, const hal_dac_config_t *p_config);
@@ -478,7 +540,7 @@ hal_dac_data_alignment_t HAL_DAC_GetChannelAlignment(const hal_dac_handle_t *hda
   * @}
   */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 /** @addtogroup DAC_Exported_Functions_Group1_3
   * @{
@@ -525,7 +587,7 @@ hal_status_t HAL_DAC_StopChannel_DMA(hal_dac_handle_t *hdac, hal_dac_channel_t c
   * @}
   */
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /** @addtogroup DAC_Exported_Functions_Group2_2
   * @{
   */
@@ -609,7 +671,7 @@ hal_dac_sample_and_hold_status_t HAL_DAC_IsEnabledChannelSampleAndHold(hal_dac_h
 void HAL_DAC_ConvCpltCallback(hal_dac_handle_t *hdac, hal_dac_channel_t channel);
 void HAL_DAC_ConvHalfCpltCallback(hal_dac_handle_t *hdac, hal_dac_channel_t channel);
 void HAL_DAC_StopCpltCallback(hal_dac_handle_t *hdac, hal_dac_channel_t channel);
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 void HAL_DAC_DualChannelConvCpltCallback(hal_dac_handle_t *hdac);
 void HAL_DAC_DualChannelConvHalfCpltCallback(hal_dac_handle_t *hdac);
@@ -623,7 +685,7 @@ void HAL_DAC_ErrorCallback(hal_dac_handle_t *hdac);
 hal_status_t HAL_DAC_RegisterConvCpltCallback(hal_dac_handle_t *hdac, hal_dac_cb_t p_callback);
 hal_status_t HAL_DAC_RegisterConvHalfCpltCallback(hal_dac_handle_t *hdac, hal_dac_cb_t p_callback);
 hal_status_t HAL_DAC_RegisterStopCpltCallback(hal_dac_handle_t *hdac, hal_dac_cb_t p_callback);
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #if defined(USE_HAL_DAC_DUAL_CHANNEL) && (USE_HAL_DAC_DUAL_CHANNEL == 1)
 hal_status_t HAL_DAC_RegisterDualChannelCpltCallback(hal_dac_handle_t *hdac, hal_dac_dual_channel_cb_t p_callback);
 hal_status_t HAL_DAC_RegisterDualChannelHalfCpltCallback(hal_dac_handle_t *hdac,

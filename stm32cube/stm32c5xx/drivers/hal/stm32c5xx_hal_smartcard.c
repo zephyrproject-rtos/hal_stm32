@@ -497,12 +497,40 @@ hal_status_t SMARTCARD_Check_uart_baudrate_validity(uint32_t instance_clock_freq
   * @{
   */
 
-/** @addtogroup SMARTCARD_Exported_Functions_Group1 Initialization and de-initialization functions
+/** @addtogroup SMARTCARD_Exported_Functions_Group1 Initialization, de-initialization and get instance functions
   * @{
-  This subsection provides a set of functions allowing to initialize and de-initialize the USARTx peripheral:
-  - Call the function HAL_SMARTCARD_Init() to initialize the selected HAL_SMARTCARD handle and associate an instance.
-  - Call the function HAL_SMARTCARD_DeInit() to restore the default initialization of the selected USARTx peripheral.
+  A set of functions allowing to initialize and deinitialize the SMARTCARDx peripheral:
+  - HAL_SMARTCARD_Init(): initialize the selected device with the SMARTCARD instance.
+  - HAL_SMARTCARD_DeInit(): disable the peripheral.
+  - HAL_SMARTCARD_GetInstance() : Return the HAL SMARTCARD instance from the handle.
+  - HAL_SMARTCARD_GetLLInstance() : Return the HAL SMARTCARD handle state.
   */
+
+/**
+  * @brief  Return the HAL SMARTCARD instance from the handle.
+  * @param  hsmartcard Pointer to a @ref hal_smartcard_handle_t.
+  * @return HAL SMARTCARD instance.
+  */
+hal_smartcard_t HAL_SMARTCARD_GetInstance(const hal_smartcard_handle_t *hsmartcard)
+{
+  ASSERT_DBG_PARAM(hsmartcard != NULL);
+  ASSERT_DBG_PARAM(IS_SMARTCARD_INSTANCE((USART_TypeDef *)((uint32_t)hsmartcard->instance)));
+
+  return hsmartcard->instance;
+}
+
+/**
+  * @brief  Return the LL SMARTCARD instance from the handle.
+  * @param  hsmartcard Pointer to a @ref hal_smartcard_handle_t.
+  * @return Pointer to USART_TypeDef instance.
+  */
+USART_TypeDef *HAL_SMARTCARD_GetLLInstance(const hal_smartcard_handle_t *hsmartcard)
+{
+  ASSERT_DBG_PARAM(hsmartcard != NULL);
+  ASSERT_DBG_PARAM(IS_SMARTCARD_INSTANCE((USART_TypeDef *)((uint32_t)hsmartcard->instance)));
+
+  return SMARTCARD_GET_INSTANCE(hsmartcard);
+}
 
 /**
   * @brief Initialize the SMARTCARD according to the associated handle.
@@ -722,8 +750,16 @@ hal_status_t HAL_SMARTCARD_GetConfig(const hal_smartcard_handle_t *hsmartcard, h
 {
   USART_TypeDef *p_smartcardx;
   uint32_t reg_temp;
+
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(p_config != NULL);
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (p_config == NULL)
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)(HAL_SMARTCARD_STATE_IDLE | HAL_SMARTCARD_STATE_RX_ACTIVE
                                                         | HAL_SMARTCARD_STATE_TX_ACTIVE | HAL_SMARTCARD_STATE_ABORT));
@@ -882,6 +918,13 @@ hal_status_t HAL_SMARTCARD_SetStopBits(const hal_smartcard_handle_t *hsmartcard,
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_STOP_BITS(stop_bits));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_STOP_BITS(stop_bits))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
 
@@ -927,6 +970,13 @@ hal_status_t HAL_SMARTCARD_SetFirstBit(const hal_smartcard_handle_t *hsmartcard,
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_FIRST_BIT(first_bit));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_FIRST_BIT(first_bit))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
 
@@ -968,6 +1018,13 @@ hal_status_t HAL_SMARTCARD_SetParity(const hal_smartcard_handle_t *hsmartcard, h
 
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_PARITY(parity));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_PARITY(parity))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
@@ -1012,6 +1069,13 @@ hal_status_t HAL_SMARTCARD_SetNack(const hal_smartcard_handle_t *hsmartcard, hal
 
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_NACK(nack));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_NACK(nack))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
@@ -1071,6 +1135,13 @@ hal_status_t HAL_SMARTCARD_SetClockOutput(const hal_smartcard_handle_t *hsmartca
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_CLOCK_OUTPUT(clock_output));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_CLOCK_OUTPUT(clock_output))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
 
@@ -1129,6 +1200,13 @@ hal_status_t HAL_SMARTCARD_SetClockPolarity(const hal_smartcard_handle_t *hsmart
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_CLOCK_POLARITY(clock_polarity));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_CLOCK_POLARITY(clock_polarity))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
 
@@ -1172,6 +1250,13 @@ hal_status_t HAL_SMARTCARD_SetClockPhase(const hal_smartcard_handle_t *hsmartcar
 
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_CLOCK_PHASE(clock_phase));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_CLOCK_PHASE(clock_phase))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
@@ -1217,6 +1302,13 @@ hal_status_t HAL_SMARTCARD_SetGuardTime(const hal_smartcard_handle_t *hsmartcard
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_GUARD_TIME(guard_time_etu));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_GUARD_TIME(guard_time_etu))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
 
@@ -1260,6 +1352,13 @@ hal_status_t HAL_SMARTCARD_SetAutoRetryCount(const hal_smartcard_handle_t *hsmar
 
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_RETRY_COUNT(retry_count));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_RETRY_COUNT(retry_count))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
@@ -1723,6 +1822,13 @@ hal_status_t HAL_SMARTCARD_SetReceiverTimeout(const hal_smartcard_handle_t *hsma
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_TIMEOUT_VALUE(timeout_etu));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_TIMEOUT_VALUE(timeout_etu))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
   LL_USART_SetRxTimeout(p_smartcardx, timeout_etu);
@@ -1815,6 +1921,13 @@ hal_status_t HAL_SMARTCARD_SetTxCpltIndication(hal_smartcard_handle_t *hsmartcar
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_TX_CPLT(tx_cplt_indication));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_TX_CPLT(tx_cplt_indication))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   hsmartcard->tx_cplt_indication = tx_cplt_indication;
 
@@ -1850,6 +1963,13 @@ hal_status_t HAL_SMARTCARD_SetBlockLength(const hal_smartcard_handle_t *hsmartca
 
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_BLOCK_LENGTH(block_length_byte));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_BLOCK_LENGTH(block_length_byte))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
@@ -2035,6 +2155,13 @@ hal_status_t HAL_SMARTCARD_SetTxFifoThreshold(hal_smartcard_handle_t *hsmartcard
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_FIFO_THRESHOLD(tx_fifo_threshold));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_FIFO_THRESHOLD(tx_fifo_threshold))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);
 
@@ -2083,6 +2210,13 @@ hal_status_t HAL_SMARTCARD_SetRxFifoThreshold(hal_smartcard_handle_t *hsmartcard
 
   ASSERT_DBG_PARAM(hsmartcard != NULL);
   ASSERT_DBG_PARAM(IS_SMARTCARD_FIFO_THRESHOLD(rx_fifo_threshold));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_SMARTCARD_FIFO_THRESHOLD(rx_fifo_threshold))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(hsmartcard->global_state, (uint32_t)HAL_SMARTCARD_STATE_IDLE);
   p_smartcardx = SMARTCARD_GET_INSTANCE(hsmartcard);

@@ -74,7 +74,7 @@ static const uint8_t LL_TIM_OFFSET_TAB_CCRx[] =
   , 0x0CU           /* 3: CCR4 */
   , 0x14U           /* 4: CCR5 */
   , (0x14U + 0x4U)  /* 5: CCR6 */
-  , 0x3CU   /* 6: CCR7 */
+  , 0x3CU           /* 6: CCR7 */
 };
 
 static const uint8_t LL_TIM_SHIFT_TAB_OCxx[] =
@@ -216,16 +216,67 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   *         @arg @ref LL_TIM_CHANNEL_CH7
   * @retval Channel index.
   */
-#define LL_TIM_GET_CHANNEL_INDEX(channel) (((channel) == LL_TIM_CHANNEL_CH1) ? 0U  :\
-                                           ((channel) == LL_TIM_CHANNEL_CH1N) ? 1U :\
-                                           ((channel) == LL_TIM_CHANNEL_CH2) ? 2U  :\
-                                           ((channel) == LL_TIM_CHANNEL_CH2N) ? 3U :\
-                                           ((channel) == LL_TIM_CHANNEL_CH3) ? 4U  :\
-                                           ((channel) == LL_TIM_CHANNEL_CH3N) ? 5U :\
-                                           ((channel) == LL_TIM_CHANNEL_CH4) ? 6U  :\
-                                           ((channel) == LL_TIM_CHANNEL_CH4N) ? 7U :\
-                                           ((channel) == LL_TIM_CHANNEL_CH5) ? 8U  :\
+#define LL_TIM_GET_CHANNEL_INDEX(channel) (((channel) == LL_TIM_CHANNEL_CH1) ? 0U  : \
+                                           ((channel) == LL_TIM_CHANNEL_CH1N) ? 1U : \
+                                           ((channel) == LL_TIM_CHANNEL_CH2) ? 2U  : \
+                                           ((channel) == LL_TIM_CHANNEL_CH2N) ? 3U : \
+                                           ((channel) == LL_TIM_CHANNEL_CH3) ? 4U  : \
+                                           ((channel) == LL_TIM_CHANNEL_CH3N) ? 5U : \
+                                           ((channel) == LL_TIM_CHANNEL_CH4) ? 6U  : \
+                                           ((channel) == LL_TIM_CHANNEL_CH4N) ? 7U : \
+                                           ((channel) == LL_TIM_CHANNEL_CH5) ? 8U  : \
                                            ((channel) == LL_TIM_CHANNEL_CH6) ? 9U  : 10U)
+
+/** @brief  Convert output channel id, excluding complementary channels into output channel index.
+  * @param  channel This parameter can be one of the following values:
+  *         @arg @ref LL_TIM_CHANNEL_CH1
+  *         @arg @ref LL_TIM_CHANNEL_CH2
+  *         @arg @ref LL_TIM_CHANNEL_CH3
+  *         @arg @ref LL_TIM_CHANNEL_CH4
+  *         @arg @ref LL_TIM_CHANNEL_CH5
+  *         @arg @ref LL_TIM_CHANNEL_CH6
+  *         @arg @ref LL_TIM_CHANNEL_CH7
+  * @retval Channel index.
+  */
+#define LL_TIM_GET_OCX_CHANNEL_INDEX(channel) (((channel) == LL_TIM_CHANNEL_CH1) ? 0U : \
+                                               ((channel) == LL_TIM_CHANNEL_CH2) ? 2U : \
+                                               ((channel) == LL_TIM_CHANNEL_CH3) ? 4U : \
+                                               ((channel) == LL_TIM_CHANNEL_CH4) ? 6U : \
+                                               ((channel) == LL_TIM_CHANNEL_CH5) ? 8U : \
+                                               ((channel) == LL_TIM_CHANNEL_CH6) ? 9U : 10U)
+
+/** @brief  Convert output channel id, including complementary channels but
+  *         excluding internal channels, into channel index.
+  * @param  channel This parameter can be one of the following values:
+  *         @arg @ref LL_TIM_CHANNEL_CH1
+  *         @arg @ref LL_TIM_CHANNEL_CH1N
+  *         @arg @ref LL_TIM_CHANNEL_CH2
+  *         @arg @ref LL_TIM_CHANNEL_CH2N
+  *         @arg @ref LL_TIM_CHANNEL_CH3
+  *         @arg @ref LL_TIM_CHANNEL_CH3N
+  *         @arg @ref LL_TIM_CHANNEL_CH4
+  *         @arg @ref LL_TIM_CHANNEL_CH4N
+  * @retval Channel index.
+  */
+#define LL_TIM_GET_OCX_OCXN_CHANNEL_INDEX(channel) (((channel) == LL_TIM_CHANNEL_CH1) ? 0U  : \
+                                                    ((channel) == LL_TIM_CHANNEL_CH1N) ? 1U : \
+                                                    ((channel) == LL_TIM_CHANNEL_CH2) ? 2U  : \
+                                                    ((channel) == LL_TIM_CHANNEL_CH2N) ? 3U : \
+                                                    ((channel) == LL_TIM_CHANNEL_CH3) ? 4U  : \
+                                                    ((channel) == LL_TIM_CHANNEL_CH3N) ? 5U : \
+                                                    ((channel) == LL_TIM_CHANNEL_CH4) ? 6U  : 7U)
+
+/** @brief  Convert input channel id into channel index.
+  * @param  channel This parameter can be one of the following values:
+  *         @arg @ref LL_TIM_CHANNEL_CH1
+  *         @arg @ref LL_TIM_CHANNEL_CH2
+  *         @arg @ref LL_TIM_CHANNEL_CH3
+  *         @arg @ref LL_TIM_CHANNEL_CH4
+  * @retval Channel index.
+  */
+#define LL_TIM_GET_ICX_CHANNEL_INDEX(channel) (((channel) == LL_TIM_CHANNEL_CH1) ? 0U : \
+                                               ((channel) == LL_TIM_CHANNEL_CH2) ? 2U : \
+                                               ((channel) == LL_TIM_CHANNEL_CH3) ? 4U : 6U)
 
 /** @brief  Calculate the deadtime sampling period (in ps).
   * @param  tim_clk timer input clock frequency (in Hz).
@@ -914,6 +965,12 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
                              | TIM_SMCR_TS_2 | TIM_SMCR_TS_3)      /*!< Internal Trigger 11 (ITR11) is used as
                                                                    trigger input */
 #endif /* TIM16 */
+#if defined(TIM20)
+#define LL_TIM_TS_ITR12     (TIM_SMCR_TS_4)                        /*!< Internal Trigger 12 (ITR12) is used as
+                                                                   trigger input */
+#define LL_TIM_TS_ITR13     (TIM_SMCR_TS_0 | TIM_SMCR_TS_4)        /*!< Internal Trigger 13 (ITR13) is used as
+                                                                   trigger input */
+#endif /* TIM20 */
 #define LL_TIM_TS_TI1F_ED   TIM_SMCR_TS_2                          /*!< TI1 Edge Detector (TI1F_ED) is used as
                                                                    trigger input */
 #define LL_TIM_TS_TI1FP1    (TIM_SMCR_TS_2 | TIM_SMCR_TS_0)        /*!< Filtered Timer Input 1 (TI1FP1) is used as
@@ -1006,12 +1063,22 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM1_ETR_IN_GPIO              0x00000000U                                                                    /*!< tim1_etr_in is connected to TIM1_ETR */
 #define LL_TIM_TIM1_ETR_IN_COMP1_OUT         TIM_AF1_ETRSEL_0                                                               /*!< tim1_etr_in is connected to comp1_out */
-#if defined(COMP2)
+#if defined(COMP2) && !defined(COMP3)
 #define LL_TIM_TIM1_ETR_IN_COMP2_OUT         TIM_AF1_ETRSEL_1                                                               /*!< tim1_etr_in is connected to comp2_out */
 #endif /* COMP2 && !COMP3 */
 #define LL_TIM_TIM1_ETR_IN_ADC1_AWD1         (TIM_AF1_ETRSEL_1 | TIM_AF1_ETRSEL_0)                                          /*!< tim1_etr_in is connected to adc1_awd1 */
 #define LL_TIM_TIM1_ETR_IN_ADC1_AWD2         TIM_AF1_ETRSEL_2                                                               /*!< tim1_etr_in is connected to adc1_awd2 */
 #define LL_TIM_TIM1_ETR_IN_ADC1_AWD3         (TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_0)                                          /*!< tim1_etr_in is connected to adc1_awd3 */
+#if defined(COMP3)
+#define LL_TIM_TIM1_ETR_IN_COMP2_OUT         TIM_AF1_ETRSEL_4                                                               /*!< tim1_etr_in is connected to comp2_out */
+#define LL_TIM_TIM1_ETR_IN_COMP3_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_0)                                          /*!< tim1_etr_in is connected to comp3_out */
+#define LL_TIM_TIM1_ETR_IN_COMP4_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_1)                                          /*!< tim1_etr_in is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM1_ETR_IN_PLAY1_OUT6        (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_1 \
+                                              | TIM_AF1_ETRSEL_0)                                                           /*!< tim1_etr_in is connected to play1_out6 */
+#define LL_TIM_TIM1_ETR_IN_PLAY1_OUT8        (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_3)                                          /*!< tim1_etr_in is connected to play1_out8 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1021,7 +1088,7 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM2_ETR_IN_GPIO              0x00000000U                                                                    /*!< tim2_etr_in is connected to TIM2_ETR */
 #define LL_TIM_TIM2_ETR_IN_COMP1_OUT         TIM_AF1_ETRSEL_0                                                               /*!< tim2_etr_in is connected to comp1_out */
-#if defined(COMP2)
+#if defined(COMP2) && !defined(COMP3)
 #define LL_TIM_TIM2_ETR_IN_COMP2_OUT         TIM_AF1_ETRSEL_1                                                               /*!< tim2_etr_in is connected to comp2_out */
 #endif /* COMP2 && !COMP3 */
 #define LL_TIM_TIM2_ETR_IN_ADC1_AWD1         (TIM_AF1_ETRSEL_1 | TIM_AF1_ETRSEL_0)                                          /*!< tim2_etr_in is connected to adc1_awd1 */
@@ -1041,6 +1108,16 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(ETH1)
 #define LL_TIM_TIM2_ETR_IN_ETH1_PTP_PPS_OUT  (TIM_AF1_ETRSEL_3 | TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_1)                       /*!< tim2_etr_in is connected to eth1_ptp_pps_out */
 #endif /* ETH1 */
+#if defined(COMP3)
+#define LL_TIM_TIM2_ETR_IN_COMP2_OUT         TIM_AF1_ETRSEL_4                                                               /*!< tim2_etr_in is connected to comp2_out */
+#define LL_TIM_TIM2_ETR_IN_COMP3_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_0)                                          /*!< tim2_etr_in is connected to comp3_out */
+#define LL_TIM_TIM2_ETR_IN_COMP4_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_1)                                          /*!< tim2_etr_in is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM2_ETR_IN_PLAY1_OUT4        (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_1 \
+                                              | TIM_AF1_ETRSEL_0)                                                           /*!< tim2_etr_in is connected to play1_out4 */
+#define LL_TIM_TIM2_ETR_IN_PLAY1_OUT2        (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_3)                                          /*!< tim2_etr_in is connected to play1_out2 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1051,6 +1128,11 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM3_ETR_IN_GPIO              0x00000000U                                                                    /*!< tim3_etr_in is connected to TIM3_ETR */
 #define LL_TIM_TIM3_ETR_IN_COMP1_OUT         TIM_AF1_ETRSEL_0                                                               /*!< tim3_etr_in is connected to comp1_out */
+#if defined(TIM_ADC2_EXT_TRIGGER_SUPPORT)
+#define LL_TIM_TIM3_ETR_IN_ADC2_AWD1         (TIM_AF1_ETRSEL_1 | TIM_AF1_ETRSEL_0)                                          /*!< tim3_etr_in is connected to adc2_awd1 */
+#define LL_TIM_TIM3_ETR_IN_ADC2_AWD2         TIM_AF1_ETRSEL_2                                                               /*!< tim3_etr_in is connected to adc2_awd2 */
+#define LL_TIM_TIM3_ETR_IN_ADC2_AWD3         (TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_0)                                          /*!< tim3_etr_in is connected to adc2_awd3 */
+#endif /* TIM_ADC2_EXT_TRIGGER_SUPPORT */
 #define LL_TIM_TIM3_ETR_IN_TIM2_ETR          TIM_AF1_ETRSEL_3                                                               /*!< tim3_etr_in is connected to TIM2_ETR */
 #if defined(TIM4)
 #define LL_TIM_TIM3_ETR_IN_TIM4_ETR          (TIM_AF1_ETRSEL_3 | TIM_AF1_ETRSEL_1)                                          /*!< tim3_etr_in is connected to TIM4_ETR */
@@ -1059,6 +1141,16 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(ETH1)
 #define LL_TIM_TIM3_ETR_IN_ETH1_PTP_PPS_OUT  (TIM_AF1_ETRSEL_3 | TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_1)                       /*!< tim3_etr_in is connected to eth1_ptp_pps_out */
 #endif /* ETH1 */
+#if defined(COMP3)
+#define LL_TIM_TIM3_ETR_IN_COMP2_OUT         TIM_AF1_ETRSEL_4                                                               /*!< tim3_etr_in is connected to comp2_out */
+#define LL_TIM_TIM3_ETR_IN_COMP3_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_0)                                          /*!< tim3_etr_in is connected to comp3_out */
+#define LL_TIM_TIM3_ETR_IN_COMP4_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_1)                                          /*!< tim3_etr_in is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM3_ETR_IN_PLAY1_OUT4        (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_1 \
+                                              | TIM_AF1_ETRSEL_0)                                                           /*!< tim3_etr_in is connected to play1_out4 */
+#define LL_TIM_TIM3_ETR_IN_PLAY1_OUT13       (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_3)                                          /*!< tim3_etr_in is connected to play1_out13 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1087,6 +1179,11 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM5_ETR_IN_GPIO              0x00000000U                                                                    /*!< tim5_etr_in is connected to TIM5_ETR */
 #define LL_TIM_TIM5_ETR_IN_COMP1_OUT         TIM_AF1_ETRSEL_0                                                               /*!< tim5_etr_in is connected to comp1_out */
+#if defined(TIM_ADC3_EXT_TRIGGER_SUPPORT)
+#define LL_TIM_TIM5_ETR_IN_ADC3_AWD1         (TIM_AF1_ETRSEL_1 | TIM_AF1_ETRSEL_0)                                          /*!< tim5_etr_in is connected to adc3_awd1 */
+#define LL_TIM_TIM5_ETR_IN_ADC3_AWD2         TIM_AF1_ETRSEL_2                                                               /*!< tim5_etr_in is connected to adc3_awd2 */
+#define LL_TIM_TIM5_ETR_IN_ADC3_AWD3         (TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_0)                                          /*!< tim5_etr_in is connected to adc3_awd3 */
+#endif /* TIM_ADC3_EXT_TRIGGER_SUPPORT */
 #define LL_TIM_TIM5_ETR_IN_TIM2_ETR          TIM_AF1_ETRSEL_3                                                               /*!< tim5_etr_in is connected to TIM2_ETR */
 #if defined(TIM3)
 #define LL_TIM_TIM5_ETR_IN_TIM3_ETR          (TIM_AF1_ETRSEL_3 | TIM_AF1_ETRSEL_0)                                          /*!< tim5_etr_in is connected to TIM3_ETR */
@@ -1094,6 +1191,11 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(TIM4)
 #define LL_TIM_TIM5_ETR_IN_TIM4_ETR          (TIM_AF1_ETRSEL_3 | TIM_AF1_ETRSEL_1)                                          /*!< tim5_etr_in is connected to TIM4_ETR */
 #endif /* TIM4 */
+#if defined(COMP3)
+#define LL_TIM_TIM5_ETR_IN_COMP2_OUT         TIM_AF1_ETRSEL_4                                                               /*!< tim5_etr_in is connected to comp2_out */
+#define LL_TIM_TIM5_ETR_IN_COMP3_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_0)                                          /*!< tim5_etr_in is connected to comp3_out */
+#define LL_TIM_TIM5_ETR_IN_COMP4_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_1)                                          /*!< tim5_etr_in is connected to comp4_out */
+#endif /* COMP3 */
 /**
   * @}
   */
@@ -1104,7 +1206,7 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM8_ETR_IN_GPIO              0x00000000U                                                                    /*!< tim8_etr_in is connected to TIM8_ETR */
 #define LL_TIM_TIM8_ETR_IN_COMP1_OUT         TIM_AF1_ETRSEL_0                                                               /*!< tim8_etr_in is connected to comp1_out */
-#if defined(COMP2)
+#if defined(COMP2) && !defined(COMP3)
 #define LL_TIM_TIM8_ETR_IN_COMP2_OUT         TIM_AF1_ETRSEL_1                                                               /*!< tim8_etr_in is connected to comp2_out */
 #endif /* COMP2 && !COMP3 */
 #if defined(ADC1) && defined(ADC2)
@@ -1121,10 +1223,45 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #define LL_TIM_TIM8_ETR_IN_ADC3_AWD2         (TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_1 | TIM_AF1_ETRSEL_0)                       /*!< tim8_etr_in is connected to adc3_awd2 */
 #define LL_TIM_TIM8_ETR_IN_ADC3_AWD3         TIM_AF1_ETRSEL_3                                                               /*!< tim8_etr_in is connected to adc3_awd3 */
 #endif /* ADC3 */
+#if defined(COMP3)
+#define LL_TIM_TIM8_ETR_IN_COMP2_OUT         TIM_AF1_ETRSEL_4                                                               /*!< tim8_etr_in is connected to comp2_out */
+#define LL_TIM_TIM8_ETR_IN_COMP3_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_0)                                          /*!< tim8_etr_in is connected to comp3_out */
+#define LL_TIM_TIM8_ETR_IN_COMP4_OUT         (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_1)                                          /*!< tim8_etr_in is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM8_ETR_IN_PLAY1_OUT6        (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_1 \
+                                              | TIM_AF1_ETRSEL_0)                                                           /*!< tim8_etr_in is connected to play1_out6 */
+#define LL_TIM_TIM8_ETR_IN_PLAY1_OUT10       (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_3)                                          /*!< tim8_etr_in is connected to play1_out10 */
+#endif /* PLAY1 */
 /**
   * @}
   */
 
+#if defined(TIM20)
+/** @defgroup TIM_LL_EC_TIM20_ETR_IN  TIM20 External Trigger Input
+  * @{
+  */
+#define LL_TIM_TIM20_ETR_IN_GPIO             0x00000000U                                                                    /*!< tim20_etr_in is connected to TIM20_ETR */
+#define LL_TIM_TIM20_ETR_IN_COMP1_OUT        TIM_AF1_ETRSEL_0                                                               /*!< tim20_etr_in is connected to comp1_out */
+#if defined(TIM_ADC3_EXT_TRIGGER_SUPPORT)
+#define LL_TIM_TIM20_ETR_IN_ADC3_AWD1        (TIM_AF1_ETRSEL_1 | TIM_AF1_ETRSEL_0)                                          /*!< tim20_etr_in is connected to adc3_awd1 */
+#define LL_TIM_TIM20_ETR_IN_ADC3_AWD2        TIM_AF1_ETRSEL_2                                                               /*!< tim20_etr_in is connected to adc3_awd2 */
+#define LL_TIM_TIM20_ETR_IN_ADC3_AWD3        (TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_0)                                          /*!< tim20_etr_in is connected to adc3_awd3 */
+#endif /* TIM_ADC3_EXT_TRIGGER_SUPPORT */
+#if defined(COMP3)
+#define LL_TIM_TIM20_ETR_IN_COMP2_OUT        TIM_AF1_ETRSEL_4                                                               /*!< tim20_etr_in is connected to comp2_out */
+#define LL_TIM_TIM20_ETR_IN_COMP3_OUT        (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_0)                                          /*!< tim20_etr_in is connected to comp3_out */
+#define LL_TIM_TIM20_ETR_IN_COMP4_OUT        (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_1)                                          /*!< tim20_etr_in is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM20_ETR_IN_PLAY1_OUT6       (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_2 | TIM_AF1_ETRSEL_1 \
+                                              | TIM_AF1_ETRSEL_0)                                                           /*!< tim20_etr_in is connected to play1_out6 */
+#define LL_TIM_TIM20_ETR_IN_PLAY1_OUT14      (TIM_AF1_ETRSEL_4 | TIM_AF1_ETRSEL_3)                                          /*!< tim20_etr_in is connected to play1_out14 */
+#endif /* PLAY1 */
+/**
+  * @}
+  */
+#endif /* TIM20 */
 
 /** @defgroup TIM_LL_EC_BREAK_POLARITY break polarity
   * @{
@@ -1242,12 +1379,23 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM1_BRK_COMP2_OUT         TIM_AF1_BKCMP2E    /*!< tim1_brk isconnected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM1_BRK_COMP3_OUT         TIM_AF1_BKCMP3E    /*!< tim1_brk isconnected to comp3_out */
+#define LL_TIM_TIM1_BRK_COMP4_OUT         TIM_AF1_BKCMP4E    /*!< tim1_brk isconnected to comp4_out */
+#endif /* COMP3 */
 #define LL_TIM_TIM1_BRK_TIM8_BKIN         TIM_AF1_BKCMP6E    /*!< tim1_brk is connected to TIM8_BKIN */
 #define LL_TIM_TIM1_BRK_TIM15_BKIN        TIM_AF1_BKCMP8E    /*!< tim1_brk is connected to TIM15_BKIN */
 #if defined(TIM16)
 #define LL_TIM_TIM1_BRK_TIM16_BKIN        TIM_AF1_BKCMP9E    /*!< tim1_brk is connected to TIM16_BKIN */
 #define LL_TIM_TIM1_BRK_TIM17_BKIN        TIM_AF1_BKCMP10E   /*!< tim1_brk is connected to TIM17_BKIN */
 #endif /* TIM16 */
+#if defined(TIM20)
+#define LL_TIM_TIM1_BRK_TIM20_BKIN        TIM_AF1_BKCMP11E   /*!< tim1_brk is connected to TIM20_BKIN */
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_TIM_TIM1_BRK_PLAY1_OUT0        TIM_AF1_BKCMP13E   /*!< tim1_brk is connected to play1_out0 */
+#define LL_TIM_TIM1_BRK_PLAY1_OUT1        TIM_AF1_BKCMP14E   /*!< tim1_brk is connected to play1_out1 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1260,12 +1408,23 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM8_BRK_COMP2_OUT         TIM_AF1_BKCMP2E    /*!< tim8_brk isconnected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM8_BRK_COMP3_OUT         TIM_AF1_BKCMP3E    /*!< tim8_brk isconnected to comp3_out */
+#define LL_TIM_TIM8_BRK_COMP4_OUT         TIM_AF1_BKCMP4E    /*!< tim8_brk isconnected to comp4_out */
+#endif /* COMP3 */
 #define LL_TIM_TIM8_BRK_TIM1_BKIN         TIM_AF1_BKCMP5E    /*!< tim8_brk is connected to TIM1_BKIN */
 #define LL_TIM_TIM8_BRK_TIM15_BKIN        TIM_AF1_BKCMP8E    /*!< tim8_brk is connected to TIM15_BKIN */
 #if defined(TIM16)
 #define LL_TIM_TIM8_BRK_TIM16_BKIN        TIM_AF1_BKCMP9E    /*!< tim8_brk is connected to TIM16_BKIN */
 #define LL_TIM_TIM8_BRK_TIM17_BKIN        TIM_AF1_BKCMP10E   /*!< tim8_brk is connected to TIM17_BKIN */
 #endif /* TIM16 */
+#if defined(TIM20)
+#define LL_TIM_TIM8_BRK_TIM20_BKIN        TIM_AF1_BKCMP11E   /*!< tim8_brk is connected to TIM20_BKIN */
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_TIM_TIM8_BRK_PLAY1_OUT0        TIM_AF1_BKCMP13E   /*!< tim8_brk is connected to play1_out0 */
+#define LL_TIM_TIM8_BRK_PLAY1_OUT13       TIM_AF1_BKCMP14E   /*!< tim8_brk is connected to play1_out13 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1278,12 +1437,23 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM15_BRK_COMP2_OUT        TIM_AF1_BKCMP2E    /*!< tim15_brk isconnected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM15_BRK_COMP3_OUT        TIM_AF1_BKCMP3E    /*!< tim15_brk isconnected to comp3_out */
+#define LL_TIM_TIM15_BRK_COMP4_OUT        TIM_AF1_BKCMP4E    /*!< tim15_brk isconnected to comp4_out */
+#endif /* COMP3 */
 #define LL_TIM_TIM15_BRK_TIM1_BKIN        TIM_AF1_BKCMP5E    /*!< tim15_brk is connected to TIM1_BKIN */
 #define LL_TIM_TIM15_BRK_TIM8_BKIN        TIM_AF1_BKCMP6E    /*!< tim15_brk is connected to TIM8_BKIN */
 #if defined(TIM16)
 #define LL_TIM_TIM15_BRK_TIM16_BKIN       TIM_AF1_BKCMP9E    /*!< tim15_brk is connected to TIM16_BKIN */
 #define LL_TIM_TIM15_BRK_TIM17_BKIN       TIM_AF1_BKCMP10E   /*!< tim15_brk is connected to TIM17_BKIN */
 #endif /* TIM16 */
+#if defined(TIM20)
+#define LL_TIM_TIM15_BRK_TIM20_BKIN       TIM_AF1_BKCMP11E   /*!< tim15_brk is connected to TIM20_BKIN */
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_TIM_TIM15_BRK_PLAY1_OUT4       TIM_AF1_BKCMP13E   /*!< tim15_brk is connected to play1_out4 */
+#define LL_TIM_TIM15_BRK_PLAY1_OUT5       TIM_AF1_BKCMP14E   /*!< tim15_brk is connected to play1_out5 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1294,10 +1464,22 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM16_BRK_GPIO             TIM_AF1_BKINE      /*!< tim16_brk is connected to TIM1_BKIN */
 #define LL_TIM_TIM16_BRK_COMP1_OUT        TIM_AF1_BKCMP1E    /*!< tim16_brk isconnected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM16_BRK_COMP2_OUT        TIM_AF1_BKCMP2E    /*!< tim16_brk isconnected to comp2_out */
+#define LL_TIM_TIM16_BRK_COMP3_OUT        TIM_AF1_BKCMP3E    /*!< tim16_brk isconnected to comp3_out */
+#define LL_TIM_TIM16_BRK_COMP4_OUT        TIM_AF1_BKCMP4E    /*!< tim16_brk isconnected to comp4_out */
+#endif /* COMP3 */
 #define LL_TIM_TIM16_BRK_TIM1_BKIN        TIM_AF1_BKCMP5E    /*!< tim16_brk is connected to TIM1_BKIN */
 #define LL_TIM_TIM16_BRK_TIM8_BKIN        TIM_AF1_BKCMP6E    /*!< tim16_brk is connected to TIM8_BKIN */
 #define LL_TIM_TIM16_BRK_TIM15_BKIN       TIM_AF1_BKCMP8E    /*!< tim16_brk is connected to TIM15_BKIN */
 #define LL_TIM_TIM16_BRK_TIM17_BKIN       TIM_AF1_BKCMP10E   /*!< tim16_brk is connected to TIM17_BKIN */
+#if defined(TIM20)
+#define LL_TIM_TIM16_BRK_TIM20_BKIN       TIM_AF1_BKCMP11E   /*!< tim16_brk is connected to TIM20_BKIN */
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_TIM_TIM16_BRK_PLAY1_OUT4       TIM_AF1_BKCMP13E   /*!< tim16_brk is connected to play1_out4 */
+#define LL_TIM_TIM16_BRK_PLAY1_OUT7       TIM_AF1_BKCMP14E   /*!< tim16_brk is connected to play1_out7 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1309,15 +1491,51 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM17_BRK_GPIO             TIM_AF1_BKINE      /*!< tim17_brk is connected to TIM1_BKIN */
 #define LL_TIM_TIM17_BRK_COMP1_OUT        TIM_AF1_BKCMP1E    /*!< tim17_brk isconnected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM17_BRK_COMP2_OUT        TIM_AF1_BKCMP2E    /*!< tim17_brk isconnected to comp2_out */
+#define LL_TIM_TIM17_BRK_COMP3_OUT        TIM_AF1_BKCMP3E    /*!< tim17_brk isconnected to comp3_out */
+#define LL_TIM_TIM17_BRK_COMP4_OUT        TIM_AF1_BKCMP4E    /*!< tim17_brk isconnected to comp4_out */
+#endif /* COMP3 */
 #define LL_TIM_TIM17_BRK_TIM1_BKIN        TIM_AF1_BKCMP5E    /*!< tim17_brk is connected to TIM1_BKIN */
 #define LL_TIM_TIM17_BRK_TIM8_BKIN        TIM_AF1_BKCMP6E    /*!< tim17_brk is connected to TIM8_BKIN */
 #define LL_TIM_TIM17_BRK_TIM15_BKIN       TIM_AF1_BKCMP8E    /*!< tim17_brk is connected to TIM15_BKIN */
 #define LL_TIM_TIM17_BRK_TIM16_BKIN       TIM_AF1_BKCMP9E    /*!< tim17_brk is connected to TIM16_BKIN */
+#if defined(TIM20)
+#define LL_TIM_TIM17_BRK_TIM20_BKIN       TIM_AF1_BKCMP11E   /*!< tim17_brk is connected to TIM20_BKIN */
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_TIM_TIM17_BRK_PLAY1_OUT4       TIM_AF1_BKCMP13E   /*!< tim17_brk is connected to play1_out4 */
+#define LL_TIM_TIM17_BRK_PLAY1_OUT12      TIM_AF1_BKCMP14E   /*!< tim17_brk is connected to play1_out12 */
+#endif /* PLAY1 */
 /**
   * @}
   */
 #endif /* TIM17 */
 
+#if defined(TIM20)
+/** @defgroup TIM_LL_EC_TIM20_BRK  TIM20 Break Input
+  * @{
+  */
+#define LL_TIM_TIM20_BRK_GPIO             TIM_AF1_BKINE      /*!< tim20_brk is connected to TIM20_BKIN */
+#define LL_TIM_TIM20_BRK_COMP1_OUT        TIM_AF1_BKCMP1E    /*!< tim20_brk isconnected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM20_BRK_COMP2_OUT        TIM_AF1_BKCMP2E    /*!< tim20_brk isconnected to comp2_out */
+#define LL_TIM_TIM20_BRK_COMP3_OUT        TIM_AF1_BKCMP3E    /*!< tim20_brk isconnected to comp3_out */
+#define LL_TIM_TIM20_BRK_COMP4_OUT        TIM_AF1_BKCMP4E    /*!< tim20_brk isconnected to comp4_out */
+#endif /* COMP3 */
+#define LL_TIM_TIM20_BRK_TIM1_BKIN        TIM_AF1_BKCMP5E    /*!< tim20_brk is connected to TIM1_BKIN */
+#define LL_TIM_TIM20_BRK_TIM8_BKIN        TIM_AF1_BKCMP6E    /*!< tim20_brk is connected to TIM8_BKIN */
+#define LL_TIM_TIM20_BRK_TIM15_BKIN       TIM_AF1_BKCMP8E    /*!< tim20_brk is connected to TIM15_BKIN */
+#define LL_TIM_TIM20_BRK_TIM16_BKIN       TIM_AF1_BKCMP9E    /*!< tim20_brk is connected to TIM16_BKIN */
+#define LL_TIM_TIM20_BRK_TIM17_BKIN       TIM_AF1_BKCMP10E   /*!< tim20_brk is connected to TIM17_BKIN */
+#if defined(PLAY1)
+#define LL_TIM_TIM20_BRK_PLAY1_OUT0       TIM_AF1_BKCMP13E   /*!< tim20_brk is connected to play1_out0 */
+#define LL_TIM_TIM20_BRK_PLAY1_OUT9       TIM_AF1_BKCMP14E   /*!< tim20_brk is connected to play1_out9 */
+#endif /* PLAY1 */
+/**
+  * @}
+  */
+#endif /* TIM20 */
 
 /** @defgroup TIM_LL_EC_TIM1_BRK2  TIM1 Break2 Input
   * @{
@@ -1327,7 +1545,18 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM1_BRK2_COMP2_OUT        TIM_AF2_BK2CMP2E   /*!< tim1_brk2 isconnected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM1_BRK2_COMP3_OUT        TIM_AF2_BK2CMP3E   /*!< tim1_brk2 isconnected to comp3_out */
+#define LL_TIM_TIM1_BRK2_COMP4_OUT        TIM_AF2_BK2CMP4E   /*!< tim1_brk2 isconnected to comp4_out */
+#endif /* COMP3 */
 #define LL_TIM_TIM1_BRK2_TIM8_BKIN2       TIM_AF2_BK2CMP6E   /*!< tim1_brk2 is connected to TIM8_BKIN2 */
+#if defined(TIM20)
+#define LL_TIM_TIM1_BRK2_TIM20_BKIN2      TIM_AF2_BK2CMP7E   /*!< tim1_brk2 is connected to TIM20_BKIN2 */
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_TIM_TIM1_BRK2_PLAY1_OUT2       TIM_AF2_BK2CMP13E  /*!< tim1_brk2 is connected to play1_out2 */
+#define LL_TIM_TIM1_BRK2_PLAY1_OUT3       TIM_AF2_BK2CMP14E  /*!< tim1_brk2 is connected to play1_out3 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1340,11 +1569,43 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM8_BRK2_COMP2_OUT        TIM_AF2_BK2CMP2E   /*!< tim8_brk2 isconnected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM8_BRK2_COMP3_OUT        TIM_AF2_BK2CMP3E   /*!< tim8_brk2 isconnected to comp3_out */
+#define LL_TIM_TIM8_BRK2_COMP4_OUT        TIM_AF2_BK2CMP4E   /*!< tim8_brk2 isconnected to comp4_out */
+#endif /* COMP3 */
 #define LL_TIM_TIM8_BRK2_TIM1_BKIN2       TIM_AF2_BK2CMP5E   /*!< tim8_brk2 is connected to TIM1_BKIN2 */
+#if defined(TIM20)
+#define LL_TIM_TIM8_BRK2_TIM20_BKIN2      TIM_AF2_BK2CMP7E   /*!< tim8_brk2 is connected to TIM20_BKIN2 */
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_TIM_TIM8_BRK2_PLAY1_OUT2       TIM_AF2_BK2CMP13E  /*!< tim8_brk2 is connected to play1_out2 */
+#define LL_TIM_TIM8_BRK2_PLAY1_OUT15      TIM_AF2_BK2CMP14E  /*!< tim8_brk2 is connected to play1_out15 */
+#endif /* PLAY1 */
 /**
   * @}
   */
 
+#if defined(TIM20)
+/** @defgroup TIM_LL_EC_TIM20_BRK2  TIM20 Break2 Input
+  * @{
+  */
+#define LL_TIM_TIM20_BRK2_GPIO             TIM_AF2_BK2INE     /*!< tim20_brk2 is connected to TIM20_BKIN2 */
+#define LL_TIM_TIM20_BRK2_COMP1_OUT        TIM_AF2_BK2CMP1E   /*!< tim20_brk2 isconnected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM20_BRK2_COMP2_OUT        TIM_AF2_BK2CMP2E   /*!< tim20_brk2 isconnected to comp2_out */
+#define LL_TIM_TIM20_BRK2_COMP3_OUT        TIM_AF2_BK2CMP3E   /*!< tim20_brk2 isconnected to comp3_out */
+#define LL_TIM_TIM20_BRK2_COMP4_OUT        TIM_AF2_BK2CMP4E   /*!< tim20_brk2 isconnected to comp4_out */
+#endif /* COMP3 */
+#define LL_TIM_TIM20_BRK2_TIM1_BKIN2       TIM_AF2_BK2CMP5E   /*!< tim20_brk2 is connected to TIM1_BKIN2 */
+#define LL_TIM_TIM20_BRK2_TIM8_BKIN2       TIM_AF2_BK2CMP6E   /*!< tim20_brk2 is connected to TIM8_BKIN2 */
+#if defined(PLAY1)
+#define LL_TIM_TIM20_BRK2_PLAY1_OUT2       TIM_AF2_BK2CMP13E  /*!< tim20_brk2 is connected to play1_out2 */
+#define LL_TIM_TIM20_BRK2_PLAY1_OUT11      TIM_AF2_BK2CMP14E  /*!< tim20_brk2 is connected to play1_out11 */
+#endif /* PLAY1 */
+/**
+  * @}
+  */
+#endif /* TIM20 */
 /**
   * @}
   */
@@ -1598,9 +1859,17 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM1_TI1_GPIO                 0x00000000U                                                     /*!< tim1_ti1 is connected to TIM1_CH1 */
 #define LL_TIM_TIM1_TI1_COMP1_OUT            TIM_TISEL_TI1SEL_0                                              /*!< tim1_ti1 is connected to comp1_out */
-#if defined(COMP2)
+#if defined(COMP2) && !defined(COMP3)
 #define LL_TIM_TIM1_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_1                                              /*!< tim1_ti1 is connected to comp2_out */
 #endif /* COMP2 && !COMP3 */
+#if defined(COMP3)
+#define LL_TIM_TIM1_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_3                                              /*!< tim1_ti1 is connected to comp2_out */
+#define LL_TIM_TIM1_TI1_COMP3_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim1_ti1 is connected to comp3_out */
+#define LL_TIM_TIM1_TI1_COMP4_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim1_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM1_TI1_PLAY1_OUT0           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim1_ti1 is connected to play1_out0 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1609,6 +1878,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM1_TI2_GPIO                 0x00000000U                                                     /*!< tim1_ti2 is connected to TIM1_CH2 */
+#if defined(PLAY1)
+#define LL_TIM_TIM1_TI2_PLAY1_OUT2           (TIM_TISEL_TI2SEL_3 | TIM_TISEL_TI2SEL_0)                       /*!< tim1_ti2 is connected to play1_out2 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1617,6 +1889,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM1_TI3_GPIO                 0x00000000U                                                     /*!< tim1_ti3 is connected to TIM1_CH3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM1_TI3_PLAY1_OUT1           (TIM_TISEL_TI3SEL_1 | TIM_TISEL_TI3SEL_0)                       /*!< tim1_ti3 is connected to play1_out1 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1625,6 +1900,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM1_TI4_GPIO                 0x00000000U                                                     /*!< tim1_ti4 is connected to TIM1_CH4 */
+#if defined(PLAY1)
+#define LL_TIM_TIM1_TI4_PLAY1_OUT8           (TIM_TISEL_TI4SEL_1 | TIM_TISEL_TI4SEL_0)                       /*!< tim1_ti4 is connected to play1_out8 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1634,7 +1912,7 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM2_TI1_GPIO                 0x00000000U                                                     /*!< tim2_ti1 is connected to TIM2_CH1 */
 #define LL_TIM_TIM2_TI1_COMP1_OUT            TIM_TISEL_TI1SEL_0                                              /*!< tim2_ti1 is connected to comp1_out */
-#if defined(COMP2)
+#if defined(COMP2) && !defined(COMP3)
 #define LL_TIM_TIM2_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_1                                              /*!< tim2_ti1 is connected to comp2_out */
 #elif defined(ETH1)
 #define LL_TIM_TIM2_TI1_ETH1_PTP_PPS_OUT     TIM_TISEL_TI1SEL_1                                              /*!< tim2_ti1 is connected to eth1_ptp_pps_out */
@@ -1648,6 +1926,14 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(FDCAN1)
 #define LL_TIM_TIM2_TI1_FDCAN1_RXEOF_EVT     (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1 | TIM_TISEL_TI1SEL_0)  /*!< tim2_ti1 is connected to fdcan1_rxeof_evt */
 #endif /* FDCAN1 */
+#if defined(COMP3)
+#define LL_TIM_TIM2_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_3                                              /*!< tim2_ti1 is connected to comp2_out */
+#define LL_TIM_TIM2_TI1_COMP3_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim2_ti1 is connected to comp3_out */
+#define LL_TIM_TIM2_TI1_COMP4_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim2_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM2_TI1_PLAY1_OUT15          (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim2_ti1 is connected to play1_out15 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1662,6 +1948,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(FDCAN1)
 #define LL_TIM_TIM2_TI2_FDCAN1_TXEOF_EVT     (TIM_TISEL_TI2SEL_2 | TIM_TISEL_TI2SEL_1 | TIM_TISEL_TI2SEL_0)  /*!< tim2_ti2 is connected to fdcan1_txeof_evt */
 #endif /* FDCAN1 */
+#if defined(PLAY1)
+#define LL_TIM_TIM2_TI2_PLAY1_OUT15          (TIM_TISEL_TI2SEL_3 | TIM_TISEL_TI2SEL_0)                       /*!< tim2_ti2 is connected to play1_out15 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1670,6 +1959,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM2_TI3_GPIO                 0x00000000U                                                     /*!< tim2_ti3 is connected to TIM2_CH3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM2_TI3_PLAY1_OUT3           (TIM_TISEL_TI3SEL_1 | TIM_TISEL_TI3SEL_0)                       /*!< tim2_ti3 is connected to play1_out3 */
+#endif /* PLAY1 */
 #if defined(FDCAN2)
 #define LL_TIM_TIM2_TI3_FDCAN2_RXEOF_EVT     (TIM_TISEL_TI3SEL_2 | TIM_TISEL_TI3SEL_1 | TIM_TISEL_TI3SEL_0)  /*!< tim2_ti3 is connected to fdcan2_rxeof_evt */
 #endif /* FDCAN2 */
@@ -1685,6 +1977,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM2_TI4_COMP2_OUT            TIM_TISEL_TI4SEL_1                                              /*!< tim2_ti4 is connected to comp2_out */
 #endif /* COMP2 */
+#if defined(PLAY1)
+#define LL_TIM_TIM2_TI4_PLAY1_OUT0           (TIM_TISEL_TI4SEL_1 | TIM_TISEL_TI4SEL_0)                       /*!< tim2_ti4 is connected to play1_out0 */
+#endif /* PLAY1 */
 #if defined(FDCAN2)
 #define LL_TIM_TIM2_TI4_FDCAN2_TXEOF_EVT     (TIM_TISEL_TI4SEL_2 | TIM_TISEL_TI4SEL_1 | TIM_TISEL_TI4SEL_0)  /*!< tim2_ti4 is connected to fdcan2_txeof_evt */
 #endif /* FDCAN2 */
@@ -1702,6 +1997,14 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #define LL_TIM_TIM3_TI1_ETH1_PTP_PPS_OUT     TIM_TISEL_TI1SEL_1                                              /*!< tim3_ti1 is connected to eth1_ptp_pps_out */
 #define LL_TIM_TIM3_TI1_FDCAN2_RXEOF_EVT     (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1 | TIM_TISEL_TI1SEL_0)  /*!< tim3_ti1 is connected to fdcan2_rxeof_evt */
 #endif /* FDCAN2 */
+#if defined(COMP3)
+#define LL_TIM_TIM3_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_3                                              /*!< tim3_ti1 is connected to comp2_out */
+#define LL_TIM_TIM3_TI1_COMP3_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim3_ti1 is connected to comp3_out */
+#define LL_TIM_TIM3_TI1_COMP4_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim3_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM3_TI1_PLAY1_OUT8           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim3_ti1 is connected to play1_out8 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1713,6 +2016,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(FDCAN2)
 #define LL_TIM_TIM3_TI2_FDCAN2_TXEOF_EVT     (TIM_TISEL_TI2SEL_2 | TIM_TISEL_TI2SEL_1 | TIM_TISEL_TI2SEL_0)  /*!< tim3_ti2 is connected to fdcan2_txeof_evt */
 #endif /* FDCAN2 */
+#if defined(PLAY1)
+#define LL_TIM_TIM3_TI2_PLAY1_OUT9           (TIM_TISEL_TI2SEL_3 | TIM_TISEL_TI2SEL_0)                       /*!< tim3_ti2 is connected to play1_out9 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1721,6 +2027,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM3_TI3_GPIO                 0x00000000U                                                     /*!< tim3_ti3 is connected to TIM3_CH3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM3_TI3_PLAY1_OUT10          (TIM_TISEL_TI3SEL_1 | TIM_TISEL_TI3SEL_0)                       /*!< tim3_ti3 is connected to play1_out10 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1729,6 +2038,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM3_TI4_GPIO                 0x00000000U                                                     /*!< tim3_ti4 is connected to TIM3_CH4 */
+#if defined(PLAY1)
+#define LL_TIM_TIM3_TI4_PLAY1_OUT11          (TIM_TISEL_TI4SEL_1 | TIM_TISEL_TI4SEL_0)                       /*!< tim3_ti4 is connected to play1_out11 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1776,6 +2088,11 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM5_TI1_GPIO                 0x00000000U                                                     /*!< tim5_ti1 is connected to TIM5_CH1 */
 #define LL_TIM_TIM5_TI1_COMP1_OUT            TIM_TISEL_TI1SEL_0                                              /*!< tim5_ti1 is connected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM5_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_3                                              /*!< tim5_ti1 is connected to comp2_out */
+#define LL_TIM_TIM5_TI1_COMP3_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim5_ti1 is connected to comp3_out */
+#define LL_TIM_TIM5_TI1_COMP4_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim5_ti1 is connected to comp4_out */
+#endif /* COMP3 */
 /**
   * @}
   */
@@ -1810,9 +2127,17 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM8_TI1_GPIO                 0x00000000U                                                     /*!< tim8_ti1 is connected to TIM8_CH1 */
 #define LL_TIM_TIM8_TI1_COMP1_OUT            TIM_TISEL_TI1SEL_0                                              /*!< tim8_ti1 is connected to comp1_out */
-#if defined(COMP2)
+#if defined(COMP2) && !defined(COMP3)
 #define LL_TIM_TIM8_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_1                                              /*!< tim8_ti1 is connected to comp2_out */
 #endif /* COMP2 && !COMP3 */
+#if defined(COMP3)
+#define LL_TIM_TIM8_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_3                                              /*!< tim8_ti1 is connected to comp2_out */
+#define LL_TIM_TIM8_TI1_COMP3_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim8_ti1 is connected to comp3_out */
+#define LL_TIM_TIM8_TI1_COMP4_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim8_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM8_TI1_PLAY1_OUT14          (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim8_ti1 is connected to play1_out14 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1821,6 +2146,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM8_TI2_GPIO                 0x00000000U                                                     /*!< tim8_ti2 is connected to TIM8_CH2 */
+#if defined(PLAY1)
+#define LL_TIM_TIM8_TI2_PLAY1_OUT10          (TIM_TISEL_TI2SEL_3 | TIM_TISEL_TI2SEL_0)                       /*!< tim8_ti2 is connected to play1_out10 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1829,6 +2157,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM8_TI3_GPIO                 0x00000000U                                                     /*!< tim8_ti3 is connected to TIM8_CH3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM8_TI3_PLAY1_OUT12          (TIM_TISEL_TI3SEL_1 | TIM_TISEL_TI3SEL_0)                       /*!< tim8_ti3 is connected to play1_out12 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1837,6 +2168,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM8_TI4_GPIO                 0x00000000U                                                     /*!< tim8_ti4 is connected to TIM8_CH4 */
+#if defined(PLAY1)
+#define LL_TIM_TIM8_TI4_PLAY1_OUT5           (TIM_TISEL_TI4SEL_1 | TIM_TISEL_TI4SEL_0)                       /*!< tim8_ti4 is connected to play1_out5 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1846,13 +2180,21 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM12_TI1_GPIO                0x00000000U                                                     /*!< tim12_ti1 is connected to TIM12_CH1 */
 #define LL_TIM_TIM12_TI1_COMP1_OUT           TIM_TISEL_TI1SEL_0                                              /*!< tim12_ti1 is connected to comp1_out */
-#if defined(COMP2)
+#if defined(COMP2) && !defined(COMP3)
 #define LL_TIM_TIM12_TI1_COMP2_OUT           TIM_TISEL_TI1SEL_1                                              /*!< tim12_ti1 is connected to comp2_out */
 #endif /* COMP2 && !COMP3 */
 #define LL_TIM_TIM12_TI1_MCO1                (TIM_TISEL_TI1SEL_1 | TIM_TISEL_TI1SEL_0)                       /*!< tim12_ti1 is connected to MCO1 */
 #define LL_TIM_TIM12_TI1_MCO2                TIM_TISEL_TI1SEL_2                                              /*!< tim12_ti1 is connected to MCO2 */
 #define LL_TIM_TIM12_TI1_HSE_RTC             (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_0)                       /*!< tim12_ti1 is connected to hse_1M_ck */
 #define LL_TIM_TIM12_TI1_I3C1_IBI_ACK        (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1 | TIM_TISEL_TI1SEL_0)  /*!< tim12_ti1 is connected to i3c1_ibi_ack */
+#if defined(COMP3)
+#define LL_TIM_TIM12_TI1_COMP2_OUT           TIM_TISEL_TI1SEL_3                                              /*!< tim12_ti1 is connected to comp2_out */
+#define LL_TIM_TIM12_TI1_COMP3_OUT           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim12_ti1 is connected to comp3_out */
+#define LL_TIM_TIM12_TI1_COMP4_OUT           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim12_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM12_TI1_PLAY1_OUT7          (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim12_ti1 is connected to play1_out7 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1861,6 +2203,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM12_TI2_GPIO                0x00000000U                                                     /*!< tim12_ti2 is connected to TIM12_CH2 */
+#if defined(PLAY1)
+#define LL_TIM_TIM12_TI2_PLAY1_OUT14         (TIM_TISEL_TI2SEL_3 | TIM_TISEL_TI2SEL_0)                       /*!< tim12_ti2 is connected to play1_out14 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1870,13 +2215,21 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM15_TI1_GPIO                0x00000000U                                                     /*!< tim15_ti1 is connected to TIM15_CH1 */
 #define LL_TIM_TIM15_TI1_COMP1_OUT           TIM_TISEL_TI1SEL_0                                              /*!< tim15_ti1 is connected to comp1_out */
-#if defined(COMP2)
+#if defined(COMP2) && !defined(COMP3)
 #define LL_TIM_TIM15_TI1_COMP2_OUT           TIM_TISEL_TI1SEL_1                                              /*!< tim15_ti1 is connected to comp2_out */
 #endif /* COMP2 && !COMP3 */
 #define LL_TIM_TIM15_TI1_LSE                 (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_0)                       /*!< tim15_ti1 is connected to LSE */
 #if defined(FDCAN2)
 #define LL_TIM_TIM15_TI1_FDCAN2_RXEOF_EVT    (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1 | TIM_TISEL_TI1SEL_0)  /*!< tim15_ti1 is connected to fdcan2_rxeof_evt */
 #endif /* FDCAN2 */
+#if defined(COMP3)
+#define LL_TIM_TIM15_TI1_COMP2_OUT           TIM_TISEL_TI1SEL_3                                              /*!< tim15_ti1 is connected to comp2_out */
+#define LL_TIM_TIM15_TI1_COMP3_OUT           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim15_ti1 is connected to comp3_out */
+#define LL_TIM_TIM15_TI1_COMP4_OUT           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim15_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM15_TI1_PLAY1_OUT4          (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim15_ti1 is connected to play1_out4 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1888,6 +2241,9 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(FDCAN2)
 #define LL_TIM_TIM15_TI2_FDCAN2_TXEOF_EVT    (TIM_TISEL_TI2SEL_2 | TIM_TISEL_TI2SEL_1 | TIM_TISEL_TI2SEL_0)  /*!< tim15_ti2 is connected to fdcan2_txeof_evt */
 #endif /* FDCAN2 */
+#if defined(PLAY1)
+#define LL_TIM_TIM15_TI2_PLAY1_OUT5          (TIM_TISEL_TI2SEL_3 | TIM_TISEL_TI2SEL_0)                       /*!< tim15_ti2 is connected to play1_out5 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1903,6 +2259,14 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #define LL_TIM_TIM16_TI1_RTC_WUT_TRG         (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_0)                       /*!< tim16_ti1 is connected to rtc_wut_trg */
 #define LL_TIM_TIM16_TI1_MCO1                (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)                       /*!< tim16_ti1 is connected to MCO1 */
 #define LL_TIM_TIM16_TI1_MCO2                (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1 | TIM_TISEL_TI1SEL_0)  /*!< tim16_ti1 is connected to MCO2 */
+#if defined(COMP3)
+#define LL_TIM_TIM16_TI1_COMP2_OUT           TIM_TISEL_TI1SEL_3                                              /*!< tim16_ti1 is connected to comp2_out */
+#define LL_TIM_TIM16_TI1_COMP3_OUT           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim16_ti1 is connected to comp3_out */
+#define LL_TIM_TIM16_TI1_COMP4_OUT           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim16_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM16_TI1_PLAY1_OUT5          (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim16_ti1 is connected to play1_out5 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1916,11 +2280,70 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #define LL_TIM_TIM17_TI1_MCO1                (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_0)                       /*!< tim17_ti1 is connected to MCO1 */
 #define LL_TIM_TIM17_TI1_MCO2                (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)                       /*!< tim17_ti1 is connected to MCO2 */
 #define LL_TIM_TIM17_TI1_I3C1_IBI_ACK        (TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1 | TIM_TISEL_TI1SEL_0)  /*!< tim17_ti1 is connected to i3c1_ibi_ack */
+#if defined(COMP3)
+#define LL_TIM_TIM17_TI1_COMP2_OUT           TIM_TISEL_TI1SEL_3                                              /*!< tim17_ti1 is connected to comp2_out */
+#define LL_TIM_TIM17_TI1_COMP3_OUT           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim17_ti1 is connected to comp3_out */
+#define LL_TIM_TIM17_TI1_COMP4_OUT           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim17_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM17_TI1_PLAY1_OUT9          (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim17_ti1 is connected to play1_out9 */
+#endif /* PLAY1 */
 /**
   * @}
   */
 #endif /* TIM16 */
 
+#if defined(TIM20)
+/** @defgroup TIM_LL_EC_TIM20_TI1  TIM20 Input Ch1
+  * @{
+  */
+#define LL_TIM_TIM20_TI1_GPIO                 0x00000000U                                                     /*!< tim20_ti1 is connected to TIM20_CH1 */
+#define LL_TIM_TIM20_TI1_COMP1_OUT            TIM_TISEL_TI1SEL_0                                              /*!< tim20_ti1 is connected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM20_TI1_COMP2_OUT            TIM_TISEL_TI1SEL_3                                              /*!< tim20_ti1 is connected to comp2_out */
+#define LL_TIM_TIM20_TI1_COMP3_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_0)                       /*!< tim20_ti1 is connected to comp3_out */
+#define LL_TIM_TIM20_TI1_COMP4_OUT            (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_1)                       /*!< tim20_ti1 is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM20_TI1_PLAY1_OUT3           (TIM_TISEL_TI1SEL_3 | TIM_TISEL_TI1SEL_2 | TIM_TISEL_TI1SEL_1)  /*!< tim20_ti1 is connected to play1_out3 */
+#endif /* PLAY1 */
+/**
+  * @}
+  */
+
+/** @defgroup TIM_LL_EC_TIM20_TI2  TIM20 Input Ch2
+  * @{
+  */
+#define LL_TIM_TIM20_TI2_GPIO                 0x00000000U                                                     /*!< tim20_ti2 is connected to TIM20_CH2 */
+#if defined(PLAY1)
+#define LL_TIM_TIM20_TI2_PLAY1_OUT7           (TIM_TISEL_TI2SEL_3 | TIM_TISEL_TI2SEL_0)                       /*!< tim20_ti2 is connected to play1_out7 */
+#endif /* PLAY1 */
+/**
+  * @}
+  */
+
+/** @defgroup TIM_LL_EC_TIM20_TI3  TIM20 Input Ch3
+  * @{
+  */
+#define LL_TIM_TIM20_TI3_GPIO                 0x00000000U                                                     /*!< tim20_ti3 is connected to TIM20_CH3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM20_TI3_PLAY1_OUT8           (TIM_TISEL_TI3SEL_1 | TIM_TISEL_TI3SEL_0)                       /*!< tim20_ti3 is connected to play1_out8 */
+#endif /* PLAY1 */
+/**
+  * @}
+  */
+
+/** @defgroup TIM_LL_EC_TIM20_TI4  TIM20 Input Ch4
+  * @{
+  */
+#define LL_TIM_TIM20_TI4_GPIO                 0x00000000U                                                     /*!< tim20_ti4 is connected to TIM20_CH4 */
+#if defined(PLAY1)
+#define LL_TIM_TIM20_TI4_PLAY1_OUT9           (TIM_TISEL_TI4SEL_1 | TIM_TISEL_TI4SEL_0)                       /*!< tim20_ti4 is connected to play1_out9 */
+#endif /* PLAY1 */
+/**
+  * @}
+  */
+#endif /* TIM20 */
 
 /** @defgroup TIM_LL_EC_OCREF_CLR_INT OCREF clear input selection
   * @{
@@ -1933,6 +2356,14 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM1_OCREF_CLR_INT_COMP2_OUT    TIM_AF2_OCRSEL_0     /*!< tim1_ocref_clr is connected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM1_OCREF_CLR_INT_COMP3_OUT    TIM_AF2_OCRSEL_1     /*!< tim1_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM1_OCREF_CLR_INT_COMP4_OUT    TIM_AF2_OCRSEL_2     /*!< tim1_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM1_OCREF_CLR_INT_PLAY1_OUT0   (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2)    /*!< tim1_ocref_clr is connected to play1_out0 */
+#define LL_TIM_TIM1_OCREF_CLR_INT_PLAY1_OUT6   (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2 | TIM_AF2_OCRSEL_0)     /*!< tim1_ocref_clr is connected to play1_out6 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1945,6 +2376,14 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM2_OCREF_CLR_INT_COMP2_OUT    TIM_AF2_OCRSEL_0     /*!< tim2_ocref_clr is connected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM2_OCREF_CLR_INT_COMP3_OUT    TIM_AF2_OCRSEL_1     /*!< tim2_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM2_OCREF_CLR_INT_COMP4_OUT    TIM_AF2_OCRSEL_2     /*!< tim2_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM2_OCREF_CLR_INT_PLAY1_OUT15  (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2)    /*!< tim2_ocref_clr is connected to play1_out15 */
+#define LL_TIM_TIM2_OCREF_CLR_INT_PLAY1_OUT7   (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2 | TIM_AF2_OCRSEL_0)     /*!< tim2_ocref_clr is connected to play1_out7 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1955,6 +2394,15 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM3_OCREF_CLR_INT_ETR          TIM_SMCR_OCCS        /*!< tim3_ocref_clr is connected to tim_etrf */
 #define LL_TIM_TIM3_OCREF_CLR_INT_COMP1_OUT    0x00000000U          /*!< tim3_ocref_clr is connected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM3_OCREF_CLR_INT_COMP2_OUT    TIM_AF2_OCRSEL_0     /*!< tim3_ocref_clr is connected to comp2_out */
+#define LL_TIM_TIM3_OCREF_CLR_INT_COMP3_OUT    TIM_AF2_OCRSEL_1     /*!< tim3_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM3_OCREF_CLR_INT_COMP4_OUT    TIM_AF2_OCRSEL_2     /*!< tim3_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM3_OCREF_CLR_INT_PLAY1_OUT3   (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2)    /*!< tim3_ocref_clr is connected to play1_out3 */
+#define LL_TIM_TIM3_OCREF_CLR_INT_PLAY1_OUT2   (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2 | TIM_AF2_OCRSEL_0)     /*!< tim3_ocref_clr is connected to play1_out2 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -1977,6 +2425,11 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   */
 #define LL_TIM_TIM5_OCREF_CLR_INT_ETR          TIM_SMCR_OCCS        /*!< tim5_ocref_clr is connected to tim_etrf */
 #define LL_TIM_TIM5_OCREF_CLR_INT_COMP1_OUT    0x00000000U          /*!< tim5_ocref_clr is connected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM5_OCREF_CLR_INT_COMP2_OUT    TIM_AF2_OCRSEL_0     /*!< tim5_ocref_clr is connected to comp2_out */
+#define LL_TIM_TIM5_OCREF_CLR_INT_COMP3_OUT    TIM_AF2_OCRSEL_1     /*!< tim5_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM5_OCREF_CLR_INT_COMP4_OUT    TIM_AF2_OCRSEL_2     /*!< tim5_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
 /**
   * @}
   */
@@ -1990,6 +2443,14 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM8_OCREF_CLR_INT_COMP2_OUT    TIM_AF2_OCRSEL_0     /*!< tim8_ocref_clr is connected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM8_OCREF_CLR_INT_COMP3_OUT    TIM_AF2_OCRSEL_1     /*!< tim8_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM8_OCREF_CLR_INT_COMP4_OUT    TIM_AF2_OCRSEL_2     /*!< tim8_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM8_OCREF_CLR_INT_PLAY1_OUT5   (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2)    /*!< tim8_ocref_clr is connected to play1_out5 */
+#define LL_TIM_TIM8_OCREF_CLR_INT_PLAY1_OUT14  (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2 | TIM_AF2_OCRSEL_0)     /*!< tim8_ocref_clr is connected to play1_out14 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -2001,6 +2462,14 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
 #if defined(COMP2)
 #define LL_TIM_TIM15_OCREF_CLR_INT_COMP2_OUT   TIM_AF2_OCRSEL_0     /*!< tim15_ocref_clr is connected to comp2_out */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define LL_TIM_TIM15_OCREF_CLR_INT_COMP3_OUT   TIM_AF2_OCRSEL_1     /*!< tim15_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM15_OCREF_CLR_INT_COMP4_OUT   TIM_AF2_OCRSEL_2     /*!< tim15_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM15_OCREF_CLR_INT_PLAY1_OUT7  (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2)    /*!< tim15_ocref_clr is connected to play1_out7 */
+#define LL_TIM_TIM15_OCREF_CLR_INT_PLAY1_OUT8  (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2 | TIM_AF2_OCRSEL_0)     /*!< tim15_ocref_clr is connected to play1_out8 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -2010,6 +2479,15 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM16_OCREF_CLR_INT_COMP1_OUT   0x00000000U          /*!< tim16_ocref_clr is connected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM16_OCREF_CLR_INT_COMP2_OUT   TIM_AF2_OCRSEL_0     /*!< tim16_ocref_clr is connected to comp2_out */
+#define LL_TIM_TIM16_OCREF_CLR_INT_COMP3_OUT   TIM_AF2_OCRSEL_1     /*!< tim16_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM16_OCREF_CLR_INT_COMP4_OUT   TIM_AF2_OCRSEL_2     /*!< tim16_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM16_OCREF_CLR_INT_PLAY1_OUT9  (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2)    /*!< tim16_ocref_clr is connected to play1_out9 */
+#define LL_TIM_TIM16_OCREF_CLR_INT_PLAY1_OUT10 (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2 | TIM_AF2_OCRSEL_0)     /*!< tim16_ocref_clr is connected to play1_out10 */
+#endif /* PLAY1 */
 /**
   * @}
   */
@@ -2018,11 +2496,38 @@ static const uint32_t LL_TIM_MASK_TAB_BKxBID[] =
   * @{
   */
 #define LL_TIM_TIM17_OCREF_CLR_INT_COMP1_OUT   0x00000000U          /*!< tim17_ocref_clr is connected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM17_OCREF_CLR_INT_COMP2_OUT   TIM_AF2_OCRSEL_0     /*!< tim17_ocref_clr is connected to comp2_out */
+#define LL_TIM_TIM17_OCREF_CLR_INT_COMP3_OUT   TIM_AF2_OCRSEL_1     /*!< tim17_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM17_OCREF_CLR_INT_COMP4_OUT   TIM_AF2_OCRSEL_2     /*!< tim17_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM17_OCREF_CLR_INT_PLAY1_OUT11 (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2)    /*!< tim17_ocref_clr is connected to play1_out11 */
+#define LL_TIM_TIM17_OCREF_CLR_INT_PLAY1_OUT13 (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2 | TIM_AF2_OCRSEL_0)     /*!< tim17_ocref_clr is connected to play1_out13 */
+#endif /* PLAY1 */
 /**
   * @}
   */
 #endif /* TIM16 */
 
+#if defined(TIM20)
+/** @defgroup TIM_LL_EC_TIM20_OCREF_CLR_INT  TIM20 OCRef Clear Input
+  * @{
+  */
+#define LL_TIM_TIM20_OCREF_CLR_INT_COMP1_OUT   0x00000000U          /*!< tim20_ocref_clr is connected to comp1_out */
+#if defined(COMP3)
+#define LL_TIM_TIM20_OCREF_CLR_INT_COMP2_OUT   TIM_AF2_OCRSEL_0     /*!< tim20_ocref_clr is connected to comp2_out */
+#define LL_TIM_TIM20_OCREF_CLR_INT_COMP3_OUT   TIM_AF2_OCRSEL_1     /*!< tim20_ocref_clr is connected to comp3_out */
+#define LL_TIM_TIM20_OCREF_CLR_INT_COMP4_OUT   TIM_AF2_OCRSEL_2     /*!< tim20_ocref_clr is connected to comp4_out */
+#endif /* COMP3 */
+#if defined(PLAY1)
+#define LL_TIM_TIM20_OCREF_CLR_INT_PLAY1_OUT12 (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2)    /*!< tim20_ocref_clr is connected to play1_out12 */
+#define LL_TIM_TIM20_OCREF_CLR_INT_PLAY1_OUT1  (TIM_AF2_OCRSEL_3 | TIM_AF2_OCRSEL_2 | TIM_AF2_OCRSEL_0)     /*!< tim20_ocref_clr is connected to play1_out1 */
+#endif /* PLAY1 */
+/**
+  * @}
+  */
+#endif /* TIM20 */
 /**
   * @}
   */
@@ -2784,7 +3289,7 @@ __STATIC_INLINE uint32_t LL_TIM_IsEnabledUIFRemap(const TIM_TypeDef *timx)
   */
 __STATIC_INLINE uint32_t LL_TIM_IsActiveUIFCPY(uint32_t Counter)
 {
-  return ((STM32_READ_BIT(Counter, TIM_CNT_UIFCPY) == (TIM_CNT_UIFCPY)) ? 1UL : 0UL);
+  return ((Counter & TIM_CNT_UIFCPY) == (TIM_CNT_UIFCPY)) ? 1UL : 0UL;
 }
 
 /**
@@ -3171,7 +3676,7 @@ __STATIC_INLINE void LL_TIM_OC_ConfigOutput(TIM_TypeDef *timx, uint32_t channel,
   */
 __STATIC_INLINE void LL_TIM_OC_SetMode(TIM_TypeDef *timx, uint32_t channel, uint32_t mode)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_MODIFY_REG(*pReg, ((TIM_CCMR1_OC1M  | TIM_CCMR1_CC1S) << LL_TIM_SHIFT_TAB_OCxx[ichannel]),
                    mode << LL_TIM_SHIFT_TAB_OCxx[ichannel]);
@@ -3226,7 +3731,7 @@ __STATIC_INLINE void LL_TIM_OC_SetMode(TIM_TypeDef *timx, uint32_t channel, uint
   */
 __STATIC_INLINE uint32_t LL_TIM_OC_GetMode(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   const __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + \
                                                            LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   return (STM32_READ_BIT(*pReg, ((TIM_CCMR1_OC1M | TIM_CCMR1_CC1S) << LL_TIM_SHIFT_TAB_OCxx[ichannel])) \
@@ -3419,7 +3924,7 @@ __STATIC_INLINE uint32_t LL_TIM_OC_GetIdleState(const TIM_TypeDef *timx, uint32_
   */
 __STATIC_INLINE void LL_TIM_OC_SetOverrideState(TIM_TypeDef *timx, uint32_t channel, uint32_t override_state)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_OCXN_CHANNEL_INDEX(channel);
   STM32_MODIFY_REG(timx->OOR, (TIM_OOR_OOS1 << ichannel), (override_state << ichannel));
 }
 
@@ -3450,7 +3955,7 @@ __STATIC_INLINE void LL_TIM_OC_SetOverrideState(TIM_TypeDef *timx, uint32_t chan
   */
 __STATIC_INLINE uint32_t LL_TIM_OC_GetOverrideState(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_OCXN_CHANNEL_INDEX(channel);
   return (STM32_READ_BIT(timx->OOR, (TIM_OOR_OOS1 << ichannel)) >> ichannel);
 }
 
@@ -3513,7 +4018,7 @@ __STATIC_INLINE uint32_t LL_TIM_OC_IsEnabledOutputOverride(const TIM_TypeDef *ti
   */
 __STATIC_INLINE void LL_TIM_OC_EnableFast(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_SET_BIT(*pReg, (TIM_CCMR1_OC1FE << LL_TIM_SHIFT_TAB_OCxx[ichannel]));
 
@@ -3541,7 +4046,7 @@ __STATIC_INLINE void LL_TIM_OC_EnableFast(TIM_TypeDef *timx, uint32_t channel)
   */
 __STATIC_INLINE void LL_TIM_OC_DisableFast(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_CLEAR_BIT(*pReg, (TIM_CCMR1_OC1FE << LL_TIM_SHIFT_TAB_OCxx[ichannel]));
 
@@ -3570,7 +4075,7 @@ __STATIC_INLINE void LL_TIM_OC_DisableFast(TIM_TypeDef *timx, uint32_t channel)
   */
 __STATIC_INLINE uint32_t LL_TIM_OC_IsEnabledFast(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   const __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + \
                                                            LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   uint32_t bitfield = TIM_CCMR1_OC1FE << LL_TIM_SHIFT_TAB_OCxx[ichannel];
@@ -3599,7 +4104,7 @@ __STATIC_INLINE uint32_t LL_TIM_OC_IsEnabledFast(const TIM_TypeDef *timx, uint32
   */
 __STATIC_INLINE void LL_TIM_OC_EnablePreload(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_SET_BIT(*pReg, (TIM_CCMR1_OC1PE << LL_TIM_SHIFT_TAB_OCxx[ichannel]));
 }
@@ -3626,7 +4131,7 @@ __STATIC_INLINE void LL_TIM_OC_EnablePreload(TIM_TypeDef *timx, uint32_t channel
   */
 __STATIC_INLINE void LL_TIM_OC_DisablePreload(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_CLEAR_BIT(*pReg, (TIM_CCMR1_OC1PE << LL_TIM_SHIFT_TAB_OCxx[ichannel]));
 }
@@ -3654,7 +4159,7 @@ __STATIC_INLINE void LL_TIM_OC_DisablePreload(TIM_TypeDef *timx, uint32_t channe
   */
 __STATIC_INLINE uint32_t LL_TIM_OC_IsEnabledPreload(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   const __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + \
                                                            LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   uint32_t bitfield = TIM_CCMR1_OC1PE << LL_TIM_SHIFT_TAB_OCxx[ichannel];
@@ -3686,7 +4191,7 @@ __STATIC_INLINE uint32_t LL_TIM_OC_IsEnabledPreload(const TIM_TypeDef *timx, uin
   */
 __STATIC_INLINE void LL_TIM_OC_EnableClear(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_SET_BIT(*pReg, (TIM_CCMR1_OC1CE << LL_TIM_SHIFT_TAB_OCxx[ichannel]));
 }
@@ -3715,7 +4220,7 @@ __STATIC_INLINE void LL_TIM_OC_EnableClear(TIM_TypeDef *timx, uint32_t channel)
   */
 __STATIC_INLINE void LL_TIM_OC_DisableClear(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_CLEAR_BIT(*pReg, (TIM_CCMR1_OC1CE << LL_TIM_SHIFT_TAB_OCxx[ichannel]));
 }
@@ -3747,7 +4252,7 @@ __STATIC_INLINE void LL_TIM_OC_DisableClear(TIM_TypeDef *timx, uint32_t channel)
   */
 __STATIC_INLINE uint32_t LL_TIM_OC_IsEnabledClear(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_OCX_CHANNEL_INDEX(channel);
   const __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + \
                                                            LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   uint32_t bitfield = TIM_CCMR1_OC1CE << LL_TIM_SHIFT_TAB_OCxx[ichannel];
@@ -3784,7 +4289,7 @@ __STATIC_INLINE uint32_t LL_TIM_OC_IsEnabledClear(const TIM_TypeDef *timx, uint3
   */
 __STATIC_INLINE void LL_TIM_OC_SetBreakMode(TIM_TypeDef *timx, uint32_t channel, uint32_t break_mode)
 {
-  uint32_t ichannel_shift = (uint32_t)(LL_TIM_GET_CHANNEL_INDEX(channel)) << 1U;
+  uint32_t ichannel_shift = (uint32_t)(LL_TIM_GET_OCX_OCXN_CHANNEL_INDEX(channel)) << 1U;
   STM32_MODIFY_REG(timx->MPR1, (TIM_MPR1_BK1M << ichannel_shift), break_mode << ichannel_shift);
 }
 
@@ -3816,7 +4321,7 @@ __STATIC_INLINE void LL_TIM_OC_SetBreakMode(TIM_TypeDef *timx, uint32_t channel,
   */
 __STATIC_INLINE uint32_t LL_TIM_OC_GetBreakMode(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel_shift = (uint32_t)(LL_TIM_GET_CHANNEL_INDEX(channel)) << 1U;
+  uint32_t ichannel_shift = (uint32_t)(LL_TIM_GET_OCX_OCXN_CHANNEL_INDEX(channel)) << 1U;
   return (uint32_t)((STM32_READ_BIT(timx->MPR1, (TIM_MPR1_BK1M << ichannel_shift))) >> ichannel_shift);
 }
 
@@ -4326,7 +4831,7 @@ __STATIC_INLINE uint32_t LL_TIM_OC_GetPulseWidth(const TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_IC_Config(TIM_TypeDef *timx, uint32_t channel, uint32_t configuration)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_MODIFY_REG(*pReg, ((TIM_CCMR1_IC1F | TIM_CCMR1_IC1PSC | TIM_CCMR1_CC1S) << LL_TIM_SHIFT_TAB_ICxx[ichannel]),
                    ((configuration >> 16U) & (TIM_CCMR1_IC1F | TIM_CCMR1_IC1PSC | TIM_CCMR1_CC1S))                \
@@ -4821,7 +5326,7 @@ __STATIC_INLINE void LL_TIM_IC_SetSource(TIM_TypeDef *timx, uint32_t ti_source)
   */
 __STATIC_INLINE uint32_t LL_TIM_IC_GetSource(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   uint32_t shift = (ichannel << 2U) & 0x18U;
   return (uint32_t)(STM32_READ_BIT(timx->TISEL, TIM_TISEL_TI1SEL << shift));
 }
@@ -4846,7 +5351,7 @@ __STATIC_INLINE uint32_t LL_TIM_IC_GetSource(const TIM_TypeDef *timx, uint32_t c
   */
 __STATIC_INLINE void LL_TIM_IC_SetActiveInput(TIM_TypeDef *timx, uint32_t channel, uint32_t ic_active_input)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_MODIFY_REG(*pReg, ((TIM_CCMR1_CC1S) << LL_TIM_SHIFT_TAB_ICxx[ichannel]),
                    (ic_active_input >> LL_TIM_IC_CONFIG_POS) << LL_TIM_SHIFT_TAB_ICxx[ichannel]);
@@ -4872,7 +5377,7 @@ __STATIC_INLINE void LL_TIM_IC_SetActiveInput(TIM_TypeDef *timx, uint32_t channe
   */
 __STATIC_INLINE uint32_t LL_TIM_IC_GetActiveInput(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   const __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + \
                                                            LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   return ((STM32_READ_BIT(*pReg, ((TIM_CCMR1_CC1S) << LL_TIM_SHIFT_TAB_ICxx[ichannel])) \
@@ -4900,7 +5405,7 @@ __STATIC_INLINE uint32_t LL_TIM_IC_GetActiveInput(const TIM_TypeDef *timx, uint3
   */
 __STATIC_INLINE void LL_TIM_IC_SetPrescaler(TIM_TypeDef *timx, uint32_t channel, uint32_t ic_prescaler)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_MODIFY_REG(*pReg, ((TIM_CCMR1_IC1PSC) << LL_TIM_SHIFT_TAB_ICxx[ichannel]),
                    (ic_prescaler >> LL_TIM_IC_CONFIG_POS) << LL_TIM_SHIFT_TAB_ICxx[ichannel]);
@@ -4927,7 +5432,7 @@ __STATIC_INLINE void LL_TIM_IC_SetPrescaler(TIM_TypeDef *timx, uint32_t channel,
   */
 __STATIC_INLINE uint32_t LL_TIM_IC_GetPrescaler(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   const __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + \
                                                            LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   return ((STM32_READ_BIT(*pReg, ((TIM_CCMR1_IC1PSC) << LL_TIM_SHIFT_TAB_ICxx[ichannel])) \
@@ -4967,7 +5472,7 @@ __STATIC_INLINE uint32_t LL_TIM_IC_GetPrescaler(const TIM_TypeDef *timx, uint32_
   */
 __STATIC_INLINE void LL_TIM_IC_SetFilter(TIM_TypeDef *timx, uint32_t channel, uint32_t ic_filter)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   STM32_MODIFY_REG(*pReg, ((TIM_CCMR1_IC1F) << LL_TIM_SHIFT_TAB_ICxx[ichannel]),
                    (ic_filter >> LL_TIM_IC_CONFIG_POS) << LL_TIM_SHIFT_TAB_ICxx[ichannel]);
@@ -5006,7 +5511,7 @@ __STATIC_INLINE void LL_TIM_IC_SetFilter(TIM_TypeDef *timx, uint32_t channel, ui
   */
 __STATIC_INLINE uint32_t LL_TIM_IC_GetFilter(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   const __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCMR1) + \
                                                            LL_TIM_OFFSET_TAB_CCMRx[ichannel]));
   return ((STM32_READ_BIT(*pReg, ((TIM_CCMR1_IC1F) << LL_TIM_SHIFT_TAB_ICxx[ichannel])) \
@@ -5037,7 +5542,7 @@ __STATIC_INLINE uint32_t LL_TIM_IC_GetFilter(const TIM_TypeDef *timx, uint32_t c
   */
 __STATIC_INLINE void LL_TIM_IC_SetPolarity(TIM_TypeDef *timx, uint32_t channel, uint32_t ic_polarity)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   STM32_MODIFY_REG(timx->CCER, ((TIM_CCER_CC1NP | TIM_CCER_CC1P) << LL_TIM_SHIFT_TAB_CCxP[ichannel]),
                    ic_polarity << LL_TIM_SHIFT_TAB_CCxP[ichannel]);
 }
@@ -5066,7 +5571,7 @@ __STATIC_INLINE void LL_TIM_IC_SetPolarity(TIM_TypeDef *timx, uint32_t channel, 
   */
 __STATIC_INLINE uint32_t LL_TIM_IC_GetPolarity(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   return (STM32_READ_BIT(timx->CCER, ((TIM_CCER_CC1NP | TIM_CCER_CC1P) << LL_TIM_SHIFT_TAB_CCxP[ichannel])) >>
           LL_TIM_SHIFT_TAB_CCxP[ichannel]);
 }
@@ -5123,7 +5628,7 @@ __STATIC_INLINE uint32_t LL_TIM_IC_GetXORGatePosition(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_IC_EnableXORGateInputInversion(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel_shift = ((uint32_t)(LL_TIM_GET_CHANNEL_INDEX(channel)) >> 1U) % 3U;
+  uint32_t ichannel_shift = ((uint32_t)(LL_TIM_GET_ICX_CHANNEL_INDEX(channel)) >> 1U) % 3U;
   STM32_SET_BIT(timx->CR2, (TIM_CR2_TI1INV << ichannel_shift));
 }
 
@@ -5143,7 +5648,7 @@ __STATIC_INLINE void LL_TIM_IC_EnableXORGateInputInversion(TIM_TypeDef *timx, ui
   */
 __STATIC_INLINE void LL_TIM_IC_DisableXORGateInputInversion(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel_shift = ((uint32_t)(LL_TIM_GET_CHANNEL_INDEX(channel)) >> 1U) % 3U;
+  uint32_t ichannel_shift = ((uint32_t)(LL_TIM_GET_ICX_CHANNEL_INDEX(channel)) >> 1U) % 3U;
   STM32_CLEAR_BIT(timx->CR2, (TIM_CR2_TI1INV << ichannel_shift));
 }
 
@@ -5164,7 +5669,7 @@ __STATIC_INLINE void LL_TIM_IC_DisableXORGateInputInversion(TIM_TypeDef *timx, u
   */
 __STATIC_INLINE uint32_t LL_TIM_IC_IsEnabledXORGateInputInversion(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel_shift = ((uint32_t)(LL_TIM_GET_CHANNEL_INDEX(channel)) >> 1U) % 3U;
+  uint32_t ichannel_shift = ((uint32_t)(LL_TIM_GET_ICX_CHANNEL_INDEX(channel)) >> 1U) % 3U;
   uint32_t inv = TIM_CR2_TI1INV << ichannel_shift;
   return ((STM32_READ_BIT(timx->CR2, inv) == inv) ? 1UL : 0UL);
 }
@@ -5302,7 +5807,7 @@ __STATIC_INLINE uint32_t LL_TIM_IC_GetCaptureCH4(const TIM_TypeDef *timx)
   */
 __STATIC_INLINE uint32_t LL_TIM_IC_GetCapturedValue(const TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel = LL_TIM_GET_CHANNEL_INDEX(channel);
+  uint32_t ichannel = LL_TIM_GET_ICX_CHANNEL_INDEX(channel);
   ichannel >>= 1U; /* Divide by 2 to comply with LL_TIM_OFFSET_TAB_CCRx indexes */
   const __IO uint32_t *pReg = (__IO uint32_t *)((uint32_t)((uint32_t)(&timx->CCR1) + \
                                                            LL_TIM_OFFSET_TAB_CCRx[ichannel]));
@@ -5328,7 +5833,7 @@ __STATIC_INLINE uint32_t LL_TIM_IC_GetCapturedValue(const TIM_TypeDef *timx, uin
   */
 __STATIC_INLINE uint32_t LL_TIM_IC_GetInputStatus(TIM_TypeDef *timx, uint32_t channel)
 {
-  uint32_t ichannel_shift = ((uint32_t)(LL_TIM_GET_CHANNEL_INDEX(channel)) >> 1U) & 0x3U;
+  uint32_t ichannel_shift = ((uint32_t)(LL_TIM_GET_ICX_CHANNEL_INDEX(channel)) >> 1U) & 0x3U;
   uint32_t status_shifted = TIM_SR_TI1FS << ichannel_shift;
   return ((STM32_READ_BIT(timx->SR, status_shifted) == status_shifted) ? LL_TIM_IC_SIGNAL_HIGH : LL_TIM_IC_SIGNAL_LOW);
 }
@@ -10197,6 +10702,43 @@ __STATIC_INLINE void LL_TIM_DisableDMAReq(TIM_TypeDef *timx, uint32_t dma_mask)
 }
 
 /**
+  * @brief  Get capture/compare register address used for DMA transfer.
+  * @rmtoll
+  *  CCR1         CCR1           LL_TIM_DMA_GetCCRxRegAddr \n
+  *  CCR2         CCR2           LL_TIM_DMA_GetCCRxRegAddr \n
+  *  CCR3         CCR3           LL_TIM_DMA_GetCCRxRegAddr \n
+  *  CCR4         CCR4           LL_TIM_DMA_GetCCRxRegAddr
+  * @param  timx Timer instance
+  * @param  channel This parameter can be one of the following values:
+  *         @arg @ref LL_TIM_CHANNEL_CH1
+  *         @arg @ref LL_TIM_CHANNEL_CH1N
+  *         @arg @ref LL_TIM_CHANNEL_CH2
+  *         @arg @ref LL_TIM_CHANNEL_CH2N
+  *         @arg @ref LL_TIM_CHANNEL_CH3
+  *         @arg @ref LL_TIM_CHANNEL_CH3N
+  *         @arg @ref LL_TIM_CHANNEL_CH4
+  *         @arg @ref LL_TIM_CHANNEL_CH4N
+  * @retval Address of the selected TIMx_CCRy register
+  */
+__STATIC_INLINE uint32_t LL_TIM_DMA_GetCCRxRegAddr(const TIM_TypeDef *timx, uint32_t channel)
+{
+  uint32_t ichannel = LL_TIM_GET_OCX_OCXN_CHANNEL_INDEX(channel);
+  ichannel >>= 1U; /* Divide by 2 to comply with LL_TIM_OFFSET_TAB_CCRx indexes */
+  return (uint32_t)((uint32_t)(&timx->CCR1) + LL_TIM_OFFSET_TAB_CCRx[ichannel]);
+}
+
+/**
+  * @brief  Get auto-reload register address used for DMA transfer.
+  * @rmtoll
+  *  ARR          ARR            LL_TIM_DMA_GetARRRegAddr
+  * @param  timx Timer instance
+  * @retval Address of TIMx_ARR register
+  */
+__STATIC_INLINE uint32_t LL_TIM_DMA_GetARRRegAddr(const TIM_TypeDef *timx)
+{
+  return (uint32_t)(&timx->ARR);
+}
+/**
   * @}
   */
 
@@ -10211,7 +10753,7 @@ __STATIC_INLINE void LL_TIM_DisableDMAReq(TIM_TypeDef *timx, uint32_t dma_mask)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_UPDATE(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_UG);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_UG);
 }
 
 /**
@@ -10222,7 +10764,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_UPDATE(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_CC1(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_CC1G);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_CC1G);
 }
 
 /**
@@ -10233,7 +10775,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_CC1(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_CC2(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_CC2G);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_CC2G);
 }
 
 /**
@@ -10244,7 +10786,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_CC2(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_CC3(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_CC3G);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_CC3G);
 }
 
 /**
@@ -10255,7 +10797,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_CC3(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_CC4(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_CC4G);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_CC4G);
 }
 
 /**
@@ -10266,7 +10808,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_CC4(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_COM(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_COMG);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_COMG);
 }
 
 /**
@@ -10277,7 +10819,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_COM(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_TRIG(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_TG);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_TG);
 }
 
 /**
@@ -10288,7 +10830,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_TRIG(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_BRK(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_BG);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_BG);
 }
 
 /**
@@ -10299,7 +10841,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_BRK(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent_BRK2(TIM_TypeDef *timx)
 {
-  STM32_SET_BIT(timx->EGR, TIM_EGR_B2G);
+  STM32_WRITE_REG(timx->EGR, TIM_EGR_B2G);
 }
 
 
@@ -10330,7 +10872,7 @@ __STATIC_INLINE void LL_TIM_GenerateEvent_BRK2(TIM_TypeDef *timx)
   */
 __STATIC_INLINE void LL_TIM_GenerateEvent(TIM_TypeDef *timx, uint32_t software_event)
 {
-  STM32_SET_BIT(timx->EGR, software_event);
+  STM32_WRITE_REG(timx->EGR, software_event);
 }
 /**
   * @}

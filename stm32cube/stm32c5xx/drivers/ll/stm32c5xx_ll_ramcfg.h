@@ -3,7 +3,7 @@
   * @file   stm32c5xx_ll_ramcfg.h
   * @brief  Header file of RAMCFG LL module.
   **********************************************************************************************************************
-    * @attention
+  * @attention
   *
   * Copyright (c) 2026 STMicroelectronics.
   * All rights reserved.
@@ -28,6 +28,8 @@ extern "C" {
 /** @addtogroup STM32C5xx_LL_Driver
   * @{
   */
+
+#if defined (RAMCFG_SRAM1) || defined (RAMCFG_SRAM2)
 
 /** @addtogroup RAMCFG_LL RAMCFG
   * @{
@@ -1346,6 +1348,8 @@ __STATIC_INLINE uint32_t LL_RAMCFG_IsEnabledIT_NMI(const RAMCFG_TypeDef *p_ramcf
 /**
   * @}
   */
+
+#endif /* RAMCFG_SRAM1 || RAMCFG_SRAM2 */
 
 /**
   * @}

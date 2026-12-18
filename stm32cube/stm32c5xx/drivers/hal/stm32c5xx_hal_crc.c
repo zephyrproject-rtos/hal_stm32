@@ -100,7 +100,9 @@
     - The CRC init value is set to 0xFFFFFFFFU
     - The input reversibility mode is set to none
     - The output reversibility mode is set to none
- - Reset the independent data value to the default one (0xFFFFFFFFU)
+ - Reset the independent data value to the default one (0x00000000U)
+   @note The CRC_IDR register is not affected by the CRC_CR RESET bit. Therefore, HAL_CRC_DeInit() explicitly writes
+     the default value to CRC_IDR.
  - Reset the handle state to the HAL_CRC_STATE_RESET
   */
 /**
@@ -131,9 +133,9 @@ USE_HAL_CRC_USER_DATA        | from stm32c5xx_hal_conf.h | 0                    
 /** @defgroup CRC_Private_Constants CRC Private Constants
   * @{
   */
-#define CRC_POLYSIZE_16B (16U) /*!< 16-bit polynomial */
-#define CRC_POLYSIZE_8B  (8U)  /*!< 8-bit polynomial  */
-#define CRC_POLYSIZE_7B  (7U)  /*!< 7-bit polynomial  */
+#define CRC_POLYSIZE_16B (16U)  /*!< 16-bit polynomial */
+#define CRC_POLYSIZE_8B  (8U)   /*!< 8-bit polynomial  */
+#define CRC_POLYSIZE_7B  (7U)   /*!< 7-bit polynomial  */
 /**
   * @}
   */
@@ -263,6 +265,8 @@ hal_status_t HAL_CRC_Init(hal_crc_handle_t *hcrc, hal_crc_t instance)
   * @brief  Deinitialize the CRC peripheral.
   * @param  hcrc Pointer to a @ref hal_crc_handle_t structure that is the object maintaining the specified CRC HAL
   *              context
+  * @note   The CRC_IDR register is not affected by the CRC_CR RESET bit. Therefore, HAL_CRC_DeInit() explicitly writes
+  *         the default value to CRC_IDR.
   */
 void HAL_CRC_DeInit(hal_crc_handle_t *hcrc)
 {
@@ -647,6 +651,9 @@ the initialization value \n \n
   *                            empty
   * @retval  HAL_BUSY          Another calculation process is ongoing
   * @retval  HAL_OK            The CRC is successfully calculated
+  * @note    Input data endianness affects the CRC result. The same numerical value fed with a different byte order
+  *          produces a different CRC. When checking with an online CRC calculator, provide the bytes in memory order
+  *          (ex the 32-bit value 0x00001234 is entered as 0x34 0x12 0x00 0x00 instead of 0x00 0x00 0x12 0x34).
   */
 hal_status_t HAL_CRC_Calculate(hal_crc_handle_t *hcrc, const void *p_data, uint32_t size_byte, uint32_t *p_crc_result)
 {
@@ -696,9 +703,12 @@ hal_status_t HAL_CRC_Calculate(hal_crc_handle_t *hcrc, const void *p_data, uint3
   *                            empty
   * @retval  HAL_BUSY          Another calculation process is ongoing
   * @retval  HAL_OK            The CRC is successfully calculated
-  * @note    The HAL_CRC_Accumulate() function must not be applied when the input reverse mode's granularity is higher
-  *          than the number of bytes already calculated
-  *          \n
+  * @note    Input data endianness affects the CRC result. The same numerical value fed with a different byte order
+  *          produces a different CRC. When checking with an online CRC calculator, provide the bytes in memory order
+  *          (ex the 32-bit value 0x00001234 is entered as 0x34 0x12 0x00 0x00 instead of 0x00 0x00 0x12 0x34).
+  *          <br><br>
+  *          The HAL_CRC_Accumulate() function must not be applied when the input reverse mode's granularity is
+  *          higher than the number of bytes already calculated.
   */
 hal_status_t HAL_CRC_Accumulate(hal_crc_handle_t *hcrc, const void *p_data, uint32_t size_byte, uint32_t *p_crc_result)
 {

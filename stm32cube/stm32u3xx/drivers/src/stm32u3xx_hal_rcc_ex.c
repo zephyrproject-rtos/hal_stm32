@@ -96,7 +96,7 @@
   *            @arg @ref RCC_PERIPHCLK_RNG      RNG peripheral clock
   *            @arg @ref RCC_PERIPHCLK_ADCDAC   ADCDAC peripheral clock
   *            @arg @ref RCC_PERIPHCLK_DAC1SH   DAC1SH peripheral clock
-  *            @arg @ref RCC_PERIPHCLK_OCTOSPI1 OCTOSPI1 peripheral clock
+  *            @arg @ref RCC_PERIPHCLK_OCTOSPI  OCTOSPI1 and OCTOSPI2 (if available) peripheral clock
   *            @arg @ref RCC_PERIPHCLK_LPUART1  LPUART1 peripheral clock
   *            @arg @ref RCC_PERIPHCLK_I2C3     I2C3 peripheral clock
   *            @arg @ref RCC_PERIPHCLK_LPTIM34  LPTIM34 peripheral clock
@@ -356,15 +356,16 @@ HAL_StatusTypeDef HAL_RCCEx_PeriphCLKConfig(const RCC_PeriphCLKInitTypeDef *Peri
     __HAL_RCC_DAC1SH_CONFIG(PeriphClkInit->Dac1SampleHoldClockSelection);
   }
 
+  /* STM32U3xxxx products which have OCTOSPI2 also have OCTOSPI1 */
 #if defined(OCTOSPI1)
-  /*-------------------------- OCTOSPI1 clock source configuration ------------------*/
-  if (((PeriphClkInit->PeriphClockSelection) & RCC_PERIPHCLK_OCTOSPI1) == RCC_PERIPHCLK_OCTOSPI1)
+  /*-------------------------- OCTOSPI clock source configuration ------------------*/
+  if (((PeriphClkInit->PeriphClockSelection) & RCC_PERIPHCLK_OCTOSPI) == RCC_PERIPHCLK_OCTOSPI)
   {
     /* Check the parameters */
-    assert_param(IS_RCC_OCTOSPICLKSOURCE(PeriphClkInit->Octospi1ClockSelection));
+    assert_param(IS_RCC_OCTOSPICLKSOURCE(PeriphClkInit->OctospiClockSelection));
 
-    /* Configure the OCTOSPI1 clock source */
-    __HAL_RCC_OCTOSPI_CONFIG(PeriphClkInit->Octospi1ClockSelection);
+    /* Configure the OCTOSPI1 and OCTOSPI2 (if available) clock source */
+    __HAL_RCC_OCTOSPI_CONFIG(PeriphClkInit->OctospiClockSelection);
   }
 #endif /* OCTOSPI1 */
 
@@ -513,6 +514,36 @@ HAL_StatusTypeDef HAL_RCCEx_PeriphCLKConfig(const RCC_PeriphCLKInitTypeDef *Peri
     }
   }
 
+#if defined(LCD)
+  /*-------------------------- LCD clock source configuration ----------------------*/
+  if ((PeriphClkInit->PeriphClockSelection & RCC_PERIPHCLK_LCD) == RCC_PERIPHCLK_LCD)
+  {
+    FlagStatus       pwrclkchanged = RESET;
+
+    /* Check the parameters */
+    assert_param(IS_RCC_LCDCLKSOURCE(PeriphClkInit->LcdClockSelection));
+
+    /* Enable Power Clock */
+    if (__HAL_RCC_PWR_IS_CLK_ENABLED() != 0x01u)
+    {
+      __HAL_RCC_PWR_CLK_ENABLE();
+      pwrclkchanged = SET;
+    }
+
+    /* Enable write access to Backup domain */
+    SET_BIT(PWR->DBPR, PWR_DBPR_DBP);
+
+    /* Configure the LCD kernel clock source */
+    __HAL_RCC_LCD_CONFIG(PeriphClkInit->LcdClockSelection);
+
+    /* Restore clock configuration if changed */
+    if (pwrclkchanged == SET)
+    {
+      __HAL_RCC_PWR_CLK_DISABLE();
+    }
+  }
+#endif /* LCD */
+
   return HAL_OK;
 }
 
@@ -625,9 +656,10 @@ void HAL_RCCEx_GetPeriphCLKConfig(RCC_PeriphCLKInitTypeDef *PeriphClkInit)
   /* Get the DAC Sample and hold clock source --------------------------------*/
   PeriphClkInit->Dac1SampleHoldClockSelection = (tmpreg & RCC_CCIPR2_DAC1SHSEL);
 
+  /* STM32U3xxxx products which have OCTOSPI2 also have OCTOSPI1 */
 #if defined(OCTOSPI1)
-  /* Get the OCTOSPI1 clock source --------------------------------------------*/
-  PeriphClkInit->Octospi1ClockSelection = (tmpreg & RCC_CCIPR2_OCTOSPISEL);
+  /* Get the OCTOSPI and OCTOSPI2 (if available) clock source ----------------*/
+  PeriphClkInit->OctospiClockSelection = (tmpreg & RCC_CCIPR2_OCTOSPISEL);
 #endif /* OCTOSPI1 */
 
   /* Get CCIPR3 register value */
@@ -662,6 +694,11 @@ void HAL_RCCEx_GetPeriphCLKConfig(RCC_PeriphCLKInitTypeDef *PeriphClkInit)
 
   /* Get BDCR register value */
   tmpreg = RCC->BDCR;
+
+#if defined(LCD)
+  /* Get the LCD kernel clock source -----------------------------------------*/
+  PeriphClkInit->LcdClockSelection = (tmpreg & RCC_BDCR_LCDSEL);
+#endif /* LCD */
 
   /* Get the RTC clock source ------------------------------------------------*/
   PeriphClkInit->RTCClockSelection = (tmpreg & RCC_BDCR_RTCSEL);
@@ -700,7 +737,7 @@ void HAL_RCCEx_GetPeriphCLKConfig(RCC_PeriphCLKInitTypeDef *PeriphClkInit)
   *            @arg @ref RCC_PERIPHCLK_RNG      RNG peripheral clock
   *            @arg @ref RCC_PERIPHCLK_ADCDAC   ADCDAC peripheral clock
   *            @arg @ref RCC_PERIPHCLK_DAC1SH   DAC1SH peripheral clock
-  *            @arg @ref RCC_PERIPHCLK_OCTOSPI1 OCTOSPI1 peripheral clock
+  *            @arg @ref RCC_PERIPHCLK_OCTOSPI  OCTOSPI1 and OCTOSPI2 (if available) peripheral clock
   *            @arg @ref RCC_PERIPHCLK_LPUART1  LPUART1 peripheral clock
   *            @arg @ref RCC_PERIPHCLK_I2C3     I2C3 peripheral clock
   *            @arg @ref RCC_PERIPHCLK_LPTIM34  LPTIM34 peripheral clock
@@ -1187,9 +1224,10 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint32_t PeriphClk)
       }
       break;
 
+      /* STM32U3xxxx products which have OCTOSPI2 also have OCTOSPI1 */
 #if defined(OCTOSPI1)
-    case RCC_PERIPHCLK_OCTOSPI1:
-      /* Get the current OCTOSPI1 source */
+    case RCC_PERIPHCLK_OCTOSPI:
+      /* Get OCTOSPI source */
       srcclk = __HAL_RCC_GET_OCTOSPI_SOURCE();
 
       if (srcclk == RCC_OCTOSPICLKSOURCE_SYSCLK)
@@ -1379,6 +1417,28 @@ uint32_t HAL_RCCEx_GetPeriphCLKFreq(uint32_t PeriphClk)
       break;
 #endif /* SPI4 */
 
+#if defined(LCD)
+    case RCC_PERIPHCLK_LCD:
+      /* Get the current LCD kernel source */
+      srcclk = __HAL_RCC_GET_LCDK_SOURCE();
+
+      if (srcclk == RCC_LCDKCLKSOURCE_LSE)
+      {
+        if (HAL_IS_BIT_SET(RCC->BDCR, RCC_BDCR_LSERDY))
+        {
+          frequency = LSE_VALUE;
+        }
+      }
+      else /* srcclk == RCC_LCDKCLKSOURCE_LSI */
+      {
+        if (HAL_IS_BIT_SET(RCC->CSR, RCC_CSR_LSIRDY))
+        {
+          frequency = LSI_VALUE;
+        }
+      }
+      break;
+#endif /* LCD */
+
     case RCC_PERIPHCLK_RTC:
       /* Get the current RTC source */
       srcclk = __HAL_RCC_GET_RTC_SOURCE();
@@ -1532,6 +1592,7 @@ void HAL_RCCEx_GetEpodBoosterClkConfig(uint32_t *Source, uint32_t *Divider)
   *         contains the configuration information for MSIRCx PLL mode.
   * @note   If HSE is selected as PLL input source for both MSIRCx, it shall be kept with same divider (1 or 2).
   * @note   For MSI RC1, PLL multiplication factor N shall be set wisely. Else, this field can be left empty.
+  * @note   The clock security system for the selected MSI PLL input is enabled automatically.
   * @retval None
   */
 HAL_StatusTypeDef HAL_RCCEx_MSIRCxPLLModeConfig(uint32_t MSISrce, const RCC_MSIRCxPLLTypeDef *RCxPLLMode)
@@ -1584,6 +1645,9 @@ HAL_StatusTypeDef HAL_RCCEx_MSIRCxPLLModeConfig(uint32_t MSISrce, const RCC_MSIR
     {
       assert_param(IS_RCC_MSI_PLL_INPUT_HSE_FREQ(HSE_VALUE));
 
+      /* Use HSE CSS to detect a real MSI PLL input failure */
+      HAL_RCC_EnableCSS();
+
       /* Clear or set HSE source divider */
       if (HSE_VALUE != RCC_MSIRCx_PLL_INPUT_HSE32)
       {
@@ -1593,6 +1657,11 @@ HAL_StatusTypeDef HAL_RCCEx_MSIRCxPLLModeConfig(uint32_t MSISrce, const RCC_MSIR
       {
         tmpicscr1 |= RCC_ICSCR1_MSIHSINDIV;
       }
+    }
+    else
+    {
+      /* Use LSE CSS to detect a real MSI PLL input failure */
+      HAL_RCCEx_EnableLSECSS();
     }
 
     /* Check if RC1 is being configured */
@@ -1614,11 +1683,20 @@ HAL_StatusTypeDef HAL_RCCEx_MSIRCxPLLModeConfig(uint32_t MSISrce, const RCC_MSIR
 
     /* Enable PLL mode for selected RC */
     tmpcr |= mask;
+
+    /* Keep MSI in PLL mode after a real or spurious PLL unlock detection */
+    SET_BIT(RCC->CR2, RCC_CR2_MSIKEEPLOOP);
   }
   else
   {
     /* Disable PLL mode for selected RC */
     tmpcr &= ~mask;
+
+    /* Clear the MSIKEEPLOOP bit only when both MSI PLL modes are disabled */
+    if ((tmpcr & (RCC_CR_MSIPLL1EN | RCC_CR_MSIPLL0EN)) == 0x00u)
+    {
+      CLEAR_BIT(RCC->CR2, RCC_CR2_MSIKEEPLOOP);
+    }
   }
 
   /* Write configuration register */
@@ -2246,6 +2324,41 @@ __weak void HAL_RCCEx_CRS_ErrorCallback(uint32_t Error)
 /**
   * @}
   */
+
+/** @defgroup RCCEx_Exported_Functions_Group4 LSE Clock Security System interrupt functions
+  * @brief    LSE Clock Security System interrupt and callback functions
+  * @{
+  */
+
+/**
+  * @brief  Handle the RCC LSE Clock Security System interrupt request.
+  * @note   This function shall be called from RCC_IRQHandler() or RCC_S_IRQHandler() depending on the RCC security
+  *         configuration.
+  * @retval None
+  */
+void HAL_RCCEx_LSECSS_IRQHandler(void)
+{
+  if (READ_BIT(RCC->CIFR, RCC_CIFR_LSECSSF) != 0U)
+  {
+    /* Set LSECSSC bit in CICR register to clear LSECSSF flag in CIFR register */
+    WRITE_REG(RCC->CICR, RCC_CICR_LSECSSC);
+    /* RCC LSECSS interrupt user callback */
+    HAL_RCCEx_LSECSS_Callback();
+  }
+}
+
+/**
+  * @brief  RCCEx LSE Clock Security System interrupt callback.
+  * @note   This callback is called by HAL_RCCEx_LSECSS_IRQHandler() after an
+  *         LSE clock failure has been detected.
+  * @retval None
+  */
+__weak void HAL_RCCEx_LSECSS_Callback(void)
+{
+  /* NOTE : This function should not be modified, when the callback is needed,
+            the @ref HAL_RCCEx_LSECSS_Callback should be implemented in the user file
+   */
+}
 
 /**
   * @}

@@ -6,7 +6,7 @@ Origin:
    https://www.st.com/en/embedded-software/stm32cubef7.html
 
 Status:
-   version 1.17.4
+   version v1.18.0
 
 Purpose:
    STMicroelectronics official MCU package for STM32F7 series.
@@ -23,7 +23,7 @@ URL:
    https://github.com/STMicroelectronics/STM32CubeF7
 
 Commit:
-   e5939c26775f313f376b68c80c2a212a795a2993
+   74d649d03110a90e3d3db3d7cdfeae5eaa2ca380
 
 Maintained-by:
    External
@@ -39,29 +39,8 @@ Patch List:
     -dos2unix applied
     -trailing white spaces removed
 
-   *Wrap define UNUSED with an ifndef
-     This will prevent a compiler warning for the case the UNUSED macro
-     is already defined elsewhere in the project
-     Impacted files:
-      drivers/include/stm32f7xx_hal_def.h
-     ST Internal Reference: 136825
-
    *Fix to remove PAGESIZE definition which conflicts with POSIX
     Impacted files:
      drivers/include/Legacy/stm32_hal_legacy.h
-
-   *Fix HAL_DFSDM_IRQHandler
-      HAL_DFSDM_IRQHandler handles IRQ flags in an if {} else if {} condition.
-      This causes interrupts to be handled once and only the first flag
-      encountered in the condition, while there can be several flags raised.
-     Impacted files:
-       drivers/src/stm32f7xx_hal_dfsdm.c
-     ST Internal Reference: HAL1-27454
-
-   *Fix missing errata workaround after writing RE in ETH->MACCR
-    Impacted files:
-     drivers/src/stm32f7xx_hal_eth.c
-    ST Bug tracker ID: HAL1-27528
-    See also https://github.com/zephyrproject-rtos/hal_stm32/pull/362
 
    See release_note.html from STM32Cube

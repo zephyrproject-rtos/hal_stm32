@@ -157,12 +157,16 @@ extern "C" {
 #define LL_CRS_ERRORLIMIT_DEFAULT          0x00000022U
 
 /**
-  * @brief Reset value of the HSI144 Calibration field.
+  * @brief Reset value of the HSI144 or HSI192 Calibration field.
   * @note The default value is 0x30U, which corresponds to the middle of the trimming interval.
   *       The trimming step is specified in the product datasheet.
   *       A higher TRIM value corresponds to a higher output frequency.
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+#define LL_CRS_HSI192CALIBRATION_DEFAULT    0x30U
+#else
 #define LL_CRS_HSI144CALIBRATION_DEFAULT    0x30U
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @}
@@ -316,6 +320,33 @@ __STATIC_INLINE uint32_t LL_CRS_IsEnabledAutoTrimming(const CRS_TypeDef *crsx)
   return ((STM32_READ_BIT(crsx->CR, CRS_CR_AUTOTRIMEN) == (CRS_CR_AUTOTRIMEN)) ? 1UL : 0UL);
 }
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/**
+  * @brief   Set HSI1192 oscillator smooth trimming.
+  * @rmtoll
+  *  CR           TRIM          LL_CRS_SetHSI192SmoothTrimming
+  * @param   crsx CRS instance
+  * @param   value A number between Min_Data = 0 and Max_Data = 0x5FU.
+  * @note    Default value can be set thanks to @ref LL_CRS_HSI192CALIBRATION_DEFAULT.
+  * @warning When the AUTOTRIMEN bit is set, this field is controlled by hardware and is read-only.
+  */
+__STATIC_INLINE void LL_CRS_SetHSI192SmoothTrimming(CRS_TypeDef *crsx, uint32_t value)
+{
+  STM32_MODIFY_REG(crsx->CR, CRS_CR_TRIM, value << CRS_CR_TRIM_Pos);
+}
+
+/**
+  * @brief  Get HSI192 oscillator smooth trimming.
+  * @rmtoll
+  *  CR           TRIM          LL_CRS_GetHSI192SmoothTrimming
+  * @param  crsx CRS instance.
+  * @retval A number between Min_Data = 0 and Max_Data = 0x5FU.
+  */
+__STATIC_INLINE uint32_t LL_CRS_GetHSI192SmoothTrimming(const CRS_TypeDef *crsx)
+{
+  return (uint32_t)(STM32_READ_BIT(crsx->CR, CRS_CR_TRIM) >> CRS_CR_TRIM_Pos);
+}
+#else
 /**
   * @brief   Set HSI144 oscillator smooth trimming.
   * @rmtoll
@@ -341,6 +372,7 @@ __STATIC_INLINE uint32_t LL_CRS_GetHSI144SmoothTrimming(const CRS_TypeDef *crsx)
 {
   return (uint32_t)(STM32_READ_BIT(crsx->CR, CRS_CR_TRIM) >> CRS_CR_TRIM_Pos);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief  Set counter reload value.

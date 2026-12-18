@@ -89,8 +89,8 @@ typedef enum
 {
   HAL_CRC_OUTDATA_REVERSE_NONE             = LL_CRC_OUTDATA_REVERSE_NONE,            /*!< No output data
                                                                                           reversibility         */
-  HAL_CRC_OUTDATA_REVERSE_BIT              = LL_CRC_OUTDATA_REVERSE_BIT,             /*!< Byte-wise output data
-                                                                                          reverse mode          */
+  HAL_CRC_OUTDATA_REVERSE_BIT              = LL_CRC_OUTDATA_REVERSE_BIT,             /*!< Bit-reversed output
+                                                                                          data reverse mode     */
   HAL_CRC_OUTDATA_REVERSE_HALFWORD_BYWORD  = LL_CRC_OUTDATA_REVERSE_HALFWORD_BYWORD, /*!< Output Data halfword
                                                                                           reversal done by word */
   HAL_CRC_OUTDATA_REVERSE_BYTE_BYWORD      = LL_CRC_OUTDATA_REVERSE_BYTE_BYWORD      /*!< Output Data byte

@@ -42,15 +42,22 @@
   * @{
   */
 #define UTILS_MAX_FREQUENCY_SCALE1  100000000U  /*!< Maximum frequency for system clock at power scale1, in Hz */
-#define UTILS_MAX_FREQUENCY_SCALE2   16000000U  /*!< Maximum frequency for system clock at power scale2, in Hz */
+#define UTILS_MAX_FREQUENCY_SCALE2   48000000U  /*!< Maximum frequency for system clock at power scale2, in Hz */
 
 /* Defines used for FLASH latency according to HCLK Frequency */
+#if defined(STM32U3B5xx) || defined(STM32U3C5xx)
+#define UTILS_SCALE1_LATENCY0_FREQ   25000000U  /*!< HCLK frequency to set FLASH latency 0 in power scale 1 */
+#define UTILS_SCALE1_LATENCY1_FREQ   50000000U  /*!< HCLK frequency to set FLASH latency 1 in power scale 1 */
+#define UTILS_SCALE1_LATENCY2_FREQ   75000000U  /*!< HCLK frequency to set FLASH latency 2 in power scale 1 */
+#define UTILS_SCALE1_LATENCY3_FREQ   96000000U  /*!< HCLK frequency to set FLASH latency 3 in power scale 1 */
+#else
 #define UTILS_SCALE1_LATENCY0_FREQ   32000000U  /*!< HCLK frequency to set FLASH latency 0 in power scale 1 */
 #define UTILS_SCALE1_LATENCY1_FREQ   64000000U  /*!< HCLK frequency to set FLASH latency 1 in power scale 1 */
 #define UTILS_SCALE1_LATENCY2_FREQ   96000000U  /*!< HCLK frequency to set FLASH latency 2 in power scale 1 */
-#define UTILS_SCALE1_LATENCY3_FREQ  100000000U  /*!< HCLK frequency to set FLASH latency 3 in power scale 1 */
-#define UTILS_SCALE2_LATENCY0_FREQ    8000000U  /*!< HCLK frequency to set FLASH latency 0 in power scale 2 */
-#define UTILS_SCALE2_LATENCY1_FREQ   16000000U  /*!< HCLK frequency to set FLASH latency 1 in power scale 2 */
+#endif /* STM32U3B5xx || STM32U3C5xx */
+#define UTILS_SCALE2_LATENCY0_FREQ   16000000U  /*!< HCLK frequency to set FLASH latency 0 in power scale 2 */
+#define UTILS_SCALE2_LATENCY1_FREQ   32000000U  /*!< HCLK frequency to set FLASH latency 1 in power scale 2 */
+#define UTILS_SCALE2_LATENCY2_FREQ   48000000U  /*!< HCLK frequency to set FLASH latency 2 in power scale 2 */
 
 /**
   * @}
@@ -339,7 +346,7 @@ ErrorStatus LL_ConfigSystemClock_HSE(uint32_t HSEFrequency, LL_UTILS_ClkInitType
 ErrorStatus LL_SetFlashLatency(uint32_t HCLK_Frequency)
 {
   ErrorStatus status = SUCCESS;
-  uint32_t latency;
+  uint32_t latency = LL_FLASH_LATENCY_3;
 
   /* Frequency cannot be equal to 0 */
   if (HCLK_Frequency == 0U)
@@ -350,12 +357,20 @@ ErrorStatus LL_SetFlashLatency(uint32_t HCLK_Frequency)
   {
     if (LL_PWR_GetRegulVoltageScaling() == LL_PWR_REGU_VOLTAGE_SCALE1)
     {
+#if defined(STM32U3B5xx) || defined(STM32U3C5xx)
       if ((HCLK_Frequency > UTILS_SCALE1_LATENCY2_FREQ) && (HCLK_Frequency <= UTILS_SCALE1_LATENCY3_FREQ))
       {
-        /* 96MHz < HCLK <= 100MHz => 3WS (4 CPU cycles) */
+        /* 75MHz < HCLK <= 96MHz => 3WS (4 CPU cycles) */
         latency = LL_FLASH_LATENCY_3;
       }
-      else if ((HCLK_Frequency > UTILS_SCALE1_LATENCY1_FREQ) && (HCLK_Frequency <= UTILS_SCALE1_LATENCY2_FREQ))
+#else
+      if (HCLK_Frequency > UTILS_SCALE1_LATENCY2_FREQ)
+      {
+        status = ERROR;
+      }
+      else
+#endif /* STM32U3B5xx || STM32U3C5xx */
+      if ((HCLK_Frequency > UTILS_SCALE1_LATENCY1_FREQ) && (HCLK_Frequency <= UTILS_SCALE1_LATENCY2_FREQ))
       {
         /* 64MHz < HCLK <= 96MHz => 2WS (3 CPU cycles) */
         latency = LL_FLASH_LATENCY_2;
@@ -377,7 +392,12 @@ ErrorStatus LL_SetFlashLatency(uint32_t HCLK_Frequency)
     }
     else /* LL_PWR_GetRegulVoltageScaling() == LL_PWR_REGU_VOLTAGE_SCALE2 */
     {
-      if ((HCLK_Frequency > UTILS_SCALE2_LATENCY0_FREQ) && (HCLK_Frequency <= UTILS_SCALE2_LATENCY1_FREQ))
+      if ((HCLK_Frequency > UTILS_SCALE2_LATENCY1_FREQ) && (HCLK_Frequency <= UTILS_SCALE2_LATENCY2_FREQ))
+      {
+        /* 16MHz < HCLK <= 48MHz => 2WS (3 CPU cycles) */
+        latency = LL_FLASH_LATENCY_2;
+      }
+      else if ((HCLK_Frequency > UTILS_SCALE2_LATENCY0_FREQ) && (HCLK_Frequency <= UTILS_SCALE2_LATENCY1_FREQ))
       {
         /* 8MHz < HCLK <= 16MHz => 1WS (2 CPU cycles) */
         latency = LL_FLASH_LATENCY_1;

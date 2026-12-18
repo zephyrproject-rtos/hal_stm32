@@ -143,6 +143,10 @@ extern "C" {
 #include "stm32c5xx_hal_pka.h"
 #endif /* USE_HAL_PKA_MODULE == 1 */
 
+#if defined(USE_HAL_PLAY_MODULE) && (USE_HAL_PLAY_MODULE == 1)
+#include "stm32c5xx_hal_play.h"
+#endif /* USE_HAL_PLAY_MODULE == 1 */
+
 #if defined(USE_HAL_PWR_MODULE) && (USE_HAL_PWR_MODULE == 1)
 #include "stm32c5xx_hal_pwr.h"
 #endif /* USE_HAL_PWR_MODULE == 1 */

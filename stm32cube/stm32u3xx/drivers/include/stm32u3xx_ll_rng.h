@@ -715,7 +715,7 @@ __STATIC_INLINE uint32_t LL_RNG_GetHealthConfig(const RNG_TypeDef *RNGx)
   * @}
   */
 
-/** @defgroup RNG Additional Health Test Control
+/** @defgroup RNG_LL_EF_Additional_Health_Test_Control Additional Health Test Control
   * @{
   */
 
@@ -780,7 +780,7 @@ __STATIC_INLINE uint32_t LL_RNG_GetNoiseConfig(const RNG_TypeDef *RNGx)
   * @}
   */
 
-/** @defgroup RNG Health Tests Status control
+/** @defgroup RNG_LL_EF_Health_Tests_Status_Control Health Tests Status control
   * @{
   */
 
@@ -800,7 +800,7 @@ __STATIC_INLINE uint32_t LL_RNG_GetHealthTestStatus(const RNG_TypeDef *RNGx, uin
   * @}
   */
 
-/** @defgroup RNG noise source mask Control
+/** @defgroup RNG_LL_EF_Noise_Source_Mask_Control noise source mask Control
   * @{
   */
 
@@ -830,7 +830,7 @@ __STATIC_INLINE uint32_t LL_RNG_GetNoiseSourceMask(const RNG_TypeDef *RNGx)
   * @}
   */
 
-/** @defgroup RNG noise source Control
+/** @defgroup RNG_LL_EF_Noise_Source_Control noise source Control
   * @{
   */
 
@@ -871,6 +871,10 @@ __STATIC_INLINE uint32_t LL_RNG_GetOscNoiseSrc(const RNG_TypeDef *RNGx, uint32_t
 {
   return (READ_BIT(RNGx->NSCR, osc) >> POSITION_VAL(osc));
 }
+
+/**
+  * @}
+  */
 
 #if defined(USE_FULL_LL_DRIVER)
 /** @defgroup RNG_LL_EF_Init Initialization and de-initialization functions

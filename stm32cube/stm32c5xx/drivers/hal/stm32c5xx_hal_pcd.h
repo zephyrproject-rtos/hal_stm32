@@ -74,12 +74,10 @@ extern "C" {
 #define USE_HAL_PCD_MAX_ENDPOINT_NB                                          8U
 #endif /* USE_HAL_PCD_MAX_ENDPOINT_NB */
 
-
 /**
   * @brief  HAL USB PCD WAKEUP EXTI LINE.
   */
 #define USB_WAKEUP_EXTI_LINE                                          (0x1U << 0U)
-
 /**
   * @}
   */
@@ -119,7 +117,7 @@ extern "C" {
   * @}
   */
 #endif /* USE_HAL_PCD_GET_LAST_ERRORS */
-#define HAL_PCD_EP_ADDR_MSK                         (0x7FU)          /*!< Endpoint Address Mask      */
+#define HAL_PCD_EP_ADDR_MSK                         (0x0FU)          /*!< Endpoint Address Mask      */
 #define HAL_PCD_EP_IN_DIR              (USB_CORE_EP_IN_DIR)          /*!< Endpoint IN direction      */
 #define HAL_PCD_EP_OUT_DIR            (USB_CORE_EP_OUT_DIR)          /*!< Endpoint OUT direction     */
 #define HAL_PCD_SNG_BUF                   (USB_DRD_SNG_BUF)          /*!< USB Endpoint single buffer */
@@ -402,6 +400,8 @@ struct hal_pcd_handle_s
   hal_pcd_ep_t in_ep[USE_HAL_PCD_MAX_ENDPOINT_NB];         /*!< IN endpoint parameters                                */
   hal_pcd_ep_t out_ep[USE_HAL_PCD_MAX_ENDPOINT_NB];        /*!< OUT endpoint parameters                               */
 
+  uint32_t frame_number;                                   /*!< Store Current Frame number                            */
+
   usb_core_mode_t current_mode;                            /*!< store Current Mode                                    */
 
   hal_pcd_lpm_status_t lpm_active;                         /*!< Link power management active status
@@ -535,6 +535,7 @@ hal_status_t HAL_PCD_SetEndpointStall(hal_pcd_handle_t *hpcd, uint8_t ep_addr);
 hal_status_t HAL_PCD_ClearEndpointStall(hal_pcd_handle_t *hpcd, uint8_t ep_addr);
 hal_status_t HAL_PCD_AbortEndpointTransfer(hal_pcd_handle_t *hpcd, uint8_t ep_addr);
 uint32_t HAL_PCD_EP_GetRxCount(const hal_pcd_handle_t *hpcd, uint8_t ep_addr);
+uint32_t HAL_PCD_GetCurrentFrame(const hal_pcd_handle_t *hpcd);
 
 hal_status_t HAL_PCD_RemoteWakeup_Start(const hal_pcd_handle_t *hpcd);
 hal_status_t HAL_PCD_RemoteWakeup_Stop(const hal_pcd_handle_t *hpcd);

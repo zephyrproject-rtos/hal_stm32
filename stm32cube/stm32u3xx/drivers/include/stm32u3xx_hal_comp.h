@@ -228,9 +228,10 @@ typedef  void (*pCOMP_CallbackTypeDef)(COMP_HandleTypeDef *hcomp); /*!< pointer 
 /* Note: For the characteristics of comparator power modes                    */
 /*       (propagation delay and power consumption),                           */
 /*       refer to device datasheet.                                           */
-#define COMP_POWERMODE_HIGHSPEED       (0x00000000UL)         /*!< High Speed */
-#define COMP_POWERMODE_MEDIUMSPEED     (COMP_CSR_PWRMODE_0)   /*!< Medium Speed */
-#define COMP_POWERMODE_ULTRALOWPOWER   (COMP_CSR_PWRMODE_1 | COMP_CSR_PWRMODE_0) /*!< Ultra-low power */
+#define COMP_POWERMODE_HIGHSPEED               (0x00000000UL)                            /*!< High Speed */
+#define COMP_POWERMODE_INTERMEDIATESPEED       (COMP_CSR_PWRMODE_0)                      /*!< Intermediate Speed */
+#define COMP_POWERMODE_MEDIUMSPEED             (COMP_CSR_PWRMODE_1)                      /*!< Medium Speed */
+#define COMP_POWERMODE_ULTRALOWPOWER           (COMP_CSR_PWRMODE_1 | COMP_CSR_PWRMODE_0) /*!< Ultra-low power */
 /**
   * @}
   */
@@ -675,6 +676,7 @@ typedef  void (*pCOMP_CallbackTypeDef)(COMP_HandleTypeDef *hcomp); /*!< pointer 
                                                 ((__WINDOWOUTPUT__) == COMP_WINDOWOUTPUT_BOTH)        )
 
 #define IS_COMP_POWERMODE(__POWERMODE__)    (((__POWERMODE__) == COMP_POWERMODE_HIGHSPEED)    || \
+                                             ((__POWERMODE__) == COMP_POWERMODE_INTERMEDIATESPEED)  || \
                                              ((__POWERMODE__) == COMP_POWERMODE_MEDIUMSPEED)  || \
                                              ((__POWERMODE__) == COMP_POWERMODE_ULTRALOWPOWER)  )
 

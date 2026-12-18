@@ -115,6 +115,8 @@ using the HAL_CCB_Init() API, the driver is ready to start a process.
          - HAL_CCB_RSA_SW_ComputeModularExp() to perform RSA modular exponentiation using the software-wrapped
            RSA private key blob.
 
+
+## User data management
 - Set the compilation flag USE_HAL_CCB_USER_DATA to 1U in the stm32c5xx_hal_conf.h module to allow storing
   (into the handle) and retrieving the user data respectively through the HAL_CCB_SetUserData()
   and HAL_CCB_GetUserData() APIs.
@@ -129,17 +131,18 @@ using the HAL_CCB_Init() API, the driver is ready to start a process.
 
 # Configuration inside the CCB driver
 
-Config defines               | Description           | Default value     | Note
------------------------------| ----------------------| ------------------| ----------------------------------------
-PRODUCT                      | from IDE              | NA                | Ex:STM32C5XXxx.
-USE_ASSERT_DBG_PARAM         | from IDE              | None              | Enable the parameters asserts.
-USE_ASSERT_DBG_STATE         | from IDE              | None              | Enable the state asserts.
-USE_HAL_CHECK_PARAM          | from hal_conf.h       | 0U                | Parameters runtime check.
-USE_HAL_SECURE_CHECK_PARAM   | from hal_conf.h       | 0U                | Parameters runtime check for sensitive APIs.
-USE_HAL_CCB_MODULE           | from hal_conf.h       | 1U                | Enable the HAL CCB module.
-USE_HAL_CCB_CLK_ENABLE_MODEL | from hal_conf.h       | HAL_CLK_ENABLE_NO | Enable the HAL_CCB_CLK.
-USE_HAL_CCB_GET_LAST_ERRORS  | from hal_conf.h       | 0U                | Allows retrieving the last error codes.
-USE_HAL_CCB_USER_DATA        | from hal_conf.h       | 0U                | Allows enabling or disabling user data.
+Config defines                 | Description     | Default value     | Note
+-------------------------------| ----------------| ------------------| ----------------------------------------
+PRODUCT                        | from IDE        | NA                | Ex:STM32C5XXxx.
+USE_ASSERT_DBG_PARAM           | from IDE        | None              | Enable the parameters asserts.
+USE_ASSERT_DBG_STATE           | from IDE        | None              | Enable the state asserts.
+USE_HAL_CHECK_PARAM            | from hal_conf.h | 0U                | Parameters runtime check.
+USE_HAL_SECURE_CHECK_PARAM     | from hal_conf.h | 0U                | Parameters runtime check for sensitive APIs.
+USE_HAL_CCB_MODULE             | from hal_conf.h | 1U                | Enable the HAL CCB module.
+USE_HAL_CCB_CLK_ENABLE_MODEL   | from hal_conf.h | HAL_CLK_ENABLE_NO | Enable the HAL_CCB_CLK.
+USE_HAL_CCB_GET_LAST_ERRORS    | from hal_conf.h | 0U                | Allows retrieving the last error codes.
+USE_HAL_CCB_USER_DATA          | from hal_conf.h | 0U                | Allows enabling or disabling user data.
+USE_HAL_CCB_RNG_RECOVERY       | from hal_conf.h | 0U                | Allows recovery attempt on RNG seed error.
   */
 /**
   * @}
@@ -256,7 +259,7 @@ typedef struct
 
 /*! Macro to access a 32-bit word in the PKA RAM */
 #define CCB_PKA_RAM_WORD_ACCESS(pka_instance, idx) (*(volatile uint32_t *)(uint32_t) \
-                                                    & ((PKA_TypeDef *)pka_instance)->RAM[idx * sizeof(uint32_t)])
+                                                    & ((PKA_TypeDef *)pka_instance)->RAM[idx])
 
 /*! Macro to check the provided CCB ECDSA pool buffer size */
 #define IS_CCB_ECDSA_POOL_BUFFER_SIZE(buff_size_byte, modulus_size) (((buff_size_byte) \
@@ -436,10 +439,10 @@ hal_status_t HAL_CCB_Init(hal_ccb_handle_t *hccb, hal_ccb_t instance)
 #endif /* USE_HAL_CCB_GET_LAST_ERRORS */
 
 #if defined(USE_HAL_CCB_CLK_ENABLE_MODEL) && (USE_HAL_CCB_CLK_ENABLE_MODEL > HAL_CLK_ENABLE_NO)
-  HAL_RCC_CCB_EnableClock();
   HAL_RCC_RNG_EnableClock();
   HAL_RCC_PKA_EnableClock();
   HAL_RCC_SAES_EnableClock();
+  HAL_RCC_CCB_EnableClock();
 #endif /* USE_HAL_CCB_CLK_ENABLE_MODEL */
 
   hccb->global_state = HAL_CCB_STATE_IDLE;
@@ -4713,8 +4716,6 @@ hal_status_t HAL_CCB_RSA_HW_ComputeModularExp(hal_ccb_handle_t *hccb, const hal_
 
 /** @addtogroup CCB_Exported_Functions_Group6
   * @{
-  */
-/**
 This subsection provides a set of functions to retrieve the state and the error codes
 - HAL_CCB_GetState() retrieve the global CCB state.
 - HAL_CCB_GetLastErrorCodes() retrieve the last CCB error code.
@@ -4747,9 +4748,6 @@ uint32_t HAL_CCB_GetLastErrorCodes(const hal_ccb_handle_t *hccb)
   return (hccb->last_error_codes);
 }
 #endif /* USE_HAL_CCB_GET_LAST_ERRORS */
-/**
-  * @}
-  */
 
 #if defined (USE_HAL_CCB_USER_DATA) && (USE_HAL_CCB_USER_DATA == 1)
 /**
@@ -4781,6 +4779,10 @@ const void *HAL_CCB_GetUserData(const hal_ccb_handle_t *hccb)
   * @}
   */
 
+
+/**
+  * @}
+  */
 
 /** @addtogroup CCB_Private_Functions
   * @{
@@ -7832,7 +7834,7 @@ hal_status_t CCB_RNG_ResilientRecoverSeedError(void)
               LL_RNG_Disable(RNG);
               return HAL_ERROR;
             }
-          } while (STM32_IS_BIT_SET(p_rng_instance->CR, RNG_SR_BUSY));
+          } while (STM32_IS_BIT_SET(p_rng_instance->SR, RNG_SR_BUSY));
 
           /* No timeout --> Enable RNG */
           LL_RNG_Enable(RNG);

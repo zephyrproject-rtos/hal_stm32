@@ -45,6 +45,8 @@ extern "C" {
 /*! HAL DBGMCU DBGMCU Device ID enumeration definition */
 typedef enum
 {
+  HAL_DBGMCU_DEV_ID_C5J1_C5K1 = LL_DBGMCU_DEV_ID_C5J1_C5K1, /*!< STM32C5 device ID for STM32C5J1/5K1 */
+  HAL_DBGMCU_DEV_ID_C5P1_C5Q1 = LL_DBGMCU_DEV_ID_C5P1_C5Q1, /*!< STM32C5 device ID for STM32C5P1/5Q1 */
   HAL_DBGMCU_DEV_ID_C53X_C542 = LL_DBGMCU_DEV_ID_C53X_C542, /*!< STM32C5 device ID for STM32C53x/542 */
   HAL_DBGMCU_DEV_ID_C55X_C562 = LL_DBGMCU_DEV_ID_C55X_C562, /*!< STM32C5 device ID for STM32C55x/562 */
   HAL_DBGMCU_DEV_ID_C59X_C5A3 = LL_DBGMCU_DEV_ID_C59X_C5A3  /*!< STM32C5 device ID for STM32C59x/5A3 */
@@ -58,6 +60,44 @@ typedef enum
   HAL_DBGMCU_DBG_LOW_POWER_MODE_ENABLED  = 1U  /*!< Debug in low power mode
                                                    (Sleep, Stop and Standby modes) is enabled  */
 } hal_dbgmcu_dbg_low_power_mode_status_t;
+
+/*! HAL DBGMCU Trace pin state enumeration definition */
+typedef enum
+{
+  HAL_DBGMCU_TRACE_PIN_DISABLED = 0U, /*!< Trace pin is disabled */
+  HAL_DBGMCU_TRACE_PIN_ENABLED  = 1U  /*!< Trace pin is enabled  */
+} hal_dbgmcu_trace_pin_status_t;
+
+/*! HAL DBGMCU Trace state enumeration definition */
+typedef enum
+{
+  HAL_DBGMCU_TRACE_DISABLED = 0U, /*!< Trace is disabled */
+  HAL_DBGMCU_TRACE_ENABLED  = 1U  /*!< Trace is enabled  */
+} hal_dbgmcu_trace_status_t;
+
+/*! HAL DBGMCU Trace port and clock state enumeration definition */
+typedef enum
+{
+  HAL_DBGMCU_TRACE_DISABLE = LL_DBGMCU_TRACE_DISABLE, /*!< Disable the trace port and clock */
+  HAL_DBGMCU_TRACE_ENABLE  = LL_DBGMCU_TRACE_ENABLE   /*!< Enable the trace port and clock  */
+} hal_dbgmcu_trace_state_t;
+
+/*! HAL DBGMCU Trace pin state enumeration definition */
+typedef enum
+{
+  HAL_DBGMCU_TRACE_PIN_DISABLE = LL_DBGMCU_TRACE_PIN_DISABLE, /*!< Disable the trace pin */
+  HAL_DBGMCU_TRACE_PIN_ENABLE  = LL_DBGMCU_TRACE_PIN_ENABLE   /*!< Enable the trace pin  */
+} hal_dbgmcu_trace_pin_state_t;
+
+/*! HAL DBGMCU Trace pin mode enumeration definition */
+typedef enum
+{
+  HAL_DBGMCU_TRACE_ASYNCH       = LL_DBGMCU_TRACE_ASYNCH,      /*!< TRACE pin assignment for Asynchronous Mode                            */
+  HAL_DBGMCU_TRACE_SYNCH_SIZE1  = LL_DBGMCU_TRACE_SYNCH_SIZE1, /*!< TRACE pin assignment for Synchronous Mode with a TRACEDATA size of 1  */
+  HAL_DBGMCU_TRACE_SYNCH_SIZE2  = LL_DBGMCU_TRACE_SYNCH_SIZE2, /*!< TRACE pin assignment for Synchronous Mode with a TRACEDATA size of 2  */
+  HAL_DBGMCU_TRACE_SYNCH_SIZE4  = LL_DBGMCU_TRACE_SYNCH_SIZE4  /*!< TRACE pin assignment for Synchronous Mode with a TRACEDATA size of 4  */
+} hal_dbgmcu_trace_pin_mode_t;
+
 /**
   * @}
   */
@@ -106,7 +146,23 @@ hal_dbgmcu_dbg_low_power_mode_status_t HAL_DBGMCU_IsEnabledDebugLowPowerMode(uin
   * @}
   */
 
-/** @defgroup DBGMCU_Exported_Functions_Group3 DBGMCU Peripheral clock freeze and unfreeze functions
+/** @defgroup DBGMCU_Exported_Functions_Group3 DBGMCU Trace management functions
+  * @{
+  */
+void HAL_DBGMCU_EnableTracePin(hal_dbgmcu_trace_pin_mode_t mode);
+void HAL_DBGMCU_DisableTracePin(void);
+hal_dbgmcu_trace_pin_status_t HAL_DBGMCU_IsEnabledTracePin(void);
+void HAL_DBGMCU_EnableTrace(void);
+void HAL_DBGMCU_DisableTrace(void);
+hal_dbgmcu_trace_status_t HAL_DBGMCU_IsEnabledTrace(void);
+void HAL_DBGMCU_SetConfigTrace(hal_dbgmcu_trace_state_t trace_en, hal_dbgmcu_trace_pin_state_t trace_pin_en,
+                               hal_dbgmcu_trace_pin_mode_t trace_mode);
+hal_dbgmcu_trace_pin_mode_t HAL_DBGMCU_GetTracePinMode(void);
+/**
+  * @}
+  */
+
+/** @defgroup DBGMCU_Exported_Functions_Group4 DBGMCU Peripheral clock freeze and unfreeze functions
   * @{
   Use these functions to freeze and unfreeze the peripheral clock when the CPU is halted:
   - Call HAL_DBGMCU_PPPi_Freeze() to freeze the peripheral clock of PPPi when the CPU is halted.
@@ -314,6 +370,24 @@ __STATIC_INLINE void HAL_DBGMCU_TIM17_UnFreeze(void)
 }
 
 #endif /* TIM17 */
+#if defined(TIM20)
+/**
+  * @details Freeze the clock of TIM20 when the CPU is halted.
+  */
+__STATIC_INLINE void HAL_DBGMCU_TIM20_Freeze(void)
+{
+  LL_DBGMCU_APB2_GRP1_FreezePeriph(LL_DBGMCU_TIM20_STOP);
+}
+
+/**
+  * @details Unfreeze the clock of TIM20 when the CPU is halted.
+  */
+__STATIC_INLINE void HAL_DBGMCU_TIM20_UnFreeze(void)
+{
+  LL_DBGMCU_APB2_GRP1_UnFreezePeriph(LL_DBGMCU_TIM20_STOP);
+}
+
+#endif /* TIM20 */
 /**
   * @details Freeze the clock of I2C1 when the CPU is halted.
   */

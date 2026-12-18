@@ -52,10 +52,10 @@ extern "C" {
 #endif /* STM32C5 */
 
 /**
-  * @brief STM32C5xx CMSIS Device version number 2.1.0
+  * @brief STM32C5xx CMSIS Device version number 2.2.0
   */
 #define STM32C5_CMSIS_VERSION_MAIN   (2) /*!< [31:24] main version */
-#define STM32C5_CMSIS_VERSION_SUB1   (1) /*!< [23:16] sub1 version */
+#define STM32C5_CMSIS_VERSION_SUB1   (2) /*!< [23:16] sub1 version */
 #define STM32C5_CMSIS_VERSION_SUB2   (0) /*!< [15:8]  sub2 version */
 #define STM32C5_CMSIS_VERSION_RC     (0) /*!< [7:0]  release candidate */
 #define STM32C5_CMSIS_VERSION        ((STM32C5_CMSIS_VERSION_MAIN << 24U)   \
@@ -89,6 +89,14 @@ extern "C" {
 #include "stm32c593xx.h"
 #elif defined(STM32C5A3xx)
 #include "stm32c5a3xx.h"
+#elif defined(STM32C5J1xx)
+#include "stm32c5j1xx.h"
+#elif defined(STM32C5K1xx)
+#include "stm32c5k1xx.h"
+#elif defined(STM32C5P1xx)
+#include "stm32c5p1xx.h"
+#elif defined(STM32C5Q1xx)
+#include "stm32c5q1xx.h"
 #else
 #error "Please select first the target STM32C5xx device used in your application"
 #endif

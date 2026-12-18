@@ -87,6 +87,8 @@ This module provides 4 sets of APIs that allows to:
      - This function is declared as __WEAK to be overridden in case of other implementations in user file.
    - Suspend and resume the tick incrementation:
      - This functionalities are provided by HAL_SuspendTick() and HAL_ResumeTick() functions.
+   - Update the HAL tick priority after an NVIC priority grouping change:
+     - This functionality is provided by HAL_UpdateCoreTickPrio() function.
 
 3. Get the HAL driver version:
    - This functionality is provided by HAL_GetVersion() function.
@@ -102,10 +104,10 @@ This module provides 4 sets of APIs that allows to:
   * @{
 # Configuration inside the HAL driver
 
-Config defines            | Description           | Default value      | Note
-------------------------- | --------------------- | ------------------ | -----------------------------------------------
-USE_HAL_CHECK_PARAM       | from hal_conf.h       | 0                  | Enable the runtime check parameters
-USE_HAL_TICK_INT_PRIORITY | from hal_conf.h       | bitfield range max | HAL tick interrupt priority (lowest by default)
+Config defines                | Description           | Default value      | Note
+----------------------------- | --------------------- | ------------------ | -------------------------------------------
+USE_ASSERT_DBG_PARAM          | from PreProcessor env | None               | When defined, enable the params assert
+USE_HAL_CHECK_PARAM           | from hal_conf.h       | 0                  | Enable the runtime check parameters
 USE_HAL_FLASH_PREFETCH    | from hal_conf.h       | 0                  | When set, Flash prefetch is enabled
 
   */
@@ -154,7 +156,7 @@ USE_HAL_FLASH_PREFETCH    | from hal_conf.h       | 0                  | When se
                             || ((freq) == HAL_TICK_FREQ_1KHZ))
 
 /*! Check HAL tick priority value. */
-#define IS_TICK_PRIO(prio) ((prio) <= ((1UL << __NVIC_PRIO_BITS) - 1UL))
+#define IS_TICK_PRIO(prio) ((prio) <= ((1UL << (7U - uwPrioGroup)) - 1U))
 
 /**
   * @}
@@ -168,12 +170,23 @@ USE_HAL_FLASH_PREFETCH    | from hal_conf.h       | 0                  | When se
   */
 volatile uint32_t uwTick;
 
-#ifndef USE_HAL_TICK_INT_PRIORITY
-#define USE_HAL_TICK_INT_PRIORITY HAL_TICK_INT_LOWEST_PRIORITY
-#endif /* USE_HAL_TICK_INT_PRIORITY */
-
-uint32_t uwTickPrio = USE_HAL_TICK_INT_PRIORITY;     /* Initial value */
 hal_tick_freq_t uwTickFreq = HAL_TICK_FREQ_DEFAULT;  /* 1 KHz */
+uint32_t uwTickPrio    = HAL_TICK_INT_LOWEST_PRIORITY; /* Initial preemption priority value: low priority */
+
+/* Initial preemption priority grouping set to 4: 4 preemption priority bits, 0 sub-priority bits */
+uint32_t uwTicksubPrio = 0U; /*!< Initial sub-priority value: zero as the Initial priority is set to 4 nosub-priority */
+uint32_t uwPrioGroup = (uint32_t)HAL_CORTEX_NVIC_PRIORITY_GROUP_4; /*!< Initial priority grouping:
+4 bits for preemption priority, 0 bits for subpriority */
+/**
+  * @}
+  */
+
+/* Private variables ------------------------------------------------------------------------------------------------*/
+
+/** @defgroup HAL_Private_Variables HAL Private Variables initialization
+  * @{
+  * @ref HAL_Private_Variables
+  */
 /**
   * @}
   */
@@ -211,13 +224,10 @@ hal_status_t HAL_Init(void)
   LL_FLASH_EnablePrefetch(FLASH);
 #endif /* USE_HAL_FLASH_PREFETCH */
 
-  /* Update the SystemCoreClock global variable */
-  SystemCoreClock = HAL_RCC_GetSYSCLKFreq() >> AHBPrescTable[LL_RCC_GetAHBPrescaler()];
-
   /* Set the SysTick clock source to the CPU internal free running clock. */
   HAL_CORTEX_SYSTICK_SetClkSource(HAL_CORTEX_SYSTICK_CLKSOURCE_INTERNAL);
 
-  HAL_CORTEX_NVIC_SetPriorityGrouping(HAL_CORTEX_NVIC_PRIORITY_GROUP_4);
+  HAL_CORTEX_NVIC_SetPriorityGrouping((hal_cortex_nvic_priority_group_t)uwPrioGroup);
 
   /* Update SystemCoreClock. */
   return HAL_UpdateCoreClock();
@@ -285,10 +295,16 @@ __WEAK hal_status_t HAL_InitTick(hal_tick_freq_t tick_freq, uint32_t tick_priori
     if (HAL_CORTEX_SYSTICK_SetFreq(1000UL / (uint32_t)tick_freq) == HAL_OK)
     {
       uwTickFreq = tick_freq;
-
-      HAL_CORTEX_NVIC_SetPriority(SysTick_IRQn, (hal_cortex_nvic_preemp_priority_t)tick_priority,
-                                  (hal_cortex_nvic_sub_priority_t)0U);
       uwTickPrio = tick_priority;
+
+      /* Set the pre-emption priority and sub-priority according to the priority grouping meaning
+        the number of allocated bits used respectively to encode the pre-emption and sub-priority */
+      HAL_CORTEX_NVIC_SetPriority(SysTick_IRQn,
+                                  (hal_cortex_nvic_preemp_priority_t)uwTickPrio,
+                                  (hal_cortex_nvic_sub_priority_t)uwTicksubPrio);
+
+      HAL_CORTEX_SYSTICK_Enable_IT();
+
       status = HAL_OK;
     }
   }
@@ -326,6 +342,7 @@ hal_status_t HAL_UpdateCoreClock(void)
   - Call HAL_Delay_NoISR() to provide a minimum delay in milliseconds without SysTick interrupt.
   - Call HAL_SuspendTick() to suspend the tick incrementation.
   - Call HAL_ResumeTick() to resume the tick incrementation.
+  - Call HAL_UpdateCoreTickPrio() to update the HAL tick priority after an NVIC priority grouping change.
 
   @warning HAL tick is updated from interrupts at regular time intervals.
            Care must be taken if HAL_Delay() is called from a peripheral interrupt process:
@@ -443,13 +460,90 @@ __WEAK void HAL_ResumeTick(void)
 }
 
 /**
+  * @brief  Map a priority value from one NVIC grouping bit allocation to another.
+  * @param  old_prio Priority value encoded with the previous bit allocation.
+  * @param  old_bits Number of bits allocated in the previous grouping.
+  * @param  new_bits Number of bits allocated in the new grouping.
+  * @retval uint32_t Priority value remapped to the new grouping.
+  */
+__STATIC_INLINE  uint32_t MapPriorityToGrouping(uint32_t old_prio, uint32_t old_bits, uint32_t new_bits)
+{
+  uint32_t max_new;
+  uint32_t max_old;
+  uint32_t tmp_old_prio;
+
+  max_new = (new_bits == 0U) ? 0U : ((1UL << (new_bits & 0x7U)) - 1U);
+  max_old = (old_bits == 0U) ? 0U : ((1UL << (old_bits & 0x7U)) - 1U);
+
+  /* If old had no bits but new does, assign max new value that gives the lowest priority */
+  if ((old_bits == 0U) && (new_bits > 0U))
+  {
+    return max_new;
+  }
+
+  /* Mask to valid bits */
+  tmp_old_prio = old_prio & max_old;
+
+  if (max_old == 0U)
+  {
+    return (max_new > 0U) ? max_new : 0U;
+  }
+
+  uint32_t new_prio = ((tmp_old_prio * max_new) + (max_old / 2UL)) / max_old;
+
+  return (new_prio > max_new) ? max_new : new_prio;
+}
+
+/**
+  * @brief  Adapts the HAL SysTick Timebase interrupt preemption priority and subpriority
+  *         according to changes in the NVIC priority grouping.
+  * This function recalculates and updates the HAL SysTick Timebase interrupt priority values
+  * based on the previous NVIC priority grouping (stored in @ref uwPrioGroup)
+  * and the current grouping (read from HAL_CORTEX_NVIC_GetPriorityGrouping).
+  * It ensures that the priorities remain valid and consistent after a change
+  * in the NVIC priority grouping.
+  *
+  * @note  This function must be called by the user after changing the NVIC
+  *        priority grouping using HAL_CORTEX_NVIC_SetPriorityGrouping.
+  *
+  * @note  If the previous priority grouping had no bits allocated for preemption
+  *        priority or subpriority, but the new grouping does, the corresponding
+  *        priority will be set to the maximum value (lowest priority) in the new
+  *        grouping.
+  */
+__WEAK void HAL_UpdateCoreTickPrio(void)
+{
+  hal_cortex_nvic_priority_group_t current_group = HAL_CORTEX_NVIC_GetPriorityGrouping();
+
+  /* Calculate old and new preemption/subpriority bits */
+  uint32_t old_preempt_bits = 7UL - (uint32_t)uwPrioGroup;
+  uint32_t old_sub_bits     = 4UL - old_preempt_bits;
+
+  uint32_t new_preempt_bits = 7UL - (uint32_t)current_group;
+  uint32_t new_sub_bits     = 4UL - new_preempt_bits;
+
+  /* Map priorities from old to new grouping */
+  uwTickPrio    = MapPriorityToGrouping(uwTickPrio, old_preempt_bits, new_preempt_bits);
+  uwTicksubPrio = MapPriorityToGrouping(uwTicksubPrio, old_sub_bits, new_sub_bits);
+
+  /* update to current_group */
+  uwPrioGroup = (uint32_t)current_group;
+
+  /* Set the pre-emption priority and sub-priority according to the priority grouping meaning
+     the number of allocated bits used respectively to encode the pre-emption and sub-priority */
+  HAL_CORTEX_NVIC_SetPriority(SysTick_IRQn,
+                              (hal_cortex_nvic_preemp_priority_t)uwTickPrio,
+                              (hal_cortex_nvic_sub_priority_t)uwTicksubPrio);
+}
+
+/**
   * @}
   */
 
 /** @addtogroup HAL_Exported_Functions_Group3
   * @{
   This subsection provides a set of functions allowing retrieval of the HAL driver version:
-  - Call HAL_GetDeviceUniqueID() to get the HAL driver version.
+  - Call HAL_GetVersion() to get the HAL driver version.
   */
 
 /**

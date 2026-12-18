@@ -928,6 +928,8 @@ typedef struct
   uint32_t      RESERVED13[6];    /*!< Reserved                                                 Address offset: 0x118 */
   __IO uint32_t SECCFGR;          /*!< RCC Secure Configuration Register                        Address offset: 0x130 */
   __IO uint32_t PRIVCFGR;         /*!< RCC Privilege Configuration Register                     Address offset: 0x134 */
+  uint32_t      RESERVED14[50];   /*!< Reserved                                                 Address offset: 0x138-0x1FC */
+  __IO uint32_t CR2;              /*!< RCC Control Register 2                                   Address offset: 0x200 */
 } RCC_TypeDef;
 
 /**
@@ -3556,9 +3558,6 @@ typedef struct
 #define ADC_CCR_PRESC_2                     (0x4UL << ADC_CCR_PRESC_Pos)            /*!< 0x00100000 */
 #define ADC_CCR_PRESC_3                     (0x8UL << ADC_CCR_PRESC_Pos)            /*!< 0x00200000 */
 
-#define ADC_CCR_VREFEN_Pos                  (22UL)
-#define ADC_CCR_VREFEN_Msk                  (0x1UL << ADC_CCR_VREFEN_Pos)           /*!< 0x00400000 */
-#define ADC_CCR_VREFEN                      ADC_CCR_VREFEN_Msk                      /*!< ADC internal path to VrefInt enable */
 
 #define ADC_CCR_TSEN_Pos                    (23UL)
 #define ADC_CCR_TSEN_Msk                    (0x1UL << ADC_CCR_TSEN_Pos)             /*!< 0x00800000 */
@@ -12877,9 +12876,6 @@ typedef struct
 #define RCC_AHB2ENR1_GPIOHEN_Pos            (7UL)
 #define RCC_AHB2ENR1_GPIOHEN_Msk            (0x1UL << RCC_AHB2ENR1_GPIOHEN_Pos)       /*!< 0x00000080 */
 #define RCC_AHB2ENR1_GPIOHEN                RCC_AHB2ENR1_GPIOHEN_Msk                  /*!< IO port H Enable */
-#define RCC_AHB2ENR1_ADC12EN_Pos            (10UL)
-#define RCC_AHB2ENR1_ADC12EN_Msk            (0x1UL << RCC_AHB2ENR1_ADC12EN_Pos)       /*!< 0x00000400 */
-#define RCC_AHB2ENR1_ADC12EN                RCC_AHB2ENR1_ADC12EN_Msk                  /*!< ADC12 Enable */
 #define RCC_AHB2ENR1_DAC1EN_Pos             (11UL)
 #define RCC_AHB2ENR1_DAC1EN_Msk             (0x1UL << RCC_AHB2ENR1_DAC1EN_Pos)        /*!< 0x00000800 */
 #define RCC_AHB2ENR1_DAC1EN                 RCC_AHB2ENR1_DAC1EN_Msk                   /*!< DAC1 Enable */
@@ -13511,6 +13507,11 @@ typedef struct
 #define RCC_PRIVCFGR_NSPRIV_Pos             (1UL)
 #define RCC_PRIVCFGR_NSPRIV_Msk             (0x1UL << RCC_PRIVCFGR_NSPRIV_Pos)      /*!< 0x00000002 */
 #define RCC_PRIVCFGR_NSPRIV                 RCC_PRIVCFGR_NSPRIV_Msk                 /*!< RCC Non-Secure Functions Privilege Configuration */
+
+/********************  Bit definition for RCC_CR2 register  ****************/
+#define RCC_CR2_MSIKEEPLOOP_Pos          (3UL)
+#define RCC_CR2_MSIKEEPLOOP_Msk          (0x1UL << RCC_CR2_MSIKEEPLOOP_Pos)   /*!< 0x00000008 */
+#define RCC_CR2_MSIKEEPLOOP              RCC_CR2_MSIKEEPLOOP_Msk              /*!< MSI keep loop enable */
 
 /******************************************************************************/
 /*                                                                            */
@@ -16811,6 +16812,9 @@ typedef struct
 #define USB_CNTR_HOST_Pos               (31UL)
 #define USB_CNTR_HOST_Msk               (0x1UL << USB_CNTR_HOST_Pos)    /*!< 0x80000000 */
 #define USB_CNTR_HOST                   USB_CNTR_HOST_Msk               /*!< Host Mode  */
+#define USB_CNTR_DDISCM_Pos             (17UL)
+#define USB_CNTR_DDISCM_Msk             (0x1UL << USB_CNTR_DDISCM_Pos)  /*!< 0x00020000 */
+#define USB_CNTR_DDISCM                 USB_CNTR_DDISCM_Msk             /*!< Device disconnection mask */
 #define USB_CNTR_THR512M_Pos            (16UL)
 #define USB_CNTR_THR512M_Msk            (0x1UL << USB_CNTR_THR512M_Pos)  /*!< 0x00010000 */
 #define USB_CNTR_THR512M                USB_CNTR_THR512M_Msk             /*!< 512byte Threshold interrupt mask */
@@ -16904,6 +16908,9 @@ typedef struct
 #define USB_ISTR_THR512_Pos             (16UL)
 #define USB_ISTR_THR512_Msk             (0x1UL << USB_ISTR_THR512_Pos)  /*!< 0x00010000 */
 #define USB_ISTR_THR512                 USB_ISTR_THR512_Msk             /*!< 512byte threshold interrupt (used with isochrnous single buffer ) */
+#define USB_ISTR_DDISC_Pos              (17UL)
+#define USB_ISTR_DDISC_Msk              (0x1UL << USB_ISTR_DDISC_Pos)   /*!< 0x00020000 */
+#define USB_ISTR_DDISC                  USB_ISTR_DDISC_Msk              /*!< Device connection */
 #define USB_ISTR_DCON_STAT_Pos          (29UL)
 #define USB_ISTR_DCON_STAT_Msk          (0x1UL << USB_ISTR_DCON_STAT_Pos)/*!< 0x20000000 */
 #define USB_ISTR_DCON_STAT              USB_ISTR_DCON_STAT_Msk           /*!< Device Connection status (connected/Disconnected) don't cause an interrupt */

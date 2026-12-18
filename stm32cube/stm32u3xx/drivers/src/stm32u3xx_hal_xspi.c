@@ -13,6 +13,7 @@
               + Interrupts and flags management
               + DMA channel configuration for indirect functional mode
               + Errors management and abort functionality
+              + IO manager configuration (if available)
               + Delay block configuration
               + HIGH-SPEED INTERFACE configuration
   ******************************************************************************
@@ -165,6 +166,11 @@
     [..]
      HAL_XSPI_GetFifoThreshold() function gives the current of the Fifo's threshold
 
+    *** IO manager configuration functions (if available) ***
+    ==========================================
+    [..]
+     HAL_XSPIM_Config() function configures the IO manager (if available) for the XSPI instance.
+
     *** Delay Block functions ***
     ==========================================
     [..]
@@ -288,6 +294,12 @@
 #define XSPI_CFG_STATE_MASK  0x00000004U
 #define XSPI_BUSY_STATE_MASK 0x00000008U
 
+#if defined(OCTOSPIM)
+#define _NB_INSTANCE   2U
+#define _IOM_NB_PORTS  2U
+#define _IOM_PORT_MASK 0x1U
+
+#endif /* OCTOSPIM */
 /* Private macro -------------------------------------------------------------*/
 #define IS_XSPI_FUNCTIONAL_MODE(MODE) (((MODE) == XSPI_FUNCTIONAL_MODE_INDIRECT_WRITE) || \
                                        ((MODE) == XSPI_FUNCTIONAL_MODE_INDIRECT_READ)  || \
@@ -297,13 +309,18 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* Private function prototypes -----------------------------------------------*/
+#if defined(HAL_DMA_MODULE_ENABLED)
 static void              XSPI_DMACplt(DMA_HandleTypeDef *hdma);
 static void              XSPI_DMAHalfCplt(DMA_HandleTypeDef *hdma);
 static void              XSPI_DMAError(DMA_HandleTypeDef *hdma);
 static void              XSPI_DMAAbortCplt(DMA_HandleTypeDef *hdma);
+#endif /* HAL_DMA_MODULE_ENABLED */
 static HAL_StatusTypeDef XSPI_WaitFlagStateUntilTimeout(XSPI_HandleTypeDef *hxspi, uint32_t Flag, FlagStatus State,
                                                         uint32_t Tickstart, uint32_t Timeout);
 static HAL_StatusTypeDef XSPI_ConfigCmd(XSPI_HandleTypeDef *hxspi, const XSPI_RegularCmdTypeDef *pCmd);
+#if defined(OCTOSPIM)
+static void XSPIM_GetConfig(uint8_t instance_nb, XSPIM_CfgTypeDef *pCfg);
+#endif /* OCTOSPIM */
 /**
   @endcond
   */
@@ -761,6 +778,7 @@ void HAL_XSPI_IRQHandler(XSPI_HandleTypeDef *hxspi)
       /* Disable the DMA transfer on the XSPI side */
       CLEAR_BIT(hxspi->Instance->CR, XSPI_CR_DMAEN);
 
+#if defined(HAL_DMA_MODULE_ENABLED)
       /* Disable the DMA transmit on the DMA side */
       hxspi->hdmatx->XferAbortCallback = XSPI_DMAAbortCplt;
       if (HAL_DMA_Abort_IT(hxspi->hdmatx) != HAL_OK)
@@ -788,6 +806,7 @@ void HAL_XSPI_IRQHandler(XSPI_HandleTypeDef *hxspi)
         HAL_XSPI_ErrorCallback(hxspi);
 #endif /* (USE_HAL_XSPI_REGISTER_CALLBACKS) && (USE_HAL_XSPI_REGISTER_CALLBACKS == 1U) */
       }
+#endif /* HAL_DMA_MODULE_ENABLED */
     }
     else
     {
@@ -1443,6 +1462,7 @@ HAL_StatusTypeDef HAL_XSPI_Receive_IT(XSPI_HandleTypeDef *hxspi, uint8_t *pData)
   return status;
 }
 
+#if defined(HAL_DMA_MODULE_ENABLED)
 /**
   * @brief  Send an amount of data in non-blocking mode with DMA.
   * @param  hxspi : XSPI handle
@@ -1559,7 +1579,7 @@ HAL_StatusTypeDef HAL_XSPI_Transmit_DMA(XSPI_HandleTypeDef *hxspi, const uint8_t
         /* Enable the transmit DMA Channel */
         if ((hxspi->hdmatx->Mode & DMA_LINKEDLIST) == DMA_LINKEDLIST)
         {
-          if (hxspi->hdmatx->LinkedListQueue != NULL)
+          if (p_queue != NULL)
           {
             /* Enable the DMA channel */
             MODIFY_REG(p_queue->Head->LinkRegisters[NODE_CTR1_DEFAULT_OFFSET], \
@@ -1745,7 +1765,7 @@ HAL_StatusTypeDef HAL_XSPI_Receive_DMA(XSPI_HandleTypeDef *hxspi, uint8_t *pData
         /* Enable the receive DMA Channel */
         if ((hxspi->hdmarx->Mode & DMA_LINKEDLIST) == DMA_LINKEDLIST)
         {
-          if (hxspi->hdmarx->LinkedListQueue != NULL)
+          if (p_queue != NULL)
           {
             /* Enable the DMA channel */
             MODIFY_REG(p_queue->Head->LinkRegisters[NODE_CTR1_DEFAULT_OFFSET], \
@@ -1828,6 +1848,7 @@ HAL_StatusTypeDef HAL_XSPI_Receive_DMA(XSPI_HandleTypeDef *hxspi, uint8_t *pData
 
   return status;
 }
+#endif /* HAL_DMA_MODULE_ENABLED */
 
 /**
   * @brief  Configure the XSPI Automatic Polling Mode in blocking mode.
@@ -2459,6 +2480,7 @@ HAL_StatusTypeDef HAL_XSPI_Abort(XSPI_HandleTypeDef *hxspi)
   /* Check if the state is not in reset state */
   if (hxspi->State != HAL_XSPI_STATE_RESET)
   {
+#if defined(HAL_DMA_MODULE_ENABLED)
     /* Check if the DMA is enabled */
     if ((hxspi->Instance->CR & XSPI_CR_DMAEN) != 0U)
     {
@@ -2479,7 +2501,7 @@ HAL_StatusTypeDef HAL_XSPI_Abort(XSPI_HandleTypeDef *hxspi)
         hxspi->ErrorCode = HAL_XSPI_ERROR_DMA;
       }
     }
-
+#endif /* HAL_DMA_MODULE_ENABLED */
     if (HAL_XSPI_GET_FLAG(hxspi, HAL_XSPI_FLAG_BUSY) != RESET)
     {
       /* Perform an abort of the XSPI */
@@ -2545,6 +2567,7 @@ HAL_StatusTypeDef HAL_XSPI_Abort_IT(XSPI_HandleTypeDef *hxspi)
       /* Disable the DMA transfer on the XSPI side */
       CLEAR_BIT(hxspi->Instance->CR, XSPI_CR_DMAEN);
 
+#if defined(HAL_DMA_MODULE_ENABLED)
       /* Disable the DMA transmit on the DMA side */
       hxspi->hdmatx->XferAbortCallback = XSPI_DMAAbortCplt;
       if (HAL_DMA_Abort_IT(hxspi->hdmatx) != HAL_OK)
@@ -2572,6 +2595,7 @@ HAL_StatusTypeDef HAL_XSPI_Abort_IT(XSPI_HandleTypeDef *hxspi)
         HAL_XSPI_AbortCpltCallback(hxspi);
 #endif /* (USE_HAL_XSPI_REGISTER_CALLBACKS) && (USE_HAL_XSPI_REGISTER_CALLBACKS == 1U) */
       }
+#endif /*HAL_DMA_MODULE_ENABLED*/
     }
     else
     {
@@ -2777,7 +2801,272 @@ uint32_t HAL_XSPI_GetState(const XSPI_HandleTypeDef *hxspi)
   * @}
   */
 
-/** @defgroup XSPI_Exported_Functions_Group4 Delay Block function
+#if defined(OCTOSPIM)
+/** @defgroup XSPI_Exported_Functions_Group4 IO Manager configuration function
+  *  @brief   XSPI IO Manager configuration function
+  *
+@verbatim
+ ===============================================================================
+                  ##### IO Manager configuration function #####
+ ===============================================================================
+    [..]
+    This subsection provides a set of functions allowing to :
+      (+) Configure the IO manager.
+
+@endverbatim
+  * @{
+  */
+
+/**
+  * @brief  Configure the XSPI IO manager.
+  * @param  hxspi   : XSPI handle
+  * @param  pCfg     : Pointer to Configuration of the IO Manager for the instance
+  * @param  Timeout : Timeout duration
+  * @retval HAL status
+  */
+HAL_StatusTypeDef HAL_XSPIM_Config(XSPI_HandleTypeDef *hxspi, const XSPIM_CfgTypeDef *pCfg, uint32_t Timeout)
+{
+  HAL_StatusTypeDef status = HAL_OK;
+  uint32_t instance;
+  uint32_t index;
+  uint8_t xspi_enabled = 0U;
+  uint8_t other_instance;
+  XSPIM_CfgTypeDef IOM_cfg[_NB_INSTANCE];
+
+  /* Prevent unused argument(s) compilation warning */
+  UNUSED(Timeout);
+
+  /* Check the parameters of the XSPI IO Manager configuration structure */
+  assert_param(IS_XSPIM_PORT(pCfg->ClkPort));
+  assert_param(IS_XSPIM_DQS_PORT(pCfg->DQSPort));
+  assert_param(IS_XSPIM_PORT(pCfg->NCSPort));
+  assert_param(IS_XSPIM_IO_PORT(pCfg->IOLowPort));
+  assert_param(IS_XSPIM_IO_PORT(pCfg->IOHighPort));
+  assert_param(IS_XSPIM_REQ2ACKTIME(pCfg->Req2AckTime));
+
+  if (hxspi->Instance == OCTOSPI1)
+  {
+    instance = 0U;
+    other_instance = 1U;
+  }
+  else if (hxspi->Instance == OCTOSPI2)
+  {
+    instance = 1U;
+    other_instance = 0U;
+  }
+  else
+  {
+    hxspi->ErrorCode |= HAL_XSPI_ERROR_INVALID_PARAM;
+    return HAL_ERROR;
+  }
+
+  /**************** Get current configuration of the instances ****************/
+  for (index = 0U; index < _NB_INSTANCE; index++)
+  {
+    XSPIM_GetConfig((uint8_t)(index + 1U), &IOM_cfg[index]);
+  }
+
+  /********** Disable both XSPI to configure XSPI IO Manager **********/
+  if ((OCTOSPI1->CR & XSPI_CR_EN) != 0U)
+  {
+    CLEAR_BIT(OCTOSPI1->CR, XSPI_CR_EN);
+    xspi_enabled |= 0x1U;
+  }
+  if ((OCTOSPI2->CR & XSPI_CR_EN) != 0U)
+  {
+    CLEAR_BIT(OCTOSPI2->CR, XSPI_CR_EN);
+    xspi_enabled |= 0x2U;
+  }
+
+  /***************** Deactivation of previous configuration *****************/
+  CLEAR_BIT(OCTOSPIM->PCR[(IOM_cfg[instance].NCSPort - 1U)], OCTOSPIM_PCR_NCSEN);
+  if ((OCTOSPIM->CR & OCTOSPIM_CR_MUXEN) != 0U)
+  {
+    /* De-multiplexing should be performed */
+    CLEAR_BIT(OCTOSPIM->CR, OCTOSPIM_CR_MUXEN);
+
+    if (other_instance == 1U)
+    {
+      SET_BIT(OCTOSPIM->PCR[(IOM_cfg[other_instance].ClkPort - 1U)], OCTOSPIM_PCR_CLKSRC);
+      if (IOM_cfg[other_instance].DQSPort != 0U)
+      {
+        SET_BIT(OCTOSPIM->PCR[(IOM_cfg[other_instance].DQSPort - 1U)], OCTOSPIM_PCR_DQSSRC);
+      }
+      if (IOM_cfg[other_instance].IOLowPort != HAL_XSPIM_IOPORT_NONE)
+      {
+        SET_BIT(OCTOSPIM->PCR[((IOM_cfg[other_instance].IOLowPort - 1U)& _IOM_PORT_MASK)],
+                OCTOSPIM_PCR_IOLSRC_1);
+      }
+      if (IOM_cfg[other_instance].IOHighPort != HAL_XSPIM_IOPORT_NONE)
+      {
+        SET_BIT(OCTOSPIM->PCR[((IOM_cfg[other_instance].IOHighPort - 1U)& _IOM_PORT_MASK)],
+                OCTOSPIM_PCR_IOHSRC_1);
+      }
+    }
+  }
+  else
+  {
+    if (IOM_cfg[instance].ClkPort != 0U)
+    {
+      CLEAR_BIT(OCTOSPIM->PCR[(IOM_cfg[instance].ClkPort - 1U)], OCTOSPIM_PCR_CLKEN);
+      if (IOM_cfg[instance].DQSPort != 0U)
+      {
+        CLEAR_BIT(OCTOSPIM->PCR[(IOM_cfg[instance].DQSPort - 1U)], OCTOSPIM_PCR_DQSEN);
+      }
+      if (IOM_cfg[instance].IOLowPort != HAL_XSPIM_IOPORT_NONE)
+      {
+        CLEAR_BIT(OCTOSPIM->PCR[((IOM_cfg[instance].IOLowPort - 1U)& _IOM_PORT_MASK)], OCTOSPIM_PCR_IOLEN);
+      }
+      if (IOM_cfg[instance].IOHighPort != HAL_XSPIM_IOPORT_NONE)
+      {
+        CLEAR_BIT(OCTOSPIM->PCR[((IOM_cfg[instance].IOHighPort - 1U)& _IOM_PORT_MASK)], OCTOSPIM_PCR_IOHEN);
+      }
+    }
+  }
+
+  /********************* Deactivation of other instance *********************/
+  if ((pCfg->ClkPort == IOM_cfg[other_instance].ClkPort) || (pCfg->DQSPort == IOM_cfg[other_instance].DQSPort)     ||
+      (pCfg->NCSPort == IOM_cfg[other_instance].NCSPort) || (pCfg->IOLowPort == IOM_cfg[other_instance].IOLowPort) ||
+      (pCfg->IOHighPort == IOM_cfg[other_instance].IOHighPort))
+  {
+    if ((pCfg->ClkPort   == IOM_cfg[other_instance].ClkPort)   &&
+        (pCfg->DQSPort    == IOM_cfg[other_instance].DQSPort)  &&
+        (pCfg->IOLowPort == IOM_cfg[other_instance].IOLowPort) &&
+        (pCfg->IOHighPort == IOM_cfg[other_instance].IOHighPort))
+    {
+      /* Multiplexing should be performed */
+      SET_BIT(OCTOSPIM->CR, OCTOSPIM_CR_MUXEN);
+    }
+    else
+    {
+      CLEAR_BIT(OCTOSPIM->PCR[(IOM_cfg[other_instance].ClkPort - 1U)], OCTOSPIM_PCR_CLKEN);
+      if (IOM_cfg[other_instance].DQSPort != 0U)
+      {
+        CLEAR_BIT(OCTOSPIM->PCR[(IOM_cfg[other_instance].DQSPort - 1U)], OCTOSPIM_PCR_DQSEN);
+      }
+      CLEAR_BIT(OCTOSPIM->PCR[(IOM_cfg[other_instance].NCSPort - 1U)], OCTOSPIM_PCR_NCSEN);
+      if (IOM_cfg[other_instance].IOLowPort != HAL_XSPIM_IOPORT_NONE)
+      {
+        CLEAR_BIT(OCTOSPIM->PCR[((IOM_cfg[other_instance].IOLowPort - 1U)& _IOM_PORT_MASK)], OCTOSPIM_PCR_IOLEN);
+      }
+      if (IOM_cfg[other_instance].IOHighPort != HAL_XSPIM_IOPORT_NONE)
+      {
+        CLEAR_BIT(OCTOSPIM->PCR[((IOM_cfg[other_instance].IOHighPort - 1U)& _IOM_PORT_MASK)], OCTOSPIM_PCR_IOHEN);
+      }
+    }
+  }
+
+  /******************** Activation of new configuration *********************/
+  MODIFY_REG(OCTOSPIM->PCR[(pCfg->NCSPort - 1U)], (OCTOSPIM_PCR_NCSEN | OCTOSPIM_PCR_NCSSRC),
+             (OCTOSPIM_PCR_NCSEN | (instance << OCTOSPIM_PCR_NCSSRC_Pos)));
+
+  if ((pCfg->Req2AckTime - 1U) > ((OCTOSPIM->CR & OCTOSPIM_CR_REQ2ACK_TIME) >> OCTOSPIM_CR_REQ2ACK_TIME_Pos))
+  {
+    MODIFY_REG(OCTOSPIM->CR, OCTOSPIM_CR_REQ2ACK_TIME, ((pCfg->Req2AckTime - 1U) << OCTOSPIM_CR_REQ2ACK_TIME_Pos));
+  }
+
+  if ((OCTOSPIM->CR & OCTOSPIM_CR_MUXEN) != 0U)
+  {
+    MODIFY_REG(OCTOSPIM->PCR[(pCfg->ClkPort - 1U)], (OCTOSPIM_PCR_CLKEN | OCTOSPIM_PCR_CLKSRC), OCTOSPIM_PCR_CLKEN);
+    if (pCfg->DQSPort != 0U)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[(pCfg->DQSPort - 1U)], (OCTOSPIM_PCR_DQSEN | OCTOSPIM_PCR_DQSSRC), OCTOSPIM_PCR_DQSEN);
+    }
+
+    if ((pCfg->IOLowPort & OCTOSPIM_PCR_IOLEN) != 0U)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[((pCfg->IOLowPort - 1U)& _IOM_PORT_MASK)],
+                 (OCTOSPIM_PCR_IOLEN | OCTOSPIM_PCR_IOLSRC), OCTOSPIM_PCR_IOLEN);
+    }
+    else if (pCfg->IOLowPort != HAL_XSPIM_IOPORT_NONE)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[((pCfg->IOLowPort - 1U)& _IOM_PORT_MASK)],
+                 (OCTOSPIM_PCR_IOHEN | OCTOSPIM_PCR_IOHSRC), OCTOSPIM_PCR_IOHEN);
+    }
+    else
+    {
+      /* Nothing to do */
+    }
+
+    if ((pCfg->IOHighPort & OCTOSPIM_PCR_IOLEN) != 0U)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[((pCfg->IOHighPort - 1U)& _IOM_PORT_MASK)],
+                 (OCTOSPIM_PCR_IOLEN | OCTOSPIM_PCR_IOLSRC), (OCTOSPIM_PCR_IOLEN | OCTOSPIM_PCR_IOLSRC_0));
+    }
+    else if (pCfg->IOHighPort != HAL_XSPIM_IOPORT_NONE)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[((pCfg->IOHighPort - 1U)& _IOM_PORT_MASK)],
+                 (OCTOSPIM_PCR_IOHEN | OCTOSPIM_PCR_IOHSRC), (OCTOSPIM_PCR_IOHEN | OCTOSPIM_PCR_IOHSRC_0));
+    }
+    else
+    {
+      /* Nothing to do */
+    }
+  }
+  else
+  {
+    MODIFY_REG(OCTOSPIM->PCR[(pCfg->ClkPort - 1U)], (OCTOSPIM_PCR_CLKEN | OCTOSPIM_PCR_CLKSRC),
+               (OCTOSPIM_PCR_CLKEN | (instance << OCTOSPIM_PCR_CLKSRC_Pos)));
+    if (pCfg->DQSPort != 0U)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[(pCfg->DQSPort - 1U)], (OCTOSPIM_PCR_DQSEN | OCTOSPIM_PCR_DQSSRC),
+                 (OCTOSPIM_PCR_DQSEN | (instance << OCTOSPIM_PCR_DQSSRC_Pos)));
+    }
+
+    if ((pCfg->IOLowPort & OCTOSPIM_PCR_IOLEN) != 0U)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[((pCfg->IOLowPort - 1U)& _IOM_PORT_MASK)],
+                 (OCTOSPIM_PCR_IOLEN | OCTOSPIM_PCR_IOLSRC),
+                 (OCTOSPIM_PCR_IOLEN | (instance << (OCTOSPIM_PCR_IOLSRC_Pos + 1U))));
+    }
+    else if (pCfg->IOLowPort != HAL_XSPIM_IOPORT_NONE)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[((pCfg->IOLowPort - 1U)& _IOM_PORT_MASK)],
+                 (OCTOSPIM_PCR_IOHEN | OCTOSPIM_PCR_IOHSRC),
+                 (OCTOSPIM_PCR_IOHEN | (instance << (OCTOSPIM_PCR_IOHSRC_Pos + 1U))));
+    }
+    else
+    {
+      /* Nothing to do */
+    }
+
+    if ((pCfg->IOHighPort & OCTOSPIM_PCR_IOLEN) != 0U)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[((pCfg->IOHighPort - 1U)& _IOM_PORT_MASK)],
+                 (OCTOSPIM_PCR_IOLEN | OCTOSPIM_PCR_IOLSRC),
+                 (OCTOSPIM_PCR_IOLEN | OCTOSPIM_PCR_IOLSRC_0 | (instance << (OCTOSPIM_PCR_IOLSRC_Pos + 1U))));
+    }
+    else if (pCfg->IOHighPort != HAL_XSPIM_IOPORT_NONE)
+    {
+      MODIFY_REG(OCTOSPIM->PCR[((pCfg->IOHighPort - 1U)& _IOM_PORT_MASK)],
+                 (OCTOSPIM_PCR_IOHEN | OCTOSPIM_PCR_IOHSRC),
+                 (OCTOSPIM_PCR_IOHEN | OCTOSPIM_PCR_IOHSRC_0 | (instance << (OCTOSPIM_PCR_IOHSRC_Pos + 1U))));
+    }
+    else
+    {
+      /* Nothing to do */
+    }
+  }
+
+  /******* Re-enable both XSPI after configure XSPI IO Manager ********/
+  if ((xspi_enabled & 0x1U) != 0U)
+  {
+    SET_BIT(OCTOSPI1->CR, XSPI_CR_EN);
+  }
+  if ((xspi_enabled & 0x2U) != 0U)
+  {
+    SET_BIT(OCTOSPI2->CR, XSPI_CR_EN);
+  }
+
+  return status;
+}
+
+/**
+  * @}
+  */
+
+#endif /* OCTOSPIM */
+/** @defgroup XSPI_Exported_Functions_Group5 Delay Block function
   *  @brief   Delay block function
   *
 @verbatim
@@ -2817,6 +3106,17 @@ HAL_StatusTypeDef HAL_XSPI_DLYB_SetConfig(XSPI_HandleTypeDef *hxspi, const HAL_X
     LL_DLYB_SetDelay(DLYB_OCTOSPI1, pdlyb_cfg);
     status = HAL_OK;
   }
+#if defined(OCTOSPI2)
+  else if (hxspi->Instance == OCTOSPI2)
+  {
+    /* Enable the DelayBlock */
+    LL_DLYB_Enable(DLYB_OCTOSPI2);
+
+    /* Set the Delay Block configuration */
+    LL_DLYB_SetDelay(DLYB_OCTOSPI2, pdlyb_cfg);
+    status = HAL_OK;
+  }
+#endif /* OCTOSPI2 */
   else
   {
     hxspi->ErrorCode |= HAL_XSPI_ERROR_INVALID_PARAM;
@@ -2846,6 +3146,13 @@ HAL_StatusTypeDef HAL_XSPI_DLYB_GetConfig(XSPI_HandleTypeDef *hxspi, HAL_XSPI_DL
     LL_DLYB_GetDelay(DLYB_OCTOSPI1, pdlyb_cfg);
     status = HAL_OK;
   }
+#if defined(OCTOSPI2)
+  else if (hxspi->Instance == OCTOSPI2)
+  {
+    LL_DLYB_GetDelay(DLYB_OCTOSPI2, pdlyb_cfg);
+    status = HAL_OK;
+  }
+#endif /* OCTOSPI2 */
   else
   {
     hxspi->ErrorCode |= HAL_XSPI_ERROR_INVALID_PARAM;
@@ -2884,6 +3191,22 @@ HAL_StatusTypeDef HAL_XSPI_DLYB_GetClockPeriod(XSPI_HandleTypeDef *hxspi, HAL_XS
     /* Disable the DelayBlock */
     LL_DLYB_Disable(DLYB_OCTOSPI1);
   }
+#if defined(OCTOSPI2)
+  else if (hxspi->Instance == OCTOSPI2)
+  {
+    /* Enable the DelayBlock */
+    LL_DLYB_Enable(DLYB_OCTOSPI2);
+
+    /* try to detect Period */
+    if (LL_DLYB_GetClockPeriod(DLYB_OCTOSPI2, pdlyb_cfg) == (uint32_t)SUCCESS)
+    {
+      status = HAL_OK;
+    }
+
+    /* Disable the DelayBlock */
+    LL_DLYB_Disable(DLYB_OCTOSPI2);
+  }
+#endif /* OCTOSPI2 */
   else
   {
     hxspi->ErrorCode |= HAL_XSPI_ERROR_INVALID_PARAM;
@@ -3034,6 +3357,7 @@ HAL_StatusTypeDef HAL_XSPI_SetDelayValue(XSPI_HandleTypeDef *hxspi, const XSPI_H
 /**
   @cond 0
   */
+#if defined(HAL_DMA_MODULE_ENABLED)
 /**
   * @brief  DMA XSPI process complete callback.
   * @param  hdma : DMA handle
@@ -3160,6 +3484,7 @@ static void XSPI_DMAAbortCplt(DMA_HandleTypeDef *hdma)
 #endif /* defined (USE_HAL_XSPI_REGISTER_CALLBACKS) && (USE_HAL_XSPI_REGISTER_CALLBACKS == 1U) */
   }
 }
+#endif /* HAL_DMA_MODULE_ENABLED */
 
 /**
   * @brief  Wait for a flag state until timeout.
@@ -3421,6 +3746,110 @@ static HAL_StatusTypeDef XSPI_ConfigCmd(XSPI_HandleTypeDef *hxspi, const XSPI_Re
   return status;
 }
 
+#if defined(OCTOSPIM)
+/**
+  * @brief  Get the current IOM configuration for an XSPI instance.
+  * @param  instance_nb : number of the instance
+  * @param  pCfg         : configuration of the IO Manager for the instance
+  * @retval HAL status
+  */
+static void XSPIM_GetConfig(uint8_t instance_nb, XSPIM_CfgTypeDef *pCfg)
+{
+  uint32_t reg;
+  uint32_t value = 0U;
+  uint32_t index;
+
+  /* Initialize the structure */
+  pCfg->ClkPort    = 0U;
+  pCfg->DQSPort    = 0U;
+  pCfg->NCSPort    = 0U;
+  pCfg->IOLowPort  = 0U;
+  pCfg->IOHighPort = 0U;
+
+  if (instance_nb == 2U)
+  {
+    if ((OCTOSPIM->CR & OCTOSPIM_CR_MUXEN) == 0U)
+    {
+      value = (OCTOSPIM_PCR_CLKSRC | OCTOSPIM_PCR_DQSSRC | OCTOSPIM_PCR_NCSSRC |
+               OCTOSPIM_PCR_IOLSRC_1 | OCTOSPIM_PCR_IOHSRC_1);
+    }
+    else
+    {
+      value = OCTOSPIM_PCR_NCSSRC;
+    }
+  }
+
+  /* Get the information about the instance */
+  for (index = 0U; index < _IOM_NB_PORTS; index ++)
+  {
+    reg = OCTOSPIM->PCR[index];
+
+    if ((reg & OCTOSPIM_PCR_CLKEN) != 0U)
+    {
+      /* The clock is enabled on this port */
+      if ((reg & OCTOSPIM_PCR_CLKSRC) == (value & OCTOSPIM_PCR_CLKSRC))
+      {
+        /* The clock correspond to the instance passed as parameter */
+        pCfg->ClkPort = index + 1U;
+      }
+    }
+
+    if ((reg & OCTOSPIM_PCR_DQSEN) != 0U)
+    {
+      /* The DQS is enabled on this port */
+      if ((reg & OCTOSPIM_PCR_DQSSRC) == (value & OCTOSPIM_PCR_DQSSRC))
+      {
+        /* The DQS correspond to the instance passed as parameter */
+        pCfg->DQSPort = index + 1U;
+      }
+    }
+
+    if ((reg & OCTOSPIM_PCR_NCSEN) != 0U)
+    {
+      /* The nCS is enabled on this port */
+      if ((reg & OCTOSPIM_PCR_NCSSRC) == (value & OCTOSPIM_PCR_NCSSRC))
+      {
+        /* The nCS correspond to the instance passed as parameter */
+        pCfg->NCSPort = index + 1U;
+      }
+    }
+
+    if ((reg & OCTOSPIM_PCR_IOLEN) != 0U)
+    {
+      /* The IO Low is enabled on this port */
+      if ((reg & OCTOSPIM_PCR_IOLSRC_1) == (value & OCTOSPIM_PCR_IOLSRC_1))
+      {
+        /* The IO Low correspond to the instance passed as parameter */
+        if ((reg & OCTOSPIM_PCR_IOLSRC_0) == 0U)
+        {
+          pCfg->IOLowPort = (OCTOSPIM_PCR_IOLEN | (index + 1U));
+        }
+        else
+        {
+          pCfg->IOLowPort = (OCTOSPIM_PCR_IOHEN | (index + 1U));
+        }
+      }
+    }
+
+    if ((reg & OCTOSPIM_PCR_IOHEN) != 0U)
+    {
+      /* The IO High is enabled on this port */
+      if ((reg & OCTOSPIM_PCR_IOHSRC_1) == (value & OCTOSPIM_PCR_IOHSRC_1))
+      {
+        /* The IO High correspond to the instance passed as parameter */
+        if ((reg & OCTOSPIM_PCR_IOHSRC_0) == 0U)
+        {
+          pCfg->IOHighPort = (OCTOSPIM_PCR_IOLEN | (index + 1U));
+        }
+        else
+        {
+          pCfg->IOHighPort = (OCTOSPIM_PCR_IOHEN | (index + 1U));
+        }
+      }
+    }
+  }
+}
+#endif /* OCTOSPIM */
 /**
   @endcond
   */

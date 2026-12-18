@@ -1478,7 +1478,7 @@ typedef struct
   */
 #define LL_TIM_TIM15_TI2_RMP_GPIO              0x00000000UL                                                   /*!< TIM15 TI2 is connected to GPIO */
 #define LL_TIM_TIM15_TI2_RMP_COMP2             TIM_TISEL_TI2SEL_0                                             /*!< TIM15 TI2 is connected to COMP2 output */
-#define LL_TIM_TIM15_TI2_RMP_I3C1_IBIACK       TIM_TISEL_TI2SEL_1                                             /*!< TIM15 TI2 is connected to I3C1 IBIACK */
+#define LL_TIM_TIM15_TI2_RMP_I3C2_IBIACK       TIM_TISEL_TI2SEL_1                                             /*!< TIM15 TI2 is connected to I3C2 IBIACK */
 /**
   * @}
   */

@@ -2,7 +2,8 @@
   ******************************************************************************
   * @file    stm32_external_env.h
   * @brief   External environments values (external oscillators values).
-  *          This file should be copied to the application folder.
+  *          Copy this file to the application folder and rename it
+  *          to stm32_external_env.h.
   ******************************************************************************
   * @attention
   *
@@ -42,11 +43,11 @@ extern "C" {
   *        (when HSE is used as system clock source, directly or through the PSI).
   */
 #if !defined  (HSE_VALUE)
-#if defined (AHB4PERIPH_BASE)
+#if defined (AHB4PERIPH_BASE) || defined(RCC_CR1_HSIDIV4ON)
 #define HSE_VALUE              48000000UL /*!< Value of the External oscillator in Hz */
 #else
 #define HSE_VALUE              24000000UL /*!< Value of the External oscillator in Hz */
-#endif /* AHB4PERIPH_BASE */
+#endif /* AHB4PERIPH_BASE || RCC_CR1_HSIDIV4ON */
 #endif /* HSE_VALUE */
 
 #if !defined  (HSE_STARTUP_TIMEOUT)

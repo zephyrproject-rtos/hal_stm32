@@ -46,17 +46,18 @@ extern "C" {
   * @{
   */
 
-#define HAL_FDCAN_ERROR_NONE               (0UL)         /*!< No error                                                */
-#define HAL_FDCAN_ERROR_LOG_OVERFLOW       FDCAN_IR_ELO  /*!< Overflow of CAN error logging counter                   */
-#define HAL_FDCAN_ERROR_RAM_WDG            FDCAN_IR_WDI  /*!< Message RAM watchdog event occurred                     */
-#define HAL_FDCAN_ERROR_PROTOCOL_ARBT      FDCAN_IR_PEA  /*!< Protocol error in arbitration phase (nominal bit time)  */
-#define HAL_FDCAN_ERROR_PROTOCOL_DATA      FDCAN_IR_PED  /*!< Protocol error in data phase (data bit time)            */
-#define HAL_FDCAN_ERROR_RESERVED_AREA      FDCAN_IR_ARA  /*!< Access to reserved address                              */
-#define HAL_FDCAN_ERROR_TIMEOUT_OCCURRED   FDCAN_IR_TOO  /*!< Timeout occurred                                        */
-#define HAL_FDCAN_ERROR_RAM_ACCESS_FAILURE FDCAN_IR_MRAF /*!< Message RAM access failure occurred                     */
-#define HAL_FDCAN_ERROR_BUS_FAULT_OFF      FDCAN_IR_BO   /*!< Bus off error                                           */
-#define HAL_FDCAN_ERROR_BUS_FAULT_PASSIVE  FDCAN_IR_EP   /*!< Error passive error                                     */
-#define HAL_FDCAN_ERROR_BUS_FAULT_WARNING  FDCAN_IR_EW   /*!< Error warning error                                     */
+#define HAL_FDCAN_ERROR_NONE                (0UL)          /*!< No error                                              */
+#define HAL_FDCAN_ERROR_LOG_OVERFLOW        FDCAN_IR_ELO   /*!< Overflow of CAN error logging counter                 */
+#define HAL_FDCAN_ERROR_RAM_WDG             FDCAN_IR_WDI   /*!< Message RAM watchdog event occurred                   */
+#define HAL_FDCAN_ERROR_PROTOCOL_ARBT       FDCAN_IR_PEA   /*!< Protocol error in arbitration phase (nominal bit time)
+                                                                                                                      */
+#define HAL_FDCAN_ERROR_PROTOCOL_DATA       FDCAN_IR_PED   /*!< Protocol error in data phase (data bit time)          */
+#define HAL_FDCAN_ERROR_RESERVED_AREA       FDCAN_IR_ARA   /*!< Access to reserved address                            */
+#define HAL_FDCAN_ERROR_TIMEOUT_OCCURRED    FDCAN_IR_TOO   /*!< Timeout occurred                                      */
+#define HAL_FDCAN_ERROR_RAM_ACCESS_FAILURE  FDCAN_IR_MRAF  /*!< Message RAM access failure occurred                   */
+#define HAL_FDCAN_ERROR_BUS_FAULT_OFF       FDCAN_IR_BO    /*!< Bus off error                                         */
+#define HAL_FDCAN_ERROR_BUS_FAULT_PASSIVE   FDCAN_IR_EP    /*!< Error passive error                                   */
+#define HAL_FDCAN_ERROR_BUS_FAULT_WARNING   FDCAN_IR_EW    /*!< Error warning error                                   */
 
 /**
   * @}
@@ -189,19 +190,19 @@ extern "C" {
   */
 
 /* FDCAN interrupt flags for Rx FIFO 0 */
-#define HAL_FDCAN_FLAG_RX_FIFO_0_MSG_LOST     FDCAN_IR_RF0L /*!< Rx FIFO 0 message lost                               */
-#define HAL_FDCAN_FLAG_RX_FIFO_0_FULL         FDCAN_IR_RF0F /*!< Rx FIFO 0 full                                       */
-#define HAL_FDCAN_FLAG_RX_FIFO_0_NEW_MSG      FDCAN_IR_RF0N /*!< New message written to Rx FIFO 0                     */
+#define HAL_FDCAN_FLAG_RX_FIFO_0_MSG_LOST    FDCAN_IR_RF0L /*!< Rx FIFO 0 message lost                     */
+#define HAL_FDCAN_FLAG_RX_FIFO_0_FULL        FDCAN_IR_RF0F /*!< Rx FIFO 0 full                             */
+#define HAL_FDCAN_FLAG_RX_FIFO_0_NEW_MSG     FDCAN_IR_RF0N /*!< New message written to Rx FIFO 0           */
 
 /* FDCAN interrupt flags for Rx FIFO 1 */
-#define HAL_FDCAN_FLAG_RX_FIFO_1_MSG_LOST      FDCAN_IR_RF1L /*!< Rx FIFO 1 message lost                              */
-#define HAL_FDCAN_FLAG_RX_FIFO_1_FULL          FDCAN_IR_RF1F /*!< Rx FIFO 1 full                                      */
-#define HAL_FDCAN_FLAG_RX_FIFO_1_NEW_MSG       FDCAN_IR_RF1N /*!< New message written to Rx FIFO 1                    */
+#define HAL_FDCAN_FLAG_RX_FIFO_1_MSG_LOST    FDCAN_IR_RF1L /*!< Rx FIFO 1 message lost                     */
+#define HAL_FDCAN_FLAG_RX_FIFO_1_FULL        FDCAN_IR_RF1F /*!< Rx FIFO 1 full                             */
+#define HAL_FDCAN_FLAG_RX_FIFO_1_NEW_MSG     FDCAN_IR_RF1N /*!< New message written to Rx FIFO 1           */
 
 /* FDCAN interrupt flags for Tx event FIFO */
-#define HAL_FDCAN_FLAG_TX_EVT_FIFO_ELEM_LOST  FDCAN_IR_TEFL  /*!< Tx event FIFO element lost                          */
-#define HAL_FDCAN_FLAG_TX_EVT_FIFO_FULL       FDCAN_IR_TEFF  /*!< Tx event FIFO full                                  */
-#define HAL_FDCAN_FLAG_TX_EVT_FIFO_NEW_DATA   FDCAN_IR_TEFN  /*!< New Tx event FIFO element written                   */
+#define HAL_FDCAN_FLAG_TX_EVT_FIFO_ELEM_LOST FDCAN_IR_TEFL  /*!< Tx event FIFO element lost                 */
+#define HAL_FDCAN_FLAG_TX_EVT_FIFO_FULL      FDCAN_IR_TEFF  /*!< Tx event FIFO full                         */
+#define HAL_FDCAN_FLAG_TX_EVT_FIFO_NEW_DATA  FDCAN_IR_TEFN  /*!< New Tx event FIFO element written          */
 
 /**
   * @}
@@ -211,10 +212,10 @@ extern "C" {
   * @{
   */
 
-#define HAL_FDCAN_IT_TX_CPLT_BUFFER_0   (1UL << 0U)      /*!< Tx complete interrupt on Tx buffer 0     */
-#define HAL_FDCAN_IT_TX_CPLT_BUFFER_1   (1UL << 1U)      /*!< Tx complete interrupt on Tx buffer 1     */
-#define HAL_FDCAN_IT_TX_CPLT_BUFFER_2   (1UL << 2U)      /*!< Tx complete interrupt on Tx buffer 2     */
-#define HAL_FDCAN_IT_TX_CPLT_BUFFER_ALL FDCAN_TXBTIE_TIE /*!< Tx complete interrupt on all Tx buffers  */
+#define HAL_FDCAN_IT_TX_CPLT_BUFFER_0   (1UL << 0U)      /*!< Tx complete interrupt on Tx buffer 0    */
+#define HAL_FDCAN_IT_TX_CPLT_BUFFER_1   (1UL << 1U)      /*!< Tx complete interrupt on Tx buffer 1    */
+#define HAL_FDCAN_IT_TX_CPLT_BUFFER_2   (1UL << 2U)      /*!< Tx complete interrupt on Tx buffer 2    */
+#define HAL_FDCAN_IT_TX_CPLT_BUFFER_ALL FDCAN_TXBTIE_TIE /*!< Tx complete interrupt on all Tx buffers */
 
 /**
   * @}
@@ -224,10 +225,10 @@ extern "C" {
   * @{
   */
 
-#define HAL_FDCAN_IT_TX_ABORT_BUFFER_0   (1UL << 0U)       /*!< Tx abort interrupt on Tx buffer 0     */
-#define HAL_FDCAN_IT_TX_ABORT_BUFFER_1   (1UL << 1U)       /*!< Tx abort interrupt on Tx buffer 1     */
-#define HAL_FDCAN_IT_TX_ABORT_BUFFER_2   (1UL << 2U)       /*!< Tx abort interrupt on Tx buffer 2     */
-#define HAL_FDCAN_IT_TX_ABORT_BUFFER_ALL FDCAN_TXBCIE_CFIE /*!< Tx abort interrupt on all Tx buffers  */
+#define HAL_FDCAN_IT_TX_ABORT_BUFFER_0   (1UL << 0U)       /*!< Tx abort interrupt on Tx buffer 0    */
+#define HAL_FDCAN_IT_TX_ABORT_BUFFER_1   (1UL << 1U)       /*!< Tx abort interrupt on Tx buffer 1    */
+#define HAL_FDCAN_IT_TX_ABORT_BUFFER_2   (1UL << 2U)       /*!< Tx abort interrupt on Tx buffer 2    */
+#define HAL_FDCAN_IT_TX_ABORT_BUFFER_ALL FDCAN_TXBCIE_CFIE /*!< Tx abort interrupt on all Tx buffers */
 
 /**
   * @}
@@ -629,7 +630,7 @@ typedef enum
 } hal_fdcan_esi_flag_status_t;
 
 /**
-  * @brief  HAL FDCAN BSR (Bit Rate Switch) flag of last received FDCAN message.
+  * @brief  HAL FDCAN BRS (Bit Rate Switch) flag of last received FDCAN message.
   */
 typedef enum
 {
@@ -1096,9 +1097,9 @@ typedef struct
                                     lengthen or shorten a bit to perform resynchronization.
                                     This parameter must be a number between 1 and 128                                 */
   uint32_t nominal_time_seg1;  /*!< Specifies the number of time quanta in bit segment 1.
-                                    This parameter must be a number between 2 and 256                                 */
+                                    This parameter must be a number between 1 and 256                                 */
   uint32_t nominal_time_seg2;  /*!< Specifies the number of time quanta in bit segment 2.
-                                    This parameter must be a number between 2 and 128                                 */
+                                    This parameter must be a number between 1 and 128                                 */
 } hal_fdcan_nominal_bit_timing_t;
 
 /**
@@ -1161,8 +1162,8 @@ struct hal_fdcan_handle_s
   hal_fdcan_t                    instance;                  /*!< FDCAN instance                                  */
 
   hal_fdcan_msg_ram_address_t    msg_ram;                   /*!< Message RAM blocks                              */
-  volatile hal_fdcan_state_t     global_state;              /*!< Communication current state                     */
 
+  volatile hal_fdcan_state_t     global_state;              /*!< Communication current state                     */
 #if defined(USE_HAL_FDCAN_GET_LAST_ERRORS) && (USE_HAL_FDCAN_GET_LAST_ERRORS == 1)
   volatile uint32_t              last_error_codes;          /*!< Last error codes                                */
 #endif /* USE_HAL_FDCAN_GET_LAST_ERRORS */
@@ -1205,6 +1206,7 @@ struct hal_fdcan_handle_s
 
 hal_status_t HAL_FDCAN_Init(hal_fdcan_handle_t *hfdcan, hal_fdcan_t instance);
 void         HAL_FDCAN_DeInit(hal_fdcan_handle_t *hfdcan);
+hal_fdcan_t  HAL_FDCAN_GetInstance(const hal_fdcan_handle_t *hfdcan);
 
 /**
   * @}

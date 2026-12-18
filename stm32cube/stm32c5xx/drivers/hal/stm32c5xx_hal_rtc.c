@@ -86,8 +86,6 @@
 
 # Configuration inside the RTC driver
 
-This configuration table is under development.
-
 Configuration defines             | Description      | Default value   | Note                                         |
 ----------------------------------| ---------------- | --------------- | ---------------------------------------------|
 PRODUCT                           | from IDE         |        NA       | The selected device (e.g. STM32ynxx)         |
@@ -233,10 +231,10 @@ USE_HAL_CHECK_PARAM               | from hal_conf.h  |        0        | Allows 
 #define IS_RTC_MONTHDAY_NBR(mday) ((mday) <= 31U)
 
 /**
-  * @brief Test time hour depending on the time format.
+  * @brief Test time hour (0 to 23 in 24-hour format, 1 to 12 in 12-hour format).
   */
 #define IS_RTC_HOUR(hour, format) (((((format) == HAL_RTC_CALENDAR_HOUR_FORMAT_24) ? \
-                                     ((hour) <= 24U) : ((hour) <= 12U))))
+                                     ((hour) <= 23U) : (((hour) >= 1U) && ((hour) <= 12U)))))
 
 /**
   * @brief Test time minutes.
@@ -329,22 +327,17 @@ USE_HAL_CHECK_PARAM               | from hal_conf.h  |        0        | Allows 
                                || ((output) == HAL_RTC_OUTPUT_OUT1_ALARMB_TAMP_OUT2_CALIB) \
                                || ((output) == HAL_RTC_OUTPUT_OUT1_WAKEUP_TAMP_OUT2_CALIB))
 
-
 /*! Privilege item attribute check macro */
-#define IS_RTC_ITEM_PRIV_ATTR(attribute) ((attribute == HAL_RTC_PRIV) || (attribute == HAL_RTC_NPRIV))
+#define IS_RTC_PRIV_ITEM_ATTR(attribute) ((attribute == HAL_RTC_PRIV) || (attribute == HAL_RTC_NPRIV))
 
-/*! Set privilege item attribute check macro */
-#define IS_RTC_PRIV_SET_ITEM(item) ((((item) & (HAL_RTC_PRIV_ITEM_ALL)) != 0x0U) \
-                                    && (((item) & ~(HAL_RTC_PRIV_ITEM_ALL)) == 0x0U))
-
-/*! Get privilege item attribute check macro */
-#define IS_RTC_PRIV_GET_ITEM(item) (((item) == HAL_RTC_PRIV_ITEM_ALRAPRIV)    \
-                                    || ((item) == HAL_RTC_PRIV_ITEM_ALRBPRIV) \
-                                    || ((item) == HAL_RTC_PRIV_ITEM_WUTPRIV)  \
-                                    || ((item) == HAL_RTC_PRIV_ITEM_TSPRIV)   \
-                                    || ((item) == HAL_RTC_PRIV_ITEM_CALPRIV)  \
-                                    || ((item) == HAL_RTC_PRIV_ITEM_INITPRIV) \
-                                    || ((item) == HAL_RTC_PRIV_ITEM_PRIV))
+/*! Privilege item check macro */
+#define IS_RTC_PRIV_ITEM(item) (((item) == HAL_RTC_PRIV_ITEM_ALRA)    \
+                                || ((item) == HAL_RTC_PRIV_ITEM_ALRB) \
+                                || ((item) == HAL_RTC_PRIV_ITEM_WUT)  \
+                                || ((item) == HAL_RTC_PRIV_ITEM_TS)   \
+                                || ((item) == HAL_RTC_PRIV_ITEM_CAL)  \
+                                || ((item) == HAL_RTC_PRIV_ITEM_INIT) \
+                                || ((item) == HAL_RTC_PRIV_ITEM_ALL))
 /**
   * @}
   */
@@ -2797,21 +2790,21 @@ __WEAK void HAL_RTC_SubSecondsUnderflowEventCallback(void)
 /**
   * @brief  Set RTC item(s) privilege configuration.
   * @param  item This parameter can be one or a combination of the following values:
-  *         @arg @ref HAL_RTC_PRIV_ITEM_ALRAPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_ALRBPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_WUTPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_TSPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_CALPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_INITPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_PRIV
+  *         @arg @ref HAL_RTC_PRIV_ITEM_ALRA
+  *         @arg @ref HAL_RTC_PRIV_ITEM_ALRB
+  *         @arg @ref HAL_RTC_PRIV_ITEM_WUT
+  *         @arg @ref HAL_RTC_PRIV_ITEM_TS
+  *         @arg @ref HAL_RTC_PRIV_ITEM_CAL
+  *         @arg @ref HAL_RTC_PRIV_ITEM_INIT
+  *         @arg @ref HAL_RTC_PRIV_ITEM_ALL
   * @param priv_attr This parameter is an element of @ref hal_rtc_priv_attr_t enumeration.
   * @retval HAL_ERROR Non-Privileged write to a privilege-only register.
   * @retval HAL_OK    Privilege has been correctly configured.
   */
 hal_status_t HAL_RTC_SetPrivAttr(uint32_t item, hal_rtc_priv_attr_t priv_attr)
 {
-  ASSERT_DBG_PARAM(IS_RTC_PRIV_SET_ITEM(item));
-  ASSERT_DBG_PARAM(IS_RTC_ITEM_PRIV_ATTR(priv_attr));
+  ASSERT_DBG_PARAM(IS_RTC_PRIV_ITEM(item));
+  ASSERT_DBG_PARAM(IS_RTC_PRIV_ITEM_ATTR(priv_attr));
 
   if (STM32_IS_PRIVILEGED_EXECUTION() == 0U)
   {
@@ -2826,18 +2819,18 @@ hal_status_t HAL_RTC_SetPrivAttr(uint32_t item, hal_rtc_priv_attr_t priv_attr)
 /**
   * @brief  Get RTC item privilege configuration.
   * @param  item This parameter can be one or a combination of the following values:
-  *         @arg @ref HAL_RTC_PRIV_ITEM_ALRAPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_ALRBPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_WUTPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_TSPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_CALPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_INITPRIV
-  *         @arg @ref HAL_RTC_PRIV_ITEM_PRIV
+  *         @arg @ref HAL_RTC_PRIV_ITEM_ALRA
+  *         @arg @ref HAL_RTC_PRIV_ITEM_ALRB
+  *         @arg @ref HAL_RTC_PRIV_ITEM_WUT
+  *         @arg @ref HAL_RTC_PRIV_ITEM_TS
+  *         @arg @ref HAL_RTC_PRIV_ITEM_CAL
+  *         @arg @ref HAL_RTC_PRIV_ITEM_INIT
+  *         @arg @ref HAL_RTC_PRIV_ITEM_ALL
   * @retval Returned value is an element of @ref hal_rtc_priv_attr_t enumeration.
   */
 hal_rtc_priv_attr_t HAL_RTC_GetPrivAttr(uint32_t item)
 {
-  ASSERT_DBG_PARAM(IS_RTC_PRIV_GET_ITEM(item));
+  ASSERT_DBG_PARAM(IS_RTC_PRIV_ITEM(item));
 
   return (hal_rtc_priv_attr_t)LL_RTC_GetPrivAttr(item);
 }

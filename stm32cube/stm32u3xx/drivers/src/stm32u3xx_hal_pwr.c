@@ -411,6 +411,7 @@ void HAL_PWR_DisablePVD(void)
   *                     @arg @ref PWR_WAKEUP_LINE8
   *                     @arg @ref PWR_WAKEUP_LINE9
   *                     @arg @ref PWR_WAKEUP_LINE10
+  *                     @arg @ref PWR_WAKEUP_LINE11
   * @param  Selection  : Specifies the source of the line to enable.
   *                     This parameter can be one of the following values when available:
   *                     @arg @ref PWR_WAKEUP_SELECT_0
@@ -455,6 +456,7 @@ void HAL_PWR_EnableWakeUpLine(uint32_t WakeUpLine, uint32_t Selection, uint32_t 
   *                     @arg @ref PWR_WAKEUP_LINE8
   *                     @arg @ref PWR_WAKEUP_LINE9
   *                     @arg @ref PWR_WAKEUP_LINE10
+  *                     @arg @ref PWR_WAKEUP_LINE11
   * @retval None
   */
 void HAL_PWR_DisableWakeUpLine(uint32_t WakeUpLine)
@@ -480,6 +482,7 @@ void HAL_PWR_DisableWakeUpLine(uint32_t WakeUpLine)
   *                     @arg @ref PWR_WAKEUP_LINE8
   *                     @arg @ref PWR_WAKEUP_LINE9
   *                     @arg @ref PWR_WAKEUP_LINE10
+  *                     @arg @ref PWR_WAKEUP_LINE11
   */
 uint32_t HAL_PWR_GetClearWakeupSource(void)
 {

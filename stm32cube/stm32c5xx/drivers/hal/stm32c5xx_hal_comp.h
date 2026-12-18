@@ -34,7 +34,7 @@ extern "C" {
   * @{
   */
 
-#if defined(COMP1) || defined(COMP2)
+#if defined(COMP1) || defined(COMP2) || defined(COMP3) || defined(COMP4)
 
 /** @defgroup COMP COMP
   * @{
@@ -54,6 +54,12 @@ typedef enum
 #if defined(COMP2)
   HAL_COMP2 = COMP2_BASE,
 #endif /* COMP2 */
+#if defined(COMP3)
+  HAL_COMP3 = COMP3_BASE,
+#endif /* COMP3 */
+#if defined(COMP4)
+  HAL_COMP4 = COMP4_BASE,
+#endif /* COMP4 */
 } hal_comp_t;
 
 /**
@@ -67,7 +73,10 @@ typedef enum
   HAL_COMP_STATE_IDLE                   = (1UL << 30U),     /*!< Comparator configured */
   HAL_COMP_STATE_ACTIVE                 = (1UL << 29U),     /*!< Comparator operating */
   HAL_COMP_STATE_LINKED                 = (1UL << 28U),     /*!< HAL Comparator handle linked to other
-                                        comparator handle */
+                                        comparator handle.
+                                        Note: state available even without window mode selected/available
+                                              for generic aspect with other series featuring linked features
+                                              other than window mode. */
 #if defined(COMP_WINDOW_MODE_SUPPORT)
 #if defined(USE_HAL_COMP_WINDOW_MODE) && (USE_HAL_COMP_WINDOW_MODE == 1)
   HAL_COMP_STATE_WINDOW_IDLE            = (1UL << 27U),     /*!< Comparator configured in window mode (with other
@@ -102,6 +111,20 @@ typedef enum
                                         (for GPIO mapping, refer to the datasheet parameters "COMPx_INP2"). */
   HAL_COMP_INPUT_PLUS_IO3               = LL_COMP_INPUT_PLUS_IO3, /*!< Comparator input plus connected to IO3
                                         (for GPIO mapping, refer to the datasheet parameters "COMPx_INP3"). */
+#if defined(COMP_CSR_CVAL)
+  HAL_COMP_INPUT_PLUS_OPAMP1_OUT       = LL_COMP_INPUT_PLUS_OPAMP1_OUT, /*!< Comparator input plus connected to
+                                         OPAMP1 output. Specific to COMP instances: COMP1. */
+  HAL_COMP_INPUT_PLUS_OPAMP2_OUT       = LL_COMP_INPUT_PLUS_OPAMP2_OUT, /*!< Comparator input plus connected to
+                                         OPAMP2 output. Specific to COMP instances: COMP2. */
+  HAL_COMP_INPUT_PLUS_OPAMP3_OUT       = LL_COMP_INPUT_PLUS_OPAMP3_OUT, /*!< Comparator input plus connected to
+                                         OPAMP3 output. Specific to COMP instances: COMP3. */
+  HAL_COMP_INPUT_PLUS_DAC2_CH1         = LL_COMP_INPUT_PLUS_DAC2_CH1, /*!< Comparator input plus connected to
+                                         DAC2 channel 1. Specific to COMP instances: COMP1 and COMP2. */
+#if defined(LL_COMP_INPUT_PLUS_DAC2_CH2)
+  HAL_COMP_INPUT_PLUS_DAC2_CH2         = LL_COMP_INPUT_PLUS_DAC2_CH2, /*!< Comparator input plus connected t
+                                         DAC2 channel 2. Specific to COMP instances: COMP3 and COMP4. */
+#endif /* LL_COMP_INPUT_PLUS_DAC2_CH2 */
+#else
   HAL_COMP_INPUT_PLUS_DAC1_CH1          = LL_COMP_INPUT_PLUS_DAC1_CH1, /*!< Comparator input plus connected to
                                         DAC1 channel 1.
                                         Specific to COMP instance: COMP1. */
@@ -110,6 +133,7 @@ typedef enum
                                         DAC1 channel 2.
                                         Specific to COMP instance: COMP2 (available on devices STM32C53xx/54xx). */
 #endif /* COMP2 */
+#endif /* COMP_CSR_CVAL */
 } hal_comp_input_plus_t;
 
 /**
@@ -131,6 +155,16 @@ typedef enum
                                         (for GPIO mapping, refer to datasheet parameters "COMPx_INM2"). */
   HAL_COMP_INPUT_MINUS_IO3              = LL_COMP_INPUT_MINUS_IO3, /*!< Comparator input minus connected to IO3
                                         (for GPIO mapping, refer to datasheet parameters "COMPx_INM3"). */
+#if defined(COMP_CSR_CVAL)
+  HAL_COMP_INPUT_MINUS_DAC1_CH1         = LL_COMP_INPUT_MINUS_DAC1_CH1, /*!< Comparator input minus connected
+                                        to DAC1 channel 1. Specific to COMP instances: COMP2, COMP3 and COMP4. */
+  HAL_COMP_INPUT_MINUS_DAC2_CH1         = LL_COMP_INPUT_MINUS_DAC2_CH1, /*!< Comparator input minus connected
+                                        to DAC2 channel 1 */
+#if defined(LL_COMP_INPUT_MINUS_DAC2_CH2)
+  HAL_COMP_INPUT_MINUS_DAC2_CH2         = LL_COMP_INPUT_MINUS_DAC2_CH2, /*!< Comparator input minus connected
+                                        to DAC2 channel 2 */
+#endif /* LL_COMP_INPUT_MINUS_DAC2_CH2 */
+#else
   HAL_COMP_INPUT_MINUS_DAC1_CH1         = LL_COMP_INPUT_MINUS_DAC1_CH1, /*!< Comparator input minus connected
                                         to DAC1 channel 1.
                                         Specific to COMP instances: COMP1. */
@@ -142,14 +176,13 @@ typedef enum
                                         to OPAMP1 output.
                                         Specific to COMP instances: COMP2 (available on devices STM32C53xx/54xx). */
 #endif /* COMP2 */
+#endif /* COMP_CSR_CVAL */
   HAL_COMP_INPUT_MINUS_TEMPSENSOR       = LL_COMP_INPUT_MINUS_TEMPSENSOR, /*!< Comparator input minus connected
-                                        to the internal temperature sensor (also accessible through the ADC
-                                        peripheral).
+                                        to internal temperature sensor (also accessible through ADC peripheral).
                                         Note: Specific configuration with bitfields out of comparator registers
-                                        due to the temperature sensor buffer controlled by the ADC clock
-                                        domain.
-                                        Caution: ADC clock domain reset or disable affects the temperature
-                                        sensor. */
+                                              due to the temperature sensor buffer controlled by the ADC clock domain.
+                                              Caution: ADC clock domain reset or disable affects the temperature
+                                              sensor. */
 } hal_comp_input_minus_t;
 
 /**
@@ -195,10 +228,27 @@ typedef enum
                                         TIM3 OC4. */
   HAL_COMP_OUTPUT_BLANK_TIM8_OC5        = LL_COMP_BLANKINGSRC_TIM8_OC5, /*!< Comparator output blanking source
                                         TIM8 OC5. */
+#if defined(COMP_CSR_CVAL)
+  HAL_COMP_OUTPUT_BLANK_TIM2_OC4        = LL_COMP_BLANKINGSRC_TIM2_OC4, /*!< Comparator output blanking source
+                                        TIM2 OC4. Specific to COMP instances: COMP3 and COMP4. */
+  HAL_COMP_OUTPUT_BLANK_TIM3_OC3        = LL_COMP_BLANKINGSRC_TIM3_OC3, /*!< Comparator output blanking source
+                                        TIM3 OC3. Specific to COMP instances: COMP3 and COMP4. */
+  HAL_COMP_OUTPUT_BLANK_TIM3_OC4        = LL_COMP_BLANKINGSRC_TIM3_OC4, /*!< Comparator output blanking source
+                                        TIM3 OC4. Specific to COMP instances: COMP3 and COMP4. */
+  HAL_COMP_OUTPUT_BLANK_TIM8_OC6        = LL_COMP_BLANKINGSRC_TIM8_OC6, /*!< Comparator output blanking source
+                                        TIM8 OC6. Specific to COMP instances: COMP3 and COMP4. */
+#if defined(PLAY1)
+  HAL_COMP_OUTPUT_BLANK_PLAY1_OUT6      = LL_COMP_BLANKINGSRC_PLAY1_OUT6, /*!< Comparator output blanking source
+                                        PLAY_OUT6. Specific to COMP instances: COMP1 and COMP2. */
+  HAL_COMP_OUTPUT_BLANK_PLAY1_OUT7      = LL_COMP_BLANKINGSRC_PLAY1_OUT7, /*!< Comparator output blanking source
+                                        PLAY_OUT7. Specific to COMP instances: COMP3 and COMP4. */
+#endif /* PLAY1 */
+#else
   HAL_COMP_OUTPUT_BLANK_TIM15_OC2       = LL_COMP_BLANKINGSRC_TIM15_OC2, /*!< Comparator output blanking source
                                         TIM15 OC2. */
   HAL_COMP_OUTPUT_BLANK_LPTIM1_OC1      = LL_COMP_BLANKINGSRC_LPTIM1_OC1, /*!< Comparator output blanking source
                                         LPTIM1 OC1. */
+#endif /* COMP_CSR_CVAL */
 } hal_comp_output_blank_t;
 
 #if defined(USE_HAL_COMP_EXTI) && (USE_HAL_COMP_EXTI == 1)
@@ -395,6 +445,8 @@ struct hal_comp_handle_s
   */
 hal_status_t HAL_COMP_Init(hal_comp_handle_t *hcomp, hal_comp_t instance);
 void HAL_COMP_DeInit(hal_comp_handle_t *hcomp);
+hal_comp_t HAL_COMP_GetInstance(const hal_comp_handle_t *hcomp);
+COMP_TypeDef *HAL_COMP_GetLLInstance(const hal_comp_handle_t *hcomp);
 #if defined(COMP_WINDOW_MODE_SUPPORT)
 #if defined(USE_HAL_COMP_WINDOW_MODE) && (USE_HAL_COMP_WINDOW_MODE == 1)
 hal_status_t HAL_COMP_WINDOW_SetHandle(hal_comp_handle_t *hcomp_upper,
@@ -439,7 +491,7 @@ hal_comp_output_blank_t HAL_COMP_WINDOW_GetOutputBlanking(const hal_comp_handle_
   * @}
   */
 
-/** @defgroup COMP_Exported_Functions_Group3 IRQHandler and Callbacks functions
+/** @defgroup COMP_Exported_Functions_Group3 IRQHandler and callbacks functions
   * @{
   */
 void HAL_COMP_IRQHandler(hal_comp_handle_t *hcomp);
@@ -451,7 +503,7 @@ hal_status_t HAL_COMP_RegisterOutputTriggerCallback(hal_comp_handle_t *hcomp, ha
   * @}
   */
 
-/** @defgroup COMP_Exported_Functions_Group4 Peripheral State, Error functions
+/** @defgroup COMP_Exported_Functions_Group4 Peripheral state, error functions
   * @{
   */
 hal_comp_state_t HAL_COMP_GetState(const hal_comp_handle_t *hcomp);
@@ -471,6 +523,7 @@ hal_status_t HAL_COMP_Stop_IT(hal_comp_handle_t *hcomp);
 hal_status_t HAL_COMP_Lock(hal_comp_handle_t *hcomp);
 hal_comp_lock_status_t HAL_COMP_IsLocked(hal_comp_handle_t *hcomp);
 hal_comp_output_level_t HAL_COMP_GetOutputLevel(hal_comp_handle_t *hcomp);
+
 #if defined(COMP_WINDOW_MODE_SUPPORT)
 #if defined(USE_HAL_COMP_WINDOW_MODE) && (USE_HAL_COMP_WINDOW_MODE == 1)
 hal_status_t HAL_COMP_WINDOW_Start(hal_comp_handle_t *hcomp);

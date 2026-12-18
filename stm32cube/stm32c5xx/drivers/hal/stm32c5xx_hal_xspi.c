@@ -267,7 +267,7 @@ USE_HAL_XSPI_CLK_ENABLE_MODEL   | from hal_conf.h | HAL_CLK_ENABLE_NO | Allows u
 #define XSPI_FUNCTIONAL_MODE_AUTO_POLLING   XSPI_CR_FMODE_1 /*!< Automatic polling mode            */
 #define XSPI_FUNCTIONAL_MODE_MEMORY_MAPPED  XSPI_CR_FMODE   /*!< Memory-mapped mode                */
 
-#define XSPI_TIMEOUT_DEFAULT_VALUE          5U              /*!< XSPI timeout 5 seconds            */
+#define XSPI_TIMEOUT_DEFAULT_VALUE          5U              /*!< XSPI timeout 5 milliseconds       */
 
 #define XSPI_FIFO_FULL_SIZE                 64U             /*!< Data pass through 64-byte FIFO    */
 #define XSPI_FIFO_MEDIUM_SIZE               32U             /*!< Data pass through 32-byte FIFO    */
@@ -695,17 +695,18 @@ This subsection provides a set of functions allowing to initialize and deinitial
   peripheral instance.
 - Call the function HAL_XSPI_DeInit() to de-initialize the given HAL XSPI instance by stopping any ongoing process and
   resetting the state machine.
+- Call the function HAL_XSPI_GetInstance() to retrieve the HAL XSPI instance from the handle.
 
   */
 
 /**
   * @brief  Initialize the XSPI according to the associated instance.
-  * @param  instance XSPI instance, can be one of the XSPI instances as defined in the CMSIS device
-  *                  header file.
   * @param  hxspi Pointer to a \ref hal_xspi_handle_t structure that contains
   *               the handle information for the specified XSPI instance.
+  * @param  instance XSPI instance, can be one of the XSPI instances as defined in the CMSIS device
+  *                  header file.
   * @note   The XSPI clock can be activated within the HAL_XSPI_Init() function by setting
-  *         the <b> USE_XSPI_CLK_ENABLE_MODEL </b> flag to **HAL_CLK_ENABLE_XSPI_ONLY**
+  *         the <b> USE_HAL_XSPI_CLK_ENABLE_MODEL </b> flag to **HAL_CLK_ENABLE_XSPI_ONLY**
   *         in the configuration file ** stm32tnxx_hal_conf.h **.
   * @retval HAL_INVALID_PARAM Invalid parameter.
   * @retval HAL_OK            hxspi instance has been correctly Initialized.
@@ -734,7 +735,9 @@ hal_status_t HAL_XSPI_Init(hal_xspi_handle_t *hxspi, hal_xspi_t instance)
   hxspi->p_tx_cplt_cb        = HAL_XSPI_TxCpltCallback;         /* Tx Complete callback reset.      */
   hxspi->p_rx_half_cplt_cb   = HAL_XSPI_RxHalfCpltCallback;     /* Rx Half Complete callback reset  */
   hxspi->p_tx_half_cplt_cb   = HAL_XSPI_TxHalfCpltCallback;     /* Tx Half Complete callback reset  */
+#if defined(XSPI_SR_SMF)
   hxspi->p_status_match_cb   = HAL_XSPI_StatusMatchCallback;    /* Status Match callback reset      */
+#endif /* XSPI_SR_SMF */
 #endif /* (USE_HAL_XSPI_REGISTER_CALLBACKS) && (USE_HAL_XSPI_REGISTER_CALLBACKS == 1U) */
 
 #if defined(USE_HAL_XSPI_CLK_ENABLE_MODEL) && (USE_HAL_XSPI_CLK_ENABLE_MODEL > HAL_CLK_ENABLE_NO)
@@ -780,6 +783,20 @@ void HAL_XSPI_DeInit(hal_xspi_handle_t *hxspi)
   STM32_CLEAR_BIT(XSPI_GET_INSTANCE(hxspi)->CR, XSPI_CR_EN);
 
   hxspi->global_state = HAL_XSPI_STATE_RESET;
+}
+
+/**
+  * @brief Return the HAL XSPI instance from the handle.
+  * @param hxspi Pointer to a \ref hal_xspi_handle_t structure that contains
+  *              the handle information for the specified XSPI instance.
+  * @retval hal_xspi_t HAL XSPI instance.
+  */
+hal_xspi_t HAL_XSPI_GetInstance(const hal_xspi_handle_t *hxspi)
+{
+  ASSERT_DBG_PARAM(hxspi != NULL);
+  ASSERT_DBG_PARAM(IS_XSPI_ALL_INSTANCE((XSPI_TypeDef *)((uint32_t)hxspi->instance)));
+
+  return hxspi->instance;
 }
 
 /**
@@ -848,17 +865,6 @@ hal_status_t HAL_XSPI_SetConfig(hal_xspi_handle_t *hxspi, const hal_xspi_config_
   ASSERT_DBG_PARAM(IS_XSPI_SAMPLE_SHIFT(p_config->timing.shift));
   ASSERT_DBG_PARAM(IS_XSPI_DELAY_HOLD(p_config->timing.hold));
   ASSERT_DBG_PARAM(IS_XSPI_DLYB_BYPASS(p_config->timing.dlyb_state));
-#if defined(USE_HAL_XSPI_HYPERBUS) && (USE_HAL_XSPI_HYPERBUS == 1U)
-#if defined(XSPI_DCR1_MTYP_2)
-  if (hxspi->type == HAL_XSPI_MEMORY_TYPE_HYPERBUS)
-  {
-    ASSERT_DBG_PARAM(IS_XSPI_WRITE_ZERO_LATENCY(p_config->hyperbus.write_zero_latency));
-    ASSERT_DBG_PARAM(IS_XSPI_RW_RECOVERY_TIME_CYCLE(p_config->hyperbus.rw_recovery_time_cycle));
-    ASSERT_DBG_PARAM(IS_XSPI_ACCESS_TIME_CYCLE(p_config->hyperbus.access_time_cycle));
-    ASSERT_DBG_PARAM(IS_XSPI_LATENCY_MODE(p_config->hyperbus.latency_mode));
-  }
-#endif /* XSPI_DCR1_MTYP_2 */
-#endif /* USE_HAL_XSPI_HYPERBUS */
 
   ASSERT_DBG_STATE(hxspi->global_state, HAL_XSPI_STATE_INIT | HAL_XSPI_STATE_IDLE);
 
@@ -868,6 +874,18 @@ hal_status_t HAL_XSPI_SetConfig(hal_xspi_handle_t *hxspi, const hal_xspi_config_
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_CHECK_PARAM */
+
+#if defined(USE_HAL_XSPI_HYPERBUS) && (USE_HAL_XSPI_HYPERBUS == 1U)
+#if defined(XSPI_DCR1_MTYP_2)
+  if (p_config->memory.type == HAL_XSPI_MEMORY_TYPE_HYPERBUS)
+  {
+    ASSERT_DBG_PARAM(IS_XSPI_WRITE_ZERO_LATENCY(p_config->hyperbus.write_zero_latency));
+    ASSERT_DBG_PARAM(IS_XSPI_RW_RECOVERY_TIME_CYCLE(p_config->hyperbus.rw_recovery_time_cycle));
+    ASSERT_DBG_PARAM(IS_XSPI_ACCESS_TIME_CYCLE(p_config->hyperbus.access_time_cycle));
+    ASSERT_DBG_PARAM(IS_XSPI_LATENCY_MODE(p_config->hyperbus.latency_mode));
+  }
+#endif /* XSPI_DCR1_MTYP_2 */
+#endif /* USE_HAL_XSPI_HYPERBUS */
 
   STM32_CLEAR_BIT(XSPI_GET_INSTANCE(hxspi)->CR, XSPI_CR_EN);
 
@@ -1011,6 +1029,13 @@ void HAL_XSPI_GetConfig(hal_xspi_handle_t *hxspi, hal_xspi_config_t *p_config)
 
   /* Retrieve the value of Memory type */
   tmp_reg = STM32_READ_BIT(tmp_dcr1_reg, XSPI_DCR1_MTYP);
+#if defined(XSPI_DCR1_MTYP_2)
+  if ((STM32_IS_BIT_SET(tmp_reg, XSPI_DCR1_MTYP_2)) && (STM32_IS_BIT_CLR(tmp_reg, XSPI_DCR1_MTYP_1)))
+  {
+    /* Retrieve HyperBus memory mode only. Clean XSPI_DCR1_MTYP_0 use for register access (set inside command) */
+    tmp_reg = XSPI_DCR1_MTYP_2;
+  }
+#endif /* XSPI_DCR1_MTYP_2 */
   p_config->memory.type = (hal_xspi_memory_type_t)tmp_reg;
   hxspi->type           = (hal_xspi_memory_type_t)tmp_reg;
 
@@ -1079,7 +1104,7 @@ void HAL_XSPI_GetConfig(hal_xspi_handle_t *hxspi, hal_xspi_config_t *p_config)
 /** @brief  Set the XSPI FIFO threshold.
   * @param  hxspi     Pointer to a \ref hal_xspi_handle_t structure that contains
   *                   the handle information for the specified XSPI instance.
-  * @param  threshold Threshold of the FIFO can be a value from 0 to 31.
+  * @param  threshold Threshold of the FIFO can be a value from 1 to 32 or 64 depending on the FIFO size.
   * @retval HAL_OK    FIFO threshold has been correctly configured.
   */
 hal_status_t HAL_XSPI_SetFifoThreshold(hal_xspi_handle_t *hxspi, uint32_t threshold)
@@ -1985,7 +2010,7 @@ hal_status_t HAL_XSPI_Receive(hal_xspi_handle_t *hxspi, void *p_data, uint32_t t
   /* Configure the functional mode as indirect read. */
   STM32_MODIFY_REG(XSPI_GET_INSTANCE(hxspi)->CR, XSPI_CR_FMODE, XSPI_FUNCTIONAL_MODE_INDIRECT_READ);
 
-  /* Trig the transfer by re-writing address or instruction register. */
+  /* Trigger the transfer by re-writing address or instruction register. */
 #if defined(XSPI_DCR1_MTYP_2)
   if (hxspi->type == HAL_XSPI_MEMORY_TYPE_HYPERBUS)
   {
@@ -2141,7 +2166,7 @@ hal_status_t HAL_XSPI_Receive_IT(hal_xspi_handle_t *hxspi, void *p_data)
   /* Enable the transfer complete, FIFO threshold, and transfer error interrupts. */
   HAL_XSPI_EnableIT(hxspi, (uint32_t)HAL_XSPI_IT_TC | (uint32_t)HAL_XSPI_IT_FT | (uint32_t)HAL_XSPI_IT_TE);
 
-  /* Trig the transfer by re-writing address or instruction register. */
+  /* Trigger the transfer by re-writing address or instruction register. */
 #if defined(XSPI_DCR1_MTYP_2)
   if (hxspi->type == HAL_XSPI_MEMORY_TYPE_HYPERBUS)
   {
@@ -2412,7 +2437,7 @@ hal_status_t HAL_XSPI_Receive_DMA(hal_xspi_handle_t *hxspi, void *p_data)
     /* Enable the transfer error interrupt. */
     HAL_XSPI_EnableIT(hxspi, (uint32_t)HAL_XSPI_IT_TE);
 
-    /* Trig the transfer by re-writing address or instruction register. */
+    /* Trigger the transfer by re-writing address or instruction register. */
 #if defined(XSPI_DCR1_MTYP_2)
     if (hxspi->type == HAL_XSPI_MEMORY_TYPE_HYPERBUS)
     {
@@ -2530,7 +2555,7 @@ hal_status_t HAL_XSPI_Receive_DMA_Opt(hal_xspi_handle_t *hxspi, void *p_data, ui
     /* Enable the transfer error interrupt. */
     HAL_XSPI_EnableIT(hxspi, (uint32_t)HAL_XSPI_IT_TE);
 
-    /* Trig the transfer by re-writing address or instruction register. */
+    /* Trigger the transfer by re-writing address or instruction register. */
 #if defined(XSPI_DCR1_MTYP_2)
     if (hxspi->type == HAL_XSPI_MEMORY_TYPE_HYPERBUS)
     {
@@ -2961,7 +2986,7 @@ __WEAK void HAL_XSPI_FifoThresholdCallback(hal_xspi_handle_t *hxspi)
   STM32_UNUSED(hxspi);
 
   /* NOTE : This function must not be modified, when the callback is needed,
-  the HAL_XSPI_FIFOThresholdCallback could be implemented in the user file
+  the HAL_XSPI_FifoThresholdCallback could be implemented in the user file
   */
 }
 
@@ -4005,7 +4030,7 @@ static hal_status_t XSPI_ExecRegularAutoPoll(hal_xspi_handle_t *hxspi,
       HAL_XSPI_EnableIT(hxspi, (uint32_t)HAL_XSPI_IT_SM | (uint32_t)HAL_XSPI_IT_TE);
     }
 
-    /* Trig the transfer by re-writing address or instruction register. */
+    /* Trigger the transfer by re-writing address or instruction register. */
     if (STM32_READ_BIT(XSPI_GET_INSTANCE(hxspi)->CCR, XSPI_CCR_ADMODE) != (uint32_t)HAL_XSPI_ADDR_NONE)
     {
       STM32_WRITE_REG(XSPI_GET_INSTANCE(hxspi)->AR, addr_reg);
@@ -4067,7 +4092,7 @@ static hal_status_t XSPI_ExecRegularAutoPoll(hal_xspi_handle_t *hxspi,
                                              const hal_xspi_auto_polling_config_t *p_config,
                                              uint32_t timeout_ms)
 {
-  hal_status_t status = HAL_ERROR;
+  hal_status_t status;
   uint32_t addr_reg = XSPI_GET_INSTANCE(hxspi)->AR;
   uint32_t ir_reg = XSPI_GET_INSTANCE(hxspi)->IR;
   volatile uint32_t *p_data_reg = &XSPI_GET_INSTANCE(hxspi)->DR;
@@ -4088,7 +4113,7 @@ static hal_status_t XSPI_ExecRegularAutoPoll(hal_xspi_handle_t *hxspi,
       /* Configure the functional mode as indirect read. */
       STM32_MODIFY_REG(XSPI_GET_INSTANCE(hxspi)->CR, XSPI_CR_FMODE, XSPI_FUNCTIONAL_MODE_INDIRECT_READ);
 
-      /* Trig the transfer by re-writing address or instruction register. */
+      /* Trigger the transfer by re-writing address or instruction register. */
       if (STM32_READ_BIT(XSPI_GET_INSTANCE(hxspi)->CCR, XSPI_CCR_ADMODE) != (uint32_t)HAL_XSPI_ADDR_NONE)
       {
         STM32_WRITE_REG(XSPI_GET_INSTANCE(hxspi)->AR, addr_reg);

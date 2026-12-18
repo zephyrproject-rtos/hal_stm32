@@ -43,6 +43,18 @@ extern "C" {
   * @{
   */
 
+/** @defgroup XSPI_Features Features
+  * @{
+  */
+#if defined(XSPI_DCR1_MTYP_2)
+#define HAL_XSPI_HYPERBUS_SUPPORTED                                      /*!< HyperBus feature supported    */
+#else
+#define HAL_XSPI_REDUCED_FEATURE                                         /*!< Reduced feature set present   */
+#endif /* XSPI_DCR1_MTYP_2 */
+/**
+  * @}
+  */
+
 
 /** @defgroup XSPI_Flag Flags
   * @{
@@ -824,7 +836,9 @@ struct hal_xspi_handle_s
   hal_xspi_cb_t p_tx_cplt_cb;               /*!< XSPI transfer complete callback             */
   hal_xspi_cb_t p_rx_half_cplt_cb;          /*!< XSPI half receive complete callback         */
   hal_xspi_cb_t p_tx_half_cplt_cb;          /*!< XSPI half transfer complete callback        */
+#if defined(XSPI_SR_SMF)
   hal_xspi_cb_t p_status_match_cb;          /*!< XSPI status match callback                  */
+#endif /* XSPI_SR_SMF */
 #endif /* USE_HAL_XSPI_REGISTER_CALLBACKS */
 
 #if defined(USE_HAL_XSPI_GET_LAST_ERRORS) && (USE_HAL_XSPI_GET_LAST_ERRORS == 1U)
@@ -847,6 +861,7 @@ struct hal_xspi_handle_s
   */
 hal_status_t HAL_XSPI_Init(hal_xspi_handle_t *hxspi, hal_xspi_t instance);
 void         HAL_XSPI_DeInit(hal_xspi_handle_t *hxspi);
+hal_xspi_t   HAL_XSPI_GetInstance(const hal_xspi_handle_t *hxspi);
 /**
   * @}
   */
@@ -931,7 +946,9 @@ void HAL_XSPI_RxCpltCallback(hal_xspi_handle_t *hxspi);
 void HAL_XSPI_TxCpltCallback(hal_xspi_handle_t *hxspi);
 void HAL_XSPI_RxHalfCpltCallback(hal_xspi_handle_t *hxspi);
 void HAL_XSPI_TxHalfCpltCallback(hal_xspi_handle_t *hxspi);
+#if defined(XSPI_SR_SMF)
 void HAL_XSPI_StatusMatchCallback(hal_xspi_handle_t *hxspi);
+#endif /* XSPI_SR_SMF */
 #if defined(USE_HAL_XSPI_REGISTER_CALLBACKS) && (USE_HAL_XSPI_REGISTER_CALLBACKS == 1U)
 /* XSPI callback registration */
 hal_status_t HAL_XSPI_RegisterErrorCallback(hal_xspi_handle_t *hxspi, hal_xspi_cb_t p_callback);

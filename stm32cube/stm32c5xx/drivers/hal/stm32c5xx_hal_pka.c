@@ -188,7 +188,8 @@ USE_HAL_PKA_MODULE            | from hal_conf.h |       1       | Allows to use 
 USE_HAL_PKA_CLK_ENABLE_MODEL| from hal_conf.h |HAL_CLK_ENABLE_NO| Allows to use the clock interface management for PKA.|
 USE_HAL_PKA_GET_LAST_ERRORS   | from hal_conf.h |       0       | Allows to use error code mechanism.                  |
 USE_HAL_PKA_USER_DATA         | from hal_conf.h |       0       | Allows to use user data.                             |
-USE_HAL_PKA_REGISTER_CALLBACKS| from hal_conf.h |       0       | Enable the register callbacks assert                 |
+USE_HAL_PKA_REGISTER_CALLBACKS| from hal_conf.h |       0       | Enable the register callbacks assert.                |
+USE_HAL_PKA_RNG_RECOVERY      | from hal_conf.h |       0       | Enable robust RNG seed error recovery support.       |
   */
 /**
   * @}
@@ -205,11 +206,12 @@ USE_HAL_PKA_REGISTER_CALLBACKS| from hal_conf.h |       0       | Enable the reg
 #define PKA_RNG_TIMEOUT_VALUE                         0x2UL                            /*!< PKA RNG timeout          */
 #endif /* USE_HAL_PKA_RNG_RECOVERY */
 
-#define PKA_OPERATION_ERROR_NONE                      0xD60DUL                         /*!< Point on the curve       */
-#define PKA_ROS_RESULT_MAX_SIZE                       520UL                            /*!< Max size of the RSA result
-                                                                                            in bytes                 */
-#define PKA_EOS_RESULT_MAX_SIZE                       80UL                             /*!< Max size of the ECC result
-                                                                                            in byte                  */
+#define PKA_OPERATION_ERROR_NONE                      0xD60DUL                         /*!< PKA operation result
+                                                                                            reports no error         */
+#define PKA_ROS_RESULT_MAX_SIZE                       130UL                            /*!< Max size of the RSA result
+                                                                                            in words                 */
+#define PKA_EOS_RESULT_MAX_SIZE                       20UL                             /*!< Max size of the ECC result
+                                                                                            in words                 */
 #define PKA_CMP_RESULT_SIZE                           2UL                              /*!< Size of the cmp result in
                                                                                             byte                     */
 #define PKA_OPERATION_NO_ERROR_OFFSET                 0UL                              /*!< PKA no result error      */
@@ -241,7 +243,7 @@ USE_HAL_PKA_REGISTER_CALLBACKS| from hal_conf.h |       0       | Enable the reg
   * @brief PKA RAM word access.
   */
 #define PKA_RAM_WORD_ACCESS(handle, idx) (*(volatile uint32_t *)(uint32_t) \
-                                          &((PKA_TypeDef *)((uint32_t)(handle)->instance))->RAM[idx * 4U])
+                                          &((PKA_TypeDef *)((uint32_t)(handle)->instance))->RAM[idx])
 /**
   * @}
   */
@@ -257,7 +259,7 @@ static hal_status_t PKA_CheckError(hal_pka_handle_t *hpka, uint32_t operation);
 static uint32_t     PKA_CheckRAMError(hal_pka_handle_t *hpka, uint32_t operation);
 static uint32_t     PKA_GetOptBitSize_u8(uint32_t nbr_byte, uint8_t msb);
 static void         PKA_Memcpy_u8_to_u32(volatile uint32_t *p_dst, const uint8_t *p_src, size_t nbr_byte);
-static void         PKA_Memcpy_u8_to_u8(volatile uint8_t *p_dst, volatile const uint8_t *p_src, size_t nbr_byte);
+static void         PKA_Memcpy_u32_to_u8(volatile uint8_t *p_dst, const volatile uint32_t *p_src, size_t nbr_byte);
 static hal_status_t PKA_WaitInitOkUntilTimeout(hal_pka_handle_t *hpka, uint32_t flag_state,
                                                uint32_t timeout_ms);
 static hal_status_t PKA_WaitPkaEnableUntilTimeout(hal_pka_handle_t *hpka, uint32_t flag_state,
@@ -291,7 +293,7 @@ This sub-section provides a set of functions allowing to initialize and de-initi
   * @brief  Initialize the PKA handle and associate physical instance.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  instance          Specify the PKA instance.
-  * @retval HAL_INVALID_PARAM Invalid parameter when hpka pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR   Returned when the PKA is not correctly initialized; this check is performed when PKA_SR_CCEN
                         flag is defined.
   * @retval HAL_OK      Returned when the PKA is successfully initialized.
@@ -353,6 +355,7 @@ void HAL_PKA_DeInit(hal_pka_handle_t *hpka)
 
   hpka->global_state = HAL_PKA_STATE_RESET;
 }
+
 /**
   * @}
   */
@@ -412,7 +415,7 @@ when the mode is supported.
   * @brief  Set the modular exponentiation configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_mod_exp_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Modular exponentiation is successfully configured.
   */
@@ -480,7 +483,7 @@ hal_status_t HAL_PKA_SetConfigModExp(hal_pka_handle_t *hpka, const hal_pka_mod_e
   * @brief  Set the modular exponentiation (fast) mode configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_mod_exp_fast_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Modular exponentiation (fast) is successfully configured.
   */
@@ -553,7 +556,7 @@ hal_status_t HAL_PKA_SetConfigModExpFast(hal_pka_handle_t *hpka, const hal_pka_m
   *         Useful when secret information is involved (RSA decryption).
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_mod_exp_protect_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Modular exponentiation (protected) is successfully configured.
   */
@@ -621,12 +624,11 @@ hal_status_t HAL_PKA_SetConfigModExpProtect(hal_pka_handle_t *hpka, const hal_pk
   return HAL_OK;
 }
 
-
 /**
   * @brief  Set the message signature (protected) configuration using elliptic curves over prime fields.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_ecdsa_signature_protect_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Signature of a message is successfully configured.
   */
@@ -719,7 +721,7 @@ hal_status_t HAL_PKA_ECDSA_SetConfigSignatureProtect(hal_pka_handle_t *hpka,
   * @brief  Set the configuration for verifying the validity of a signature using elliptic curves over prime fields.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_ecdsa_verif_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            The verification of signature validity is successfully configured.
   */
@@ -815,7 +817,7 @@ hal_status_t HAL_PKA_ECDSA_SetConfigVerifSignature(hal_pka_handle_t *hpka, const
   * @brief  Set the RSA CRT exponentiation configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_rsa_crt_exp_config_t  configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            RSA CRT exponentiation is successfully configured.
   */
@@ -891,7 +893,7 @@ hal_status_t HAL_PKA_RSA_SetConfigCRTExp(hal_pka_handle_t *hpka, const hal_pka_r
   * @brief  Set the message signature configuration using RSA CRT exponentiation.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_rsa_signature_config_t  configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            RSA CRT exponentiation is successfully configured.
   */
@@ -959,7 +961,7 @@ hal_status_t HAL_PKA_RSA_SetConfigSignature(hal_pka_handle_t *hpka, const hal_pk
   * @brief  Set the message signature (fast) configuration using RSA CRT exponentiation.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_rsa_signature_fast_config_t  configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            RSA CRT exponentiation is successfully configured.
   */
@@ -1032,7 +1034,7 @@ hal_status_t HAL_PKA_RSA_SetConfigSignatureFast(hal_pka_handle_t *hpka,
   * @brief  Set the message signature (protected) configuration using RSA CRT exponentiation.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_rsa_signature_protect_config_t  configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            RSA CRT exponentiation is successfully configured.
   */
@@ -1105,7 +1107,7 @@ hal_status_t HAL_PKA_RSA_SetConfigSignatureProtect(hal_pka_handle_t *hpka,
   * @brief  Set the configuration for verifying the validity of a signature using RSA CRT exponentiation.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_rsa_verif_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            The verification of signature validity is successfully configured.
   */
@@ -1173,7 +1175,7 @@ hal_status_t HAL_PKA_RSA_SetConfigVerifSignature(hal_pka_handle_t *hpka, const h
   * @brief  Set arithmetic addition configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_add_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Arithmetic addition is successfully configured.
   */
@@ -1232,7 +1234,7 @@ hal_status_t HAL_PKA_SetConfigAdd(hal_pka_handle_t *hpka, const hal_pka_add_conf
   * @brief  Set arithmetic subtraction configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_sub_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Arithmetic subtraction is successfully configured.
   */
@@ -1291,7 +1293,7 @@ hal_status_t HAL_PKA_SetConfigSub(hal_pka_handle_t *hpka, const hal_pka_sub_conf
   * @brief  Set comparison configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_cmp_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Comparison is successfully configured.
   */
@@ -1350,7 +1352,7 @@ hal_status_t HAL_PKA_SetConfigCmp(hal_pka_handle_t *hpka, const hal_pka_cmp_conf
   * @brief  Set arithmetic multiplication configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_mul_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Arithmetic multiplication is successfully configured.
   */
@@ -1409,7 +1411,7 @@ hal_status_t HAL_PKA_SetConfigMul(hal_pka_handle_t *hpka, const hal_pka_mul_conf
   * @brief  Set modular addition configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_mod_add_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Modular addition is successfully configured.
   */
@@ -1470,7 +1472,7 @@ hal_status_t HAL_PKA_SetConfigModAdd(hal_pka_handle_t *hpka, const hal_pka_mod_a
   * @brief  Set modular subtraction configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_mod_sub_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Modular subtraction is successfully configured.
   */
@@ -1531,7 +1533,7 @@ hal_status_t HAL_PKA_SetConfigModSub(hal_pka_handle_t *hpka, const hal_pka_mod_s
   * @brief  Set modular inversion configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_mod_inv_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Modular inversion is successfully configured.
   */
@@ -1593,7 +1595,7 @@ hal_status_t HAL_PKA_SetConfigModInv(hal_pka_handle_t *hpka, const hal_pka_mod_i
   * @brief  Set the modular reduction configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_mod_red_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Modular reduction is successfully configured.
   */
@@ -1658,7 +1660,7 @@ hal_status_t HAL_PKA_SetConfigModRed(hal_pka_handle_t *hpka, const hal_pka_mod_r
   * @brief  Set Montgomery multiplication configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_montgomery_mul_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Montgomery multiplication is successfully configured.
   */
@@ -1719,7 +1721,7 @@ hal_status_t HAL_PKA_SetConfigMontgomeryMul(hal_pka_handle_t *hpka, const hal_pk
   * @brief  Set Montgomery parameter configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_montgomery_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Montgomery parameter is successfully configured.
   */
@@ -1792,7 +1794,7 @@ hal_status_t HAL_PKA_SetConfigMontgomery(hal_pka_handle_t *hpka, const hal_pka_m
   * @brief  Set Point on elliptic curve check configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_point_check_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            Point on elliptic curve check is successfully configured.
   */
@@ -1867,12 +1869,11 @@ hal_status_t HAL_PKA_ECC_SetConfigPointCheck(hal_pka_handle_t *hpka, const hal_p
   return HAL_OK;
 }
 
-
 /**
   * @brief  Set the ECC scalar multiplication (protected) configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_ecc_mul_protect_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            ECC scalar multiplication is successfully configured.
   */
@@ -1959,7 +1960,7 @@ hal_status_t HAL_PKA_ECC_SetConfigMulProtect(hal_pka_handle_t *hpka, const hal_p
   * @brief  Set ECC double base ladder configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_ecc_double_base_ladder_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            ECC double base ladder is successfully configured.
   */
@@ -2054,7 +2055,7 @@ hal_status_t HAL_PKA_ECC_SetConfigDoubleBaseLadder(hal_pka_handle_t *hpka,
   * @brief  Set ECC projective to affine configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_ecc_projective_to_affine_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            ECC projective to affine is successfully configured.
   */
@@ -2128,7 +2129,7 @@ hal_status_t HAL_PKA_ECC_SetConfigProjectiveToAffine(hal_pka_handle_t *hpka,
   * @brief  Set ECC complete addition configuration.
   * @param  hpka              Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_config          Pointer to @ref hal_pka_ecc_complete_add_config_t configuration structure.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when p_config pointer is NULL.
+  * @retval HAL_INVALID_PARAM Returned when p_config is NULL or contains an invalid field.
   * @retval HAL_ERROR         PKA is not correctly initialized.
   * @retval HAL_OK            ECC complete addition is successfully configured.
   */
@@ -2208,7 +2209,6 @@ hal_status_t HAL_PKA_ECC_SetConfigCompleteAdd(hal_pka_handle_t *hpka, const hal_
 
   return HAL_OK;
 }
-
 /**
   * @}
   */
@@ -2276,7 +2276,7 @@ operation when the mode is supported.
   * @brief  Generic function to start a PKA operation in blocking mode.
   * @param  hpka              PKA handle.
   * @param  timeout_ms        Timeout duration.
-  * @retval HAL_INVALID_PARAM Invalid parameter return when hpka pointer or timeout_ms are NULL.
+  * @retval HAL_INVALID_PARAM Invalid parameter when hpka is NULL or timeout_ms is 0.
   * @retval HAL_TIMEOUT       In case of user timeout.
   * @retval HAL_ERROR         PKA error is occurred.
   * @retval HAL_BUSY          PKA state is active when calling this API.
@@ -2441,9 +2441,8 @@ hal_status_t HAL_PKA_Abort(hal_pka_handle_t *hpka)
   * @brief  Retrieve Modular exponentiation operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultModExp(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2461,8 +2460,8 @@ uint32_t HAL_PKA_GetResultModExp(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT * 4U], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2471,9 +2470,8 @@ uint32_t HAL_PKA_GetResultModExp(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve Modular exponentiation (Fast) operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultModExpFast(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2491,8 +2489,8 @@ uint32_t HAL_PKA_GetResultModExpFast(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT * 4U], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2501,9 +2499,8 @@ uint32_t HAL_PKA_GetResultModExpFast(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve Modular exponentiation (Protected) operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of result error or invalid parameter.
+  * @return           Result size in bytes, or 0 in case of result error or invalid parameter.
   */
 uint32_t HAL_PKA_GetResultModExpProtect(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2523,24 +2520,22 @@ uint32_t HAL_PKA_GetResultModExpProtect(hal_pka_handle_t *hpka, uint8_t *p_resul
 
   if (PKA_CheckRAMError(hpka, PKA_OPERATION_MOD_EXP_PROT_ERROR_OFFSET) == HAL_PKA_ERROR_NONE)
   {
-    size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT * 4UL, PKA_ROS_RESULT_MAX_SIZE);
-    PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT * 4UL], size_byte);
+    size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+    PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT], size_byte);
   }
 
   return size_byte;
 }
 
-
 /**
   * @brief  Retrieve ECDSA signature (protected) operation result.
   * @param  hpka         Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result     Pointer to @ref hal_pka_ecdsa_signature_protect_result_t result structure.
-  * @param  p_result_ext Pointer to @ref hal_pka_ecdsa_signature_result_ext_config_t structure (optional).
-  * @retval size_byte    Size of result in bytes.
+  * @param  p_result_ext Pointer to @ref hal_pka_ecdsa_signature_result_ext_config_t extended result structure.
   * @note                The retrieved data are in big-endian format and start at the base address of the user buffer.
   *                      The returned size corresponds to the maximum effective size of the signature components and
   *                      the coordinates.
-  * @retval 0            In case of result error or invalid parameter.
+  * @return              Result size in bytes, or 0 in case of result error or invalid parameter.
   */
 uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
                                                  hal_pka_ecdsa_signature_protect_result_t *p_result,
@@ -2575,22 +2570,18 @@ uint32_t HAL_PKA_ECDSA_GetResultSignatureProtect(hal_pka_handle_t *hpka,
 
   if (PKA_CheckRAMError(hpka, PKA_OPERATION_ECDSA_SIGN_PROT_ERROR_OFFSET) == HAL_PKA_ERROR_NONE)
   {
-    size_byte_r = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_SIGNATURE_R * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_s = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_SIGNATURE_S * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_x = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_FINAL_POINT_X * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_y = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y * 4U, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_r = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_SIGNATURE_R, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_s = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_SIGNATURE_S, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_x = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_FINAL_POINT_X, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_y = PKA_GetResultSize(hpka, PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y, PKA_EOS_RESULT_MAX_SIZE);
     size_byte = ((((size_byte_r > size_byte_s) ? size_byte_r : size_byte_s) >
                   ((size_byte_x > size_byte_y) ? size_byte_x : size_byte_y)) ?
                  ((size_byte_r > size_byte_s) ? size_byte_r : size_byte_s) :
                  ((size_byte_x > size_byte_y) ? size_byte_x : size_byte_y));
-    PKA_Memcpy_u8_to_u8(p_result->p_r_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_R * 4UL],
-                        size_byte);
-    PKA_Memcpy_u8_to_u8(p_result->p_s_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_S * 4UL],
-                        size_byte);
-    PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X * 4UL],
-                        size_byte);
-    PKA_Memcpy_u8_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y * 4UL],
-                        size_byte);
+    PKA_Memcpy_u32_to_u8(p_result->p_r_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_R], size_byte);
+    PKA_Memcpy_u32_to_u8(p_result->p_s_sign, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_SIGNATURE_S], size_byte);
+    PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_x, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_X], size_byte);
+    PKA_Memcpy_u32_to_u8(p_result_ext->p_pt_y, &pka_instance->RAM[PKA_ECDSA_SIGN_OUT_FINAL_POINT_Y], size_byte);
   }
   return size_byte;
 }
@@ -2622,9 +2613,8 @@ hal_pka_ecdsa_signature_status_t HAL_PKA_ECDSA_IsValidVerifSignature(const hal_p
   * @brief  Retrieve RSA CRT exponentiation operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_RSA_GetResultCRTExp(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2642,9 +2632,9 @@ uint32_t HAL_PKA_RSA_GetResultCRTExp(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT * 4UL,
-                                (PKA_RAM_WORD_ACCESS(hpka, PKA_RSA_CRT_EXP_IN_MOD_NB_BITS) / 8U) + 1U);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_RSA_CRT_EXP_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT,
+                                (PKA_RAM_WORD_ACCESS(hpka, PKA_RSA_CRT_EXP_IN_MOD_NB_BITS) + 31U) / 32U);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_RSA_CRT_EXP_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2653,9 +2643,8 @@ uint32_t HAL_PKA_RSA_GetResultCRTExp(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve RSA signature operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_RSA_GetResultSignature(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2673,8 +2662,8 @@ uint32_t HAL_PKA_RSA_GetResultSignature(hal_pka_handle_t *hpka, uint8_t *p_resul
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2683,9 +2672,8 @@ uint32_t HAL_PKA_RSA_GetResultSignature(hal_pka_handle_t *hpka, uint8_t *p_resul
   * @brief  Retrieve RSA signature (fast) operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_RSA_GetResultSignatureFast(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2703,8 +2691,8 @@ uint32_t HAL_PKA_RSA_GetResultSignatureFast(hal_pka_handle_t *hpka, uint8_t *p_r
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2713,9 +2701,8 @@ uint32_t HAL_PKA_RSA_GetResultSignatureFast(hal_pka_handle_t *hpka, uint8_t *p_r
   * @brief  Retrieve RSA signature (protected) operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_RSA_GetResultSignatureProtect(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2735,8 +2722,8 @@ uint32_t HAL_PKA_RSA_GetResultSignatureProtect(hal_pka_handle_t *hpka, uint8_t *
 
   if (PKA_CheckRAMError(hpka, PKA_OPERATION_MOD_EXP_PROT_ERROR_OFFSET) == HAL_PKA_ERROR_NONE)
   {
-    size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT * 4UL, PKA_ROS_RESULT_MAX_SIZE);
-    PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT * 4UL], size_byte);
+    size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+    PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT], size_byte);
   }
 
   return size_byte;
@@ -2746,16 +2733,16 @@ uint32_t HAL_PKA_RSA_GetResultSignatureProtect(hal_pka_handle_t *hpka, uint8_t *
   * @brief  Retrieve RSA verification signature result.
   * @param  hpka                        Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_hash                      Pointer to hashed message provided by the user.
-  * @retval PKA_RSA_SIGNATURE_VALID     Signature validated.
   * @note                               The verification result is checked against the effective output data
   *                                     returned by the PKA in big-endian format.
-  * @retval PKA_RSA_SIGNATURE_NOT_VALID In case of signature not validated or invalid parameter.
+  * @retval PKA_RSA_SIGNATURE_VALID     Signature validated.
+  * @retval PKA_RSA_SIGNATURE_NOT_VALID Signature not validated or invalid parameter.
   */
 hal_pka_rsa_signature_status_t HAL_PKA_RSA_IsValidVerifSignature(hal_pka_handle_t *hpka, const uint8_t *p_hash)
 {
   uint32_t size_byte;
   uint32_t index;
-  uint8_t  p_result[PKA_ROS_RESULT_MAX_SIZE * 8U] = {0};
+  uint8_t  p_result[PKA_ROS_RESULT_MAX_SIZE * 4U] = {0};
 
   ASSERT_DBG_PARAM(hpka != NULL);
   ASSERT_DBG_PARAM(p_hash != NULL);
@@ -2769,8 +2756,8 @@ hal_pka_rsa_signature_status_t HAL_PKA_RSA_IsValidVerifSignature(hal_pka_handle_
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_EXP_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_EXP_OUT_RESULT], size_byte);
 
   for (index = 0; index < size_byte; index++)
   {
@@ -2787,9 +2774,8 @@ hal_pka_rsa_signature_status_t HAL_PKA_RSA_IsValidVerifSignature(hal_pka_handle_
   * @brief  Retrieve Addition operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultAdd(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2807,8 +2793,8 @@ uint32_t HAL_PKA_GetResultAdd(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4UL, (PKA_ROS_RESULT_MAX_SIZE + 1U));
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT, (PKA_ROS_RESULT_MAX_SIZE + 1U));
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2817,9 +2803,8 @@ uint32_t HAL_PKA_GetResultAdd(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve subtraction operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultSub(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2837,8 +2822,8 @@ uint32_t HAL_PKA_GetResultSub(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2847,9 +2832,8 @@ uint32_t HAL_PKA_GetResultSub(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve multiplication operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultMul(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2867,20 +2851,19 @@ uint32_t HAL_PKA_GetResultMul(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4U, (PKA_ROS_RESULT_MAX_SIZE * 2U));
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT, (PKA_ROS_RESULT_MAX_SIZE * 2U));
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT], size_byte);
 
   return size_byte;
 }
 
 /**
   * @brief  Retrieve comparison operation result.
-  * @param  hpka                Pointer to @ref hal_pka_handle_t PKA handle.
-  * @param  p_result            Pointer to operation result buffer.
-  * @retval PKA_CMP_RESULT_SIZE Size of the comparison result in bytes.
-  * @note                       The comparison result is returned in big-endian format and start
-  *                             at the base address of the user buffer.
-  * @retval 0                   In case of invalid parameter.
+  * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
+  * @param  p_result  Pointer to operation result buffer.
+  * @note             The comparison result is returned in big-endian format and starts
+  *                   at the base address of the user buffer.
+  * @return            Comparison result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultCmp(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2896,8 +2879,7 @@ uint32_t HAL_PKA_GetResultCmp(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4UL],
-                      PKA_CMP_RESULT_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT], PKA_CMP_RESULT_SIZE);
 
   return PKA_CMP_RESULT_SIZE;
 }
@@ -2906,9 +2888,8 @@ uint32_t HAL_PKA_GetResultCmp(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve Modular Addition operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultModAdd(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2926,8 +2907,8 @@ uint32_t HAL_PKA_GetResultModAdd(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2936,9 +2917,8 @@ uint32_t HAL_PKA_GetResultModAdd(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve Modular subtraction operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultModSub(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2956,8 +2936,8 @@ uint32_t HAL_PKA_GetResultModSub(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_ARITHMETIC_ALL_OPS_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_ARITHMETIC_ALL_OPS_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2966,9 +2946,8 @@ uint32_t HAL_PKA_GetResultModSub(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve Modular Reduction operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultModRed(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -2986,8 +2965,8 @@ uint32_t HAL_PKA_GetResultModRed(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_REDUC_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_REDUC_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_REDUC_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_REDUC_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -2996,9 +2975,8 @@ uint32_t HAL_PKA_GetResultModRed(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve Modular Inversion operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultModInv(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -3016,9 +2994,9 @@ uint32_t HAL_PKA_GetResultModInv(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_INV_OUT_RESULT * 4UL,
-                                (PKA_RAM_WORD_ACCESS(hpka, PKA_MODULAR_INV_NB_BITS) / 8U) + 1U);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_INV_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MODULAR_INV_OUT_RESULT,
+                                (PKA_RAM_WORD_ACCESS(hpka, PKA_MODULAR_INV_NB_BITS) + 31U) / 32U);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MODULAR_INV_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -3027,9 +3005,8 @@ uint32_t HAL_PKA_GetResultModInv(hal_pka_handle_t *hpka, uint8_t *p_result)
   * @brief  Retrieve Montgomery multiplication operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultMontgomeryMul(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -3047,8 +3024,8 @@ uint32_t HAL_PKA_GetResultMontgomeryMul(hal_pka_handle_t *hpka, uint8_t *p_resul
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MONTGOMERY_MUL_OUT_RESULT * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MONTGOMERY_MUL_OUT_RESULT * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MONTGOMERY_MUL_OUT_RESULT, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MONTGOMERY_MUL_OUT_RESULT], size_byte);
 
   return size_byte;
 }
@@ -3057,9 +3034,8 @@ uint32_t HAL_PKA_GetResultMontgomeryMul(hal_pka_handle_t *hpka, uint8_t *p_resul
   * @brief  Retrieve Montgomery parameter operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to operation result buffer.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_GetResultMontgomery(hal_pka_handle_t *hpka, uint8_t *p_result)
 {
@@ -3077,8 +3053,8 @@ uint32_t HAL_PKA_GetResultMontgomery(hal_pka_handle_t *hpka, uint8_t *p_result)
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
 
-  size_byte = PKA_GetResultSize(hpka, PKA_MONTGOMERY_PARAM_OUT_PARAMETER * 4U, PKA_ROS_RESULT_MAX_SIZE);
-  PKA_Memcpy_u8_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MONTGOMERY_PARAM_OUT_PARAMETER * 4UL], size_byte);
+  size_byte = PKA_GetResultSize(hpka, PKA_MONTGOMERY_PARAM_OUT_PARAMETER, PKA_ROS_RESULT_MAX_SIZE);
+  PKA_Memcpy_u32_to_u8(p_result, &PKA_GET_INSTANCE(hpka)->RAM[PKA_MONTGOMERY_PARAM_OUT_PARAMETER], size_byte);
 
   return size_byte;
 }
@@ -3106,15 +3082,13 @@ hal_pka_ecc_point_status_t HAL_PKA_ECC_IsPointCheckOnCurve(const hal_pka_handle_
          PKA_ECC_POINT_NOT_ON_CURVE : PKA_ECC_POINT_ON_CURVE;
 }
 
-
 /**
   * @brief  Retrieve ECC scalar multiplication (protected) operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to @ref hal_pka_ecc_mul_protect_result_t result structure.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
   *                   The returned size corresponds to the maximum effective size of the coordinates.
-  * @retval 0         In case of result error or invalid parameter.
+  * @return           Result size in bytes, or 0 in case of result error or invalid parameter.
   */
 uint32_t HAL_PKA_ECC_GetResultMulProtect(hal_pka_handle_t *hpka, hal_pka_ecc_mul_protect_result_t *p_result)
 {
@@ -3141,13 +3115,11 @@ uint32_t HAL_PKA_ECC_GetResultMulProtect(hal_pka_handle_t *hpka, hal_pka_ecc_mul
 
   if (PKA_CheckRAMError(hpka, PKA_OPERATION_ECC_SCALAR_MUL_PROT_ERROR_OFFSET) == HAL_PKA_ERROR_NONE)
   {
-    size_byte_x = PKA_GetResultSize(hpka, PKA_ECC_SCALAR_MUL_OUT_RESULT_X * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_y = PKA_GetResultSize(hpka, PKA_ECC_SCALAR_MUL_OUT_RESULT_Y * 4U, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_x = PKA_GetResultSize(hpka, PKA_ECC_SCALAR_MUL_OUT_RESULT_X, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_y = PKA_GetResultSize(hpka, PKA_ECC_SCALAR_MUL_OUT_RESULT_Y, PKA_EOS_RESULT_MAX_SIZE);
     size_byte = (size_byte_x > size_byte_y) ? size_byte_x : size_byte_y;
-    PKA_Memcpy_u8_to_u8(p_result->p_pt_x, &pka_instance->RAM[PKA_ECC_SCALAR_MUL_OUT_RESULT_X * 4UL],
-                        size_byte);
-    PKA_Memcpy_u8_to_u8(p_result->p_pt_y, &pka_instance->RAM[PKA_ECC_SCALAR_MUL_OUT_RESULT_Y * 4UL],
-                        size_byte);
+    PKA_Memcpy_u32_to_u8(p_result->p_pt_x, &pka_instance->RAM[PKA_ECC_SCALAR_MUL_OUT_RESULT_X], size_byte);
+    PKA_Memcpy_u32_to_u8(p_result->p_pt_y, &pka_instance->RAM[PKA_ECC_SCALAR_MUL_OUT_RESULT_Y], size_byte);
   }
 
   return size_byte;
@@ -3157,10 +3129,9 @@ uint32_t HAL_PKA_ECC_GetResultMulProtect(hal_pka_handle_t *hpka, hal_pka_ecc_mul
   * @brief  Retrieve ECC double base ladder operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to @ref hal_pka_ecc_double_base_ladder_result_t result structure.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
   *                   The returned size corresponds to the maximum effective size of the coordinates.
-  * @retval 0         In case of result error or invalid parameter.
+  * @return           Result size in bytes, or 0 in case of result error or invalid parameter.
   */
 uint32_t HAL_PKA_ECC_GetResultDoubleBaseLadder(hal_pka_handle_t *hpka,
                                                hal_pka_ecc_double_base_ladder_result_t *p_result)
@@ -3188,13 +3159,11 @@ uint32_t HAL_PKA_ECC_GetResultDoubleBaseLadder(hal_pka_handle_t *hpka,
 
   if (PKA_CheckRAMError(hpka, PKA_OPERATION_ECC_DOUBLE_LADDER_ERROR_OFFSET) == HAL_PKA_ERROR_NONE)
   {
-    size_byte_x = PKA_GetResultSize(hpka, PKA_ECC_DOUBLE_LADDER_OUT_RESULT_X * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_y = PKA_GetResultSize(hpka, PKA_ECC_DOUBLE_LADDER_OUT_RESULT_Y * 4U, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_x = PKA_GetResultSize(hpka, PKA_ECC_DOUBLE_LADDER_OUT_RESULT_X, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_y = PKA_GetResultSize(hpka, PKA_ECC_DOUBLE_LADDER_OUT_RESULT_Y, PKA_EOS_RESULT_MAX_SIZE);
     size_byte = (size_byte_x > size_byte_y) ? size_byte_x : size_byte_y;
-    PKA_Memcpy_u8_to_u8(p_result->p_pt_x, &pka_instance->RAM[PKA_ECC_DOUBLE_LADDER_OUT_RESULT_X * 4UL],
-                        size_byte);
-    PKA_Memcpy_u8_to_u8(p_result->p_pt_y, &pka_instance->RAM[PKA_ECC_DOUBLE_LADDER_OUT_RESULT_Y * 4UL],
-                        size_byte);
+    PKA_Memcpy_u32_to_u8(p_result->p_pt_x, &pka_instance->RAM[PKA_ECC_DOUBLE_LADDER_OUT_RESULT_X], size_byte);
+    PKA_Memcpy_u32_to_u8(p_result->p_pt_y, &pka_instance->RAM[PKA_ECC_DOUBLE_LADDER_OUT_RESULT_Y], size_byte);
   }
 
   return size_byte;
@@ -3204,10 +3173,9 @@ uint32_t HAL_PKA_ECC_GetResultDoubleBaseLadder(hal_pka_handle_t *hpka,
   * @brief  Retrieve ECC projective to affine operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to @ref hal_pka_ecc_projective_to_affine_result_t result structure.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
   *                   The returned size corresponds to the maximum effective size of the coordinates.
-  * @retval 0         In case of result error or invalid parameter.
+  * @return           Result size in bytes, or 0 in case of result error or invalid parameter.
   */
 uint32_t HAL_PKA_ECC_GetResultProjectiveToAffine(hal_pka_handle_t *hpka,
                                                  hal_pka_ecc_projective_to_affine_result_t *p_result)
@@ -3235,13 +3203,11 @@ uint32_t HAL_PKA_ECC_GetResultProjectiveToAffine(hal_pka_handle_t *hpka,
 
   if (PKA_CheckRAMError(hpka, PKA_OPERATION_ECC_PROJECTIVE_AFF_ERROR_OFFSET) == HAL_PKA_ERROR_NONE)
   {
-    size_byte_x = PKA_GetResultSize(hpka, PKA_ECC_PROJECTIVE_AFF_OUT_RESULT_X * 4U, PKA_EOS_RESULT_MAX_SIZE);
-    size_byte_y = PKA_GetResultSize(hpka, PKA_ECC_PROJECTIVE_AFF_OUT_RESULT_Y * 4U, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_x = PKA_GetResultSize(hpka, PKA_ECC_PROJECTIVE_AFF_OUT_RESULT_X, PKA_EOS_RESULT_MAX_SIZE);
+    size_byte_y = PKA_GetResultSize(hpka, PKA_ECC_PROJECTIVE_AFF_OUT_RESULT_Y, PKA_EOS_RESULT_MAX_SIZE);
     size_byte = (size_byte_x > size_byte_y) ? size_byte_x : size_byte_y;
-    PKA_Memcpy_u8_to_u8(p_result->p_pt_x, &pka_instance->RAM[PKA_ECC_PROJECTIVE_AFF_OUT_RESULT_X * 4UL],
-                        size_byte);
-    PKA_Memcpy_u8_to_u8(p_result->p_pt_y, &pka_instance->RAM[PKA_ECC_PROJECTIVE_AFF_OUT_RESULT_Y * 4UL],
-                        size_byte);
+    PKA_Memcpy_u32_to_u8(p_result->p_pt_x, &pka_instance->RAM[PKA_ECC_PROJECTIVE_AFF_OUT_RESULT_X], size_byte);
+    PKA_Memcpy_u32_to_u8(p_result->p_pt_y, &pka_instance->RAM[PKA_ECC_PROJECTIVE_AFF_OUT_RESULT_Y], size_byte);
   }
 
   return size_byte;
@@ -3251,10 +3217,9 @@ uint32_t HAL_PKA_ECC_GetResultProjectiveToAffine(hal_pka_handle_t *hpka,
   * @brief  Retrieve ECC complete addition operation result.
   * @param  hpka      Pointer to @ref hal_pka_handle_t PKA handle.
   * @param  p_result  Pointer to @ref hal_pka_ecc_complete_add_result_t result structure.
-  * @retval size_byte Size of result in bytes.
   * @note             The retrieved data are in big-endian format and start at the base address of the user buffer.
   *                   The returned size corresponds to the maximum effective size of the coordinates.
-  * @retval 0         In case of invalid parameter.
+  * @return           Result size in bytes, or 0 in case of invalid parameter.
   */
 uint32_t HAL_PKA_ECC_GetResultCompleteAdd(hal_pka_handle_t *hpka, hal_pka_ecc_complete_add_result_t *p_result)
 {
@@ -3282,22 +3247,18 @@ uint32_t HAL_PKA_ECC_GetResultCompleteAdd(hal_pka_handle_t *hpka, hal_pka_ecc_co
 
   pka_instance = PKA_GET_INSTANCE(hpka);
 
-  size_byte_x = PKA_GetResultSize(hpka, PKA_ECC_COMPLETE_ADD_OUT_RESULT_X * 4U, PKA_EOS_RESULT_MAX_SIZE);
-  size_byte_y = PKA_GetResultSize(hpka, PKA_ECC_COMPLETE_ADD_OUT_RESULT_Y * 4U, PKA_EOS_RESULT_MAX_SIZE);
-  size_byte_z = PKA_GetResultSize(hpka, PKA_ECC_COMPLETE_ADD_OUT_RESULT_Z * 4U, PKA_EOS_RESULT_MAX_SIZE);
+  size_byte_x = PKA_GetResultSize(hpka, PKA_ECC_COMPLETE_ADD_OUT_RESULT_X, PKA_EOS_RESULT_MAX_SIZE);
+  size_byte_y = PKA_GetResultSize(hpka, PKA_ECC_COMPLETE_ADD_OUT_RESULT_Y, PKA_EOS_RESULT_MAX_SIZE);
+  size_byte_z = PKA_GetResultSize(hpka, PKA_ECC_COMPLETE_ADD_OUT_RESULT_Z, PKA_EOS_RESULT_MAX_SIZE);
   size_byte = (size_byte_x > size_byte_y) ? ((size_byte_x > size_byte_z) ? size_byte_x : size_byte_z)
               : ((size_byte_y > size_byte_z) ? size_byte_y : size_byte_z);
 
-  PKA_Memcpy_u8_to_u8(p_result->p_pt_x, &pka_instance->RAM[PKA_ECC_COMPLETE_ADD_OUT_RESULT_X * 4UL],
-                      size_byte);
-  PKA_Memcpy_u8_to_u8(p_result->p_pt_y, &pka_instance->RAM[PKA_ECC_COMPLETE_ADD_OUT_RESULT_Y * 4UL],
-                      size_byte);
-  PKA_Memcpy_u8_to_u8(p_result->p_pt_z, &pka_instance->RAM[PKA_ECC_COMPLETE_ADD_OUT_RESULT_Z * 4UL],
-                      size_byte);
+  PKA_Memcpy_u32_to_u8(p_result->p_pt_x, &pka_instance->RAM[PKA_ECC_COMPLETE_ADD_OUT_RESULT_X], size_byte);
+  PKA_Memcpy_u32_to_u8(p_result->p_pt_y, &pka_instance->RAM[PKA_ECC_COMPLETE_ADD_OUT_RESULT_Y], size_byte);
+  PKA_Memcpy_u32_to_u8(p_result->p_pt_z, &pka_instance->RAM[PKA_ECC_COMPLETE_ADD_OUT_RESULT_Z], size_byte);
 
   return size_byte;
 }
-
 /**
   * @}
   */
@@ -3648,16 +3609,25 @@ static void PKA_Memcpy_u8_to_u32(volatile uint32_t *p_dst, const uint8_t *p_src,
 }
 
 /**
-  * @brief  Copy uint8_t array to uint8_t array.
+  * @brief  Copy uint32_t array to uint8_t array.
   * @param  p_dst    Pointer to destination.
   * @param  p_src    Pointer to source.
   * @param  nbr_byte Number of bytes to be handled.
   */
-static void PKA_Memcpy_u8_to_u8(volatile uint8_t *p_dst, volatile const uint8_t *p_src, size_t nbr_byte)
+static void PKA_Memcpy_u32_to_u8(volatile uint8_t *p_dst, const volatile uint32_t *p_src, size_t nbr_byte)
 {
-  for (uint32_t index = nbr_byte; index > 0U; index--)
+  size_t nbr_words = (nbr_byte + 3U) >> 2U;
+  size_t dst_index = nbr_byte;
+
+  for (size_t i = 0; i < nbr_words; i++)
   {
-    p_dst[nbr_byte - index] = p_src[index - 1U];
+    uint32_t word = p_src[i];
+    for (size_t j = 0; j < 4U; j++)
+    {
+      if (dst_index == 0U) { break; }
+      dst_index--;
+      p_dst[dst_index] = (uint8_t)(word >> (j << 3U));
+    }
   }
 }
 
@@ -3674,20 +3644,6 @@ static hal_status_t PKA_WaitInitOkUntilTimeout(hal_pka_handle_t *hpka, uint32_t 
   uint32_t tickstart = HAL_GetTick();
   while (LL_PKA_IsActiveFlag_INITOK(PKA_GET_INSTANCE(hpka)) == flag_state)
   {
-#if defined (USE_HAL_PKA_RNG_RECOVERY) && (USE_HAL_PKA_RNG_RECOVERY == 1U)
-#if defined(RNG_HTSR0_RPERRX) || defined(RNG_HTSR1_ADERRX)
-    /*Check if there is an RNG seed error */
-    if (LL_RNG_IsActiveFlag_SECS(RNG) != 0U)
-    {
-      /* Attempt to recover from the seed error */
-      if (PKA_RNG_ResilientRecoverSeedError() != HAL_OK)
-      {
-        return HAL_ERROR;
-      }
-    }
-
-#endif /* RNG_HTSR0_RPERRX || RNG_HTSR1_ADERRX */
-#endif /* USE_HAL_PKA_RNG_RECOVERY */
     if (((HAL_GetTick() - tickstart) > timeout_ms) || (timeout_ms == 0U))
     {
       return HAL_TIMEOUT;
@@ -3708,6 +3664,20 @@ static hal_status_t PKA_WaitInitOkUntilTimeout(hal_pka_handle_t *hpka, uint32_t 
 static hal_status_t PKA_WaitPkaEnableUntilTimeout(hal_pka_handle_t *hpka, uint32_t flag_state, uint32_t timeout_ms)
 {
   uint32_t tickstart = HAL_GetTick();
+#if defined (USE_HAL_PKA_RNG_RECOVERY) && (USE_HAL_PKA_RNG_RECOVERY == 1U)
+#if defined(RNG_HTSR0_RPERRX) || defined(RNG_HTSR1_ADERRX)
+  /*Check if there is an RNG seed error */
+  if (LL_RNG_IsActiveFlag_SECS(RNG) != 0U)
+  {
+    /* Attempt to recover from the seed error */
+    if (PKA_RNG_ResilientRecoverSeedError() != HAL_OK)
+    {
+      return HAL_ERROR;
+    }
+  }
+
+#endif /* RNG_HTSR0_RPERRX || RNG_HTSR1_ADERRX */
+#endif /* USE_HAL_PKA_RNG_RECOVERY */
   /* Reset the control register and enable the PKA (wait the end of PKA RAM erase) */
   while (LL_PKA_IsEnabled(PKA_GET_INSTANCE(hpka)) == flag_state)
   {
@@ -3721,22 +3691,48 @@ static hal_status_t PKA_WaitPkaEnableUntilTimeout(hal_pka_handle_t *hpka, uint32
   }
   return HAL_OK;
 }
+
 /**
   * @brief  Retrieve the size of result.
   * @param  hpka        Pointer to @ref hal_pka_handle_t PKA handle.
-  * @param  start_index Specify the start index of the result in the PKA RAM.
+  * @param  start_index Specify the start word index of the result in the PKA RAM.
   * @param  max_size    Specify the possible max size of the result in words.
+  * @retval Size of the result in bytes.
   */
 static uint32_t PKA_GetResultSize(const hal_pka_handle_t *hpka, uint32_t start_index, uint32_t max_size)
 {
-  uint32_t current_index = max_size - 1U;
+  const volatile uint32_t *p_ram = &PKA_GET_INSTANCE(hpka)->RAM[start_index];
+  uint32_t word_count = max_size;
+  uint32_t size_byte;
+  uint32_t top_word;
 
-  while ((PKA_GET_INSTANCE(hpka)->RAM[start_index + current_index] == 0UL) && (current_index != 0UL))
+  while (word_count > 1U)
   {
-    current_index--;
+    if (p_ram[word_count - 1U] != 0UL)
+    {
+      break;
+    }
+    word_count--;
   }
 
-  return current_index + 1U;
+  size_byte = word_count * 4U;
+  top_word  = p_ram[word_count - 1U];
+
+  /* Trim the leading (most-significant) zero bytes of the top word */
+  if (((top_word & 0xFF000000UL) == 0UL) && (size_byte >= 4U))
+  {
+    size_byte--;
+    if ((top_word & 0x00FF0000UL) == 0UL)
+    {
+      size_byte--;
+      if ((top_word & 0x0000FF00UL) == 0UL)
+      {
+        size_byte--;
+      }
+    }
+  }
+
+  return size_byte;
 }
 
 #if defined (USE_HAL_PKA_RNG_RECOVERY) && (USE_HAL_PKA_RNG_RECOVERY == 1U)
@@ -3875,7 +3871,7 @@ hal_status_t PKA_RNG_ResilientRecoverSeedError(void)
               LL_RNG_Disable(RNG);
               return HAL_ERROR;
             }
-          } while (STM32_IS_BIT_SET(RNG->CR, RNG_SR_BUSY));
+          } while (STM32_IS_BIT_SET(RNG->SR, RNG_SR_BUSY));
 
           /* No timeout --> Enable RNG */
           LL_RNG_Enable(RNG);

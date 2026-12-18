@@ -25,9 +25,6 @@ extern "C" {
 #endif
 
 /* Includes ------------------------------------------------------------------*/
-#if defined (__ARM_FEATURE_CMSE) &&  (__ARM_FEATURE_CMSE == 3U)
-#include <arm_cmse.h>
-#endif /* __ARM_FEATURE_CMSE */
 
 #include "stm32c5xx_hal_conf.h"
 #include "stm32c5xx.h"

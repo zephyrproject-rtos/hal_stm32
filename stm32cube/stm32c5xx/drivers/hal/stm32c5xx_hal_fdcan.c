@@ -56,7 +56,6 @@ capabilities of the CAN-FD bus.
 
 /** @defgroup FDCAN_How_To_Use FDCAN How To Use
   * @{
-
 # How to use this driver
 
 1. Declare a hal_fdcan_handle_t handle structure and initialize the FDCAN driver with an FDCAN instance.
@@ -64,196 +63,209 @@ capabilities of the CAN-FD bus.
 2. Initialize the FDCAN peripheral using the HAL_FDCAN_Init() function. The FDCAN clock is enabled inside
    HAL_FDCAN_Init() if USE_HAL_FDCAN_CLK_ENABLE_MODEL > HAL_CLK_ENABLE_NO.
 
-3. Configure the low-level hardware (GPIO, CLOCK, NVIC, etc.)
-- Enable the FDCAN clock if USE_HAL_FDCAN_CLK_ENABLE_MODEL = HAL_CLK_ENABLE_NO
-- FDCAN pins configuration:
-  - Enable the clock for the FDCAN GPIOs
-  - Configure the NVIC for interrupt processing
+3. Configure the low-level hardware (GPIO, CLOCK, NVIC, etc.).
+  - Enable the FDCAN clock if USE_HAL_FDCAN_CLK_ENABLE_MODEL == HAL_CLK_ENABLE_NO.
+  - Configure the FDCAN pins:
+    - Enable the clock for the FDCAN GPIOs.
+    - Configure the NVIC for interrupt processing.
 
-4. Configure the peripheral using the HAL_FDCAN_SetConfig()
-- If needed, the kernel clock divider can be changed by the first instance after the global configuration
-  using HAL_FDCAN_SetClockDivider(). Only the first instance is allowed to modify the divider.
-- If needed, configure and retrieve the reception filters and optional features using the following configuration
-  functions:
-  - HAL_FDCAN_GetConfig()
-  - HAL_FDCAN_SetNominalBitTiming()
-  - HAL_FDCAN_GetNominalBitTiming()
-  - HAL_FDCAN_SetDataBitTiming()
-  - HAL_FDCAN_GetDataBitTiming()
-  - HAL_FDCAN_SetClockDivider()
-  - HAL_FDCAN_GetClockDivider()
-  - HAL_FDCAN_SetFilter()
-  - HAL_FDCAN_GetFilter()
-  - HAL_FDCAN_SetGlobalFilter()
-  - HAL_FDCAN_GetGlobalFilter()
-  - HAL_FDCAN_SetExtendedIdMask()
-  - HAL_FDCAN_GetExtendedIdMask()
-  - HAL_FDCAN_SetRxFifoOverwrite()
-  - HAL_FDCAN_GetRxFifoOverwrite()
-  - HAL_FDCAN_SetRamWatchdog()
-  - HAL_FDCAN_GetRamWatchdog()
-  - HAL_FDCAN_SetConfigTimestampCounter()
-  - HAL_FDCAN_GetConfigTimestampCounter()
-  - HAL_FDCAN_SetConfigTimeoutCounter()
-  - HAL_FDCAN_GetConfigTimeoutCounter()
-  - HAL_FDCAN_EnableTimeoutCounter()
-  - HAL_FDCAN_DisableTimeoutCounter()
-  - HAL_FDCAN_IsEnabledTimeoutCounter()
-  - HAL_FDCAN_SetConfigTxDelayCompensation()
-  - HAL_FDCAN_GetConfigTxDelayCompensation()
-  - HAL_FDCAN_EnableTxDelayCompensation()
-  - HAL_FDCAN_DisableTxDelayCompensation()
-  - HAL_FDCAN_IsEnabledTxDelayCompensation()
-  - HAL_FDCAN_EnableISOMode()
-  - HAL_FDCAN_DisableISOMode()
-  - HAL_FDCAN_IsEnabledISOMode()
-  - HAL_FDCAN_EnableEdgeFiltering()
-  - HAL_FDCAN_DisableEdgeFiltering()
-  - HAL_FDCAN_IsEnabledEdgeFiltering()
-  - HAL_FDCAN_SetMode()
-  - HAL_FDCAN_GetMode()
-  - HAL_FDCAN_EnableRestrictedOperationMode()
-  - HAL_FDCAN_DisableRestrictedOperationMode()
-  - HAL_FDCAN_IsEnabledRestrictedOperationMode()
-  - HAL_FDCAN_SetFrameFormat()
-  - HAL_FDCAN_GetFrameFormat()
-  - HAL_FDCAN_EnableAutoRetransmission()
-  - HAL_FDCAN_DisableAutoRetransmission()
-  - HAL_FDCAN_IsEnabledAutoRetransmission()
-  - HAL_FDCAN_EnableTransmitPause()
-  - HAL_FDCAN_DisableTransmitPause()
-  - HAL_FDCAN_IsEnabledTransmitPause()
-  - HAL_FDCAN_EnableProtocolException()
-  - HAL_FDCAN_DisableProtocolException()
-  - HAL_FDCAN_IsEnabledProtocolException()
-  - HAL_FDCAN_SetTxMode()
-  - HAL_FDCAN_GetTxMode()
-  - HAL_FDCAN_GetClockFreq()
+4. Configure the peripheral using HAL_FDCAN_SetConfig().
+  - If needed, the kernel clock divider can be changed by the first instance after the global configuration
+    using HAL_FDCAN_SetClockDivider(). Only the first instance is allowed to modify the divider.
+  - If needed, configure and retrieve the reception filters and optional features using the following functions:
+    - HAL_FDCAN_GetConfig()
+    - HAL_FDCAN_SetNominalBitTiming()
+    - HAL_FDCAN_GetNominalBitTiming()
+    - HAL_FDCAN_SetDataBitTiming()
+    - HAL_FDCAN_GetDataBitTiming()
+    - HAL_FDCAN_SetClockDivider()
+    - HAL_FDCAN_GetClockDivider()
+    - HAL_FDCAN_SetFilter()
+    - HAL_FDCAN_GetFilter()
+    - HAL_FDCAN_SetGlobalFilter()
+    - HAL_FDCAN_GetGlobalFilter()
+    - HAL_FDCAN_SetExtendedIdMask()
+    - HAL_FDCAN_GetExtendedIdMask()
+    - HAL_FDCAN_SetRxFifoOverwrite()
+    - HAL_FDCAN_GetRxFifoOverwrite()
+    - HAL_FDCAN_SetRamWatchdog()
+    - HAL_FDCAN_GetRamWatchdog()
+    - HAL_FDCAN_SetConfigTimestampCounter()
+    - HAL_FDCAN_GetConfigTimestampCounter()
+    - HAL_FDCAN_SetConfigTimeoutCounter()
+    - HAL_FDCAN_GetConfigTimeoutCounter()
+    - HAL_FDCAN_EnableTimeoutCounter()
+    - HAL_FDCAN_DisableTimeoutCounter()
+    - HAL_FDCAN_IsEnabledTimeoutCounter()
+    - HAL_FDCAN_SetConfigTxDelayCompensation()
+    - HAL_FDCAN_GetConfigTxDelayCompensation()
+    - HAL_FDCAN_EnableTxDelayCompensation()
+    - HAL_FDCAN_DisableTxDelayCompensation()
+    - HAL_FDCAN_IsEnabledTxDelayCompensation()
+    - HAL_FDCAN_EnableISOMode()
+    - HAL_FDCAN_DisableISOMode()
+    - HAL_FDCAN_IsEnabledISOMode()
+    - HAL_FDCAN_EnableEdgeFiltering()
+    - HAL_FDCAN_DisableEdgeFiltering()
+    - HAL_FDCAN_IsEnabledEdgeFiltering()
+    - HAL_FDCAN_SetMode()
+    - HAL_FDCAN_GetMode()
+    - HAL_FDCAN_EnableRestrictedOperationMode()
+    - HAL_FDCAN_DisableRestrictedOperationMode()
+    - HAL_FDCAN_IsEnabledRestrictedOperationMode()
+    - HAL_FDCAN_SetFrameFormat()
+    - HAL_FDCAN_GetFrameFormat()
+    - HAL_FDCAN_EnableAutoRetransmission()
+    - HAL_FDCAN_DisableAutoRetransmission()
+    - HAL_FDCAN_IsEnabledAutoRetransmission()
+    - HAL_FDCAN_EnableTransmitPause()
+    - HAL_FDCAN_DisableTransmitPause()
+    - HAL_FDCAN_IsEnabledTransmitPause()
+    - HAL_FDCAN_EnableProtocolException()
+    - HAL_FDCAN_DisableProtocolException()
+    - HAL_FDCAN_IsEnabledProtocolException()
+    - HAL_FDCAN_SetTxMode()
+    - HAL_FDCAN_GetTxMode()
+    - HAL_FDCAN_GetClockFreq()
 
-5. Operation Modes
-- FDCAN communication is primarily handled in interrupt (IT) mode.
-After configuring the peripheral and enabling the necessary interrupts, the application starts the FDCAN module.
-Events such as transmission complete, transmission cancellation, or message reception are handled asynchronously via
-their respective callbacks (e.g., HAL_FDCAN_TxEventFifoCallback(), HAL_FDCAN_TxBufferCompleteCallback()).
-The interrupt configuration sequence is as follows:
-  - Enable individual interrupt sources using HAL_FDCAN_EnableInterrupts().
-  - Map interrupt groups to an interrupt line using HAL_FDCAN_SetInterruptGroupsToLine().
-  - Enable the selected interrupt line(s) using HAL_FDCAN_EnableInterruptLines().
-The status of individual interrupt sources can be checked with HAL_FDCAN_IsEnabledInterrupt(), and the status
-of interrupt lines can be checked with HAL_FDCAN_IsEnabledInterruptLine().
 
-- For transmission complete and transmission cancellation finished interrupts, buffer-specific interrupt enables are
-  required.
-  - Enable interrupts for the relevant transmit buffers using HAL_FDCAN_EnableTxBufferCompleteInterrupts()
-  and HAL_FDCAN_EnableTxBufferCancellationInterrupts(). These functions allow enabling one or multiple buffers
-  simultaneously.
-  - Disable interrupts for specific buffers using HAL_FDCAN_DisableTxBufferCompleteInterrupts()
-  and HAL_FDCAN_DisableTxBufferCancellationInterrupts(). These functions allow disabling one or multiple buffers
-  simultaneously.
-  - Check the enable status of a specific buffer interrupt using HAL_FDCAN_IsEnabledTxBufferCompleteInterrupt()
-  or HAL_FDCAN_IsEnabledTxBufferCancellationInterrupt(). These status functions operate on a single buffer at a time.
+5. Operation modes
+  - FDCAN communication is primarily handled in interrupt (IT) mode.
 
-- While interrupt-driven operation is recommended for most use cases, the driver also provides blocking (polling) APIs
-for synchronous state monitoring.
-  - Use HAL_FDCAN_GetTxBufferMessageStatus() to check if a transmission request is pending on a specific Tx buffer.
-  - Use HAL_FDCAN_GetRxFifoFillLevel() to retrieve the current number of elements in an Rx FIFO.
-  - Use HAL_FDCAN_GetTxFifoFreeLevel() to determine the number of free elements available in the Tx FIFO.
-Use these polling APIs to monitor transmission and reception states synchronously, which can be useful
-in scenarios where deterministic, blocking behavior is required or when interrupts are not suitable or available.
+    - After configuring the peripheral and enabling the necessary interrupts, the application starts the FDCAN module.
+      Events such as transmission complete, transmission cancellation, or message reception are handled asynchronously
+      through their respective callbacks, for example HAL_FDCAN_TxEventFifoCallback() and
+      HAL_FDCAN_TxBufferCompleteCallback().
 
-6. Use the control functions to initiate Rx/Tx transfers over the FDCAN bus, either sending frames,
-or receiving frames, or checking and managing the whole transfer process and resources (status, buffers, events).
-Most of the control functions can be called in IDLE, ACTIVE, or POWER_DOWN states; however, some control functions are
-restricted to specific states. For example, HAL_FDCAN_Start() can be called in IDLE but not in ACTIVE or POWER_DOWN.
-The control functions include the following set of functions:
-  - HAL_FDCAN_Start()
-  - HAL_FDCAN_Stop()
-  - HAL_FDCAN_ReqTransmitMsgFromFIFOQ()
-  - HAL_FDCAN_GetTxFifoStatus()
-  - HAL_FDCAN_GetLatestTxFifoQRequestBuffer()
-  - HAL_FDCAN_GetTxFifoFreeLevel()
-  - HAL_FDCAN_ReqAbortOfTxBuffer()
-  - HAL_FDCAN_GetTxEvent()
-  - HAL_FDCAN_GetTxEventFifoFillLevel()
-  - HAL_FDCAN_GetTxBufferMessageStatus()
-  - HAL_FDCAN_GetReceivedMessage()
-  - HAL_FDCAN_GetRxFifoFillLevel()
-  - HAL_FDCAN_GetHighPriorityMessageStatus()
-  - HAL_FDCAN_GetProtocolStatus()
-  - HAL_FDCAN_GetErrorCounters()
-  - HAL_FDCAN_Recover()
+    - The interrupt configuration sequence is as follows:
+      - Enable individual interrupt sources using HAL_FDCAN_EnableInterrupts().
+      - Map interrupt groups to an interrupt line using HAL_FDCAN_SetInterruptGroupsToLine().
+      - Enable the selected interrupt line(s) using HAL_FDCAN_EnableInterruptLines().
+      - Check the status of individual interrupt sources with HAL_FDCAN_IsEnabledInterrupt().
+      - Check the status of interrupt lines with HAL_FDCAN_IsEnabledInterruptLine().
 
-Call HAL_FDCAN_Start() to start the FDCAN module. At this step, the node is active
-on the bus:
-- It can send and receive messages:
-  - The following Tx control functions can be called when the FDCAN module is started or in power down mode, but it
-    must be operating only when the FDCAN is in active mode.
+      - For transmission complete and transmission cancellation finished interrupts, buffer-specific interrupt enables
+        are required:
+        - Enable interrupts for the relevant transmit buffers using HAL_FDCAN_EnableTxBufferCompleteInterrupts()
+          and HAL_FDCAN_EnableTxBufferCancellationInterrupts(). These functions allow enabling one or multiple buffers
+          simultaneously.
+        - Disable interrupts for specific buffers using HAL_FDCAN_DisableTxBufferCompleteInterrupts()
+          and HAL_FDCAN_DisableTxBufferCancellationInterrupts(). These functions allow disabling one or multiple buffers
+          simultaneously.
+        - Check the enable status of a specific buffer interrupt using HAL_FDCAN_IsEnabledTxBufferCompleteInterrupt()
+          or HAL_FDCAN_IsEnabledTxBufferCancellationInterrupt(). These status functions operate on a single buffer at
+          a time.
+
+      - For polling operation, query the current hardware status using:
+        - HAL_FDCAN_GetTxBufferMessageStatus()
+        - HAL_FDCAN_GetRxFifoFillLevel()
+        - HAL_FDCAN_GetTxFifoFreeLevel()
+        These queries return immediately; they do not wait for transmission or reception to complete.
+        The application must implement its own polling loop and timeout, and retrieve received messages explicitly.
+
+
+6. Control functions for FDCAN transfers
+  - Use the control functions to initiate Rx/Tx transfers over the FDCAN bus, either by sending frames,
+    receiving frames, or checking and managing the whole transfer process and related resources
+    such as status, buffers, and events.
+  - Most control functions can be called in IDLE, ACTIVE, or POWER_DOWN states. However, some control functions are
+    restricted to specific states. For example, HAL_FDCAN_Start() can be called in IDLE but not in ACTIVE
+    or POWER_DOWN.
+
+  - The control functions include the following:
+    - HAL_FDCAN_Start()
+    - HAL_FDCAN_Stop()
     - HAL_FDCAN_ReqTransmitMsgFromFIFOQ()
+    - HAL_FDCAN_GetTxFifoStatus()
+    - HAL_FDCAN_GetLatestTxFifoQRequestBuffer()
+    - HAL_FDCAN_GetTxFifoFreeLevel()
     - HAL_FDCAN_ReqAbortOfTxBuffer()
+    - HAL_FDCAN_GetTxEvent()
+    - HAL_FDCAN_GetTxEventFifoFillLevel()
+    - HAL_FDCAN_GetTxBufferMessageStatus()
+    - HAL_FDCAN_GetReceivedMessage()
+    - HAL_FDCAN_GetRxFifoFillLevel()
+    - HAL_FDCAN_GetHighPriorityMessageStatus()
+    - HAL_FDCAN_GetProtocolStatus()
+    - HAL_FDCAN_GetErrorCounters()
+    - HAL_FDCAN_Recover()
 
-- After submitting a Tx request in the Tx FIFO or queue, call HAL_FDCAN_GetLatestTxFifoQRequestBuffer() to determine
-  which Tx buffer was used for the latest request.
-  The corresponding Tx request can then be aborted later using the HAL_FDCAN_ReqAbortOfTxBuffer() function.
+  - Call HAL_FDCAN_Start() to start the FDCAN module. At this point, the node becomes active on the bus.
 
-- In Queue mode, check whether a new Tx request can be submitted with HAL_FDCAN_GetTxFifoStatus().
-- In FIFO mode, use HAL_FDCAN_GetTxFifoFreeLevel() to retrieve the number of available FIFO elements.
+  - The node can then send and receive messages:
+    - The following Tx control functions can be called when the FDCAN module is started or in power-down mode,
+      but transmission is effective only when the FDCAN operates in active mode:
+      - HAL_FDCAN_ReqTransmitMsgFromFIFOQ()
+      - HAL_FDCAN_ReqAbortOfTxBuffer()
 
-- Retrieve a message received into the FDCAN message RAM using the HAL_FDCAN_GetReceivedMessage() function.
+  - After submitting a Tx request in the Tx FIFO or queue, call HAL_FDCAN_GetLatestTxFifoQRequestBuffer()
+    to determine which Tx buffer was used for the latest request. The corresponding Tx request can then be
+    aborted later using HAL_FDCAN_ReqAbortOfTxBuffer().
 
-- Call HAL_FDCAN_Stop() to stop the FDCAN module by switching it to initialization mode, which re-enables
-  access to configuration registers through the configuration functions listed above.
+  - In Queue mode, check whether a new Tx request can be submitted with HAL_FDCAN_GetTxFifoStatus().
+  - In FIFO mode, use HAL_FDCAN_GetTxFifoFreeLevel() to retrieve the number of available FIFO elements.
 
-8. Callbacks definition in interrupt mode:
+  - Retrieve a received message from the FDCAN message RAM using HAL_FDCAN_GetReceivedMessage().
+
+
+  - Call HAL_FDCAN_Stop() to stop the FDCAN module by switching it to initialization mode.
+    This re-enables access to configuration registers through the configuration functions listed above.
+
+
+7. Callbacks definition in interrupt mode:
 
   When the compilation define USE_HAL_FDCAN_REGISTER_CALLBACKS is set to 1U, configure the
   driver callbacks dynamically using the registration functions below:
 
-    Callback name    | Default value                               | Callback registration function
-  -------------------| --------------------------------------------| ---------------------------
-  Rx FIFO 0          | HAL_FDCAN_RxFifo0Callback()                 | HAL_FDCAN_RegisterRxFifo0Callback()
-  Rx FIFO 1          | HAL_FDCAN_RxFifo1Callback()                 | HAL_FDCAN_RegisterRxFifo1Callback()
-  Tx event FIFO      | HAL_FDCAN_TxEventFifoCallback()             | HAL_FDCAN_RegisterTxEventFifoCallback()
-  Tx FIFO empty      | HAL_FDCAN_TxFifoEmptyCallback()             | HAL_FDCAN_RegisterTxFifoEmptyCallback()
-  Tx buffer complete | HAL_FDCAN_TxBufferCompleteCallback()        | HAL_FDCAN_RegisterTxBufferCompleteCallback()
-  Tx buffer abort    | HAL_FDCAN_TxBufferAbortCallback()           | HAL_FDCAN_RegisterTxBufferAbortCallback()
-  High priority MSG  | HAL_FDCAN_HighPriorityMessageCallback()     | HAL_FDCAN_RegisterHighPriorityMessageCallback()
-  TS wraparound      | HAL_FDCAN_TimestampWraparoundCallback()     | HAL_FDCAN_RegisterTimestampWraparoundCallback()
-  Error              | HAL_FDCAN_ErrorCallback()                   | HAL_FDCAN_RegisterErrorCallback()
+  Callback name    | Default value                               | Callback registration function
+  -----------------|---------------------------------------------|--------------------------------------------
+  Rx FIFO 0        | HAL_FDCAN_RxFifo0Callback()                 | HAL_FDCAN_RegisterRxFifo0Callback()
+  Rx FIFO 1        | HAL_FDCAN_RxFifo1Callback()                 | HAL_FDCAN_RegisterRxFifo1Callback()
+  Tx event FIFO    | HAL_FDCAN_TxEventFifoCallback()             | HAL_FDCAN_RegisterTxEventFifoCallback()
+  Tx FIFO empty    | HAL_FDCAN_TxFifoEmptyCallback()             | HAL_FDCAN_RegisterTxFifoEmptyCallback()
+  Tx buffer complete | HAL_FDCAN_TxBufferCompleteCallback()      | HAL_FDCAN_RegisterTxBufferCompleteCallback()
+  Tx buffer abort  | HAL_FDCAN_TxBufferAbortCallback()           | HAL_FDCAN_RegisterTxBufferAbortCallback()
+  High priority MSG| HAL_FDCAN_HighPriorityMessageCallback()     | HAL_FDCAN_RegisterHighPriorityMessageCallback()
+  TS wraparound    | HAL_FDCAN_TimestampWraparoundCallback()     | HAL_FDCAN_RegisterTimestampWraparoundCallback()
+  Error            | HAL_FDCAN_ErrorCallback()                   | HAL_FDCAN_RegisterErrorCallback()
 
   If one needs to unregister a callback, register the default callback via the registration function.
 
-  By default, after the HAL_FDCAN_Init() and when the state is HAL_FDCAN_STATE_INIT, all callbacks are set to the
+  By default, after HAL_FDCAN_Init() and when the state is HAL_FDCAN_STATE_INIT, all callbacks are set to the
   corresponding default weak functions.
 
-- Callbacks can be registered in HAL_FDCAN_STATE_INIT or HAL_FDCAN_STATE_IDLE states only.
+  - Callbacks can be registered in HAL_FDCAN_STATE_INIT or HAL_FDCAN_STATE_IDLE states only.
 
-- When HAL_FDCAN_ErrorCallback() (or its registered callback) is called, check if the error code contains
-  HAL_FDCAN_ERROR_BUS_FAULT_OFF. If a bus-off condition is detected, initiate recovery by calling HAL_FDCAN_Recover().
+  - When HAL_FDCAN_ErrorCallback() (or its registered callback) is called, check whether the error code contains
+    HAL_FDCAN_ERROR_BUS_FAULT_OFF. If a bus-off condition is detected, initiate recovery by calling HAL_FDCAN_Recover().
 
-- Restricted operation mode handling:
-  - The hardware in some cases automatically sets the ASM bit (restricted operation). Calling HAL_FDCAN_GetMode() can
-    return HAL_FDCAN_MODE_INVALID because the CCCR bits combination does not match a standard user-configurable mode.
-  - Scenarios forcing restricted operation (ASM bit set):
-    - Message RAM access failure:
-      - A RAM access fault (e.g., timing violation or HW fault) sets ASM and raises HAL_FDCAN_ERROR_RAM_ACCESS_FAILURE.
-      - Required actions:
-        - Diagnose and fix the RAM access issue (memory layout, timing, HW fault).
-        - Reinitialize or reset the FDCAN peripheral if needed.
-        - Clear ASM by calling HAL_FDCAN_DisableRestrictedOperationMode() when fixed.
-  - Normal communication is suspended while ASM remains set; clear it after resolving the root cause.
+  - Restricted operation mode handling:
+    - The hardware in some cases automatically sets the ASM bit (restricted operation). Calling HAL_FDCAN_GetMode() can
+      return HAL_FDCAN_MODE_INVALID because the CCCR bits combination does not match a standard user-configurable mode.
+    - Scenarios forcing restricted operation (ASM bit set):
+      - Message RAM access failure:
+        - A RAM access fault (e.g., timing violation or HW fault) sets ASM and raises
+          HAL_FDCAN_ERROR_RAM_ACCESS_FAILURE.
+        - Required actions:
+          - Diagnose and fix the RAM access issue (memory layout, timing, HW fault).
+          - Reinitialize or reset the FDCAN peripheral if needed.
+          - Clear ASM by calling HAL_FDCAN_DisableRestrictedOperationMode() when fixed.
+    - Normal communication is suspended while ASM remains set; clear it after resolving the root cause.
 
-- If USE_HAL_FDCAN_REGISTER_CALLBACKS is 0U (or undefined) callback registration is not available and the default weak
-  callbacks listed above are used.
+  - If USE_HAL_FDCAN_REGISTER_CALLBACKS is 0U (or undefined), callback registration is not available
+    and the default weak callbacks listed above are used.
 
-9. Acquire/Release the FDCAN bus
-- When the compilation flag USE_HAL_MUTEX is set to 1, it allows the user to acquire/reserve the whole FDCAN bus for
-  executing process. The HAL_FDCAN_Acquire and HAL_FDCAN_Release are based on the HAL OS abstraction layer
-  (stm32_hal_os.c/.h osal):
-  - HAL_FDCAN_AcquireBus() for acquiring the bus or wait for it.
-  - HAL_FDCAN_ReleaseBus() for releasing the bus.
+8\. Acquire/Release the FDCAN bus
 
-- When the compilation flag USE_HAL_MUTEX is set to 0 or not defined, HAL_FDCAN_AcquireBus/HAL_FDCAN_ReleaseBus
-  are not available.
+When the compilation flag USE_HAL_MUTEX is set to 1, the user can acquire or reserve the whole FDCAN bus for an
+execution process. HAL_FDCAN_AcquireBus() and HAL_FDCAN_ReleaseBus() are based on the HAL OS abstraction layer
+(stm32_hal_os.c/.h osal).
+
+- HAL_FDCAN_AcquireBus(): acquire the bus or wait for it.
+- HAL_FDCAN_ReleaseBus(): release the bus.
+
+When the compilation flag USE_HAL_MUTEX is set to 0 or is not defined, HAL_FDCAN_AcquireBus() and
+HAL_FDCAN_ReleaseBus() are not available.
 
   */
 /**
@@ -262,7 +274,7 @@ on the bus:
 
 /** @defgroup FDCAN_Configuration_Table FDCAN Configuration Table
   * @{
-10. Configuration inside the FDCAN driver
+9\. Configuration inside the FDCAN driver
 
 Software configuration defined in stm32c5xx_hal_conf.h:
 Preprocessor flags               |   Default value   | Comment
@@ -423,13 +435,6 @@ static const uint8_t fdcan_lut_dlc2bytes[] = {0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U
   */
 #define FDCAN_CONFIG_GET_INSTANCE(handle) FDCAN_MULTI_INSTANCE_CONFIG((FDCAN_GlobalTypeDef *) \
                                                                       (uint32_t)(handle)->instance)
-
-/**
-  * @brief  Get the FDCAN message element size in 32-bit words.
-  * @param  element FDCAN data field size encoding. See @ref hal_fdcan_data_field_size_t.
-  * @retval uint32_t Element size in words, including the FDCAN header words.
-  */
-#define FDCAN_GET_ELEMENT_SIZE_WORDS(element) ((uint32_t)(fdcan_lut_eltsize2words[(uint32_t)element]))
 
 /**
   * @brief  Get payload size in bytes from a Data Length Code (DLC).
@@ -664,14 +669,6 @@ static const uint8_t fdcan_lut_dlc2bytes[] = {0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U
                                      || ((mode) == HAL_FDCAN_RX_FIFO_MODE_OVERWRITE))
 
 /**
-  * @brief  Check that the address to retrieve the filter is valid.
-  * @param  address Address pointer to check.
-  * @retval SET   Address is valid (not NULL).
-  * @retval RESET Address is invalid (NULL).
-  */
-#define IS_ADDRESS_VALID(address) ((address) != NULL)
-
-/**
   * @brief  Check if the standard filter type value is valid.
   * @param  type Standard filter type value to check. See @ref hal_fdcan_filter_type_t.
   * @retval SET   Standard filter type is valid.
@@ -731,7 +728,7 @@ static const uint8_t fdcan_lut_dlc2bytes[] = {0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U
   * @retval SET   Interrupt list is valid.
   * @retval RESET Interrupt list is invalid.
   */
-#define IS_FDCAN_IT(it) (((it) != 0U) &&  (((it) & (FDCAN_IR_MSK)) != 0U))
+#define IS_FDCAN_IT(it) (((it) != 0U) && (((it) & ~(FDCAN_IR_MSK)) == 0U))
 
 /**
   * @brief  Check if the interrupt group is valid.
@@ -739,7 +736,7 @@ static const uint8_t fdcan_lut_dlc2bytes[] = {0U, 1U, 2U, 3U, 4U, 5U, 6U, 7U, 8U
   * @retval SET   Interrupt group is valid.
   * @retval RESET Interrupt group is invalid.
   */
-#define IS_FDCAN_IT_GROUP(group) (((group) & ~HAL_FDCAN_IT_GROUP_MSK) == 0U)
+#define IS_FDCAN_IT_GROUP(group) (((group) != 0U) && (((group) & ~HAL_FDCAN_IT_GROUP_MSK) == 0U))
 
 /**
   * @brief  Check if the non-matching frame destination is valid.
@@ -822,7 +819,7 @@ static void FDCAN_SetDataBitTiming(FDCAN_GlobalTypeDef *fdcan, const hal_fdcan_d
 /* Private function to retrieve the FDCAN data bit timing */
 static void FDCAN_GetDataBitTiming(const FDCAN_GlobalTypeDef *fdcan, hal_fdcan_data_bit_timing_t *p_timing);
 
-/* Private function to  calculate each RAM block start address and size */
+/* Private function to calculate each RAM block start address and size */
 static void FDCAN_ComputeRAMBlockAddresses(hal_fdcan_handle_t *hfdcan, const hal_fdcan_config_t *p_config);
 
 /* Private function to get the message RAM configurations */
@@ -840,16 +837,22 @@ static hal_fdcan_mode_t FDCAN_GetMode(const uint32_t register_value);
 static hal_status_t FDCAN_WaitOnFlagUntilTimeout(const FDCAN_GlobalTypeDef *fdcan, uint32_t flag, uint32_t status,
                                                  uint32_t timeout_ms);
 
+/* Private function to handle clock stop request reset */
+static hal_status_t FDCAN_ClearClockStopRequest(FDCAN_GlobalTypeDef *fdcan);
+
 /* Private function to handle clock stop request */
-static hal_status_t FDCAN_ResetClockStopRequest(FDCAN_GlobalTypeDef *fdcan);
+static hal_status_t FDCAN_RequestClockStop(FDCAN_GlobalTypeDef *fdcan);
 
 /* Private function to handle initialization request */
-static hal_status_t FDCAN_InitRequest(FDCAN_GlobalTypeDef *fdcan);
+static hal_status_t FDCAN_RequestInitMode(FDCAN_GlobalTypeDef *fdcan);
 
-/* Private function to handles and dispatches FDCAN interrupt flags for a given driver instance */
+/* Private function to handle quit initialization state */
+static hal_status_t FDCAN_LeaveInitMode(FDCAN_GlobalTypeDef *fdcan);
+
+/* Private function to handle and dispatch FDCAN interrupt flags for a given driver instance */
 static void FDCAN_HandleInterruptFlags(hal_fdcan_handle_t *hfdcan, uint32_t it_flags);
 
-/* Private function to returns interrupt flags associated with a specific interrupt line */
+/* Private function to return interrupt flags associated with a specific interrupt line */
 static uint32_t FDCAN_GetLineSpecificInterruptFlags(const FDCAN_GlobalTypeDef *p_fdcanx, uint32_t it_line);
 /**
   * @}
@@ -857,7 +860,7 @@ static uint32_t FDCAN_GetLineSpecificInterruptFlags(const FDCAN_GlobalTypeDef *p
 
 /* Private types -----------------------------------------------------------------------------------------------------*/
 /* Exported functions ------------------------------------------------------------------------------------------------*/
-/** @defgroup FDCAN_Exported_Functions HAL FDCAN Functions
+/** @addtogroup FDCAN_Exported_Functions
   * @{
   */
 
@@ -866,6 +869,7 @@ static uint32_t FDCAN_GetLineSpecificInterruptFlags(const FDCAN_GlobalTypeDef *p
 A set of functions allowing to initialize and deinitialize the FDCAN peripheral:
     - HAL_FDCAN_Init()    : Initialize the selected device with the FDCAN instance.
     - HAL_FDCAN_DeInit()  : Restore the default configuration of the selected FDCAN peripheral.
+    - HAL_FDCAN_GetInstance() : Return the HAL FDCAN instance from the handle.
   */
 
 /**
@@ -878,7 +882,7 @@ A set of functions allowing to initialize and deinitialize the FDCAN peripheral:
   */
 hal_status_t HAL_FDCAN_Init(hal_fdcan_handle_t *hfdcan, hal_fdcan_t instance)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (hfdcan == NULL)
@@ -924,9 +928,22 @@ hal_status_t HAL_FDCAN_Init(hal_fdcan_handle_t *hfdcan, hal_fdcan_t instance)
   }
 #endif /* USE_HAL_MUTEX */
 
-  hfdcan->global_state = HAL_FDCAN_STATE_INIT;
+  hfdcan->global_state      = HAL_FDCAN_STATE_INIT;
 
   return HAL_OK;
+}
+
+/**
+  * @brief  Return the HAL FDCAN instance from the handle.
+  * @param  hfdcan      Pointer to a @ref hal_fdcan_handle_t handle.
+  * @retval hal_fdcan_t HAL FDCAN instance.
+  */
+hal_fdcan_t HAL_FDCAN_GetInstance(const hal_fdcan_handle_t *hfdcan)
+{
+  ASSERT_DBG_PARAM(hfdcan != NULL);
+  ASSERT_DBG_PARAM(IS_FDCAN_ALL_INSTANCE((FDCAN_GlobalTypeDef *)((uint32_t)hfdcan->instance)));
+
+  return hfdcan->instance;
 }
 
 /**
@@ -937,7 +954,7 @@ void HAL_FDCAN_DeInit(hal_fdcan_handle_t *hfdcan)
 {
   FDCAN_GlobalTypeDef *p_fdcanx;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   p_fdcanx = FDCAN_GET_INSTANCE(hfdcan);
 
@@ -952,10 +969,10 @@ void HAL_FDCAN_DeInit(hal_fdcan_handle_t *hfdcan)
   /* Abort any pending Tx buffer */
   STM32_WRITE_REG(p_fdcanx->TXBCR, HAL_FDCAN_TX_BUFFER_ALL);
 
-  (void)FDCAN_ResetClockStopRequest(p_fdcanx);
+  (void)FDCAN_ClearClockStopRequest(p_fdcanx);
 
   /* Stop the FDCAN by entering initialization mode */
-  (void)FDCAN_InitRequest(p_fdcanx);
+  (void)FDCAN_RequestInitMode(p_fdcanx);
 
   /* Clear all the potentially pending interrupts */
   STM32_SET_BIT(p_fdcanx->IR, FDCAN_IR_MSK);
@@ -975,12 +992,12 @@ void HAL_FDCAN_DeInit(hal_fdcan_handle_t *hfdcan)
   * @{
 A set of functions allowing to enter and exit sleep mode for the FDCAN peripheral:
     - HAL_FDCAN_EnterPowerDownMode(): Enter in power down (sleep mode).
-    - HAL_FDCAN_ExitPowerDownMode():  Exit power down (sleep mode).
+    - HAL_FDCAN_ExitPowerDownMode() :  Exit power down (sleep mode).
   */
 
 /**
   * @brief  Sets the FDCAN peripheral into power down (sleep) mode.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
   * @note   In this mode, the FDCAN peripheral stops all bus activity, disables its clock, and reduces power
   *         consumption. The FDCAN can be woken up by a dedicated wakeup event or by software.
   *         This mode is specific to the FDCAN peripheral and is not to be confused with the STM32 MCU stop or standby.
@@ -989,19 +1006,14 @@ A set of functions allowing to enter and exit sleep mode for the FDCAN periphera
   */
 hal_status_t HAL_FDCAN_EnterPowerDownMode(hal_fdcan_handle_t *hfdcan)
 {
-  FDCAN_GlobalTypeDef *p_fdcanx;
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
-  p_fdcanx = FDCAN_GET_INSTANCE(hfdcan);
-
-  STM32_SET_BIT(p_fdcanx->CCCR, FDCAN_CCCR_CSR);
-
-  /* Wait until FDCAN is ready for power down */
-  if (FDCAN_WaitOnFlagUntilTimeout(p_fdcanx, FDCAN_CCCR_CSA, 0U, FDCAN_GLOBAL_TIMEOUT_MS) != HAL_TIMEOUT)
+  /* Request a clock stop and wait until FDCAN is ready for power down */
+  if (FDCAN_RequestClockStop(FDCAN_GET_INSTANCE(hfdcan)) != HAL_ERROR)
   {
     hfdcan->global_state = HAL_FDCAN_STATE_POWER_DOWN;
     status = HAL_OK;
@@ -1021,20 +1033,21 @@ hal_status_t HAL_FDCAN_ExitPowerDownMode(hal_fdcan_handle_t *hfdcan)
   FDCAN_GlobalTypeDef *p_fdcanx;
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
 
   p_fdcanx = FDCAN_GET_INSTANCE(hfdcan);
 
-  if (FDCAN_ResetClockStopRequest(p_fdcanx) != HAL_ERROR)
+  if (FDCAN_ClearClockStopRequest(p_fdcanx) != HAL_ERROR)
   {
     /* Return to normal operation */
-    STM32_CLEAR_BIT(p_fdcanx->CCCR, FDCAN_CCCR_INIT);
+    status = FDCAN_LeaveInitMode(FDCAN_GET_INSTANCE(hfdcan));
+  }
 
+  if (status != HAL_ERROR)
+  {
     hfdcan->global_state = HAL_FDCAN_STATE_ACTIVE;
-
-    status = HAL_OK;
   }
 
   return status;
@@ -1132,18 +1145,19 @@ Items that can alter other config parameters must not be handled within unitary 
 
 /**
   * @brief  Configures the FDCAN according to the user parameters.
-  * @param  hfdcan   Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_config Pointer to the configuration structure.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_config          Pointer to the configuration structure.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_config is NULL.
-  * @retval HAL_ERROR         FDCAN cannot leave the power down mode..
+  * @retval HAL_ERROR         FDCAN cannot leave power-down mode or enter initialization mode.
   */
 hal_status_t HAL_FDCAN_SetConfig(hal_fdcan_handle_t *hfdcan, const hal_fdcan_config_t *p_config)
 {
   FDCAN_GlobalTypeDef *p_fdcanx;
+  hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_config != NULL));
+  ASSERT_DBG_PARAM(hfdcan   != NULL);
+  ASSERT_DBG_PARAM(p_config != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_config == NULL)
@@ -1171,55 +1185,58 @@ hal_status_t HAL_FDCAN_SetConfig(hal_fdcan_handle_t *hfdcan, const hal_fdcan_con
 
   p_fdcanx = FDCAN_GET_INSTANCE(hfdcan);
 
-  if (FDCAN_ResetClockStopRequest(p_fdcanx) != HAL_OK)
+  if (FDCAN_ClearClockStopRequest(p_fdcanx) != HAL_ERROR)
   {
-    return HAL_ERROR;
+    status = FDCAN_RequestInitMode(p_fdcanx);
   }
 
-  if (FDCAN_InitRequest(p_fdcanx) != HAL_OK)
+  if (status != HAL_ERROR)
   {
-    return HAL_ERROR;
+    /* Request configuration change */
+    STM32_SET_BIT(p_fdcanx->CCCR, FDCAN_CCCR_CCE);
+
+    STM32_MODIFY_REG(p_fdcanx->CCCR,
+                     (FDCAN_CCCR_DAR | FDCAN_CCCR_TXP | FDCAN_CCCR_PXHD
+                      | FDCAN_CCCR_FDOE | FDCAN_CCCR_BRSE | FDCAN_CCCR_TEST | FDCAN_CCCR_MON | FDCAN_CCCR_ASM),
+                     ((uint32_t)(p_config->auto_retransmission) | (uint32_t)(p_config->transmit_pause)
+                      | (uint32_t)(p_config->protocol_exception) | ((uint32_t)(p_config->frame_format))
+                      | (uint32_t)p_config->mode));
+
+    /* Disable test mode if loop-back mode is not selected else enable it */
+    if (((uint32_t)p_config->mode & FDCAN_CCCR_TEST) != FDCAN_CCCR_TEST)
+    {
+      STM32_CLEAR_BIT(p_fdcanx->TEST, FDCAN_TEST_LBCK);
+    }
+    else
+    {
+      STM32_SET_BIT(p_fdcanx->TEST, FDCAN_TEST_LBCK);
+    }
+
+    FDCAN_SetNominalBitTiming(p_fdcanx, &p_config->nominal_bit_timing);
+
+    if (p_config->frame_format == HAL_FDCAN_FRAME_FORMAT_FD_BRS)
+    {
+      ASSERT_DBG_PARAM(IS_FDCAN_DATA_PRESC(p_config->data_bit_timing.data_prescaler));
+      ASSERT_DBG_PARAM(IS_FDCAN_DATA_SJW(p_config->data_bit_timing.data_jump_width));
+      ASSERT_DBG_PARAM(IS_FDCAN_DATA_TSEG1(p_config->data_bit_timing.data_time_seg1));
+      ASSERT_DBG_PARAM(IS_FDCAN_DATA_TSEG2(p_config->data_bit_timing.data_time_seg2));
+      FDCAN_SetDataBitTiming(p_fdcanx, &p_config->data_bit_timing);
+    }
+
+    STM32_MODIFY_REG(p_fdcanx->TXBC, FDCAN_TXBC_TFQM, (uint32_t)p_config->tx_fifo_queue_mode);
+
+    /* Calculate each RAM block address */
+    FDCAN_ComputeRAMBlockAddresses(hfdcan, p_config);
+
+    status = HAL_OK;
   }
 
-  /* Request configuration change */
-  STM32_SET_BIT(p_fdcanx->CCCR, FDCAN_CCCR_CCE);
-
-  STM32_MODIFY_REG(p_fdcanx->CCCR,
-                   (FDCAN_CCCR_DAR | FDCAN_CCCR_TXP | FDCAN_CCCR_PXHD
-                    | FDCAN_CCCR_FDOE | FDCAN_CCCR_BRSE | FDCAN_CCCR_TEST | FDCAN_CCCR_MON | FDCAN_CCCR_ASM),
-                   ((uint32_t)(p_config->auto_retransmission) | (uint32_t)(p_config->transmit_pause)
-                    | (uint32_t)(p_config->protocol_exception) | ((uint32_t)(p_config->frame_format))
-                    | (uint32_t)p_config->mode));
-
-  /* Disable test mode if loop-back mode is not selected else enable it */
-  if (((uint32_t)p_config->mode & FDCAN_CCCR_TEST) != FDCAN_CCCR_TEST)
+  if (status == HAL_OK)
   {
-    STM32_CLEAR_BIT(p_fdcanx->TEST, FDCAN_TEST_LBCK);
-  }
-  else
-  {
-    STM32_SET_BIT(p_fdcanx->TEST, FDCAN_TEST_LBCK);
+    hfdcan->global_state       = HAL_FDCAN_STATE_IDLE;
   }
 
-  FDCAN_SetNominalBitTiming(p_fdcanx, &p_config->nominal_bit_timing);
-
-  if (p_config->frame_format == HAL_FDCAN_FRAME_FORMAT_FD_BRS)
-  {
-    ASSERT_DBG_PARAM(IS_FDCAN_DATA_PRESC(p_config->data_bit_timing.data_prescaler));
-    ASSERT_DBG_PARAM(IS_FDCAN_DATA_SJW(p_config->data_bit_timing.data_jump_width));
-    ASSERT_DBG_PARAM(IS_FDCAN_DATA_TSEG1(p_config->data_bit_timing.data_time_seg1));
-    ASSERT_DBG_PARAM(IS_FDCAN_DATA_TSEG2(p_config->data_bit_timing.data_time_seg2));
-    FDCAN_SetDataBitTiming(p_fdcanx, &p_config->data_bit_timing);
-  }
-
-  STM32_MODIFY_REG(p_fdcanx->TXBC, FDCAN_TXBC_TFQM, (uint32_t)p_config->tx_fifo_queue_mode);
-
-  /* Calculate each RAM block address */
-  FDCAN_ComputeRAMBlockAddresses(hfdcan, p_config);
-
-  hfdcan->global_state = HAL_FDCAN_STATE_IDLE;
-
-  return HAL_OK;
+  return status;
 }
 
 /**
@@ -1232,8 +1249,8 @@ void HAL_FDCAN_GetConfig(const hal_fdcan_handle_t *hfdcan, hal_fdcan_config_t *p
   const FDCAN_GlobalTypeDef *p_fdcanx;
   uint32_t register_value;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_config != NULL));
+  ASSERT_DBG_PARAM(hfdcan   != NULL);
+  ASSERT_DBG_PARAM(p_config != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1268,14 +1285,14 @@ void HAL_FDCAN_GetConfig(const hal_fdcan_handle_t *hfdcan, hal_fdcan_config_t *p
   * @brief  Set the FDCAN nominal bit timing configuration.
   * @param  hfdcan               Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  p_nominal_bit_timing Pointer to nominal bit timing structure.
-  * @retval HAL_OK            Operation completed successfully.
-  * @retval HAL_INVALID_PARAM p_nominal_bit_timing is NULL.
+  * @retval HAL_OK               Operation completed successfully.
+  * @retval HAL_INVALID_PARAM    p_nominal_bit_timing is NULL.
   */
 hal_status_t HAL_FDCAN_SetNominalBitTiming(const hal_fdcan_handle_t *hfdcan,
                                            const hal_fdcan_nominal_bit_timing_t *p_nominal_bit_timing)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_nominal_bit_timing != NULL));
+  ASSERT_DBG_PARAM(hfdcan               != NULL);
+  ASSERT_DBG_PARAM(p_nominal_bit_timing != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_nominal_bit_timing == NULL)
@@ -1306,8 +1323,8 @@ hal_status_t HAL_FDCAN_SetNominalBitTiming(const hal_fdcan_handle_t *hfdcan,
 void HAL_FDCAN_GetNominalBitTiming(const hal_fdcan_handle_t *hfdcan,
                                    hal_fdcan_nominal_bit_timing_t *p_nominal_bit_timing)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_nominal_bit_timing != NULL));
+  ASSERT_DBG_PARAM(hfdcan               != NULL);
+  ASSERT_DBG_PARAM(p_nominal_bit_timing != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1317,16 +1334,16 @@ void HAL_FDCAN_GetNominalBitTiming(const hal_fdcan_handle_t *hfdcan,
 
 /**
   * @brief  Set the FDCAN data bit timing configuration.
-  * @param  hfdcan             Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_data_bit_timing  Pointer to data bit timing structure.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_data_bit_timing Pointer to data bit timing structure.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_data_bit_timing is NULL.
   */
 hal_status_t HAL_FDCAN_SetDataBitTiming(const hal_fdcan_handle_t *hfdcan,
                                         const hal_fdcan_data_bit_timing_t *p_data_bit_timing)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_data_bit_timing != NULL));
+  ASSERT_DBG_PARAM(hfdcan            != NULL);
+  ASSERT_DBG_PARAM(p_data_bit_timing != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_data_bit_timing == NULL)
@@ -1354,8 +1371,8 @@ hal_status_t HAL_FDCAN_SetDataBitTiming(const hal_fdcan_handle_t *hfdcan,
   */
 void HAL_FDCAN_GetDataBitTiming(const hal_fdcan_handle_t *hfdcan, hal_fdcan_data_bit_timing_t *p_data_bit_timing)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_data_bit_timing != NULL));
+  ASSERT_DBG_PARAM(hfdcan            != NULL);
+  ASSERT_DBG_PARAM(p_data_bit_timing != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1365,8 +1382,8 @@ void HAL_FDCAN_GetDataBitTiming(const hal_fdcan_handle_t *hfdcan, hal_fdcan_data
 
 /**
   * @brief  Configure the FDCAN reception filter according to the user parameters.
-  * @param  hfdcan          Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_filter_config Pointer to a filter structure.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_filter_config   Pointer to a filter structure.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_filter_config is NULL.
   */
@@ -1376,8 +1393,8 @@ hal_status_t HAL_FDCAN_SetFilter(const hal_fdcan_handle_t *hfdcan, const hal_fdc
   uint32_t filter_element_w2;
   uint32_t *filter_address;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_filter_config != NULL));
+  ASSERT_DBG_PARAM(hfdcan          != NULL);
+  ASSERT_DBG_PARAM(p_filter_config != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   hal_fdcan_config_t ram_config;
@@ -1452,20 +1469,19 @@ hal_status_t HAL_FDCAN_SetFilter(const hal_fdcan_handle_t *hfdcan, const hal_fdc
 }
 
 /**
-  * @brief  Configure the FDCAN reception filter according to the specified
-  *         parameters in the @ref hal_fdcan_filter_t structure.
+  * @brief  Get the current configuration of the selected FDCAN reception filter.
   * @param  hfdcan          Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  p_filter_config Pointer to a filter structure to be filled with current configuration.
-  * @param  filter_index    Index of the filter to be set.
-  * @param  id_type         Filter type, for standard or extended ID.
+  * @param  filter_index    Index of the filter to be read.
+  * @param  id_type         Identifier type, standard or extended.
   */
 void HAL_FDCAN_GetFilter(const hal_fdcan_handle_t *hfdcan, hal_fdcan_filter_t *p_filter_config,
                          uint32_t filter_index, hal_fdcan_id_type_t id_type)
 {
   uint32_t *filter_address;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_filter_config != NULL));
+  ASSERT_DBG_PARAM(hfdcan          != NULL);
+  ASSERT_DBG_PARAM(p_filter_config != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_ID_TYPE(id_type));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
@@ -1482,9 +1498,6 @@ void HAL_FDCAN_GetFilter(const hal_fdcan_handle_t *hfdcan, hal_fdcan_filter_t *p
 
     /* Calculate filter address */
     filter_address = (uint32_t *)(hfdcan->msg_ram.std_filter_start_addr + (filter_index * FDCAN_RAM_FLS_SIZE));
-
-    /* Check that the address is not 0x00000000 */
-    ASSERT_DBG_PARAM(IS_ADDRESS_VALID(filter_address));
 
     /* Process and read the S0 word */
     /* Standard filter type SFT */
@@ -1512,8 +1525,6 @@ void HAL_FDCAN_GetFilter(const hal_fdcan_handle_t *hfdcan, hal_fdcan_filter_t *p
     /* Calculate filter address */
     filter_address = (uint32_t *)(hfdcan->msg_ram.ext_filter_start_addr + (filter_index * FDCAN_RAM_FLE_SIZE));
 
-    /* Check that the address is not 0x00000000 */
-    ASSERT_DBG_PARAM(IS_ADDRESS_VALID(filter_address));
     /* Process the F0 word */
     /* Extended filter element configuration EFEC */
     p_filter_config->filter_config = (hal_fdcan_filter_config_t)(uint32_t)
@@ -1540,14 +1551,14 @@ void HAL_FDCAN_GetFilter(const hal_fdcan_handle_t *hfdcan, hal_fdcan_filter_t *p
   * @brief  Configure the FDCAN global filter.
   * @param  hfdcan                 Pointer to a @ref hal_fdcan_handle_t handle structure.
   * @param  p_global_filter_config Pointer to a global filter structure.
-  * @retval HAL_OK            Operation completed successfully.
-  * @retval HAL_INVALID_PARAM p_global_filter_config is NULL.
+  * @retval HAL_OK                 Operation completed successfully.
+  * @retval HAL_INVALID_PARAM      p_global_filter_config is NULL.
   */
 hal_status_t HAL_FDCAN_SetGlobalFilter(const hal_fdcan_handle_t *hfdcan,
                                        const hal_fdcan_global_filter_config_t *p_global_filter_config)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_global_filter_config != NULL));
+  ASSERT_DBG_PARAM(hfdcan                 != NULL);
+  ASSERT_DBG_PARAM(p_global_filter_config != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_global_filter_config == NULL)
@@ -1584,8 +1595,8 @@ void HAL_FDCAN_GetGlobalFilter(const hal_fdcan_handle_t *hfdcan,
 {
   uint32_t register_value;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_global_filter_config != NULL));
+  ASSERT_DBG_PARAM(hfdcan                 != NULL);
+  ASSERT_DBG_PARAM(p_global_filter_config != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1618,7 +1629,7 @@ void HAL_FDCAN_GetGlobalFilter(const hal_fdcan_handle_t *hfdcan,
   */
 hal_status_t HAL_FDCAN_SetExtendedIdMask(const hal_fdcan_handle_t *hfdcan, uint32_t mask)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_MAX_VALUE(mask, FDCAN_EXT_FILTER_ID2_MSK >> FDCAN_EXT_FILTER_ID2_POS));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
@@ -1635,7 +1646,7 @@ hal_status_t HAL_FDCAN_SetExtendedIdMask(const hal_fdcan_handle_t *hfdcan, uint3
   */
 uint32_t HAL_FDCAN_GetExtendedIdMask(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1644,14 +1655,15 @@ uint32_t HAL_FDCAN_GetExtendedIdMask(const hal_fdcan_handle_t *hfdcan)
 }
 
 /**
-  * @brief  Set the FDCAN clock divider value.
-  * @param  hfdcan        Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  clock_divider Value of the FDCAN clock divider.
-  * @retval HAL_OK Operation completed successfully.
+  * @brief Set the FDCAN clock divider value.
+  * @param hfdcan        Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param clock_divider Value of the FDCAN clock divider.
+  * @warning This function must only be used with @ref HAL_FDCAN1 instance.
+  * @retval              HAL_OK Operation completed successfully.
   */
 hal_status_t HAL_FDCAN_SetClockDivider(const hal_fdcan_handle_t *hfdcan, hal_fdcan_clock_divider_t clock_divider)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_CKDIV(clock_divider));
 
   /* Only the first FDCAN instance is allowed to modify the configuration */
@@ -1675,7 +1687,7 @@ hal_fdcan_clock_divider_t HAL_FDCAN_GetClockDivider(const hal_fdcan_handle_t *hf
   /* Variable containing the result of the register FDCAN_CKDIV */
   uint32_t register_value;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -1685,18 +1697,18 @@ hal_fdcan_clock_divider_t HAL_FDCAN_GetClockDivider(const hal_fdcan_handle_t *hf
 }
 
 /**
-  * @brief  Configure the Rx FIFO operation mode.
+  * @brief Configure the Rx FIFO operation mode.
   * @param  hfdcan          Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  rx_location_idx Rx FIFO selector.
   * @param  operation_mode Operation mode.
-  * @retval HAL_OK Operation completed successfully.
+  * @retval HAL_OK         Operation completed successfully.
   */
 hal_status_t HAL_FDCAN_SetRxFifoOverwrite(const hal_fdcan_handle_t *hfdcan, hal_fdcan_rx_location_t rx_location_idx,
                                           hal_fdcan_rx_fifo_mode_t operation_mode)
 {
   FDCAN_GlobalTypeDef *p_fdcanx;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_RX_FIFO(rx_location_idx));
   ASSERT_DBG_PARAM(IS_FDCAN_RX_FIFO_MODE(operation_mode));
 
@@ -1730,8 +1742,8 @@ void HAL_FDCAN_GetRxFifoOverwrite(const hal_fdcan_handle_t *hfdcan, hal_fdcan_rx
 {
   const FDCAN_GlobalTypeDef *p_fdcanx;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_operation_mode != NULL));
+  ASSERT_DBG_PARAM(hfdcan           != NULL);
+  ASSERT_DBG_PARAM(p_operation_mode != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_RX_FIFO(rx_location_idx));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
@@ -1757,11 +1769,11 @@ void HAL_FDCAN_GetRxFifoOverwrite(const hal_fdcan_handle_t *hfdcan, hal_fdcan_rx
   * @param   counter_start_value Start value of the message RAM watchdog counter,
   *          this parameter must be a number between 0x00 and 0xFF.
   * @note    With the reset value of 0x00 the counter is disabled.
-  * @retval  HAL_OK Operation completed successfully.
+  * @retval  HAL_OK              Operation completed successfully.
   */
 hal_status_t HAL_FDCAN_SetRamWatchdog(const hal_fdcan_handle_t *hfdcan, uint8_t counter_start_value)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
   /* Configure the RAM watchdog counter start value */
@@ -1772,12 +1784,12 @@ hal_status_t HAL_FDCAN_SetRamWatchdog(const hal_fdcan_handle_t *hfdcan, uint8_t 
 
 /**
   * @brief  Get the current RAM watchdog counter - not the configured value.
-  * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  hfdcan  Pointer to a @ref hal_fdcan_handle_t handle.
   * @return uint8_t Current message RAM watchdog counter value (0x00..0xFF).
   */
 uint8_t HAL_FDCAN_GetRamWatchdog(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1795,8 +1807,8 @@ uint8_t HAL_FDCAN_GetRamWatchdog(const hal_fdcan_handle_t *hfdcan)
 hal_status_t HAL_FDCAN_SetConfigTimestampCounter(const hal_fdcan_handle_t *hfdcan,
                                                  const hal_fdcan_timestamp_config_t *p_timestamp_config)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_timestamp_config != NULL));
+  ASSERT_DBG_PARAM(hfdcan             != NULL);
+  ASSERT_DBG_PARAM(p_timestamp_config != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_timestamp_config == NULL)
@@ -1813,6 +1825,7 @@ hal_status_t HAL_FDCAN_SetConfigTimestampCounter(const hal_fdcan_handle_t *hfdca
   STM32_MODIFY_REG(FDCAN_GET_INSTANCE(hfdcan)->TSCC, FDCAN_TSCC_TSS | FDCAN_TSCC_TCP,
                    ((uint32_t)p_timestamp_config->timestamp_source
                     | (uint32_t)p_timestamp_config->timestamp_prescaler));
+
   return HAL_OK;
 }
 
@@ -1826,8 +1839,8 @@ void HAL_FDCAN_GetConfigTimestampCounter(const hal_fdcan_handle_t *hfdcan,
 {
   uint32_t register_value;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_timestamp_config != NULL));
+  ASSERT_DBG_PARAM(hfdcan             != NULL);
+  ASSERT_DBG_PARAM(p_timestamp_config != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1843,18 +1856,19 @@ void HAL_FDCAN_GetConfigTimestampCounter(const hal_fdcan_handle_t *hfdcan,
                                             STM32_READ_BIT(register_value, FDCAN_TSCC_TCP);
 }
 
+
 /**
   * @brief  Configure the timeout counter.
-  * @param  hfdcan          Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_timeout_param Pointer to a timeout configuration structure.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_timeout_param   Pointer to a timeout configuration structure.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_timeout_param is NULL.
   */
 hal_status_t HAL_FDCAN_SetConfigTimeoutCounter(const hal_fdcan_handle_t *hfdcan,
                                                const hal_fdcan_timeout_config_t *p_timeout_param)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_timeout_param != NULL));
+  ASSERT_DBG_PARAM(hfdcan          != NULL);
+  ASSERT_DBG_PARAM(p_timeout_param != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_timeout_param == NULL)
@@ -1885,8 +1899,8 @@ void HAL_FDCAN_GetConfigTimeoutCounter(const hal_fdcan_handle_t *hfdcan, hal_fdc
 {
   uint32_t register_value;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_timeout_param != NULL));
+  ASSERT_DBG_PARAM(hfdcan          != NULL);
+  ASSERT_DBG_PARAM(p_timeout_param != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1906,7 +1920,7 @@ void HAL_FDCAN_GetConfigTimeoutCounter(const hal_fdcan_handle_t *hfdcan, hal_fdc
   */
 hal_status_t HAL_FDCAN_EnableTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
 
   STM32_SET_BIT(FDCAN_GET_INSTANCE(hfdcan)->TOCC, FDCAN_TOCC_ETOC);
@@ -1921,7 +1935,7 @@ hal_status_t HAL_FDCAN_EnableTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
   */
 hal_status_t HAL_FDCAN_DisableTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
 
   STM32_CLEAR_BIT(FDCAN_GET_INSTANCE(hfdcan)->TOCC, FDCAN_TOCC_ETOC);
@@ -1936,7 +1950,7 @@ hal_status_t HAL_FDCAN_DisableTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
   */
 hal_fdcan_timeout_counter_status_t HAL_FDCAN_IsEnabledTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -1947,16 +1961,16 @@ hal_fdcan_timeout_counter_status_t HAL_FDCAN_IsEnabledTimeoutCounter(const hal_f
 
 /**
   * @brief  Configure the transmitter delay compensation.
-  * @param  hfdcan           Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_tx_delay_param Pointer to a Tx delay compensation structure.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_tx_delay_param  Pointer to a Tx delay compensation structure.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_tx_delay_param is NULL.
   */
 hal_status_t HAL_FDCAN_SetConfigTxDelayCompensation(const hal_fdcan_handle_t *hfdcan,
                                                     const hal_fdcan_tx_delay_comp_config_t *p_tx_delay_param)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_tx_delay_param != NULL));
+  ASSERT_DBG_PARAM(hfdcan           != NULL);
+  ASSERT_DBG_PARAM(p_tx_delay_param != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_tx_delay_param == NULL)
@@ -1990,8 +2004,8 @@ void HAL_FDCAN_GetConfigTxDelayCompensation(const hal_fdcan_handle_t *hfdcan,
 {
   uint32_t register_value;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_tx_delay_param != NULL));
+  ASSERT_DBG_PARAM(hfdcan           != NULL);
+  ASSERT_DBG_PARAM(p_tx_delay_param != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2011,7 +2025,7 @@ void HAL_FDCAN_GetConfigTxDelayCompensation(const hal_fdcan_handle_t *hfdcan,
   */
 hal_status_t HAL_FDCAN_EnableTxDelayCompensation(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
 
@@ -2027,7 +2041,7 @@ hal_status_t HAL_FDCAN_EnableTxDelayCompensation(const hal_fdcan_handle_t *hfdca
   */
 hal_status_t HAL_FDCAN_DisableTxDelayCompensation(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
 
@@ -2043,7 +2057,7 @@ hal_status_t HAL_FDCAN_DisableTxDelayCompensation(const hal_fdcan_handle_t *hfdc
   */
 hal_fdcan_tx_delay_comp_status_t HAL_FDCAN_IsEnabledTxDelayCompensation(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2058,7 +2072,7 @@ hal_fdcan_tx_delay_comp_status_t HAL_FDCAN_IsEnabledTxDelayCompensation(const ha
   */
 hal_status_t HAL_FDCAN_EnableISOMode(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
   STM32_CLEAR_BIT(FDCAN_GET_INSTANCE(hfdcan)->CCCR, FDCAN_CCCR_NISO);
@@ -2073,7 +2087,7 @@ hal_status_t HAL_FDCAN_EnableISOMode(const hal_fdcan_handle_t *hfdcan)
   */
 hal_status_t HAL_FDCAN_DisableISOMode(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
   STM32_SET_BIT(FDCAN_GET_INSTANCE(hfdcan)->CCCR, FDCAN_CCCR_NISO);
@@ -2088,7 +2102,7 @@ hal_status_t HAL_FDCAN_DisableISOMode(const hal_fdcan_handle_t *hfdcan)
   */
 hal_fdcan_iso_mode_status_t HAL_FDCAN_IsEnabledISOMode(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
 
@@ -2103,7 +2117,7 @@ hal_fdcan_iso_mode_status_t HAL_FDCAN_IsEnabledISOMode(const hal_fdcan_handle_t 
   */
 hal_status_t HAL_FDCAN_EnableEdgeFiltering(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2120,7 +2134,7 @@ hal_status_t HAL_FDCAN_EnableEdgeFiltering(const hal_fdcan_handle_t *hfdcan)
   */
 hal_status_t HAL_FDCAN_DisableEdgeFiltering(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2137,7 +2151,7 @@ hal_status_t HAL_FDCAN_DisableEdgeFiltering(const hal_fdcan_handle_t *hfdcan)
   */
 hal_fdcan_edge_filtering_status_t HAL_FDCAN_IsEnabledEdgeFiltering(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2154,7 +2168,7 @@ hal_fdcan_edge_filtering_status_t HAL_FDCAN_IsEnabledEdgeFiltering(const hal_fdc
 hal_status_t HAL_FDCAN_SetMode(const hal_fdcan_handle_t *hfdcan, hal_fdcan_mode_t mode)
 {
   FDCAN_GlobalTypeDef *p_fdcanx;
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_MODE(mode));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
@@ -2183,7 +2197,7 @@ hal_status_t HAL_FDCAN_SetMode(const hal_fdcan_handle_t *hfdcan, hal_fdcan_mode_
   */
 hal_fdcan_mode_t HAL_FDCAN_GetMode(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2193,7 +2207,7 @@ hal_fdcan_mode_t HAL_FDCAN_GetMode(const hal_fdcan_handle_t *hfdcan)
 
 /**
   * @brief  Enable the restricted operation mode.
-  * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  hfdcan    Pointer to a @ref hal_fdcan_handle_t handle.
   * @retval HAL_OK    Operation completed successfully.
   * @retval HAL_ERROR LoopBack mode is already used and cannot be combined with restricted operation mode.
   */
@@ -2201,7 +2215,7 @@ hal_status_t HAL_FDCAN_EnableRestrictedOperationMode(const hal_fdcan_handle_t *h
 {
   FDCAN_GlobalTypeDef *p_fdcanx;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
 
@@ -2226,7 +2240,7 @@ hal_status_t HAL_FDCAN_EnableRestrictedOperationMode(const hal_fdcan_handle_t *h
   */
 hal_status_t HAL_FDCAN_DisableRestrictedOperationMode(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2243,7 +2257,7 @@ hal_status_t HAL_FDCAN_DisableRestrictedOperationMode(const hal_fdcan_handle_t *
   */
 hal_fdcan_restricted_op_mode_status_t HAL_FDCAN_IsEnabledRestrictedOperationMode(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2256,11 +2270,11 @@ hal_fdcan_restricted_op_mode_status_t HAL_FDCAN_IsEnabledRestrictedOperationMode
   * @brief  Set the frame format.
   * @param  hfdcan       Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  frame_format The frame format to set.
-  * @retval HAL_OK Operation completed successfully.
+  * @retval HAL_OK       Operation completed successfully.
   */
 hal_status_t HAL_FDCAN_SetFrameFormat(const hal_fdcan_handle_t *hfdcan, hal_fdcan_frame_format_t frame_format)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_FRAME_FORMAT(frame_format));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
@@ -2278,7 +2292,7 @@ hal_status_t HAL_FDCAN_SetFrameFormat(const hal_fdcan_handle_t *hfdcan, hal_fdca
   */
 hal_fdcan_frame_format_t HAL_FDCAN_GetFrameFormat(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2294,7 +2308,7 @@ hal_fdcan_frame_format_t HAL_FDCAN_GetFrameFormat(const hal_fdcan_handle_t *hfdc
   */
 hal_status_t HAL_FDCAN_EnableAutoRetransmission(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2310,7 +2324,7 @@ hal_status_t HAL_FDCAN_EnableAutoRetransmission(const hal_fdcan_handle_t *hfdcan
   */
 hal_status_t HAL_FDCAN_DisableAutoRetransmission(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2326,7 +2340,7 @@ hal_status_t HAL_FDCAN_DisableAutoRetransmission(const hal_fdcan_handle_t *hfdca
   */
 hal_fdcan_auto_retransmission_state_t HAL_FDCAN_IsEnabledAutoRetransmission(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2342,7 +2356,7 @@ hal_fdcan_auto_retransmission_state_t HAL_FDCAN_IsEnabledAutoRetransmission(cons
   */
 hal_status_t HAL_FDCAN_EnableTransmitPause(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2358,7 +2372,7 @@ hal_status_t HAL_FDCAN_EnableTransmitPause(const hal_fdcan_handle_t *hfdcan)
   */
 hal_status_t HAL_FDCAN_DisableTransmitPause(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2374,7 +2388,7 @@ hal_status_t HAL_FDCAN_DisableTransmitPause(const hal_fdcan_handle_t *hfdcan)
   */
 hal_fdcan_transmit_pause_state_t HAL_FDCAN_IsEnabledTransmitPause(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2389,7 +2403,7 @@ hal_fdcan_transmit_pause_state_t HAL_FDCAN_IsEnabledTransmitPause(const hal_fdca
   */
 hal_status_t HAL_FDCAN_EnableProtocolException(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2405,7 +2419,7 @@ hal_status_t HAL_FDCAN_EnableProtocolException(const hal_fdcan_handle_t *hfdcan)
   */
 hal_status_t HAL_FDCAN_DisableProtocolException(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -2421,7 +2435,7 @@ hal_status_t HAL_FDCAN_DisableProtocolException(const hal_fdcan_handle_t *hfdcan
   */
 hal_fdcan_protocol_exception_state_t HAL_FDCAN_IsEnabledProtocolException(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2434,11 +2448,11 @@ hal_fdcan_protocol_exception_state_t HAL_FDCAN_IsEnabledProtocolException(const 
   * @brief  Set the transmission FIFO/Queue mode.
   * @param  hfdcan  Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  tx_mode Transmission mode to configure.
-  * @retval HAL_OK Operation completed successfully.
+  * @retval HAL_OK  Operation completed successfully.
   */
 hal_status_t HAL_FDCAN_SetTxMode(const hal_fdcan_handle_t *hfdcan, hal_fdcan_tx_mode_t tx_mode)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_TX_MODE(tx_mode));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE);
@@ -2455,7 +2469,7 @@ hal_status_t HAL_FDCAN_SetTxMode(const hal_fdcan_handle_t *hfdcan, hal_fdcan_tx_
   */
 hal_fdcan_tx_mode_t HAL_FDCAN_GetTxMode(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2470,7 +2484,7 @@ hal_fdcan_tx_mode_t HAL_FDCAN_GetTxMode(const hal_fdcan_handle_t *hfdcan)
   */
 uint32_t HAL_FDCAN_GetClockFreq(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_INIT | (uint32_t)HAL_FDCAN_STATE_IDLE
                    | (uint32_t)HAL_FDCAN_STATE_ACTIVE | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2505,15 +2519,15 @@ A set of functions allowing to register custom callback handlers for specific FD
 /**
   * @brief  Register Tx event FIFO callback to be used instead of the weak HAL_FDCAN_TxEventFifoCallback()
   *         predefined callback.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_callback Pointer to the Tx event FIFO callback function.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_callback        Pointer to the Tx event FIFO callback function.
   * @retval HAL_OK            Registering completed successfully.
   * @retval HAL_INVALID_PARAM p_callback is NULL.
   */
 hal_status_t HAL_FDCAN_RegisterTxEventFifoCallback(hal_fdcan_handle_t *hfdcan, hal_fdcan_fifo_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2531,15 +2545,15 @@ hal_status_t HAL_FDCAN_RegisterTxEventFifoCallback(hal_fdcan_handle_t *hfdcan, h
 
 /**
   * @brief  Register Rx FIFO 0 callback to be used instead of the weak HAL_FDCAN_RxFifo0Callback() predefined callback.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_callback Pointer to the Rx FIFO 0 callback function.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_callback        Pointer to the Rx FIFO 0 callback function.
   * @retval HAL_OK            Registering completed successfully.
   * @retval HAL_INVALID_PARAM p_callback is NULL.
   */
 hal_status_t HAL_FDCAN_RegisterRxFifo0Callback(hal_fdcan_handle_t *hfdcan, hal_fdcan_fifo_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2557,15 +2571,15 @@ hal_status_t HAL_FDCAN_RegisterRxFifo0Callback(hal_fdcan_handle_t *hfdcan, hal_f
 
 /**
   * @brief  Register Rx FIFO 1 callback to be used instead of the weak HAL_FDCAN_RxFifo1Callback() predefined callback.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_callback Pointer to the Rx FIFO 1 callback function.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_callback        Pointer to the Rx FIFO 1 callback function.
   * @retval HAL_OK            Registering completed successfully.
   * @retval HAL_INVALID_PARAM p_callback is NULL.
   */
 hal_status_t HAL_FDCAN_RegisterRxFifo1Callback(hal_fdcan_handle_t *hfdcan, hal_fdcan_fifo_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2584,15 +2598,15 @@ hal_status_t HAL_FDCAN_RegisterRxFifo1Callback(hal_fdcan_handle_t *hfdcan, hal_f
 /**
   * @brief  Register Tx FIFO empty callback to be used instead of the weak HAL_FDCAN_TxFifoEmptyCallback()
   *         predefined callback.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_callback Pointer to the Tx FIFO empty callback function.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_callback        Pointer to the Tx FIFO empty callback function.
   * @retval HAL_OK            Registering completed successfully.
   * @retval HAL_INVALID_PARAM p_callback is NULL.
   */
 hal_status_t HAL_FDCAN_RegisterTxFifoEmptyCallback(hal_fdcan_handle_t *hfdcan, hal_fdcan_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2611,15 +2625,15 @@ hal_status_t HAL_FDCAN_RegisterTxFifoEmptyCallback(hal_fdcan_handle_t *hfdcan, h
 /**
   * @brief  Register Tx buffer complete callback to be used instead of the weak HAL_FDCAN_TxBufferCompleteCallback()
   *         predefined callback.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_callback Pointer to the Tx buffer complete callback function.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_callback        Pointer to the Tx buffer complete callback function.
   * @retval HAL_OK            Registering completed successfully.
   * @retval HAL_INVALID_PARAM p_callback is NULL.
   */
 hal_status_t HAL_FDCAN_RegisterTxBufferCompleteCallback(hal_fdcan_handle_t *hfdcan, hal_fdcan_tx_buffer_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2638,15 +2652,15 @@ hal_status_t HAL_FDCAN_RegisterTxBufferCompleteCallback(hal_fdcan_handle_t *hfdc
 /**
   * @brief  Register Tx buffer abort callback to be used instead of the weak HAL_FDCAN_TxBufferAbortCallback()
   *         predefined callback.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_callback Pointer to the Tx buffer abort callback function.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_callback        Pointer to the Tx buffer abort callback function.
   * @retval HAL_OK            Registering completed successfully.
   * @retval HAL_INVALID_PARAM p_callback is NULL.
   */
 hal_status_t HAL_FDCAN_RegisterTxBufferAbortCallback(hal_fdcan_handle_t *hfdcan, hal_fdcan_tx_buffer_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2672,8 +2686,8 @@ hal_status_t HAL_FDCAN_RegisterTxBufferAbortCallback(hal_fdcan_handle_t *hfdcan,
   */
 hal_status_t HAL_FDCAN_RegisterHighPriorityMessageCallback(hal_fdcan_handle_t *hfdcan, hal_fdcan_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2692,15 +2706,15 @@ hal_status_t HAL_FDCAN_RegisterHighPriorityMessageCallback(hal_fdcan_handle_t *h
 /**
   * @brief  Register timestamp wrap around callback to be used instead of the weak
   *         HAL_FDCAN_TimestampWraparoundCallback() predefined callback.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_callback Pointer to the timestamp wrap around callback function.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_callback        Pointer to the timestamp wrap around callback function.
   * @retval HAL_OK            Registering completed successfully.
   * @retval HAL_INVALID_PARAM p_callback is NULL.
   */
 hal_status_t HAL_FDCAN_RegisterTimestampWraparoundCallback(hal_fdcan_handle_t *hfdcan, hal_fdcan_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2717,15 +2731,15 @@ hal_status_t HAL_FDCAN_RegisterTimestampWraparoundCallback(hal_fdcan_handle_t *h
 
 /**
   * @brief  Register error callback to be used instead of the weak HAL_FDCAN_ErrorCallback() predefined callback.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_callback Pointer to the FDCAN error callback function.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_callback        Pointer to the FDCAN error callback function.
   * @retval HAL_OK            Registering completed successfully.
   * @retval HAL_INVALID_PARAM p_callback is NULL.
   */
 hal_status_t HAL_FDCAN_RegisterErrorCallback(hal_fdcan_handle_t *hfdcan, hal_fdcan_cb_t p_callback)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_callback != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_callback != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_callback == NULL)
@@ -2779,10 +2793,13 @@ A set of functions allowing to control the peripheral and initiate an operation 
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM hfdcan is NULL.
   * @retval HAL_BUSY          There is ongoing process.
+  * @retval HAL_ERROR         FDCAN instance cannot leave the initialization mode.
   */
 hal_status_t HAL_FDCAN_Start(hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  hal_status_t status;
+
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (hfdcan == NULL)
@@ -2795,14 +2812,19 @@ hal_status_t HAL_FDCAN_Start(hal_fdcan_handle_t *hfdcan)
 
   HAL_CHECK_UPDATE_STATE(hfdcan, global_state, HAL_FDCAN_STATE_IDLE, HAL_FDCAN_STATE_ACTIVE);
 
-  /* Request leave initialisation */
-  STM32_CLEAR_BIT(FDCAN_GET_INSTANCE(hfdcan)->CCCR, FDCAN_CCCR_INIT);
+  /* Return to normal operation */
+  status = FDCAN_LeaveInitMode(FDCAN_GET_INSTANCE(hfdcan));
+
+  if (status != HAL_OK)
+  {
+    hfdcan->global_state = HAL_FDCAN_STATE_IDLE;
+  }
 
 #if defined(USE_HAL_FDCAN_GET_LAST_ERRORS) && (USE_HAL_FDCAN_GET_LAST_ERRORS == 1)
   hfdcan->last_error_codes = HAL_FDCAN_ERROR_NONE;
 #endif /* USE_HAL_FDCAN_GET_LAST_ERRORS */
 
-  return HAL_OK;
+  return status;
 }
 
 /**
@@ -2815,8 +2837,9 @@ hal_status_t HAL_FDCAN_Start(hal_fdcan_handle_t *hfdcan)
 hal_status_t HAL_FDCAN_Stop(hal_fdcan_handle_t *hfdcan)
 {
   FDCAN_GlobalTypeDef *p_fdcanx;
+  hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (hfdcan == NULL)
@@ -2829,26 +2852,24 @@ hal_status_t HAL_FDCAN_Stop(hal_fdcan_handle_t *hfdcan)
 
   p_fdcanx = FDCAN_GET_INSTANCE(hfdcan);
 
-  if (FDCAN_ResetClockStopRequest(p_fdcanx) != HAL_OK)
+  if (FDCAN_ClearClockStopRequest(p_fdcanx) != HAL_ERROR)
   {
-    return HAL_ERROR;
+    /* To stop the FDCAN, initialization mode is entered */
+    status = FDCAN_RequestInitMode(p_fdcanx);
   }
 
-  /* To stop the FDCAN, initialization mode is entered */
-  if (FDCAN_InitRequest(p_fdcanx) != HAL_OK)
+  if (status != HAL_ERROR)
   {
-    return HAL_ERROR;
+    /* Enable configuration change */
+    STM32_SET_BIT(p_fdcanx->CCCR, FDCAN_CCCR_CCE);
+
+    /* Reset latest Tx FIFO/Queue request buffer index */
+    hfdcan->latest_tx_fifo_q_request = 0U;
+
+    hfdcan->global_state = HAL_FDCAN_STATE_IDLE;
   }
 
-  /* Enable configuration change */
-  STM32_SET_BIT(p_fdcanx->CCCR, FDCAN_CCCR_CCE);
-
-  /* Reset latest Tx FIFO/Queue request buffer index */
-  hfdcan->latest_tx_fifo_q_request = 0U;
-
-  hfdcan->global_state = HAL_FDCAN_STATE_IDLE;
-
-  return HAL_OK;
+  return status;
 }
 
 /**
@@ -2856,9 +2877,9 @@ hal_status_t HAL_FDCAN_Stop(hal_fdcan_handle_t *hfdcan)
   * @param  hfdcan              Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  p_tx_element_header Pointer to a Tx element header structure.
   * @param  p_tx_data           Pointer to a buffer containing the payload of the Tx frame.
-  * @retval HAL_OK            Operation completed successfully.
-  * @retval HAL_INVALID_PARAM p_tx_element_header or p_tx_data are NULL.
-  * @retval HAL_ERROR         The Tx FIFO/Queue is full
+  * @retval HAL_OK              Operation completed successfully.
+  * @retval HAL_INVALID_PARAM   p_tx_element_header or p_tx_data are NULL.
+  * @retval HAL_ERROR           The Tx FIFO/Queue is full.
   */
 hal_status_t HAL_FDCAN_ReqTransmitMsgFromFIFOQ(hal_fdcan_handle_t *hfdcan,
                                                const hal_fdcan_tx_header_t *p_tx_element_header,
@@ -2869,9 +2890,9 @@ hal_status_t HAL_FDCAN_ReqTransmitMsgFromFIFOQ(hal_fdcan_handle_t *hfdcan,
   hal_fdcan_tx_header_t tx_element_header;
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_tx_data != NULL));
-  ASSERT_DBG_PARAM((p_tx_element_header != NULL));
+  ASSERT_DBG_PARAM(hfdcan              != NULL);
+  ASSERT_DBG_PARAM(p_tx_data           != NULL);
+  ASSERT_DBG_PARAM(p_tx_element_header != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if ((p_tx_element_header == NULL) || (p_tx_data == NULL))
@@ -2895,7 +2916,6 @@ hal_status_t HAL_FDCAN_ReqTransmitMsgFromFIFOQ(hal_fdcan_handle_t *hfdcan,
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
-
   /* Check that the Tx FIFO/Queue is not full */
   if (STM32_READ_BIT(p_fdcanx->TXFQS, FDCAN_TXFQS_TFQF) == 0U)
   {
@@ -2924,7 +2944,7 @@ hal_status_t HAL_FDCAN_ReqTransmitMsgFromFIFOQ(hal_fdcan_handle_t *hfdcan,
   */
 hal_fdcan_fifo_status_t HAL_FDCAN_GetTxFifoStatus(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2934,13 +2954,13 @@ hal_fdcan_fifo_status_t HAL_FDCAN_GetTxFifoStatus(const hal_fdcan_handle_t *hfdc
 
 /**
   * @brief  Get the Tx buffer index of latest Tx FIFO/Queue request.
-  * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  hfdcan   Pointer to a @ref hal_fdcan_handle_t handle.
   * @return uint32_t Current index of last Tx FIFO/Queue request (0x00000000..0xFFFFFFFF).
             0U if No Tx submitted request.
   */
 uint32_t HAL_FDCAN_GetLatestTxFifoQRequestBuffer(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2962,7 +2982,7 @@ hal_fdcan_tx_fifo_free_level_t HAL_FDCAN_GetTxFifoFreeLevel(const hal_fdcan_hand
   const FDCAN_GlobalTypeDef *p_fdcanx;
   hal_fdcan_tx_fifo_free_level_t fifo_free_level = HAL_FDCAN_TX_FIFO_FREE_LEVEL_0;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -2988,7 +3008,7 @@ hal_status_t HAL_FDCAN_ReqAbortOfTxBuffer(const hal_fdcan_handle_t *hfdcan, uint
 {
   FDCAN_GlobalTypeDef *p_fdcanx;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   p_fdcanx = FDCAN_GET_INSTANCE(hfdcan);
 
@@ -3002,9 +3022,9 @@ hal_status_t HAL_FDCAN_ReqAbortOfTxBuffer(const hal_fdcan_handle_t *hfdcan, uint
 }
 
 /**
-  * @brief  Get a FDCAN Tx event from the Tx event FIFO zone into the message RAM.
-  * @param  hfdcan     Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_tx_event Pointer to a hal_fdcan_tx_evt_fifo_header_t structure.
+  * @brief  Read one Tx event from the message RAM Tx event FIFO into the supplied structure.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_tx_event        Pointer to a hal_fdcan_tx_evt_fifo_header_t structure.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_tx_event is NULL.
   * @retval HAL_ERROR         FIFO is empty or no RAM was allocated for it.
@@ -3017,8 +3037,8 @@ hal_status_t HAL_FDCAN_GetTxEvent(const hal_fdcan_handle_t *hfdcan, hal_fdcan_tx
   uint32_t register_txefs_value;
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_tx_event != NULL));
+  ASSERT_DBG_PARAM(hfdcan     != NULL);
+  ASSERT_DBG_PARAM(p_tx_event != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_tx_event == NULL)
@@ -3061,13 +3081,13 @@ hal_status_t HAL_FDCAN_GetTxEvent(const hal_fdcan_handle_t *hfdcan, hal_fdcan_tx
 
 /**
   * @brief  Return the number of unread Tx event FIFO elements.
-  * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  hfdcan       Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  p_fill_level Pointer to variable to receive the current fill level.
   */
 void HAL_FDCAN_GetTxEventFifoFillLevel(const hal_fdcan_handle_t *hfdcan, uint32_t *p_fill_level)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_fill_level != NULL));
+  ASSERT_DBG_PARAM(hfdcan       != NULL);
+  ASSERT_DBG_PARAM(p_fill_level != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -3087,7 +3107,7 @@ hal_fdcan_tx_buffer_status_t HAL_FDCAN_GetTxBufferMessageStatus(const hal_fdcan_
 {
   const FDCAN_GlobalTypeDef *p_fdcanx;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   p_fdcanx = FDCAN_GET_INSTANCE(hfdcan);
 
@@ -3101,11 +3121,11 @@ hal_fdcan_tx_buffer_status_t HAL_FDCAN_GetTxBufferMessageStatus(const hal_fdcan_
 }
 
 /**
-  * @brief  Get a FDCAN frame from the Rx FIFO zone into the message RAM.
-  * @param  hfdcan          Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  rx_location_idx Location of received message to read.
-  * @param  p_rx_header     Pointer to an Rx element header structure to be filled.
-  * @param  p_rx_data       Pointer to a buffer where the payload of the Rx message has to be stored.
+  * @brief  Read one received frame from a message RAM Rx FIFO into the supplied buffers.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  rx_location_idx   Location of received message to read.
+  * @param  p_rx_header       Pointer to an Rx element header structure to be filled.
+  * @param  p_rx_data         Pointer to a buffer where the payload of the Rx message has to be stored.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_rx_header or p_rx_data are NULL.
   * @retval HAL_ERROR         Rx FIFO empty.
@@ -3121,9 +3141,9 @@ hal_status_t HAL_FDCAN_GetReceivedMessage(const hal_fdcan_handle_t *hfdcan, hal_
   uint32_t least_significant_word;
   uint8_t  *p_data;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_rx_header != NULL));
-  ASSERT_DBG_PARAM((p_rx_data != NULL));
+  ASSERT_DBG_PARAM(hfdcan      != NULL);
+  ASSERT_DBG_PARAM(p_rx_header != NULL);
+  ASSERT_DBG_PARAM(p_rx_data   != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_RX_FIFO(rx_location_idx));
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
@@ -3158,7 +3178,7 @@ hal_status_t HAL_FDCAN_GetReceivedMessage(const hal_fdcan_handle_t *hfdcan, hal_
     rx_address = (uint32_t *)(hfdcan->msg_ram.rx_fifo0_start_addr + (get_index * FDCAN_RAM_RF0_SIZE));
   }
   /* Rx element is assigned to the Rx FIFO 1 while it is not empty */
-  else if (STM32_READ_BIT(p_fdcanx->RXF1S, FDCAN_RXF1S_F1FL) != 0U)
+  else if ((STM32_READ_BIT(p_fdcanx->RXF1S, FDCAN_RXF1S_F1FL) != 0U) && (rx_location_idx == HAL_FDCAN_RX_FIFO_1))
   {
     /* Calculate Rx FIFO 1 element index */
     get_index = (STM32_READ_BIT(p_fdcanx->RXF1S, FDCAN_RXF1S_F1GI) >> FDCAN_RXF1S_F1GI_Pos);
@@ -3229,13 +3249,13 @@ hal_status_t HAL_FDCAN_GetReceivedMessage(const hal_fdcan_handle_t *hfdcan, hal_
   * @brief  Get the fill level of the specified Rx FIFO.
   * @param  hfdcan          Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  rx_location_idx Rx FIFO selector.
-  * @param  p_fill_level Pointer to variable to receive the current fill level.
+  * @param  p_fill_level    Pointer to variable to receive the current fill level.
   */
 void HAL_FDCAN_GetRxFifoFillLevel(const hal_fdcan_handle_t *hfdcan, hal_fdcan_rx_location_t rx_location_idx,
                                   uint32_t *p_fill_level)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_fill_level != NULL));
+  ASSERT_DBG_PARAM(hfdcan       != NULL);
+  ASSERT_DBG_PARAM(p_fill_level != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_RX_FIFO(rx_location_idx));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
@@ -3259,7 +3279,7 @@ void HAL_FDCAN_GetRxFifoFillLevel(const hal_fdcan_handle_t *hfdcan, hal_fdcan_rx
   */
 uint16_t HAL_FDCAN_GetTimestampCounter(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -3269,7 +3289,7 @@ uint16_t HAL_FDCAN_GetTimestampCounter(const hal_fdcan_handle_t *hfdcan)
 
 /**
   * @brief  Reset the timestamp counter to zero.
-  * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  hfdcan    Pointer to a @ref hal_fdcan_handle_t handle.
   * @retval HAL_OK    Operation completed successfully.
   * @retval HAL_ERROR Timestamp counter source is not internal.
   */
@@ -3278,7 +3298,7 @@ hal_status_t HAL_FDCAN_ResetTimestampCounter(const hal_fdcan_handle_t *hfdcan)
   FDCAN_GlobalTypeDef *p_fdcanx;
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -3297,12 +3317,12 @@ hal_status_t HAL_FDCAN_ResetTimestampCounter(const hal_fdcan_handle_t *hfdcan)
 
 /**
   * @brief  Get the timeout counter value.
-  * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  hfdcan   Pointer to a @ref hal_fdcan_handle_t handle.
   * @return uint16_t Current timeout counter value (0x0000..0xFFFF).
   */
 uint16_t HAL_FDCAN_GetTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -3312,7 +3332,7 @@ uint16_t HAL_FDCAN_GetTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
 
 /**
   * @brief  Reset the timeout counter to its start value.
-  * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  hfdcan    Pointer to a @ref hal_fdcan_handle_t handle.
   * @retval HAL_OK    Operation completed successfully.
   * @retval HAL_ERROR Timeout counter source is not continuous.
   */
@@ -3321,7 +3341,7 @@ hal_status_t HAL_FDCAN_ResetTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
   FDCAN_GlobalTypeDef *p_fdcanx;
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -3340,8 +3360,8 @@ hal_status_t HAL_FDCAN_ResetTimeoutCounter(const hal_fdcan_handle_t *hfdcan)
 
 /**
   * @brief  Get the high priority message status.
-  * @param  hfdcan          Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_hp_msg_status Pointer to a high priority message status structure.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_hp_msg_status   Pointer to a high priority message status structure.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_hp_msg_status is NULL.
   */
@@ -3350,8 +3370,8 @@ hal_status_t HAL_FDCAN_GetHighPriorityMessageStatus(const hal_fdcan_handle_t *hf
 {
   uint32_t register_value;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_hp_msg_status != NULL));
+  ASSERT_DBG_PARAM(hfdcan          != NULL);
+  ASSERT_DBG_PARAM(p_hp_msg_status != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_hp_msg_status == NULL)
@@ -3379,6 +3399,12 @@ hal_status_t HAL_FDCAN_GetHighPriorityMessageStatus(const hal_fdcan_handle_t *hf
   * @brief  Get the protocol status.
   * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  p_protocol_status Pointer to a protocol status structure.
+  * @warning This API reads the full hardware PSR register and returns all fields in @p p_protocol_status.
+  *          Some PSR fields have destructive read semantics: reading the register consumes or resets
+  *          latched protocol information (for example LEC, DLEC, and some received-FD status flags depending).
+  *          Therefore, repeated calls from multiple software layers can make previously latched protocol
+  *          evidence unavailable to later readers. This API must be treated as a destructive snapshot getter when
+  *          protocol forensic information matters.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_protocol_status is NULL.
   */
@@ -3387,8 +3413,8 @@ hal_status_t HAL_FDCAN_GetProtocolStatus(const hal_fdcan_handle_t *hfdcan,
 {
   uint32_t reg_status;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_protocol_status != NULL));
+  ASSERT_DBG_PARAM(hfdcan            != NULL);
+  ASSERT_DBG_PARAM(p_protocol_status != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_protocol_status == NULL)
@@ -3431,8 +3457,13 @@ hal_status_t HAL_FDCAN_GetProtocolStatus(const hal_fdcan_handle_t *hfdcan,
 
 /**
   * @brief  Get the error counter values.
-  * @param  hfdcan           Pointer to a @ref hal_fdcan_handle_t handle.
-  * @param  p_error_counters Pointer to an error counters structure.
+  * @param  hfdcan            Pointer to a @ref hal_fdcan_handle_t handle.
+  * @param  p_error_counters  Pointer to an error counters structure.
+  * @warning This API reads the full hardware ECR register and returns all fields in @p p_error_counters.
+  *          The CEL (CAN error logging) field has destructive read semantics and is cleared on read.
+  *          Therefore, repeated calls from multiple software layers can consume accumulated error logging information
+  *          and make it unavailable to later readers. This API must be treated as a destructive snapshot getter when
+  *          continuous CEL observation matters.
   * @retval HAL_OK            Operation completed successfully.
   * @retval HAL_INVALID_PARAM p_error_counters is NULL.
   */
@@ -3441,8 +3472,8 @@ hal_status_t HAL_FDCAN_GetErrorCounters(const hal_fdcan_handle_t *hfdcan,
 {
   uint32_t error_counter_reg;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
-  ASSERT_DBG_PARAM((p_error_counters != NULL));
+  ASSERT_DBG_PARAM(hfdcan           != NULL);
+  ASSERT_DBG_PARAM(p_error_counters != NULL);
 
 #if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
   if (p_error_counters == NULL)
@@ -3468,14 +3499,16 @@ hal_status_t HAL_FDCAN_GetErrorCounters(const hal_fdcan_handle_t *hfdcan,
 }
 
 /**
-  * @brief  Recover the FDCAN bus-off error.
+  * @brief  Perform FDCAN recovery.
+  *         Recovery must be performed through this function when the peripheral
+  *         enters the Bus-Off state.
   * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
-  * @retval HAL_OK Operation completed successfully.
+  * @retval HAL_OK Recovery request processed successfully.
   */
 hal_status_t HAL_FDCAN_Recover(const hal_fdcan_handle_t *hfdcan)
 {
   FDCAN_GlobalTypeDef *p_fdcanx;
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_ACTIVE);
 
@@ -3591,12 +3624,12 @@ void HAL_FDCAN_IRQHandler(hal_fdcan_handle_t *hfdcan)
   FDCAN_GlobalTypeDef *p_fdcanx;
   uint32_t it_flags;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   p_fdcanx = FDCAN_GET_INSTANCE(hfdcan);
 
   /* Retrieve all the current flags, independently of the configured line */
-  it_flags = STM32_READ_REG(p_fdcanx->IR);
+  it_flags  = STM32_READ_REG(p_fdcanx->IR);
   it_flags &= STM32_READ_REG(p_fdcanx->IE);
 
   FDCAN_HandleInterruptFlags(hfdcan, it_flags);
@@ -3610,7 +3643,7 @@ void HAL_FDCAN_Line0_IRQHandler(hal_fdcan_handle_t *hfdcan)
 {
   uint32_t it_flags;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   it_flags = FDCAN_GetLineSpecificInterruptFlags(FDCAN_GET_INSTANCE(hfdcan), HAL_FDCAN_IT_LINE_0);
 
@@ -3625,7 +3658,7 @@ void HAL_FDCAN_Line1_IRQHandler(hal_fdcan_handle_t *hfdcan)
 {
   uint32_t it_flags;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   it_flags = FDCAN_GetLineSpecificInterruptFlags(FDCAN_GET_INSTANCE(hfdcan), HAL_FDCAN_IT_LINE_1);
 
@@ -3641,7 +3674,7 @@ void HAL_FDCAN_Line1_IRQHandler(hal_fdcan_handle_t *hfdcan)
   */
 hal_status_t HAL_FDCAN_EnableInterrupts(const hal_fdcan_handle_t *hfdcan, uint32_t interrupts)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_IT(interrupts));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
@@ -3661,7 +3694,7 @@ hal_status_t HAL_FDCAN_EnableInterrupts(const hal_fdcan_handle_t *hfdcan, uint32
   */
 hal_status_t HAL_FDCAN_DisableInterrupts(const hal_fdcan_handle_t *hfdcan, uint32_t interrupts)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_IT(interrupts));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
@@ -3681,7 +3714,7 @@ hal_status_t HAL_FDCAN_DisableInterrupts(const hal_fdcan_handle_t *hfdcan, uint3
   */
 hal_fdcan_it_status_t HAL_FDCAN_IsEnabledInterrupt(const hal_fdcan_handle_t *hfdcan, uint32_t interrupt)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   /* Check that the IT is valid */
   ASSERT_DBG_PARAM(IS_FDCAN_IT(interrupt));
   /* Check if only one it source was passed as parameter */
@@ -3698,11 +3731,11 @@ hal_fdcan_it_status_t HAL_FDCAN_IsEnabledInterrupt(const hal_fdcan_handle_t *hfd
   * @param  hfdcan         Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  tx_buffers_idx Buffers to select to enable the transmission complete interrupt - can be OR-ed.
   *         This parameter can be any combination of @ref FDCAN_IT_Tx_Complete_Buffers_Select
-  * @retval HAL_OK Operation completed successfully.
+  * @retval HAL_OK         Operation completed successfully.
   */
 hal_status_t HAL_FDCAN_EnableTxBufferCompleteInterrupts(const hal_fdcan_handle_t *hfdcan, uint32_t tx_buffers_idx)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   /* Check the buffer selection */
   ASSERT_DBG_PARAM(IS_FDCAN_TX_COMPLETE_BUFFERS(tx_buffers_idx));
 
@@ -3719,11 +3752,11 @@ hal_status_t HAL_FDCAN_EnableTxBufferCompleteInterrupts(const hal_fdcan_handle_t
   * @param  hfdcan         Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  tx_buffers_idx Buffers to select to disable the transmission complete interrupt - can be OR-ed.
   *         This parameter can be any combination of @ref FDCAN_IT_Tx_Complete_Buffers_Select
-  * @retval HAL_OK Operation completed successfully.
+  * @retval HAL_OK         Operation completed successfully.
   */
 hal_status_t HAL_FDCAN_DisableTxBufferCompleteInterrupts(const hal_fdcan_handle_t *hfdcan, uint32_t tx_buffers_idx)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   /* Check the buffer selection */
   ASSERT_DBG_PARAM(IS_FDCAN_TX_COMPLETE_BUFFERS(tx_buffers_idx));
 
@@ -3740,13 +3773,13 @@ hal_status_t HAL_FDCAN_DisableTxBufferCompleteInterrupts(const hal_fdcan_handle_
   * @param  hfdcan        Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  tx_buffer_idx Transmission buffer index to check with transmission complete interrupt status.
   *         This is applicable to a single buffer only.
-  *         This parameter must be an unique sample of @ref FDCAN_IT_Tx_Complete_Buffers_Select
+  *         This parameter must be a unique sample of @ref FDCAN_IT_Tx_Complete_Buffers_Select
   * @return Current Tx buffer transmission complete interrupt status.
   */
 hal_fdcan_it_tx_buffer_complete_status_t HAL_FDCAN_IsEnabledTxBufferCompleteInterrupt(const hal_fdcan_handle_t *hfdcan,
     uint32_t tx_buffer_idx)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   /* Validate that only one buffer has to be checked */
   ASSERT_DBG_PARAM(IS_FDCAN_TX_COMPLETE_BUFFERS(tx_buffer_idx) && IS_FDCAN_SINGLE_BIT_SET(tx_buffer_idx));
 
@@ -3765,7 +3798,7 @@ hal_fdcan_it_tx_buffer_complete_status_t HAL_FDCAN_IsEnabledTxBufferCompleteInte
   */
 hal_status_t HAL_FDCAN_EnableTxBufferCancellationInterrupts(const hal_fdcan_handle_t *hfdcan, uint32_t tx_buffers_idx)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   /* Check the buffer selection */
   ASSERT_DBG_PARAM(IS_FDCAN_TX_ABORT_BUFFERS(tx_buffers_idx));
 
@@ -3786,7 +3819,7 @@ hal_status_t HAL_FDCAN_EnableTxBufferCancellationInterrupts(const hal_fdcan_hand
   */
 hal_status_t HAL_FDCAN_DisableTxBufferCancellationInterrupts(const hal_fdcan_handle_t *hfdcan, uint32_t tx_buffers_idx)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -3803,13 +3836,13 @@ hal_status_t HAL_FDCAN_DisableTxBufferCancellationInterrupts(const hal_fdcan_han
   * @param  hfdcan        Pointer to a @ref hal_fdcan_handle_t handle.
   * @param  tx_buffer_idx Transmission buffer index to check with transmission cancellation finished status.
             This is applicable to a single buffer only.
-  *         This parameter must be an unique sample of @ref FDCAN_IT_Tx_Abort_Buffers_Select
+  *         This parameter must be a unique sample of @ref FDCAN_IT_Tx_Abort_Buffers_Select
   * @return Current Tx buffer abort finished interrupt status.
   */
 hal_fdcan_it_tx_buffer_abort_status_t HAL_FDCAN_IsEnabledTxBufferCancellationInterrupt(const hal_fdcan_handle_t *hfdcan,
     uint32_t tx_buffer_idx)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   /* Validate that only one buffer has to be checked */
   ASSERT_DBG_PARAM(IS_FDCAN_TX_ABORT_BUFFERS(tx_buffer_idx) && IS_FDCAN_SINGLE_BIT_SET(tx_buffer_idx));
 
@@ -3831,10 +3864,10 @@ hal_fdcan_it_tx_buffer_abort_status_t HAL_FDCAN_IsEnabledTxBufferCancellationInt
 hal_status_t HAL_FDCAN_SetInterruptGroupsToLine(const hal_fdcan_handle_t *hfdcan, uint32_t interrupt_groups,
                                                 uint32_t it_line)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_IT_GROUP(interrupt_groups));
   ASSERT_DBG_PARAM(IS_FDCAN_IT_LINE(it_line));
-  /* Check if the prequested parameter concerns only a single interrupt line */
+  /* Check that the requested parameter selects only one interrupt line */
   ASSERT_DBG_PARAM(IS_FDCAN_SINGLE_BIT_SET(it_line));
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
@@ -3857,7 +3890,7 @@ hal_status_t HAL_FDCAN_SetInterruptGroupsToLine(const hal_fdcan_handle_t *hfdcan
   */
 uint32_t HAL_FDCAN_GetLineFromInterruptGroup(const hal_fdcan_handle_t *hfdcan, uint32_t interrupt_group)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   ASSERT_DBG_PARAM(IS_FDCAN_IT_GROUP(interrupt_group));
   /* Ensure only one interrupt group was passed as parameter */
   ASSERT_DBG_PARAM(IS_FDCAN_SINGLE_BIT_SET(interrupt_group));
@@ -3878,7 +3911,7 @@ uint32_t HAL_FDCAN_GetLineFromInterruptGroup(const hal_fdcan_handle_t *hfdcan, u
   */
 hal_status_t HAL_FDCAN_EnableInterruptLines(const hal_fdcan_handle_t *hfdcan, uint32_t it_lines)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   /* Check if the passed interrupt line(s) is valid */
   ASSERT_DBG_PARAM(IS_FDCAN_IT_LINE(it_lines));
 
@@ -3899,7 +3932,7 @@ hal_status_t HAL_FDCAN_EnableInterruptLines(const hal_fdcan_handle_t *hfdcan, ui
   */
 hal_status_t HAL_FDCAN_DisableInterruptLines(const hal_fdcan_handle_t *hfdcan, uint32_t it_lines)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
   /* Check if the passed interrupt line(s) is valid */
   ASSERT_DBG_PARAM(IS_FDCAN_IT_LINE(it_lines));
 
@@ -3920,7 +3953,7 @@ hal_status_t HAL_FDCAN_DisableInterruptLines(const hal_fdcan_handle_t *hfdcan, u
   */
 hal_fdcan_it_lines_status_t HAL_FDCAN_IsEnabledInterruptLine(const hal_fdcan_handle_t *hfdcan, uint32_t it_line)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   ASSERT_DBG_STATE(hfdcan->global_state, (uint32_t)HAL_FDCAN_STATE_IDLE | (uint32_t)HAL_FDCAN_STATE_ACTIVE
                    | (uint32_t)HAL_FDCAN_STATE_POWER_DOWN);
@@ -3940,7 +3973,7 @@ hal_fdcan_it_lines_status_t HAL_FDCAN_IsEnabledInterruptLine(const hal_fdcan_han
 /** @addtogroup FDCAN_Exported_Functions_Group7
   * @{
 A set of weak functions if USE_HAL_FDCAN_REGISTER_CALLBACKS is set to 0 (or custom callbacks functions if
-USE_HAL_FDCAN_REGISTER_CALLBACKS is set to 1) which are used to asynchronously informed the application in non-blocking
+USE_HAL_FDCAN_REGISTER_CALLBACKS is set to 1) which are used to asynchronously inform the application in non-blocking
 modes:
     - HAL_FDCAN_TxEventFifoCallback()             : Transmission event FIFO callback.
     - HAL_FDCAN_RxFifo0Callback()                 : Reception FIFO 0 callback.
@@ -4108,8 +4141,12 @@ __WEAK void HAL_FDCAN_TimestampWraparoundCallback(hal_fdcan_handle_t *hfdcan)
 /**
   * @brief   Error callback.
   * @param   hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
-  * @note    The hfdcan handle's last_error_codes parameter is updated by the FDCAN processes,
-  *          and the user can use HAL_FDCAN_GetLastErrorCodes() to verify the most recent error that occurred.
+  * @note    The hfdcan handle's @ref hal_fdcan_handle_t::last_error_codes field is updated by the HAL FDCAN processes
+  *          when an error condition is detected.
+  *          The user can call HAL_FDCAN_GetLastErrorCodes() to retrieve the latched error flags maintained by the HAL.
+  * @warning The value returned by HAL_FDCAN_GetLastErrorCodes() is a latched set of error flags, not a guaranteed
+  *          indication of only the most recent error event. Re-reading it does not allow the caller to distinguish
+  *          newly observed errors from older already latched ones unless the stored error flags are explicitly cleared.
   * @warning This weak function must not be modified. When the callback is needed,
   *          it must be implemented in the user file.
   */
@@ -4131,8 +4168,8 @@ __WEAK void HAL_FDCAN_ErrorCallback(hal_fdcan_handle_t *hfdcan)
 /** @addtogroup FDCAN_Exported_Functions_Group8
   * @{
 A set of functions allowing to process with the state and last process errors.
-  - HAL_FDCAN_GetState()            : Get the FDCAN state.
-  - HAL_FDCAN_GetLastErrorCodes()   : Get the last error codes limited to the last process.
+  - HAL_FDCAN_GetState()             : Get the FDCAN state.
+  - HAL_FDCAN_GetLastErrorCodes()    : Get the last error codes limited to the last process.
   */
 
 /**
@@ -4142,7 +4179,7 @@ A set of functions allowing to process with the state and last process errors.
   */
 hal_fdcan_state_t HAL_FDCAN_GetState(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   /* Return FDCAN handle state */
   return hfdcan->global_state;
@@ -4152,11 +4189,13 @@ hal_fdcan_state_t HAL_FDCAN_GetState(const hal_fdcan_handle_t *hfdcan)
 /**
   * @brief  Return the FDCAN error code.
   * @param  hfdcan Pointer to a @ref hal_fdcan_handle_t handle.
+  * @warning This API returns the current stored HAL error flags. It does not guarantee that the reported flags
+  *          correspond only to newly observed errors since the previous call.
   * @return Last error code. This parameter can be any combination of @ref FDCAN_Error_Codes.
  */
 uint32_t HAL_FDCAN_GetLastErrorCodes(const hal_fdcan_handle_t *hfdcan)
 {
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   /* Return FDCAN error code */
   return hfdcan->last_error_codes;
@@ -4187,7 +4226,7 @@ hal_status_t HAL_FDCAN_AcquireBus(hal_fdcan_handle_t *hfdcan, uint32_t timeout_m
 {
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   if (HAL_OS_SemaphoreTake(&hfdcan->semaphore, timeout_ms) == HAL_OS_OK)
   {
@@ -4208,7 +4247,7 @@ hal_status_t HAL_FDCAN_ReleaseBus(hal_fdcan_handle_t *hfdcan)
 {
   hal_status_t status = HAL_ERROR;
 
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   if (HAL_OS_SemaphoreRelease(&hfdcan->semaphore) == HAL_OS_OK)
   {
@@ -4239,7 +4278,7 @@ A set of functions allowing to manage a user data pointer stored to the FDCAN ha
 void HAL_FDCAN_SetUserData(hal_fdcan_handle_t *hfdcan, const void *p_user_data)
 {
   /* Check the FDCAN handle allocation */
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   hfdcan->p_user_data = p_user_data;
 }
@@ -4251,7 +4290,7 @@ void HAL_FDCAN_SetUserData(hal_fdcan_handle_t *hfdcan, const void *p_user_data)
 const void *HAL_FDCAN_GetUserData(const hal_fdcan_handle_t *hfdcan)
 {
   /* Check the FDCAN handle allocation */
-  ASSERT_DBG_PARAM((hfdcan != NULL));
+  ASSERT_DBG_PARAM(hfdcan != NULL);
 
   return (hfdcan->p_user_data);
 }
@@ -4385,7 +4424,7 @@ static void FDCAN_ComputeRAMBlockAddresses(hal_fdcan_handle_t *hfdcan, const hal
 }
 
 /**
-  * @brief  Get the FDCAN messgage RAM configuration.
+  * @brief  Get the FDCAN message RAM configuration.
   * @param  p_fdcan  Pointer to a FDCANx hardware instance.
   * @param  p_config Pointer to the configuration structure to be filled with current configuration.
   *                  filled with current configuration.
@@ -4491,12 +4530,12 @@ static hal_fdcan_mode_t FDCAN_GetMode(const uint32_t register_value)
 
 /**
   * @brief  Wait for a flag to reach a given status until timeout.
-  * @param  fdcan       Pointer to a FDCANx hardware instance.
-  * @param  flag        Specifies the FDCAN flag to check in CCCR register.
-  * @param  status      The new flag status (0U or the flag value in register).
-  * @param  timeout_ms  Timeout duration in millisecond.
-  * @retval HAL_TIMEOUT Timeout exceeded.
-  * @retval HAL_OK      Operation completed successfully.
+  * @param  fdcan      Pointer to a FDCANx hardware instance.
+  * @param  flag       Specifies the FDCAN flag to check in CCCR register.
+  * @param  status     The new flag status (0U or the flag value in register).
+  * @param  timeout_ms Timeout duration in millisecond.
+  * @retval HAL_ERROR  Timeout exceeded before completion.
+  * @retval HAL_OK     Operation completed successfully.
   */
 static hal_status_t FDCAN_WaitOnFlagUntilTimeout(const FDCAN_GlobalTypeDef *fdcan, uint32_t flag, uint32_t status,
                                                  uint32_t timeout_ms)
@@ -4506,14 +4545,14 @@ static hal_status_t FDCAN_WaitOnFlagUntilTimeout(const FDCAN_GlobalTypeDef *fdca
 
   hal_status_t tmp_status = HAL_OK;
 
-  while (STM32_READ_BIT(fdcan->CCCR, flag) == status)
+  while (STM32_READ_BIT(fdcan->CCCR, flag) != status)
   {
     /* Check for the timeout */
     if ((HAL_GetTick() - tickstart) > timeout_ms)
     {
-      if (STM32_READ_BIT(fdcan->CCCR, flag) == status)
+      if (STM32_READ_BIT(fdcan->CCCR, flag) != status)
       {
-        tmp_status = HAL_TIMEOUT;
+        tmp_status = HAL_ERROR;
       }
       break;
     }
@@ -4522,43 +4561,63 @@ static hal_status_t FDCAN_WaitOnFlagUntilTimeout(const FDCAN_GlobalTypeDef *fdca
 }
 
 /**
-  * @brief  Clock stop request and wait for acknowledge.
+  * @brief  Clear clock stop request and wait until the acknowledge is cleared.
   * @param  fdcan      Pointer to a FDCANx hardware instance.
-  * @retval HAL_ERROR  No clock stop acknowledged.
-  * @retval HAL_OK     Clock stop acknowledged.
+  * @retval HAL_ERROR  Clock stop still acknowledged.
+  * @retval HAL_OK     No clock stop is requested anymore.
   */
-static hal_status_t FDCAN_ResetClockStopRequest(FDCAN_GlobalTypeDef *fdcan)
+static hal_status_t FDCAN_ClearClockStopRequest(FDCAN_GlobalTypeDef *fdcan)
 {
   /* Reset clock stop request */
   STM32_CLEAR_BIT(fdcan->CCCR, FDCAN_CCCR_CSR);
 
   /* Wait until FDCAN clock stop acknowledged */
-  if (FDCAN_WaitOnFlagUntilTimeout(fdcan, FDCAN_CCCR_CSA, FDCAN_CCCR_CSA, FDCAN_GLOBAL_TIMEOUT_MS) != HAL_TIMEOUT)
-  {
-    return HAL_OK;
-  }
-
-  return HAL_ERROR;
+  return FDCAN_WaitOnFlagUntilTimeout(fdcan, FDCAN_CCCR_CSA, 0U, FDCAN_GLOBAL_TIMEOUT_MS);
 }
 
 /**
-  * @brief  Initialization request and wait for acknowledge.
-  * @param  fdcan      Pointer to a FDCANx hardware instance.
-  * @retval HAL_ERROR  No Initialization acknowledged.
-  * @retval HAL_OK     Initialization acknowledged.
+  * @brief  Request clock stop and wait until clock stop is acknowledged.
+  * @param  fdcan     Pointer to a FDCANx hardware instance.
+  * @retval HAL_ERROR No clock stop acknowledged.
+  * @retval HAL_OK    Clock stop acknowledged.
   */
-static hal_status_t FDCAN_InitRequest(FDCAN_GlobalTypeDef *fdcan)
+static hal_status_t FDCAN_RequestClockStop(FDCAN_GlobalTypeDef *fdcan)
+{
+  /* Request clock stop */
+  STM32_SET_BIT(fdcan->CCCR, FDCAN_CCCR_CSR);
+
+  /* Wait until FDCAN clock stop acknowledged */
+  return FDCAN_WaitOnFlagUntilTimeout(fdcan, FDCAN_CCCR_CSA, FDCAN_CCCR_CSA, FDCAN_GLOBAL_TIMEOUT_MS);
+}
+
+/**
+  * @brief  Request initialization mode and wait until INIT is acknowledged.
+  * @param  fdcan      Pointer to a FDCANx hardware instance.
+  * @retval HAL_ERROR  No Initialization is started.
+  * @retval HAL_OK     Initialization is started.
+  */
+static hal_status_t FDCAN_RequestInitMode(FDCAN_GlobalTypeDef *fdcan)
 {
   /* Request initialisation */
   STM32_SET_BIT(fdcan->CCCR, FDCAN_CCCR_INIT);
 
   /* Wait until the initialisation is accepted */
-  if (FDCAN_WaitOnFlagUntilTimeout(fdcan, FDCAN_CCCR_INIT, 0U, FDCAN_GLOBAL_TIMEOUT_MS) != HAL_TIMEOUT)
-  {
-    return HAL_OK;
-  }
+  return FDCAN_WaitOnFlagUntilTimeout(fdcan, FDCAN_CCCR_INIT, FDCAN_CCCR_INIT, FDCAN_GLOBAL_TIMEOUT_MS);
+}
 
-  return HAL_ERROR;
+/**
+  * @brief  Leave initialization mode and wait until INIT is cleared.
+  * @param  fdcan Pointer to a FDCANx hardware instance.
+  * @retval HAL_ERROR FDCAN failed to quit initialization.
+  * @retval HAL_OK    FDCAN is in normal operation.
+  */
+static hal_status_t FDCAN_LeaveInitMode(FDCAN_GlobalTypeDef *fdcan)
+{
+  /* Reset initialisation */
+  STM32_CLEAR_BIT(fdcan->CCCR, FDCAN_CCCR_INIT);
+
+  /* Wait until FDCAN leaves initialization */
+  return FDCAN_WaitOnFlagUntilTimeout(fdcan, FDCAN_CCCR_INIT, 0U, FDCAN_GLOBAL_TIMEOUT_MS);
 }
 
 

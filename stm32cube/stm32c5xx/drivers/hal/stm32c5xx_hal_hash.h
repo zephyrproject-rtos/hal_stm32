@@ -217,7 +217,13 @@ typedef struct
 
   uint32_t digest_size_byte;                        /*!< Copy of digest size in bytes of selected algorithm        */
 
+  uint32_t block_size_byte;                         /*!< Copy of HASH block size in bytes                          */
+
   uint32_t key_size_byte;                           /*!< Copy of HASH key size in bytes                            */
+
+  uint8_t remain_bytes[3];                          /*!< Copy of HASH remaining bytes                              */
+
+  uint8_t remain_bytes_number;                      /*!< Copy of number of remaining HASH bytes                    */
 
   uint32_t phase;                                   /*!< Copy of HASH peripheral phase                             */
 

@@ -72,17 +72,22 @@ extern "C" {
 #define PWR_SRAM1_PAGE2_STOP_RETENTION PWR_CR2_SRAM1PDS2  /*!< SRAM1 page 2 retention in Stop modes (Stop 0, 1, 2, 3) */
 #define PWR_SRAM1_PAGE3_STOP_RETENTION PWR_CR2_SRAM1PDS3  /*!< SRAM1 page 3 retention in Stop modes (Stop 0, 1, 2, 3) */
 #define PWR_SRAM1_PAGE4_STOP_RETENTION PWR_CR2_SRAM1PDS4  /*!< SRAM1 page 4 retention in Stop modes (Stop 0, 1, 2, 3) */
-#define PWR_SRAM1_PAGE5_STOP_RETENTION PWR_CR2_SRAM1PDS5  /*!< SRAM1 page 5 retention in Stop modes (Stop 0, 1, 2, 3) */
 #endif/*PWR_CR2_SRAM1PDS2*/
+#if defined(PWR_CR2_SRAM1PDS5)
+#define PWR_SRAM1_PAGE5_STOP_RETENTION PWR_CR2_SRAM1PDS5  /*!< SRAM1 page 5 retention in Stop modes (Stop 0, 1, 2, 3) */
+#endif/*PWR_CR2_SRAM1PDS5*/
 #if defined(PWR_CR2_SRAM1PDS6)
 #define PWR_SRAM1_PAGE6_STOP_RETENTION PWR_CR2_SRAM1PDS6  /*!< SRAM1 page 6 retention in Stop modes (Stop 0, 1, 2, 3) */
 #define PWR_SRAM1_PAGE7_STOP_RETENTION PWR_CR2_SRAM1PDS7  /*!< SRAM1 page 7 retention in Stop modes (Stop 0, 1, 2, 3) */
 #define PWR_SRAM1_FULL_STOP_RETENTION  (PWR_CR2_SRAM1PDS1 | PWR_CR2_SRAM1PDS2 | PWR_CR2_SRAM1PDS3 | PWR_CR2_SRAM1PDS4 |\
                                         PWR_CR2_SRAM1PDS5 | PWR_CR2_SRAM1PDS6 | PWR_CR2_SRAM1PDS7)
 /*!< SRAM1 full retention in Stop modes (Stop 0, 1, 2, 3)  */
-#elif defined(PWR_CR2_SRAM1PDS2)
+#elif defined(PWR_CR2_SRAM1PDS5)
 #define PWR_SRAM1_FULL_STOP_RETENTION  (PWR_CR2_SRAM1PDS1 | PWR_CR2_SRAM1PDS2 | PWR_CR2_SRAM1PDS3 | PWR_CR2_SRAM1PDS4 |\
                                         PWR_CR2_SRAM1PDS5)
+/*!< SRAM1 full retention in Stop modes (Stop 0, 1, 2, 3)  */
+#elif defined(PWR_CR2_SRAM1PDS2)
+#define PWR_SRAM1_FULL_STOP_RETENTION  (PWR_CR2_SRAM1PDS1 | PWR_CR2_SRAM1PDS2 | PWR_CR2_SRAM1PDS3 | PWR_CR2_SRAM1PDS4)
 /*!< SRAM1 full retention in Stop modes (Stop 0, 1, 2, 3)  */
 #else
 #define PWR_SRAM1_FULL_STOP_RETENTION  PWR_CR2_SRAM1PDS1
@@ -101,10 +106,15 @@ extern "C" {
 #define PWR_SRAM3_PAGE2_STOP_RETENTION PWR_CR2_SRAM3PDS2 /*!< SRAM3 page 2 retention in Stop modes (Stop 0, 1, 2, 3)  */
 #define PWR_SRAM3_PAGE3_STOP_RETENTION PWR_CR2_SRAM3PDS3 /*!< SRAM3 page 3 retention in Stop modes (Stop 0, 1, 2, 3)  */
 #define PWR_SRAM3_PAGE4_STOP_RETENTION PWR_CR2_SRAM3PDS4 /*!< SRAM3 page 4 retention in Stop modes (Stop 0, 1, 2, 3)  */
+#if defined(PWR_CR2_SRAM3PDS5)
 #define PWR_SRAM3_PAGE5_STOP_RETENTION PWR_CR2_SRAM3PDS5 /*!< SRAM3 page 5 retention in Stop modes (Stop 0, 1, 2, 3)  */
 #define PWR_SRAM3_FULL_STOP_RETENTION  (PWR_CR2_SRAM3PDS1 | PWR_CR2_SRAM3PDS2 | PWR_CR2_SRAM3PDS3 | PWR_CR2_SRAM3PDS4 |\
                                         PWR_CR2_SRAM3PDS5)
 /*!< SRAM3 full retention in Stop modes (Stop 0, 1, 2, 3)  */
+#else
+#define PWR_SRAM3_FULL_STOP_RETENTION  (PWR_CR2_SRAM3PDS1 | PWR_CR2_SRAM3PDS2 | PWR_CR2_SRAM3PDS3 | PWR_CR2_SRAM3PDS4)
+/*!< SRAM3 full retention in Stop modes (Stop 0, 1, 2, 3)  */
+#endif /* defined(PWR_CR2_SRAM3PDS5) */
 
 /* SRAM4 pages retention defines */
 #define PWR_SRAM4_FULL_STOP_RETENTION  PWR_CR2_SRAM4PDS    /*!< SRAM4 full retention in Stop modes (Stop 0, 1, 2, 3)  */
@@ -121,6 +131,11 @@ extern "C" {
 /* PKA SRAM retention defines */
 #define PWR_PKA_STOP_RETENTION         PWR_CR2_PKARAMPDS   /*!< PKA SRAM retention in Stop modes (Stop 0, 1, 2, 3) */
 #endif /* PWR_CR2_PKARAMPDS */
+
+#if defined(PWR_CR2_DMA2DRAMPDS)
+/* DMA2D SRAM retention defines */
+#define PWR_DMA2D_STOP_RETENTION       PWR_CR2_DMA2DRAMPDS /*!< DMA2D SRAM retention in Stop modes (Stop 0, 1, 2, 3) */
+#endif /* PWR_CR2_DMA2DRAMPDS */
 /**
   * @}
   */
@@ -368,7 +383,27 @@ extern "C" {
 #endif /* RAMCFG_SRAM3 */
 
 /* RAMs retention in Stop mode check macro */
-#if defined(RAMCFG_SRAM3)
+#if defined(PWR_CR2_DMA2DRAMPDS)
+#define IS_PWR_RAM_STOP_RETENTION(__RAM__)       (((__RAM__) == PWR_SRAM1_PAGE1_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM1_PAGE2_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM1_PAGE3_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM1_PAGE4_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM1_FULL_STOP_RETENTION)  ||\
+                                                  ((__RAM__) == PWR_SRAM2_PAGE1_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM2_PAGE2_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM2_PAGE3_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM2_FULL_STOP_RETENTION)  ||\
+                                                  ((__RAM__) == PWR_SRAM3_PAGE1_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM3_PAGE2_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM3_PAGE3_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM3_PAGE4_STOP_RETENTION) ||\
+                                                  ((__RAM__) == PWR_SRAM3_FULL_STOP_RETENTION)  ||\
+                                                  ((__RAM__) == PWR_SRAM4_FULL_STOP_RETENTION)  ||\
+                                                  ((__RAM__) == PWR_ICACHE_STOP_RETENTION)      ||\
+                                                  ((__RAM__) == PWR_FDCAN_USB_STOP_RETENTION)   ||\
+                                                  ((__RAM__) == PWR_PKA_STOP_RETENTION)         ||\
+                                                  ((__RAM__) == PWR_DMA2D_STOP_RETENTION))
+#elif defined(RAMCFG_SRAM3)
 #define IS_PWR_RAM_STOP_RETENTION(__RAM__)       (((__RAM__) == PWR_SRAM1_PAGE1_STOP_RETENTION) ||\
                                                   ((__RAM__) == PWR_SRAM1_PAGE2_STOP_RETENTION) ||\
                                                   ((__RAM__) == PWR_SRAM1_PAGE3_STOP_RETENTION) ||\
@@ -391,6 +426,7 @@ extern "C" {
                                                   ((__RAM__) == PWR_ICACHE_STOP_RETENTION)      ||\
                                                   ((__RAM__) == PWR_FDCAN_USB_STOP_RETENTION)   ||\
                                                   ((__RAM__) == PWR_PKA_STOP_RETENTION))
+
 #elif defined(PWR_SRAM1_PAGE6_STOP_RETENTION)
 #define IS_PWR_RAM_STOP_RETENTION(__RAM__)       (((__RAM__) == PWR_SRAM1_PAGE1_STOP_RETENTION) ||\
                                                   ((__RAM__) == PWR_SRAM1_PAGE2_STOP_RETENTION) ||\
@@ -407,6 +443,7 @@ extern "C" {
                                                   ((__RAM__) == PWR_ICACHE_STOP_RETENTION)      ||\
                                                   ((__RAM__) == PWR_FDCAN_USB_STOP_RETENTION)   ||\
                                                   ((__RAM__) == PWR_PKA_STOP_RETENTION))
+
 #elif defined(PWR_SRAM1_PAGE2_STOP_RETENTION)
 #define IS_PWR_RAM_STOP_RETENTION(__RAM__)       (((__RAM__) == PWR_SRAM1_PAGE1_STOP_RETENTION) ||\
                                                   ((__RAM__) == PWR_SRAM1_PAGE2_STOP_RETENTION) ||\
@@ -429,7 +466,7 @@ extern "C" {
                                                   ((__RAM__) == PWR_SRAM2_FULL_STOP_RETENTION)  ||\
                                                   ((__RAM__) == PWR_ICACHE_STOP_RETENTION)      ||\
                                                   ((__RAM__) == PWR_FDCAN_USB_STOP_RETENTION))
-#endif /* RAMCFG_SRAM3 */
+#endif /* PWR_CR2_DMA2DRAMPDS */
 
 /* SRAM2 retention in Standby mode check macro */
 #define IS_PWR_SRAM2_STANDBY_RETENTION(__PAGE__) (((__PAGE__) == PWR_SRAM2_PAGE1_STANDBY_RETENTION) ||\

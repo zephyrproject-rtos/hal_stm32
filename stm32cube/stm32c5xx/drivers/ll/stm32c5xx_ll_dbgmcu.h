@@ -48,6 +48,8 @@ extern "C" {
 #define LL_DBGMCU_DEV_ID_C53X_C542 0x044FU /*!< STM32C5 series device STM32C53x/542 */
 #define LL_DBGMCU_DEV_ID_C55X_C562 0x044EU /*!< STM32C5 series device STM32C55x/562 */
 #define LL_DBGMCU_DEV_ID_C59X_C5A3 0x045AU /*!< STM32C5 series device STM32C59x/5A3 */
+#define LL_DBGMCU_DEV_ID_C5J1_C5K1 0x045CU /*!< STM32C5 series device STM32C5J1/5K1 */
+#define LL_DBGMCU_DEV_ID_C5P1_C5Q1 0x045EU /*!< STM32C5 series device STM32C5P1/5Q1 */
 /**
   * @}
   */
@@ -76,6 +78,35 @@ extern "C" {
   * @}
   */
 
+/** @defgroup SYSTEM_LL_EC_TRACE_PORT_ACTIVATION DBGMCU Trace port activation
+  * @{
+  */
+#define LL_DBGMCU_TRACE_DISABLE           0x0UL              /*!< Disable the trace port and clock */
+#define LL_DBGMCU_TRACE_ENABLE            DBGMCU_CR_TRACE_EN /*!< Enable the trace port and clock  */
+/**
+  * @}
+  */
+
+/** @defgroup SYSTEM_LL_EC_TRACE_PIN DBGMCU Trace pin assignment
+  * @{
+  */
+#define LL_DBGMCU_TRACE_PIN_DISABLE       0x0UL                /*!< Enable the trace pin  */
+#define LL_DBGMCU_TRACE_PIN_ENABLE        DBGMCU_CR_TRACE_IOEN /*!< Disable the trace pin */
+/**
+  * @}
+  */
+
+/** @defgroup SYSTEM_LL_EC_TRACE_PIN_MODE DBGMCU Trace pin mode value
+  * @{
+  */
+#define LL_DBGMCU_TRACE_ASYNCH             0x0UL                  /*!< TRACE pin mode for Asynchronous Mode                           */
+#define LL_DBGMCU_TRACE_SYNCH_SIZE1        DBGMCU_CR_TRACE_MODE_0 /*!< TRACE pin mode for Synchronous Mode with a TRACEDATA size of 1 */
+#define LL_DBGMCU_TRACE_SYNCH_SIZE2        DBGMCU_CR_TRACE_MODE_1 /*!< TRACE pin mode for Synchronous Mode with a TRACEDATA size of 2 */
+#define LL_DBGMCU_TRACE_SYNCH_SIZE4        DBGMCU_CR_TRACE_MODE   /*!< TRACE pin mode for Synchronous Mode with a TRACEDATA size of 4 */
+/**
+  * @}
+  */
+
 /** @defgroup DBGMCU_LL_EC_APB1_GRP1_STOP_IP DBGMCU APB1_GRP1 STOP IP
   * @{
   */
@@ -94,9 +125,9 @@ extern "C" {
 #define LL_DBGMCU_TIM12_STOP     DBGMCU_APB1LFZR_DBG_TIM12_STOP /*!< The counter clock of TIM12 is stopped when the core is in debug mode             */
 #define LL_DBGMCU_WWDG_STOP      DBGMCU_APB1LFZR_DBG_WWDG_STOP  /*!< The window watchdog counter clock is stopped when the core is in debug mode      */
 #define LL_DBGMCU_IWDG_STOP      DBGMCU_APB1LFZR_DBG_IWDG_STOP  /*!< The independent watchdog counter clock is stopped when the core is in debug mode */
-#define LL_DBGMCU_I2C1_STOP      DBGMCU_APB1LFZR_DBG_I2C1_STOP  /*!< The I2C1 SMBus timeout is frozen while the core is in debug mode                 */
+#define LL_DBGMCU_I2C1_STOP      DBGMCU_APB1LFZR_DBG_I2C1_STOP  /*!< The I2C1 SMBUS timeout is frozen while the core is in debug mode                 */
 #if defined(I2C2)
-#define LL_DBGMCU_I2C2_STOP      DBGMCU_APB1LFZR_DBG_I2C2_STOP  /*!< The I2C2 SMBus timeout is frozen  while the core is in debug mode                */
+#define LL_DBGMCU_I2C2_STOP      DBGMCU_APB1LFZR_DBG_I2C2_STOP  /*!< The I2C2 SMBUS timeout is frozen  while the core is in debug mode                */
 #endif /* I2C2 */
 #define LL_DBGMCU_I3C1_STOP      DBGMCU_APB1LFZR_DBG_I3C1_STOP  /*!< The I3C1 timeout is frozen while the core is in debug mode                       */
 /**
@@ -115,6 +146,9 @@ extern "C" {
 #if defined(TIM17)
 #define LL_DBGMCU_TIM17_STOP     DBGMCU_APB2FZR_DBG_TIM17_STOP   /*!< The counter clock of TIM17 is stopped when the core is in debug mode  */
 #endif /* TIM17 */
+#if defined(TIM20)
+#define LL_DBGMCU_TIM20_STOP     DBGMCU_APB2FZR_DBG_TIM20_STOP   /*!< The counter clock of TIM20 is stopped when the core is in debug mode  */
+#endif /* TIM20 */
 /**
   * @}
   */
@@ -218,7 +252,7 @@ extern "C" {
   * @{
   */
 
-/** @defgroup DBGMCU_LL_EF_ID LL DBGMCU Identifications
+/** @defgroup DBGMCU_LL_EF_ID DBGMCU Identifications
   * @{
   */
 
@@ -230,6 +264,9 @@ extern "C" {
   *         @arg @ref LL_DBGMCU_DEV_ID_C53X_C542 (*)
   *         @arg @ref LL_DBGMCU_DEV_ID_C55X_C562 (*)
   *         @arg @ref LL_DBGMCU_DEV_ID_C59X_C5A3 (*)
+  *         @arg @ref LL_DBGMCU_DEV_ID_C5J1_C5K1 (*)
+  *         @arg @ref LL_DBGMCU_DEV_ID_C5P1_C5Q1 (*)
+  *
   * @note   (*) value not defined in all devices.
   */
 __STATIC_INLINE uint32_t LL_DBGMCU_GetDeviceID(void)
@@ -256,7 +293,7 @@ __STATIC_INLINE uint32_t LL_DBGMCU_GetRevisionID(void)
   * @}
   */
 
-/** @defgroup DBGMCU_LL_EF_LOW_POWER_MODE LL DBGMCU Debug Low power mode
+/** @defgroup DBGMCU_LL_EF_LOW_POWER_MODE DBGMCU Debug Low power mode
   * @{
   */
 
@@ -408,6 +445,122 @@ __STATIC_INLINE uint32_t LL_DBGMCU_IsEnabledDBGStandbyMode(void)
   * @}
   */
 
+/** @defgroup DBGMCU_LL_EF_TRACE_MANAGEMENT  DBGMCU Trace management
+  * @{
+  */
+
+/**
+  * @brief  Enable the trace pin output if SWD mode is selected.
+  * @rmtoll
+  *  CR    TRACE_IOEN    LL_DBGMCU_EnableTracePin \n
+  *  CR    TRACE_MODE    LL_DBGMCU_EnableTracePin
+  * @note   The I/O must be configured for JTDO/TRACESWO, the SWJ-DP
+  *         must be in SWD mode, and this bit set to 1.
+  */
+__STATIC_INLINE void LL_DBGMCU_EnableTracePin(uint32_t trace_mode)
+{
+  STM32_MODIFY_REG(DBGMCU->CR, (DBGMCU_CR_TRACE_IOEN | DBGMCU_CR_TRACE_MODE), (DBGMCU_CR_TRACE_IOEN | trace_mode));
+}
+
+/**
+  * @brief  Disable the Trace pin output.
+  * @rmtoll
+  *  CR    TRACE_IOEN    LL_DBGMCU_DisableTracePin
+  * @note   The I/O must be configured for JTDO/TRACESWO, the SWJ-DP
+  *         must be in SWD mode, and this bit set to 1.
+  */
+__STATIC_INLINE void LL_DBGMCU_DisableTracePin(void)
+{
+  STM32_CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_TRACE_IOEN);
+}
+
+/**
+  * @brief  Check if Trace pin output is enabled or disabled.
+  * @rmtoll
+  *  CR    TRACE_IOEN    LL_DBGMCU_IsEnabledTracePin
+  * @note   The I/O must be configured for JTDO/TRACESWO, the SWJ-DP
+  *         must be in SWD mode, and this bit set to 1.
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_DBGMCU_IsEnabledTracePin(void)
+{
+  return ((STM32_READ_BIT(DBGMCU->CR, DBGMCU_CR_TRACE_IOEN) == (DBGMCU_CR_TRACE_IOEN)) ? 1UL : 0UL);
+}
+
+/**
+  * @brief  Enable the Trace port and clock.
+  * @rmtoll
+  *  CR    TRACE_EN    LL_DBGMCU_EnableTrace
+  */
+__STATIC_INLINE void LL_DBGMCU_EnableTrace(void)
+{
+  STM32_SET_BIT(DBGMCU->CR, DBGMCU_CR_TRACE_EN);
+}
+
+/**
+  * @brief  Disable the Trace port and clock.
+  * @rmtoll
+  *  CR    TRACE_EN    LL_DBGMCU_DisableTrace
+  */
+__STATIC_INLINE void LL_DBGMCU_DisableTrace(void)
+{
+  STM32_CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_TRACE_EN);
+}
+
+/**
+  * @brief  Check if the Trace port and clock is enabled or disabled.
+  * @rmtoll
+  *  CR    TRACE_EN    LL_DBGMCU_IsEnabledTrace
+  * @retval State of bit (1 or 0).
+  */
+__STATIC_INLINE uint32_t LL_DBGMCU_IsEnabledTrace(void)
+{
+  return ((STM32_READ_BIT(DBGMCU->CR, DBGMCU_CR_TRACE_EN) == DBGMCU_CR_TRACE_EN) ? 1UL : 0UL);
+}
+
+/**
+  * @brief  Get Trace pin mode control.
+  * @rmtoll
+  *  CR    TRACE_IOEN    LL_DBGMCU_GetTracePinMode\n
+  *  CR    TRACE_MODE    LL_DBGMCU_GetTracePinMode
+  * @retval Returned value can be one of the following values:
+  *         @arg @ref LL_DBGMCU_TRACE_ASYNCH
+  *         @arg @ref LL_DBGMCU_TRACE_SYNCH_SIZE1
+  *         @arg @ref LL_DBGMCU_TRACE_SYNCH_SIZE2
+  *         @arg @ref LL_DBGMCU_TRACE_SYNCH_SIZE4
+  */
+__STATIC_INLINE uint32_t LL_DBGMCU_GetTracePinMode(void)
+{
+  return (uint32_t)(STM32_READ_BIT(DBGMCU->CR,  DBGMCU_CR_TRACE_MODE));
+}
+
+/**
+  * @brief  Configure the Trace.
+  * @rmtoll
+  *  CR    TRACE_IOEN    LL_DBGMCU_ConfigTrace \n
+  *  CR    TRACE_MODE    LL_DBGMCU_ConfigTrace
+  * @param  trace_en This parameter can be one of the following values:
+  *         @arg @ref LL_DBGMCU_TRACE_DISABLE
+  *         @arg @ref LL_DBGMCU_TRACE_ENABLE
+  * @param  trace_pin_mode This parameter can be one of the following values:
+  *         @arg @ref LL_DBGMCU_TRACE_PIN_DISABLE
+  *         @arg @ref LL_DBGMCU_TRACE_PIN_ENABLE
+  * @param  trace_mode This parameter can be one of the following values:
+  *         @arg @ref LL_DBGMCU_TRACE_ASYNCH
+  *         @arg @ref LL_DBGMCU_TRACE_SYNCH_SIZE1
+  *         @arg @ref LL_DBGMCU_TRACE_SYNCH_SIZE2
+  *         @arg @ref LL_DBGMCU_TRACE_SYNCH_SIZE4
+  */
+__STATIC_INLINE void LL_DBGMCU_ConfigTrace(uint32_t trace_en, uint32_t trace_pin_mode, uint32_t trace_mode)
+{
+  STM32_MODIFY_REG(DBGMCU->CR, (DBGMCU_CR_TRACE_IOEN | DBGMCU_CR_TRACE_EN | DBGMCU_CR_TRACE_MODE),
+                   (trace_en | trace_pin_mode | trace_mode));
+}
+
+/**
+  * @}
+  */
+
 /** @defgroup DBGMCU_LL_EF_FREEZE_UNFREEZE LL DBGMCU Freeze/Unfreeze
   * @{
   */
@@ -418,24 +571,17 @@ __STATIC_INLINE uint32_t LL_DBGMCU_IsEnabledDBGStandbyMode(void)
   *  APB1LFZR    DBG_xxxx_STOP    LL_DBGMCU_APB1_GRP1_FreezePeriph
   * @param  periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_DBGMCU_TIM2_STOP
-  * @if (TIM3)
   *         @arg @ref LL_DBGMCU_TIM3_STOP (*)
-  * @endif
-  * @if (TIM4)
   *         @arg @ref LL_DBGMCU_TIM4_STOP (*)
-  * @endif
-  * @if (TIM5)
   *         @arg @ref LL_DBGMCU_TIM5_STOP (*)
-  * @endif
   *         @arg @ref LL_DBGMCU_TIM6_STOP
   *         @arg @ref LL_DBGMCU_TIM7_STOP
   *         @arg @ref LL_DBGMCU_TIM12_STOP
   *         @arg @ref LL_DBGMCU_WWDG_STOP
   *         @arg @ref LL_DBGMCU_IWDG_STOP
   *         @arg @ref LL_DBGMCU_I2C1_STOP
-  * @if (I2C2)
   *         @arg @ref LL_DBGMCU_I2C2_STOP (*)
-  * @endif
+  *         @arg @ref LL_DBGMCU_I2C3_STOP (*)
   *         @arg @ref LL_DBGMCU_I3C1_STOP
   *
   * @note   (*) value not defined in all devices.
@@ -451,24 +597,17 @@ __STATIC_INLINE void LL_DBGMCU_APB1_GRP1_FreezePeriph(uint32_t periphs)
   *  APB1LFZR    DBG_xxxx_STOP    LL_DBGMCU_APB1_GRP1_UnFreezePeriph
   * @param  periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_DBGMCU_TIM2_STOP
-  * @if (TIM3)
   *         @arg @ref LL_DBGMCU_TIM3_STOP (*)
-  * @endif
-  * @if (TIM4)
   *         @arg @ref LL_DBGMCU_TIM4_STOP (*)
-  * @endif
-  * @if (TIM5)
   *         @arg @ref LL_DBGMCU_TIM5_STOP (*)
-  * @endif
   *         @arg @ref LL_DBGMCU_TIM6_STOP
   *         @arg @ref LL_DBGMCU_TIM7_STOP
   *         @arg @ref LL_DBGMCU_TIM12_STOP
   *         @arg @ref LL_DBGMCU_WWDG_STOP
   *         @arg @ref LL_DBGMCU_IWDG_STOP
   *         @arg @ref LL_DBGMCU_I2C1_STOP
-  * @if (I2C2)
   *         @arg @ref LL_DBGMCU_I2C2_STOP (*)
-  * @endif
+  *         @arg @ref LL_DBGMCU_I2C3_STOP (*)
   *         @arg @ref LL_DBGMCU_I3C1_STOP
   *
   * @note   (*) value not defined in all devices.
@@ -483,15 +622,13 @@ __STATIC_INLINE void LL_DBGMCU_APB1_GRP1_UnFreezePeriph(uint32_t periphs)
   * @rmtoll
   *  APB2FZR    DBG_XXXX_STOP    LL_DBGMCU_APB2_GRP1_FreezePeriph
   * @param  periphs This parameter can be a combination of the following values:
-  *         @arg @ref LL_DBGMCU_TIM1_STOP
-  *         @arg @ref LL_DBGMCU_TIM8_STOP
-  *         @arg @ref LL_DBGMCU_TIM15_STOP
-  * @if (TIM16)
+  *         @arg @ref LL_DBGMCU_TIM1_STOP (*)
+  *         @arg @ref LL_DBGMCU_TIM8_STOP (*)
+  *         @arg @ref LL_DBGMCU_TIM15_STOP (*)
   *         @arg @ref LL_DBGMCU_TIM16_STOP (*)
-  * @endif
-  * @if (TIM17)
   *         @arg @ref LL_DBGMCU_TIM17_STOP (*)
-  * @endif
+  *         @arg @ref LL_DBGMCU_TIM20_STOP (*)
+  *         @arg @ref LL_DBGMCU_GFXTIM_STOP (*)
   *
   * @note   (*) value not defined in all devices.
   */
@@ -505,15 +642,13 @@ __STATIC_INLINE void LL_DBGMCU_APB2_GRP1_FreezePeriph(uint32_t periphs)
   * @rmtoll
   *  APB2FZR    DBG_XXXX_STOP    LL_DBGMCU_APB2_GRP1_UnFreezePeriph
   * @param  periphs This parameter can be a combination of the following values:
-  *         @arg @ref LL_DBGMCU_TIM1_STOP
-  *         @arg @ref LL_DBGMCU_TIM8_STOP
-  *         @arg @ref LL_DBGMCU_TIM15_STOP
-  * @if (TIM16)
+  *         @arg @ref LL_DBGMCU_TIM1_STOP (*)
+  *         @arg @ref LL_DBGMCU_TIM8_STOP (*)
+  *         @arg @ref LL_DBGMCU_TIM15_STOP (*)
   *         @arg @ref LL_DBGMCU_TIM16_STOP (*)
-  * @endif
-  * @if (TIM17)
   *         @arg @ref LL_DBGMCU_TIM17_STOP (*)
-  * @endif
+  *         @arg @ref LL_DBGMCU_TIM20_STOP (*)
+  *         @arg @ref LL_DBGMCU_GFXTIM_STOP (*)
   *
   * @note   (*) value not defined in all devices.
   */
@@ -527,10 +662,11 @@ __STATIC_INLINE void LL_DBGMCU_APB2_GRP1_UnFreezePeriph(uint32_t periphs)
   * @rmtoll
   *  APB3FZR    DBG_XXXX_STOP    LL_DBGMCU_APB3_GRP1_FreezePeriph
   * @param  periphs This parameter can be a combination of the following values:
-#if defined(LPTIM1)
-  *         @arg @ref LL_DBGMCU_LPTIM1_STOP
-#endif
+  *         @arg @ref LL_DBGMCU_LPTIM1_STOP (*)
   *         @arg @ref LL_DBGMCU_RTC_STOP
+  *         @arg @ref LL_DBGMCU_I2C3_STOP (*)
+  *
+  * @note   (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_DBGMCU_APB3_GRP1_FreezePeriph(uint32_t periphs)
 {
@@ -542,10 +678,11 @@ __STATIC_INLINE void LL_DBGMCU_APB3_GRP1_FreezePeriph(uint32_t periphs)
   * @rmtoll
   *  APB3FZR    DBG_XXXX_STOP    LL_DBGMCU_APB3_GRP1_UnFreezePeriph
   * @param  periphs This parameter can be a combination of the following values:
-#if defined(LPTIM1)
-  *         @arg @ref LL_DBGMCU_LPTIM1_STOP
-#endif
+  *         @arg @ref LL_DBGMCU_LPTIM1_STOP (*)
   *         @arg @ref LL_DBGMCU_RTC_STOP
+  *         @arg @ref LL_DBGMCU_I2C3_STOP (*)
+  *
+  * @note   (*) value not defined in all devices.
   */
 __STATIC_INLINE void LL_DBGMCU_APB3_GRP1_UnFreezePeriph(uint32_t periphs)
 {
@@ -561,42 +698,18 @@ __STATIC_INLINE void LL_DBGMCU_APB3_GRP1_UnFreezePeriph(uint32_t periphs)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH1_STOP
   *         @arg @ref LL_DBGMCU_LPDMA1_CH2_STOP
   *         @arg @ref LL_DBGMCU_LPDMA1_CH3_STOP
-  * @if (LPDMA1_CH4)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH4_STOP (*)
-  * @endif
-  * @if (LPDMA1_CH5)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH5_STOP (*)
-  * @endif
-  * @if (LPDMA1_CH6)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH6_STOP (*)
-  * @endif
-  * @if (LPDMA1_CH7)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH7_STOP (*)
-  * @endif
-  * @if (LPDMA2_CH0)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH0_STOP
-  * @endif
-  * @if (LPDMA2_CH1)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH1_STOP
-  * @endif
-  * @if (LPDMA2_CH2)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH2_STOP
-  * @endif
-  * @if (LPDMA2_CH3)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH3_STOP
-  * @endif
-  * @if (LPDMA2_CH4)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH4_STOP (*)
-  * @endif
-  * @if (LPDMA2_CH5)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH5_STOP (*)
-  * @endif
-  * @if (LPDMA2_CH6)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH6_STOP (*)
-  * @endif
-  * @if (LPDMA2_CH7)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH7_STOP (*)
-  * @endif
   *
   * @note   (*) value not defined in all devices.
   */
@@ -614,42 +727,18 @@ __STATIC_INLINE void LL_DBGMCU_AHB1_GRP1_FreezePeriph(uint32_t periphs)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH1_STOP
   *         @arg @ref LL_DBGMCU_LPDMA1_CH2_STOP
   *         @arg @ref LL_DBGMCU_LPDMA1_CH3_STOP
-  * @if (LPDMA1_CH4)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH4_STOP (*)
-  * @endif
-  * @if (LPDMA1_CH5)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH5_STOP (*)
-  * @endif
-  * @if (LPDMA1_CH6)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH6_STOP (*)
-  * @endif
-  * @if (LPDMA1_CH7)
   *         @arg @ref LL_DBGMCU_LPDMA1_CH7_STOP (*)
-  * @endif
-  * @if (LPDMA2_CH0)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH0_STOP
-  * @endif
-  * @if (LPDMA2_CH1)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH1_STOP
-  * @endif
-  * @if (LPDMA2_CH2)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH2_STOP
-  * @endif
-  * @if (LPDMA2_CH3)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH3_STOP
-  * @endif
-  * @if (LPDMA2_CH4)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH4_STOP (*)
-  * @endif
-  * @if (LPDMA2_CH5)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH5_STOP (*)
-  * @endif
-  * @if (LPDMA2_CH6)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH6_STOP (*)
-  * @endif
-  * @if (LPDMA2_CH7)
   *         @arg @ref LL_DBGMCU_LPDMA2_CH7_STOP (*)
-  * @endif
   *
   * @note   (*) value not defined in all devices.
   */

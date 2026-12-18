@@ -23,12 +23,14 @@
 extern "C" {
 #endif /* __cplusplus */
 
+#if defined (USB_DRD_FS)
 /* Private functions ---------------------------------------------------------*/
 /* Private constants ---------------------------------------------------------*/
 #ifndef USB_CORE_CURRENT_MODE_MAX_DELAY_CYCLES
 #define USB_CORE_CURRENT_MODE_MAX_DELAY_CYCLES        (200U * (SystemCoreClock / 1000U))
 #endif /* USB_CORE_CURRENT_MODE_MAX_DELAY_CYCLES */
 
+#define USB_CORE_MAX_PACKET_SIZE              (1024U)
 #define USB_CORE_IN_EP_DIR_MSK                (0x80U)    /*!< IN Endpoint Direction Mask */
 
 /**
@@ -502,6 +504,8 @@ typedef struct
   usb_core_port_speed_t (* host_get_port_speed)(uint32_t instance);                  /*!< USB host get port speed     */
   uint32_t (* core_get_dma_status)(uint32_t instance);                               /*!< USB core get DMA status     */
 } usb_core_hcd_driver_t;
+
+#endif /* defined (USB_DRD_FS) */
 
 #ifdef __cplusplus
 }

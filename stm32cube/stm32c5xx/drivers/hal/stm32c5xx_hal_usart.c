@@ -215,8 +215,7 @@ USE_ASSERT_DBG_STATE             |    Not defined    | Enable state checks for H
   *         divided by the smallest oversampling used on the USART (i.e. 8).
   * @retval 1U (baud_rate is valid) or 0U (baud_rate is invalid)
   */
-#define IS_USART_BAUD_RATE(baud_rate) ((baud_rate) <= 18000000U     \
-                                       && (baud_rate) > 0U)
+#define IS_USART_BAUD_RATE(baud_rate) (((baud_rate) <= 18000000U) && ((baud_rate) > 0U))
 
 /**
   * @brief Ensure that the number of transferred data is valid.
@@ -623,14 +622,40 @@ static hal_status_t USART_Start_TransmitReceive_DMA(hal_usart_handle_t *husart, 
   * @{
   */
 
-/** @addtogroup USART_Exported_Functions_Group1
+/** @addtogroup USART_Exported_Functions_Group1 Initialization, de-initialization and get instance functions
   * @{
-This subsection provides a set of functions to initialize and deinitialize the USART in
-synchronous mode.
-  - Call the function HAL_USART_Init() to initialize the selected USART handle and associate an instance.
-  - Call the function HAL_USART_DeInit() to deinitialize the given HAL USART instance by stopping any ongoing process
-  and resetting the state machine.
+  A set of functions allowing to initialize and deinitialize the USARTx peripheral:
+  - HAL_USART_Init(): initialize the selected device with the USART instance.
+  - HAL_USART_DeInit(): disable the peripheral.
+  - HAL_USART_GetInstance() : Return the HAL USART instance from the handle.
+  - HAL_USART_GetLLInstance() : Return the HAL USART handle state.
   */
+
+/**
+  * @brief  Return the HAL USART instance from the handle.
+  * @param  husart Pointer to a @ref hal_usart_handle_t.
+  * @return HAL USART instance.
+  */
+hal_usart_t HAL_USART_GetInstance(const hal_usart_handle_t *husart)
+{
+  ASSERT_DBG_PARAM(husart != NULL);
+  ASSERT_DBG_PARAM(IS_USART_INSTANCE((USART_TypeDef *)((uint32_t)husart->instance)));
+
+  return husart->instance;
+}
+
+/**
+  * @brief  Return the LL USART instance from the handle.
+  * @param  husart Pointer to a @ref hal_usart_handle_t.
+  * @return Pointer to USART_TypeDef instance.
+  */
+USART_TypeDef *HAL_USART_GetLLInstance(const hal_usart_handle_t *husart)
+{
+  ASSERT_DBG_PARAM(husart != NULL);
+  ASSERT_DBG_PARAM(IS_USART_INSTANCE((USART_TypeDef *)((uint32_t)husart->instance)));
+
+  return USART_GET_INSTANCE(husart);
+}
 
 /**
   * @brief Initialize the USART handler for the associated instance.
@@ -949,6 +974,13 @@ hal_status_t HAL_USART_SetWordLength(const hal_usart_handle_t *husart, hal_usart
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_WORD_LENGTH(word_length));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_WORD_LENGTH(word_length))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
   p_usartx = USART_GET_INSTANCE(husart);
@@ -994,6 +1026,13 @@ hal_status_t HAL_USART_SetParity(const hal_usart_handle_t *husart, hal_usart_par
 
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_PARITY(parity));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_PARITY(parity))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
@@ -1041,6 +1080,13 @@ hal_status_t HAL_USART_SetStopBits(const hal_usart_handle_t *husart, hal_usart_s
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_STOP_BITS(stop_bits));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_STOP_BITS(stop_bits))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
   p_usartx = USART_GET_INSTANCE(husart);
@@ -1087,6 +1133,13 @@ hal_status_t HAL_USART_SetXferDirection(const hal_usart_handle_t *husart, hal_us
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_DIRECTION(xfer_direction));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_DIRECTION(xfer_direction))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
   p_usartx = USART_GET_INSTANCE(husart);
@@ -1128,6 +1181,13 @@ hal_status_t HAL_USART_SetClockPolarity(const hal_usart_handle_t *husart, hal_us
 
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_CLOCK_POLARITY(clock_polarity));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_CLOCK_POLARITY(clock_polarity))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
@@ -1174,6 +1234,13 @@ hal_status_t HAL_USART_SetClockPhase(const hal_usart_handle_t *husart, hal_usart
 
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_CLOCK_PHASE(clock_phase));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_CLOCK_PHASE(clock_phase))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
@@ -1222,6 +1289,13 @@ hal_status_t HAL_USART_SetLastBitClockPulse(const hal_usart_handle_t *husart,
 
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_CLOCK_LAST_BIT(clock_last_bit));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_CLOCK_LAST_BIT(clock_last_bit))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
@@ -1273,6 +1347,13 @@ hal_status_t HAL_USART_SetBaudRate(const hal_usart_handle_t *husart, uint32_t ba
 
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_BAUD_RATE(baud_rate));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_BAUD_RATE(baud_rate))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
@@ -1341,6 +1422,13 @@ hal_status_t HAL_USART_SetMode(hal_usart_handle_t *husart, hal_usart_mode_t mode
 
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_MODE(mode));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_MODE(mode))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
@@ -1507,6 +1595,13 @@ hal_status_t HAL_USART_SetTxFifoThreshold(hal_usart_handle_t *husart, hal_usart_
 
   ASSERT_DBG_PARAM(IS_USART_FIFO_THRESHOLD(tx_fifo_threshold));
 
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_FIFO_THRESHOLD(tx_fifo_threshold))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
+
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
   USART_ENSURE_INSTANCE_DISABLED(p_usartx);
@@ -1556,6 +1651,13 @@ hal_status_t HAL_USART_SetRxFifoThreshold(hal_usart_handle_t *husart, hal_usart_
   p_usartx = USART_GET_INSTANCE(husart);
 
   ASSERT_DBG_PARAM(IS_USART_FIFO_THRESHOLD(rx_fifo_threshold));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_FIFO_THRESHOLD(rx_fifo_threshold))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
@@ -1620,6 +1722,13 @@ hal_status_t HAL_USART_SetSlaveSelect(const hal_usart_handle_t *husart, hal_usar
 
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_SLAVE_SELECT_CONFIG(slave_select));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_SLAVE_SELECT_CONFIG(slave_select))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 
@@ -3247,6 +3356,13 @@ hal_status_t HAL_USART_SendRequest(hal_usart_handle_t *husart, hal_usart_request
 
   ASSERT_DBG_PARAM(husart != NULL);
   ASSERT_DBG_PARAM(IS_USART_REQUEST_PARAMETER(request));
+
+#if defined(USE_HAL_CHECK_PARAM) && (USE_HAL_CHECK_PARAM == 1)
+  if (!IS_USART_REQUEST_PARAMETER(request))
+  {
+    return HAL_INVALID_PARAM;
+  }
+#endif /* USE_HAL_CHECK_PARAM */
 
   ASSERT_DBG_STATE(husart->global_state, HAL_USART_STATE_IDLE);
 

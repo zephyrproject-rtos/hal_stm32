@@ -78,8 +78,8 @@ extern "C" {
 /**
   * @brief  EXTI Line number.
   */
-#if defined(EXTI_IMR2_IM43)
-#define LL_EXTI_LINE_NB                     44U
+#if defined(EXTI_IMR2_IM40)
+#define LL_EXTI_LINE_NB                     40U
 #else
 #if defined(EXTI_IMR2_EM37)
 #define LL_EXTI_LINE_NB                     39U
@@ -88,7 +88,7 @@ extern "C" {
 #else
 #define LL_EXTI_LINE_NB                     36U
 #endif /* defined(EXTI_IMR2_EM37) */
-#endif /* defined(EXTI_IMR2_IM43) */
+#endif /* defined(EXTI_IMR2_IM40) */
 /**
   * @}
   */
@@ -140,17 +140,49 @@ extern "C" {
 #define LL_EXTI_LINE_21               EXTI_IMR1_IM21          /*!< Extended line 21 */
 #define LL_EXTI_LINE_22               EXTI_IMR1_IM22          /*!< Extended line 22 */
 #define LL_EXTI_LINE_23               EXTI_IMR1_IM23          /*!< Extended line 23 */
+#if defined(EXTI_IMR2_IM40)
+#if defined(EXTI_IMR1_IM24)
 #define LL_EXTI_LINE_24               EXTI_IMR1_IM24          /*!< Extended line 24 */
+#endif /* EXTI_IMR1_IM24 */
+#else
+#define LL_EXTI_LINE_24               EXTI_IMR1_IM24          /*!< Extended line 24 */
+#endif /* EXTI_IMR2_IM40 */
 #define LL_EXTI_LINE_25               EXTI_IMR1_IM25          /*!< Extended line 25 */
 #define LL_EXTI_LINE_26               EXTI_IMR1_IM26          /*!< Extended line 26 */
+#if defined(EXTI_IMR2_IM40)
+#if defined(EXTI_IMR1_IM27)
 #define LL_EXTI_LINE_27               EXTI_IMR1_IM27          /*!< Extended line 27 */
+#endif /* EXTI_IMR1_IM27 */
+#else
+#define LL_EXTI_LINE_27               EXTI_IMR1_IM27          /*!< Extended line 27 */
+#endif /* EXTI_IMR2_IM40 */
 #define LL_EXTI_LINE_28               EXTI_IMR1_IM28          /*!< Extended line 28 */
 #define LL_EXTI_LINE_29               EXTI_IMR1_IM29          /*!< Extended line 29 */
 #define LL_EXTI_LINE_30               EXTI_IMR1_IM30          /*!< Extended line 30 */
+#if defined(EXTI_IMR2_IM40)
+#if defined(EXTI_IMR1_IM31)
 #define LL_EXTI_LINE_31               EXTI_IMR1_IM31          /*!< Extended line 31 */
+#endif /* EXTI_IMR1_IM31 */
+#else
+#define LL_EXTI_LINE_31               EXTI_IMR1_IM31          /*!< Extended line 31 */
+#endif /* EXTI_IMR2_IM40 */
+#if defined(EXTI_IMR2_IM40)
+#if defined(EXTI_IMR1_IM24)
+#define LL_EXTI_LINE_ALL_0_31         0x7FFFFFFFU             /*!< All extended lines */
+#else
+#define LL_EXTI_LINE_ALL_0_31         0x76FFFFFFU             /*!< All extended lines */
+#endif /* EXTI_IMR1_IM24 */
+#else
 #define LL_EXTI_LINE_ALL_0_31         0xFFFFFFFFU             /*!< All extended lines */
+#endif /* EXTI_IMR2_IM40 */
 
+#if defined(EXTI_IMR2_IM40)
+#if defined(EXTI_IMR2_IM32)
 #define LL_EXTI_LINE_32               EXTI_IMR2_IM32          /*!< Extended line 32 */
+#endif /* EXTI_IMR2_IM32 */
+#else
+#define LL_EXTI_LINE_32               EXTI_IMR2_IM32          /*!< Extended line 32 */
+#endif /* EXTI_IMR2_IM40 */
 #define LL_EXTI_LINE_33               EXTI_IMR2_IM33          /*!< Extended line 33 */
 #define LL_EXTI_LINE_34               EXTI_IMR2_IM34          /*!< Extended line 34 */
 #define LL_EXTI_LINE_35               EXTI_IMR2_IM35          /*!< Extended line 35 */
@@ -166,17 +198,15 @@ extern "C" {
 #if defined(EXTI_IMR2_IM39)
 #define LL_EXTI_LINE_39               EXTI_IMR2_IM39          /*!< Extended line 39 */
 #endif /* EXTI_IMR2_IM39 */
-#if defined(EXTI_IMR2_IM41)
-#define LL_EXTI_LINE_41               EXTI_IMR2_IM41          /*!< Extended line 41 */
-#endif /* EXTI_IMR2_IM41 */
-#if defined(EXTI_IMR2_IM42)
-#define LL_EXTI_LINE_42               EXTI_IMR2_IM42          /*!< Extended line 42 */
-#endif /* EXTI_IMR2_IM42 */
-#if defined(EXTI_IMR2_IM43)
-#define LL_EXTI_LINE_43               EXTI_IMR2_IM43          /*!< Extended line 43 */
-#endif /* EXTI_IMR2_IM43 */
-#if defined(EXTI_IMR2_IM43)
-#define LL_EXTI_LINE_ALL_32_63        0x00000FFFU             /*!< All extended lines */
+#if defined(EXTI_IMR2_IM40)
+#define LL_EXTI_LINE_40               EXTI_IMR2_IM40          /*!< Extended line 40 */
+#endif /* EXTI_IMR2_IM40 */
+#if defined(EXTI_IMR2_IM40)
+#if defined(EXTI_IMR2_IM37)
+#define LL_EXTI_LINE_ALL_32_63        0x0000017EU             /*!< All extended lines */
+#else
+#define LL_EXTI_LINE_ALL_32_63        0x0000016EU             /*!< All extended lines */
+#endif /* EXTI_IMR2_IM37 */
 #else
 #if defined(EXTI_IMR2_IM37)
 #define LL_EXTI_LINE_ALL_32_63        0x000000EFU             /*!< All extended lines */
@@ -185,7 +215,7 @@ extern "C" {
 #else
 #define LL_EXTI_LINE_ALL_32_63        0x0000000FU             /*!< All extended lines */
 #endif /* EXTI_IMR2_IM37 */
-#endif /* EXTI_IMR2_IM43 */
+#endif /* EXTI_IMR2_IM40 */
 /**
   * @}
   */
@@ -343,7 +373,9 @@ extern "C" {
   *         @arg @ref LL_EXTI_LINE_28
   *         @arg @ref LL_EXTI_LINE_29
   *         @arg @ref LL_EXTI_LINE_30
-  *         @arg @ref LL_EXTI_LINE_31
+  * @if EXTI_IMR1_IM31
+  *         @arg @ref LL_EXTI_LINE_31(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_ALL_0_31
   * @note The reset value for the direct or internal lines (see RM)
   *       is set to 1 in order to enable the interrupt by default.
@@ -360,7 +392,9 @@ __STATIC_INLINE void LL_EXTI_EnableIT_0_31(uint32_t exti_line)
   * @rmtoll
   *  IMR2         IMx           LL_EXTI_EnableIT_32_63
   * @param exti_line This parameter can be one of the following values:
-  *         @arg @ref LL_EXTI_LINE_32
+  * @if EXTI_IMR2_IM32
+  *         @arg @ref LL_EXTI_LINE_32(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_33
   *         @arg @ref LL_EXTI_LINE_34
   *         @arg @ref LL_EXTI_LINE_35
@@ -435,7 +469,9 @@ __STATIC_INLINE void LL_EXTI_EnableIT_32_63(uint32_t exti_line)
   *         @arg @ref LL_EXTI_LINE_28
   *         @arg @ref LL_EXTI_LINE_29
   *         @arg @ref LL_EXTI_LINE_30
-  *         @arg @ref LL_EXTI_LINE_31
+  * @if EXTI_IMR1_IM31
+  *         @arg @ref LL_EXTI_LINE_31(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_ALL_0_31
   * @note The reset value for the direct or internal lines (see RM)
   *       is set to 1 in order to enable the interrupt by default.
@@ -452,7 +488,9 @@ __STATIC_INLINE void LL_EXTI_DisableIT_0_31(uint32_t exti_line)
   * @rmtoll
   *  IMR2         IMx           LL_EXTI_DisableIT_32_63
   * @param exti_line This parameter can be one of the following values:
-  *         @arg @ref LL_EXTI_LINE_32
+  * @if EXTI_IMR2_IM32
+  *         @arg @ref LL_EXTI_LINE_32(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_33
   *         @arg @ref LL_EXTI_LINE_34
   *         @arg @ref LL_EXTI_LINE_35
@@ -527,7 +565,9 @@ __STATIC_INLINE void LL_EXTI_DisableIT_32_63(uint32_t exti_line)
   *         @arg @ref LL_EXTI_LINE_28
   *         @arg @ref LL_EXTI_LINE_29
   *         @arg @ref LL_EXTI_LINE_30
-  *         @arg @ref LL_EXTI_LINE_31
+  * @if EXTI_IMR1_IM31
+  *         @arg @ref LL_EXTI_LINE_31(*)
+  * @endif
   * @note The reset value for the direct or internal lines (see RM)
   *       is set to 1 in order to enable the interrupt by default.
   *       Bits are set automatically at power-on.
@@ -544,7 +584,9 @@ __STATIC_INLINE uint32_t LL_EXTI_IsEnabledIT_0_31(uint32_t exti_line)
   * @rmtoll
   *  IMR2         IMx           LL_EXTI_IsEnabledIT_32_63
   * @param exti_line This parameter can be one of the following values:
-  *         @arg @ref LL_EXTI_LINE_32
+  * @if EXTI_IMR2_IM32
+  *         @arg @ref LL_EXTI_LINE_32(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_33
   *         @arg @ref LL_EXTI_LINE_34
   *         @arg @ref LL_EXTI_LINE_35
@@ -627,7 +669,9 @@ __STATIC_INLINE uint32_t LL_EXTI_IsEnabledIT_32_63(uint32_t exti_line)
   *         @arg @ref LL_EXTI_LINE_28
   *         @arg @ref LL_EXTI_LINE_29
   *         @arg @ref LL_EXTI_LINE_30
-  *         @arg @ref LL_EXTI_LINE_31
+  * @if EXTI_IMR1_IM31
+  *         @arg @ref LL_EXTI_LINE_31(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_ALL_0_31
   * @note   (*)Please check each device line mapping for EXTI Line availability
   */
@@ -641,7 +685,9 @@ __STATIC_INLINE void LL_EXTI_EnableEvent_0_31(uint32_t exti_line)
   * @rmtoll
   *  EMR2         EMx           LL_EXTI_EnableEvent_32_63
   * @param exti_line This parameter can be a combination of the following values:
-  *         @arg @ref LL_EXTI_LINE_32
+  * @if EXTI_IMR2_IM32
+  *         @arg @ref LL_EXTI_LINE_32(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_33
   *         @arg @ref LL_EXTI_LINE_34
   *         @arg @ref LL_EXTI_LINE_35
@@ -713,7 +759,9 @@ __STATIC_INLINE void LL_EXTI_EnableEvent_32_63(uint32_t exti_line)
   *         @arg @ref LL_EXTI_LINE_28
   *         @arg @ref LL_EXTI_LINE_29
   *         @arg @ref LL_EXTI_LINE_30
-  *         @arg @ref LL_EXTI_LINE_31
+  * @if EXTI_IMR1_IM31
+  *         @arg @ref LL_EXTI_LINE_31(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_ALL_0_31
   * @note   (*)Please check each device line mapping for EXTI Line availability
   */
@@ -727,7 +775,9 @@ __STATIC_INLINE void LL_EXTI_DisableEvent_0_31(uint32_t exti_line)
   * @rmtoll
   *  EMR2         EMx           LL_EXTI_DisableEvent_32_63
   * @param exti_line This parameter can be a combination of the following values:
-  *         @arg @ref LL_EXTI_LINE_32
+  * @if EXTI_IMR2_IM32
+  *         @arg @ref LL_EXTI_LINE_32(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_33
   *         @arg @ref LL_EXTI_LINE_34
   *         @arg @ref LL_EXTI_LINE_35
@@ -799,7 +849,9 @@ __STATIC_INLINE void LL_EXTI_DisableEvent_32_63(uint32_t exti_line)
   *         @arg @ref LL_EXTI_LINE_28
   *         @arg @ref LL_EXTI_LINE_29
   *         @arg @ref LL_EXTI_LINE_30
-  *         @arg @ref LL_EXTI_LINE_31
+  * @if EXTI_IMR1_IM31
+  *         @arg @ref LL_EXTI_LINE_31(*)
+  * @endif
   * @note   (*)Please check each device line mapping for EXTI Line availability
   * @retval State of bit (1 or 0).
   */
@@ -813,7 +865,9 @@ __STATIC_INLINE uint32_t LL_EXTI_IsEnabledEvent_0_31(uint32_t exti_line)
   * @rmtoll
   *  EMR2         EMx           LL_EXTI_IsEnabledEvent_32_63
   * @param exti_line This parameter can be a combination of the following values:
-  *         @arg @ref LL_EXTI_LINE_32
+  * @if EXTI_IMR2_IM32
+  *         @arg @ref LL_EXTI_LINE_32(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_33
   *         @arg @ref LL_EXTI_LINE_34
   *         @arg @ref LL_EXTI_LINE_35
@@ -899,11 +953,17 @@ __STATIC_INLINE void LL_EXTI_EnableRisingTrig_0_31(uint32_t exti_line)
   *  RTSR2        RTx           LL_EXTI_EnableRisingTrig_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note The configurable wakeup lines are edge-triggered. No glitch must be generated on these lines.
   *         If a rising edge on a configurable interrupt
@@ -961,11 +1021,17 @@ __STATIC_INLINE void LL_EXTI_DisableRisingTrig_0_31(uint32_t exti_line)
   *  RTSR2        RTx           LL_EXTI_DisableRisingTrig_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note The configurable wakeup lines are edge-triggered. No glitch must be generated on these lines.
   *         If a rising edge on a configurable interrupt
@@ -1017,11 +1083,17 @@ __STATIC_INLINE uint32_t LL_EXTI_IsEnabledRisingTrig_0_31(uint32_t exti_line)
   *  RTSR2        RTx           LL_EXTI_IsEnabledRisingTrig_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note (*)Please check each device line mapping for EXTI Line availability.
   * @retval State of bit (1 or 0).
@@ -1081,11 +1153,17 @@ __STATIC_INLINE void LL_EXTI_EnableFallingTrig_0_31(uint32_t exti_line)
   *  FTSR2        FTx           LL_EXTI_EnableFallingTrig_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note The configurable wakeup lines are edge-triggered. No glitch must be generated on these lines.
   *         If a falling edge on a configurable interrupt
@@ -1143,11 +1221,17 @@ __STATIC_INLINE void LL_EXTI_DisableFallingTrig_0_31(uint32_t exti_line)
   *  FTSR2        FTx           LL_EXTI_DisableFallingTrig_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note The configurable wakeup lines are edge-triggered. No glitch must be generated on these lines.
   *         If a falling edge on a configurable interrupt
@@ -1199,11 +1283,17 @@ __STATIC_INLINE uint32_t LL_EXTI_IsEnabledFallingTrig_0_31(uint32_t exti_line)
   *  FTSR2        FTx           LL_EXTI_IsEnabledFallingTrig_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note (*)Please check each device line mapping for EXTI Line availability.
   * @retval State of bit (1 or 0).
@@ -1251,7 +1341,7 @@ __STATIC_INLINE uint32_t LL_EXTI_IsEnabledFallingTrig_32_63(uint32_t exti_line)
   */
 __STATIC_INLINE void LL_EXTI_GenerateSWI_0_31(uint32_t exti_line)
 {
-  STM32_ATOMIC_SET_BIT_32(EXTI->SWIER1, exti_line);
+  STM32_WRITE_REG(EXTI->SWIER1, exti_line);
 }
 
 /**
@@ -1260,11 +1350,17 @@ __STATIC_INLINE void LL_EXTI_GenerateSWI_0_31(uint32_t exti_line)
   *  SWIER2       SWIx          LL_EXTI_GenerateSWI_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note If the interrupt is enabled on this line in the EXTI_IMR2, writing a 1 to
   *         this bit when it is at '0' sets the corresponding pending bit in EXTI_PR2
@@ -1275,7 +1371,7 @@ __STATIC_INLINE void LL_EXTI_GenerateSWI_0_31(uint32_t exti_line)
   */
 __STATIC_INLINE void LL_EXTI_GenerateSWI_32_63(uint32_t exti_line)
 {
-  STM32_ATOMIC_SET_BIT_32(EXTI->SWIER2, exti_line);
+  STM32_WRITE_REG(EXTI->SWIER2, exti_line);
 }
 
 /**
@@ -1324,11 +1420,17 @@ __STATIC_INLINE uint32_t LL_EXTI_IsActiveRisingFlag_0_31(uint32_t exti_line)
   *  RPR2          RPIFx           LL_EXTI_IsActiveRisingFlag_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note This bit is set when the Rising edge event arrives on the interrupt
   *         line. This bit is cleared by writing a 1 to the bit.
@@ -1379,11 +1481,17 @@ __STATIC_INLINE uint32_t LL_EXTI_ReadRisingFlag_0_31(uint32_t exti_line)
   *  RPR2          RPIFx           LL_EXTI_ReadRisingFlag_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note This bit is set when the falling edge event arrives on the interrupt
   *         line. This bit is cleared by writing a 1 to the bit.
@@ -1433,11 +1541,17 @@ __STATIC_INLINE void LL_EXTI_ClearRisingFlag_0_31(uint32_t exti_line)
   *  RPR2          RPIFx           LL_EXTI_ClearRisingFlag_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note This bit is set when the Rising edge event arrives on the interrupt
   *         line. This bit is cleared by writing a 1 to the bit.
@@ -1486,11 +1600,17 @@ __STATIC_INLINE uint32_t LL_EXTI_IsActiveFallingFlag_0_31(uint32_t exti_line)
   *  FPR2          FPIFx           LL_EXTI_IsActiveFallingFlag_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note This bit is set when the falling edge event arrives on the interrupt
   *         line. This bit is cleared by writing a 1 to the bit.
@@ -1541,11 +1661,17 @@ __STATIC_INLINE uint32_t LL_EXTI_ReadFallingFlag_0_31(uint32_t exti_line)
   *  FPR2          FPIFx           LL_EXTI_ReadFallingFlag_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note This bit is set when the falling edge event arrives on the interrupt
   *         line. This bit is cleared by writing a 1 to the bit.
@@ -1595,11 +1721,17 @@ __STATIC_INLINE void LL_EXTI_ClearFallingFlag_0_31(uint32_t exti_line)
   *  FPR2          FPIFx           LL_EXTI_ClearFallingFlag_32_63
   * @param exti_line This parameter can be a combination of the following values:
   *         @arg @ref LL_EXTI_LINE_34
-  * @if EXTI_IMR2_IM36
+  * @if EXTI_RTSR2_RT36
   *         @arg @ref LL_EXTI_LINE_36(*)
   * @endif
-  * @if EXTI_IMR2_IM39
+  * @if EXTI_RTSR2_RT38
+  *         @arg @ref LL_EXTI_LINE_38(*)
+  * @endif
+  * @if EXTI_RTSR2_RT39
   *         @arg @ref LL_EXTI_LINE_39(*)
+  * @endif
+  * @if EXTI_RTSR2_RT40
+  *         @arg @ref LL_EXTI_LINE_40(*)
   * @endif
   * @note This bit is set when the falling edge event arrives on the interrupt
   *         line. This bit is cleared by writing a 1 to the bit.
@@ -1780,7 +1912,9 @@ __STATIC_INLINE uint32_t LL_EXTI_GetEXTISource(uint32_t line)
   *         @arg @ref LL_EXTI_LINE_28
   *         @arg @ref LL_EXTI_LINE_29
   *         @arg @ref LL_EXTI_LINE_30
-  *         @arg @ref LL_EXTI_LINE_31
+  * @if EXTI_IMR1_IM31
+  *         @arg @ref LL_EXTI_LINE_31(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_ALL_0_31
   * @param priv_attr This parameter can be one of the following values:
   *        @arg @ref LL_EXTI_ATTR_PRIV
@@ -1797,7 +1931,9 @@ __STATIC_INLINE void LL_EXTI_SetPrivAttr_0_31(uint32_t exti_line, uint32_t priv_
   * @rmtoll
   *  PRIVCFGR2    PRIVx         LL_EXTI_SetPrivAttr_32_63
   * @param exti_line This parameter can be one or a combination of the following values:
-  *         @arg @ref LL_EXTI_LINE_32
+  * @if EXTI_IMR2_IM32
+  *         @arg @ref LL_EXTI_LINE_32(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_33
   *         @arg @ref LL_EXTI_LINE_34
   *         @arg @ref LL_EXTI_LINE_35
@@ -1872,7 +2008,9 @@ __STATIC_INLINE void LL_EXTI_SetPrivAttr_32_63(uint32_t exti_line, uint32_t priv
   *         @arg @ref LL_EXTI_LINE_28
   *         @arg @ref LL_EXTI_LINE_29
   *         @arg @ref LL_EXTI_LINE_30
-  *         @arg @ref LL_EXTI_LINE_31
+  * @if EXTI_IMR1_IM31
+  *         @arg @ref LL_EXTI_LINE_31(*)
+  * @endif
   * @note (*)Please check each device line mapping for EXTI Line availability.
   * @retval Returned Value can be one of the following values:
   *         @arg @ref LL_EXTI_ATTR_PRIV
@@ -1888,7 +2026,9 @@ __STATIC_INLINE uint32_t LL_EXTI_GetPrivAttr_0_31(uint32_t exti_line)
   * @rmtoll
   *  PRIVCFGR2    PRIVx         LL_EXTI_GetPrivAttr_32_63
   * @param exti_line This parameter can be one of the following values:
-  *         @arg @ref LL_EXTI_LINE_32
+  * @if EXTI_IMR2_IM32
+  *         @arg @ref LL_EXTI_LINE_32(*)
+  * @endif
   *         @arg @ref LL_EXTI_LINE_33
   *         @arg @ref LL_EXTI_LINE_34
   *         @arg @ref LL_EXTI_LINE_35

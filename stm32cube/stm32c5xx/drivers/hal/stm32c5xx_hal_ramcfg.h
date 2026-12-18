@@ -3,7 +3,7 @@
   * @file    stm32c5xx_hal_ramcfg.h
   * @brief   Header file for the RAMCFG HAL module.
   **********************************************************************************************************************
-    * @attention
+  * @attention
   *
   * Copyright (c) 2026 STMicroelectronics.
   * All rights reserved.
@@ -119,7 +119,7 @@ void         HAL_RAMCFG_ECC_GetInfo(hal_ramcfg_t instance, hal_ramcfg_ecc_info_t
   * @}
   */
 
-/** @defgroup RAMCFG_Exported_Functions_Group3 Write protection functions
+/** @defgroup RAMCFG_Exported_Functions_Group2 Write protection functions
   * @{
   */
 /* Write protection APIs */
@@ -131,7 +131,7 @@ hal_ramcfg_wrp_page_status_t HAL_RAMCFG_IsEnabledWRPByAddr(hal_ramcfg_t instance
   * @}
   */
 
-/** @defgroup RAMCFG_Exported_Functions_Group4 Erase operation functions
+/** @defgroup RAMCFG_Exported_Functions_Group3 Erase operation functions
   * @{
   */
 /* Erase APIs */
@@ -140,7 +140,7 @@ hal_status_t HAL_RAMCFG_MassErase(hal_ramcfg_t instance, uint32_t timeout);
   * @}
   */
 
-/** @defgroup RAMCFG_Exported_Functions_Group5 Handle interrupt and callbacks functions
+/** @defgroup RAMCFG_Exported_Functions_Group4 Handle interrupt and callbacks functions
   * @{
   */
 /* IRQHandler APIs */
@@ -153,7 +153,7 @@ hal_status_t HAL_RAMCFG_ECC_ErrorCallback(hal_ramcfg_t instance);
   * @}
   */
 
-/** @defgroup RAMCFG_Exported_Functions_Group6 SRAM info getter functions
+/** @defgroup RAMCFG_Exported_Functions_Group5 SRAM info getter functions
   * @{
   */
 RAMCFG_TypeDef *HAL_RAMCFG_GetLLInstance(hal_ramcfg_t instance);

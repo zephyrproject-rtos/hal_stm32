@@ -224,7 +224,7 @@ HAL_StatusTypeDef USB_DevInit(USB_DRD_TypeDef *USBx, USB_DRD_CfgTypeDef cfg)
             15 means Flush all Tx FIFOs
   * @retval HAL status
   */
-HAL_StatusTypeDef USB_FlushTxFifo(USB_DRD_TypeDef const *USBx, uint32_t num)
+HAL_StatusTypeDef USB_FlushTxFifo(const USB_DRD_TypeDef *USBx, uint32_t num)
 {
   /* Prevent unused argument(s) compilation warning */
   UNUSED(USBx);
@@ -243,7 +243,7 @@ HAL_StatusTypeDef USB_FlushTxFifo(USB_DRD_TypeDef const *USBx, uint32_t num)
   * @param  USBx : Selected device
   * @retval HAL status
   */
-HAL_StatusTypeDef USB_FlushRxFifo(USB_DRD_TypeDef const *USBx)
+HAL_StatusTypeDef USB_FlushRxFifo(const USB_DRD_TypeDef *USBx)
 {
   /* Prevent unused argument(s) compilation warning */
   UNUSED(USBx);
@@ -831,7 +831,7 @@ HAL_StatusTypeDef  USB_DevDisconnect(USB_DRD_TypeDef *USBx)
   * @param  USBx Selected device
   * @retval USB Global Interrupt status
   */
-uint32_t USB_ReadInterrupts(USB_DRD_TypeDef const *USBx)
+uint32_t USB_ReadInterrupts(const USB_DRD_TypeDef *USBx)
 {
   uint32_t tmpreg;
 
@@ -871,7 +871,7 @@ HAL_StatusTypeDef USB_DeActivateRemoteWakeup(USB_DRD_TypeDef *USBx)
   * @param   wNBytes no. of bytes to be copied.
   * @retval None
   */
-void USB_WritePMA(USB_DRD_TypeDef const *USBx, uint8_t *pbUsrBuf, uint16_t wPMABufAddr, uint16_t wNBytes)
+void USB_WritePMA(const USB_DRD_TypeDef *USBx, uint8_t *pbUsrBuf, uint16_t wPMABufAddr, uint16_t wNBytes)
 {
   UNUSED(USBx);
   uint32_t WrVal;
@@ -928,7 +928,7 @@ void USB_WritePMA(USB_DRD_TypeDef const *USBx, uint8_t *pbUsrBuf, uint16_t wPMAB
   * @param   wNBytes no. of bytes to be copied.
   * @retval None
   */
-void USB_ReadPMA(USB_DRD_TypeDef const *USBx, uint8_t *pbUsrBuf, uint16_t wPMABufAddr, uint16_t wNBytes)
+void USB_ReadPMA(const USB_DRD_TypeDef *USBx, uint8_t *pbUsrBuf, uint16_t wPMABufAddr, uint16_t wNBytes)
 {
   UNUSED(USBx);
   uint32_t count;
@@ -1007,7 +1007,7 @@ HAL_StatusTypeDef USB_HostInit(USB_DRD_TypeDef *USBx, USB_DRD_CfgTypeDef cfg)
 
   /* Disable all interrupts */
   USBx->CNTR &= ~(USB_CNTR_CTRM | USB_CNTR_PMAOVRM | USB_CNTR_ERRM |
-                  USB_CNTR_WKUPM | USB_CNTR_SUSPM | USB_CNTR_DCON |
+                  USB_CNTR_WKUPM | USB_CNTR_SUSPM | USB_CNTR_DCON | USB_CNTR_DDISCM |
                   USB_CNTR_SOFM | USB_CNTR_ESOFM | USB_CNTR_L1REQM);
 
   /* Clear All Pending Interrupt */
@@ -1018,7 +1018,7 @@ HAL_StatusTypeDef USB_HostInit(USB_DRD_TypeDef *USBx, USB_DRD_CfgTypeDef cfg)
 
   /* Enable Global interrupt */
   USBx->CNTR |= (USB_CNTR_CTRM | USB_CNTR_PMAOVRM | USB_CNTR_ERRM |
-                 USB_CNTR_WKUPM | USB_CNTR_SUSPM | USB_CNTR_DCON |
+                 USB_CNTR_WKUPM | USB_CNTR_SUSPM | USB_CNTR_DCON | USB_CNTR_DDISCM |
                  USB_CNTR_SOFM | USB_CNTR_ESOFM | USB_CNTR_L1REQM);
 
   return HAL_OK;
@@ -1052,7 +1052,7 @@ HAL_StatusTypeDef USB_ResetPort(USB_DRD_TypeDef *USBx)
   *            @arg USB_DRD_SPEED_FS Full speed mode
   *            @arg USB_DRD_SPEED_LS Low speed mode
   */
-uint32_t USB_GetHostSpeed(USB_DRD_TypeDef const *USBx)
+uint32_t USB_GetHostSpeed(const USB_DRD_TypeDef *USBx)
 {
   if ((USBx->ISTR & USB_ISTR_LS_DCONN) != 0U)
   {

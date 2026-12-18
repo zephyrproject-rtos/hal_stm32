@@ -122,9 +122,10 @@ This module provides different sets of APIs that allow:
    - Enable, disable, and check memory retention:
      - Call HAL_PWR_LP_EnableMemoryRetention(), HAL_PWR_LP_DisableMemoryRetention(), and
        HAL_PWR_LP_IsEnabledMemoryRetention() to enable, disable, and check memory retention.
-   - Enable, disable, and check memory retention per page (not available on all devices):
+   - Enable, disable, and check memory retention per page: (*)
      - Call HAL_PWR_LP_EnableMemoryPageRetention(), HAL_PWR_LP_DisableMemoryPageRetention(), and
        HAL_PWR_LP_IsEnabledMemoryPageRetention() to enable, disable, and check memory retention per page.
+     - (*) This feature is not available on all devices.
 
 6. Manage memory power modes:
    The flash memory can be configured to enter low power mode when the MCU enters a low power mode.
@@ -143,6 +144,24 @@ This module provides different sets of APIs that allow:
    Use the privilege attribute to set the PWR register access mode (privileged or not).
    - Set and get the privilege attribute:
      - Call HAL_PWR_SetPrivAttr() and HAL_PWR_GetPrivAttr() to set and get the privilege attribute.
+
+9. USB power supply management:
+   The USB power supply can be managed through dedicated APIs.
+   - Enable, disable and check the OTGHS PHY supply output: (*)
+     - Call HAL_PWR_EnableOTGHSPHY(), HAL_PWR_DisableOTGHSPHY(), and HAL_PWR_IsEnabledOTGHSPHY() to enable, disable,
+       and check the OTGHS PHY supply output.
+     - (*) This feature is not available on all devices.
+
+10. Battery charging management:
+   The battery charging can be managed through dedicated APIs.
+   - Enable, disable and check the battery charging: (*)
+     - Call HAL_PWR_EnableBatteryCharging(), HAL_PWR_DisableBatteryCharging(), and HAL_PWR_IsEnabledBatteryCharging()
+       to enable, disable, and check the battery charging.
+     - (*) This feature is not available on all devices.
+   - Set and get the battery charging resistor: (*)
+     - Call HAL_PWR_SetBatteryChargeResistor() and HAL_PWR_GetBatteryChargeResistor() to set and get the battery
+       charging resistor.
+     - (*) This feature is not available on all devices.
   */
 /**
   * @}
@@ -294,6 +313,13 @@ static const uint32_t PWR_MemoryMaxPagesRetentionMap[PWR_MEMORY_BANKS_NUMBER] =
 /*! PWR get privilege item check macro */
 #define IS_PWR_GET_PRIV_ITEM(item)  \
   ((item) == HAL_PWR_PRIV_ITEM_ALL)
+
+#if defined(PWR_VBATCR_VBRS)
+/*! Battery charging resistor selection check macro */
+#define IS_PWR_BATTERY_RESISTOR_SELECT(resistor)   \
+  (((resistor) == HAL_PWR_BATTERY_CHARGING_RES_5K) \
+   || ((resistor) == HAL_PWR_BATTERY_CHARGING_RES_1_5K))
+#endif /* PWR_VBATCR_VBRS */
 /**
   * @}
   */
@@ -844,7 +870,6 @@ hal_pwr_pvd_out_t HAL_PWR_GetProgrammableVoltageDetectorOutput(void)
 {
   return (hal_pwr_pvd_out_t)LL_PWR_IsActiveFlag_PVDO();
 }
-
 /**
   * @}
   */
@@ -1373,6 +1398,110 @@ hal_pwr_priv_attr_t HAL_PWR_GetPrivAttr(uint32_t item)
 /**
   * @}
   */
+
+#if defined(PWR_PMCR_OTGHSEN)
+/** @addtogroup PWR_Exported_Functions_Group9 USB power supply functions
+  * @{
+  This section provides functions to manage USB power supply.
+  - Call HAL_PWR_EnableOTGHSPHY() to enable the OTG HS PHY.
+  - Call HAL_PWR_DisableOTGHSPHY() to disable the OTG HS PHY
+  - Call HAL_PWR_IsEnabledOTGHSPHY() to check the OTG HS PHY status.
+  */
+/**
+  * @brief  Enable the OTG HS PHY.
+  */
+void HAL_PWR_EnableOTGHSPHY(void)
+{
+  LL_PWR_EnableOTGHSPHY();
+}
+
+/**
+  * @brief Disable the OTG HS PHY.
+  */
+void HAL_PWR_DisableOTGHSPHY(void)
+{
+  LL_PWR_DisableOTGHSPHY();
+}
+
+/**
+  * @brief  Check if the OTG HS PHY is enabled or disabled.
+  * @retval Returned value is an element of @ref hal_pwr_otghsphy_status_t enumeration.
+  */
+hal_pwr_otghsphy_status_t HAL_PWR_IsEnabledOTGHSPHY(void)
+{
+  return ((hal_pwr_otghsphy_status_t)LL_PWR_IsEnabledOTGHSPHY());
+}
+/**
+  * @}
+  */
+#endif /* PWR_PMCR_OTGHSEN */
+
+#if defined(PWR_VBATCR_VBE) || defined(PWR_VBATCR_VBRS)
+/** @addtogroup PWR_Exported_Functions_Group10 Battery charging functions
+  * @{
+  This section provides functions to manage battery charging.
+  - Call HAL_PWR_EnableBatteryCharging() to enable the battery charging.
+  - Call HAL_PWR_DisableBatteryCharging() to disable the battery charging.
+  - Call HAL_PWR_IsEnabledBatteryCharging() to check the battery charging status.
+  - Call HAL_PWR_SetConfigBatteryCharging() to set the battery charging resistor.
+  - Call HAL_PWR_GetConfigBatteryCharging() to get the battery charging resistor.
+  */
+#if defined(PWR_VBATCR_VBE)
+/**
+  * @brief Enable the Battery charging.
+  * @note  The battery charging is automatically disabled in VBAT mode.
+  */
+void HAL_PWR_EnableBatteryCharging(void)
+{
+  LL_PWR_EnableBatteryCharging();
+}
+
+/**
+  * @brief Disable the Battery charging.
+  * @note  The battery charging is automatically disabled in VBAT mode.
+  */
+void HAL_PWR_DisableBatteryCharging(void)
+{
+  LL_PWR_DisableBatteryCharging();
+}
+
+/**
+  * @brief  Check if the battery charging is enabled or disabled.
+  * @retval Returned value is an element of @ref hal_pwr_battery_charging_status_t enumeration.
+  */
+hal_pwr_battery_charging_status_t HAL_PWR_IsEnabledBatteryCharging(void)
+{
+  return ((hal_pwr_battery_charging_status_t)LL_PWR_IsEnabledBatteryCharging());
+}
+
+#endif /* PWR_VBATCR_VBE */
+#if defined(PWR_VBATCR_VBRS)
+/**
+  * @brief Set the battery charging resistor.
+  * @param value This parameter is an element of @ref hal_pwr_battery_charging_res_value_t enumeration.
+  * @note  When VDD is present, the external battery connected to VBAT can be charged through an internal resistance.
+  */
+void HAL_PWR_SetConfigBatteryCharging(hal_pwr_battery_charging_res_value_t value)
+{
+  ASSERT_DBG_PARAM(IS_PWR_BATTERY_RESISTOR_SELECT(value));
+
+  LL_PWR_SetBatteryChargeResistor((uint32_t)value);
+}
+
+/**
+  * @brief  Get the battery charging resistor.
+  * @note   When VDD is present, the external battery connected to VBAT can be charged through an internal resistance.
+  * @retval Returned value is an element of @ref hal_pwr_battery_charging_res_value_t enumeration.
+  */
+hal_pwr_battery_charging_res_value_t HAL_PWR_GetConfigBatteryCharging(void)
+{
+  return ((hal_pwr_battery_charging_res_value_t)LL_PWR_GetBatteryChargeResistor());
+}
+#endif /* PWR_VBATCR_VBRS */
+/**
+  * @}
+  */
+#endif /* PWR_VBATCR_VBE || PWR_VBATCR_VBRS */
 
 /**
   * @}

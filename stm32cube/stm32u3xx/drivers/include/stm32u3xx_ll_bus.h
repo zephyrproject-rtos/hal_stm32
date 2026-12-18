@@ -80,6 +80,11 @@ extern "C" {
 #else
 #define LL_AHB1_GRP1_PERIPH_HSP1            0U
 #endif /* #if defined(HSP1) */
+#if defined(DMA2D)
+#define LL_AHB1_GRP1_PERIPH_DMA2D           RCC_AHB1ENR1_DMA2DEN
+#else
+#define LL_AHB1_GRP1_PERIPH_DMA2D           0U
+#endif /* #if defined(DMA2D) */
 #define LL_AHB1_GRP1_PERIPH_FLASH           RCC_AHB1ENR1_FLASHEN
 #define LL_AHB1_GRP1_PERIPH_CRC             RCC_AHB1ENR1_CRCEN
 #define LL_AHB1_GRP1_PERIPH_TSC             RCC_AHB1ENR1_TSCEN
@@ -95,6 +100,7 @@ extern "C" {
 #define LL_AHB1_GRP1_PERIPH_ALL             (LL_AHB1_GRP1_PERIPH_GPDMA1 | \
                                              LL_AHB1_GRP1_PERIPH_ADF1   | \
                                              LL_AHB1_GRP1_PERIPH_HSP1   | \
+                                             LL_AHB1_GRP1_PERIPH_DMA2D  | \
                                              LL_AHB1_GRP1_PERIPH_FLASH  | \
                                              LL_AHB1_GRP1_PERIPH_CRC    | \
                                              LL_AHB1_GRP1_PERIPH_TSC    | \
@@ -124,8 +130,6 @@ extern "C" {
 #define LL_AHB2_GRP1_PERIPH_GPIOD           RCC_AHB2ENR1_GPIODEN
 #if defined(GPIOE)
 #define LL_AHB2_GRP1_PERIPH_GPIOE           RCC_AHB2ENR1_GPIOEEN
-#else
-#define LL_AHB2_GRP1_PERIPH_GPIOE           0U
 #endif /* #if defined(GPIOE) */
 #if defined(GPIOF)
 #define LL_AHB2_GRP1_PERIPH_GPIOF           RCC_AHB2ENR1_GPIOFEN
@@ -138,7 +142,9 @@ extern "C" {
 #define LL_AHB2_GRP1_PERIPH_GPIOG           0U
 #endif /* #if defined(GPIOG) */
 #define LL_AHB2_GRP1_PERIPH_GPIOH           RCC_AHB2ENR1_GPIOHEN
+#if defined(RCC_AHB2ENR1_ADC12EN)
 #define LL_AHB2_GRP1_PERIPH_ADC12           RCC_AHB2ENR1_ADC12EN
+#endif /* #if defined(RCC_AHB2ENR1_ADC12EN) */
 #define LL_AHB2_GRP1_PERIPH_DAC1            RCC_AHB2ENR1_DAC1EN
 #if defined(AES)
 #define LL_AHB2_GRP1_PERIPH_AES             RCC_AHB2ENR1_AESEN
@@ -181,6 +187,7 @@ extern "C" {
 #else
 #define LL_AHB2_GRP1_PERIPH_SRAM3           0U
 #endif /* #if defined(SRAM3_BASE) */
+#if defined(GPIOE) && defined(ADC2)
 #define LL_AHB2_GRP1_PERIPH_ALL             (LL_AHB2_GRP1_PERIPH_GPIOA  | \
                                              LL_AHB2_GRP1_PERIPH_GPIOB  | \
                                              LL_AHB2_GRP1_PERIPH_GPIOC  | \
@@ -200,7 +207,24 @@ extern "C" {
                                              LL_AHB2_GRP1_PERIPH_SDMMC1 | \
                                              LL_AHB2_GRP1_PERIPH_SRAM2  | \
                                              LL_AHB2_GRP1_PERIPH_SRAM3)
-
+#else
+#define LL_AHB2_GRP1_PERIPH_ALL             (LL_AHB2_GRP1_PERIPH_GPIOA  | \
+                                             LL_AHB2_GRP1_PERIPH_GPIOB  | \
+                                             LL_AHB2_GRP1_PERIPH_GPIOC  | \
+                                             LL_AHB2_GRP1_PERIPH_GPIOD  | \
+                                             LL_AHB2_GRP1_PERIPH_GPIOF  | \
+                                             LL_AHB2_GRP1_PERIPH_GPIOG  | \
+                                             LL_AHB2_GRP1_PERIPH_GPIOH  | \
+                                             LL_AHB2_GRP1_PERIPH_DAC1   | \
+                                             LL_AHB2_GRP1_PERIPH_AES    | \
+                                             LL_AHB2_GRP1_PERIPH_HASH   | \
+                                             LL_AHB2_GRP1_PERIPH_RNG    | \
+                                             LL_AHB2_GRP1_PERIPH_PKA    | \
+                                             LL_AHB2_GRP1_PERIPH_SAES   | \
+                                             LL_AHB2_GRP1_PERIPH_CCB    | \
+                                             LL_AHB2_GRP1_PERIPH_SDMMC1 | \
+                                             LL_AHB2_GRP1_PERIPH_SRAM2)
+#endif /* #if defined(GPIOE) */
 /**
   * @}
   */
@@ -208,13 +232,31 @@ extern "C" {
 /** @defgroup BUS_LL_EC_AHB2_GRP2_PERIPH  AHB2 GRP2 PERIPH
   * @{
   */
+#if defined(FMC_BASE)
+#define LL_AHB2_GRP2_PERIPH_FSMC            RCC_AHB2ENR2_FSMCEN
+#else
+#define LL_AHB2_GRP2_PERIPH_FSMC            0U
+#endif /* FMC_BASE */
 #define LL_AHB2_GRP2_PERIPH_OCTOSPI1        RCC_AHB2ENR2_OCTOSPI1EN
+#if defined(OCTOSPI2)
+#define LL_AHB2_GRP2_PERIPH_OCTOSPI2        RCC_AHB2ENR2_OCTOSPI2EN
+#else
+#define LL_AHB2_GRP2_PERIPH_OCTOSPI2        0U
+#endif /* OCTOSPI2 */
+#if defined(OCTOSPIM)
+#define LL_AHB2_GRP2_PERIPH_OCTOSPIM        RCC_AHB2ENR2_OCTOSPIMEN
+#else
+#define LL_AHB2_GRP2_PERIPH_OCTOSPIM        0U
+#endif /* OCTOSPIM */
 #if defined(GFXPAND1)
 #define LL_AHB2_GRP2_PERIPH_GFXPAND1        RCC_AHB2ENR2_GFXPAND1EN
 #else
 #define LL_AHB2_GRP2_PERIPH_GFXPAND1        0U
 #endif /* GFXPAND1 */
-#define LL_AHB2_GRP2_PERIPH_ALL             (LL_AHB2_GRP2_PERIPH_OCTOSPI1 | LL_AHB2_GRP2_PERIPH_GFXPAND1)
+#define LL_AHB2_GRP2_PERIPH_ALL             (LL_AHB2_GRP2_PERIPH_FSMC | \
+		                             LL_AHB2_GRP2_PERIPH_OCTOSPI1 | \
+		                             LL_AHB2_GRP2_PERIPH_OCTOSPI2 | \
+					     LL_AHB2_GRP2_PERIPH_OCTOSPIM | LL_AHB2_GRP2_PERIPH_GFXPAND1)
 /**
   * @}
   */
@@ -252,8 +294,11 @@ extern "C" {
 #define LL_APB1_GRP1_PERIPH_I3C1            RCC_APB1ENR1_I3C1EN
 #define LL_APB1_GRP1_PERIPH_CRS             RCC_APB1ENR1_CRSEN
 #define LL_APB1_GRP1_PERIPH_OPAMP           RCC_APB1ENR1_OPAMPEN
+#if defined(RCC_APB1ENR1_VREFEN)
 #define LL_APB1_GRP1_PERIPH_VREF            RCC_APB1ENR1_VREFEN
+#endif /* defined(RCC_APB1ENR1_VREFEN) */
 #define LL_APB1_GRP1_PERIPH_RTCAPB          RCC_APB1ENR1_RTCAPBEN
+#if defined(RCC_APB1ENR1_VREFEN)
 #define LL_APB1_GRP1_PERIPH_ALL             (LL_APB1_GRP1_PERIPH_TIM2             | \
                                              LL_APB1_GRP1_PERIPH_TIM3             | \
                                              LL_APB1_GRP1_PERIPH_TIM4             | \
@@ -274,6 +319,27 @@ extern "C" {
                                              LL_APB1_GRP1_PERIPH_OPAMP            | \
                                              LL_APB1_GRP1_PERIPH_VREF             | \
                                              LL_APB1_GRP1_PERIPH_RTCAPB)
+#else
+#define LL_APB1_GRP1_PERIPH_ALL             (LL_APB1_GRP1_PERIPH_TIM2             | \
+                                             LL_APB1_GRP1_PERIPH_TIM3             | \
+                                             LL_APB1_GRP1_PERIPH_TIM4             | \
+                                             LL_APB1_GRP1_PERIPH_TIM6             | \
+                                             LL_APB1_GRP1_PERIPH_TIM7             | \
+                                             LL_APB1_GRP1_PERIPH_SPI3             | \
+                                             LL_APB1_GRP1_PERIPH_SPI4             | \
+                                             LL_APB1_GRP1_PERIPH_WWDG             | \
+                                             LL_APB1_GRP1_PERIPH_SPI2             | \
+                                             LL_APB1_GRP1_PERIPH_USART2           | \
+                                             LL_APB1_GRP1_PERIPH_USART3           | \
+                                             LL_APB1_GRP1_PERIPH_UART4            | \
+                                             LL_APB1_GRP1_PERIPH_UART5            | \
+                                             LL_APB1_GRP1_PERIPH_I2C1             | \
+                                             LL_APB1_GRP1_PERIPH_I2C2             | \
+                                             LL_APB1_GRP1_PERIPH_I3C1             | \
+                                             LL_APB1_GRP1_PERIPH_CRS              | \
+                                             LL_APB1_GRP1_PERIPH_OPAMP            | \
+                                             LL_APB1_GRP1_PERIPH_RTCAPB)
+#endif /* defined(RCC_APB1ENR1_VREFEN) */
 /**
   * @}
   */
@@ -1367,7 +1433,11 @@ __STATIC_INLINE void LL_AHB2_GRP1_DisableClockStop(uint32_t Periphs)
   * @rmtoll AHB2ENR2    OCTOSPI1EN        LL_AHB2_GRP2_EnableClock
   * @param  Periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB2_GRP2_PERIPH_ALL
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_FSMC, if FSMC available
   *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI1
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI2, if OCTOSPI2 available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPIM, if OCTOSPIM available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_GFXPAND1, if GFXPAND1 available
   *
   * @retval None
   */
@@ -1385,7 +1455,11 @@ __STATIC_INLINE void LL_AHB2_GRP2_EnableClock(uint32_t Periphs)
   * @rmtoll AHB2ENR2    OCTOSPI1EN        LL_AHB2_GRP2_IsEnabledClock
   * @param  Periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB2_GRP2_PERIPH_ALL
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_FSMC, if FSMC available
   *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI1
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI2, if OCTOSPI2 available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPIM, if OCTOSPIM available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_GFXPAND1, if GFXPAND1 available
   *
   * @retval State of Periphs (1 or 0).
   */
@@ -1399,7 +1473,11 @@ __STATIC_INLINE uint32_t LL_AHB2_GRP2_IsEnabledClock(uint32_t Periphs)
   * @rmtoll AHB2ENR2    OCTOSPI1EN        LL_AHB2_GRP2_DisableClock
   * @param  Periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB2_GRP2_PERIPH_ALL
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_FSMC, if FSMC available
   *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI1
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI2, if OCTOSPI2 available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPIM, if OCTOSPIM available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_GFXPAND1, if GFXPAND1 available
   *
   * @retval None
   */
@@ -1413,7 +1491,11 @@ __STATIC_INLINE void LL_AHB2_GRP2_DisableClock(uint32_t Periphs)
   * @rmtoll AHB2RSTR2    OCTOSPI1RST        LL_AHB2_GRP2_ForceReset
   * @param  Periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB2_GRP2_PERIPH_ALL
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_FSMC, if FSMC available
   *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI1
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI2, if OCTOSPI2 available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPIM, if OCTOSPIM available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_GFXPAND1, if GFXPAND1 available
   * @retval None
   */
 __STATIC_INLINE void LL_AHB2_GRP2_ForceReset(uint32_t Periphs)
@@ -1426,7 +1508,11 @@ __STATIC_INLINE void LL_AHB2_GRP2_ForceReset(uint32_t Periphs)
   * @rmtoll AHB2RSTR2    OCTOSPI1RST        LL_AHB2_GRP2_ReleaseReset
   * @param  Periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB2_GRP2_PERIPH_ALL
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_FSMC, if FSMC available
   *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI1
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI2, if OCTOSPI2 available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPIM, if OCTOSPIM available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_GFXPAND1, if GFXPAND1 available
   * @retval None
   */
 __STATIC_INLINE void LL_AHB2_GRP2_ReleaseReset(uint32_t Periphs)
@@ -1439,7 +1525,11 @@ __STATIC_INLINE void LL_AHB2_GRP2_ReleaseReset(uint32_t Periphs)
   * @rmtoll AHB2SLPENR2    OCTOSPI1EN        LL_AHB2_GRP2_EnableClockSleep
   * @param  Periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB2_GRP2_PERIPH_ALL
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_FSMC, if FSMC available
   *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI1
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI2, if OCTOSPI2 available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPIM, if OCTOSPIM available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_GFXPAND1, if GFXPAND1 available
   *
   * @retval None
   */
@@ -1457,7 +1547,11 @@ __STATIC_INLINE void LL_AHB2_GRP2_EnableClockSleep(uint32_t Periphs)
   * @rmtoll AHB2SLPENR2    OCTOSPI1SLPEN        LL_AHB2_GRP2_IsEnabledClockSleep\n
   * @param  Periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB2_GRP2_PERIPH_ALL
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_FSMC, if FSMC available
   *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI1
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI2, if OCTOSPI2 available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPIM, if OCTOSPIM available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_GFXPAND1, if GFXPAND1 available
   *
   * @retval State of Periphs (1 or 0).
   */
@@ -1471,7 +1565,11 @@ __STATIC_INLINE uint32_t LL_AHB2_GRP2_IsEnabledClockSleep(uint32_t Periphs)
   * @rmtoll AHB2SLPENR2    OCTOSPI1SLPEN        LL_AHB2_GRP2_DisableClockSleep\n
   * @param  Periphs This parameter can be a combination of the following values:
   *         @arg @ref LL_AHB2_GRP2_PERIPH_ALL
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_FSMC, if FSMC available
   *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI1
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPI2, if OCTOSPI2 available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_OCTOSPIM, if OCTOSPIM available
+  *         @arg @ref LL_AHB2_GRP2_PERIPH_GFXPAND1, if GFXPAND1 available
   *
   * @retval None
   */

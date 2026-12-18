@@ -131,9 +131,9 @@ This module provides different sets of APIs that allow to :
 8. Flag management functions :
    Several APIs are available on the header file as "static_inline" functions to manage the memories erase status
    - Check if the memories erase status flags is active or not :
-     - This functionality is ensured by HAL_SBS_IsActiveFlag() function.
+     - This functionality is ensured by HAL_SBS_GetMemoryEraseStatus() function.
    - Clear the memories erase status pending flags :
-     - This functionality is ensured by HAL_SBS_ClearFlag() function.
+     - This functionality is ensured by HAL_SBS_CleanMemoryEraseStatus() function.
 
 9. Ethernet functions :
    Several APIs are available to manage the Ethernet features
@@ -157,6 +157,7 @@ This module provides different sets of APIs that allow to :
       HAL_SBS_DisableADCChannelPinRemap() function.
    - Check the ADC channel pin remapping status:
      - This functionality is ensured by HAL_SBS_IsEnabledADCChannelPinRemap() function.
+
   */
 /**
   * @}
@@ -252,6 +253,16 @@ USE_ASSERT_DBG_PARAM  | from IDE           | None          | When defined, enabl
    || ((hdp_obk_select) == HAL_SBS_HDP_OBK_LEVEL_3))
 #endif /* SBS_NEXTHDPLCR_NEXTHDPL */
 
+/*! Get icache/memory erase check macro */
+#define IS_SBS_GET_MEMORY_ERASE(memory)         \
+  (((memory) == HAL_SBS_ICACHE_ERASED)          \
+   || ((memory) == HAL_SBS_ICACHE_SRAM2_ERASED))
+
+/*! Clean icache/memory erase check macro */
+#define IS_SBS_CLEAN_MEMORY_ERASE(memory)               \
+  ((((memory) & (HAL_SBS_ALL_MEMORIES_ERASED)) != 0U)   \
+   || (((memory) & (HAL_SBS_ALL_MEMORIES_ERASED)) == 0U))
+
 /*! Macro to check the Core lock registers. */
 #define IS_SBS_LOCK_CORE_REGS(core_regs) ((((core_regs) & (HAL_SBS_CORE_ALL_REGS)) != 0U) \
                                           && (((core_regs) & (~HAL_SBS_CORE_ALL_REGS)) == 0U))
@@ -285,6 +296,8 @@ USE_ASSERT_DBG_PARAM  | from IDE           | None          | When defined, enabl
    || ((channel_pin_remap) == HAL_SBS_REMAP_ADC_IN5_TO_PC5) \
    || ((channel_pin_remap) == HAL_SBS_REMAP_ADC_IN2_TO_PC4))
 #endif /* SBS_PMCR_ADC1_IN2_REMAP */
+
+
 /**
   * @}
   */
@@ -704,7 +717,7 @@ hal_sbs_hdp_obk_level_value_t HAL_SBS_GetHDPOBKLevelValue(void)
   * @{
   This section provides functions to manage the lock feature :
   - Call HAL_SBS_LockCoreRegisters() to lock the Core registers.
-  - Call HAL_SBS_IsLockedCoreRegisters() to check if the Core registers is locked.
+  - Call HAL_SBS_IsLockedCoreRegisters() to check if the Core registers are locked.
   */
 
 /**
@@ -736,6 +749,44 @@ hal_sbs_core_reg_lock_status_t HAL_SBS_IsLockedCoreRegisters(uint32_t core_regs)
   return (hal_sbs_core_reg_lock_status_t)LL_SBS_CPU_IsLockedRegisters(core_regs);
 }
 
+/**
+  * @}
+  */
+
+/** @addtogroup SBS_Exported_Functions_Group8
+  * @{
+  This section provides functions to manage the memories erase status feature :
+  - Call HAL_SBS_GetMemoryEraseStatus() to check the memories erase status flags.
+  - Call HAL_SBS_CleanMemoryEraseStatus() to get clear the memories erase status pending flags.
+  */
+
+/**
+  * @brief Check if an SBS memories erase status flag is active or not.
+  * @param memory This parameter can be one of the following values:
+  *        @arg @ref HAL_SBS_ICACHE_ERASED
+  *        @arg @ref HAL_SBS_ICACHE_SRAM2_ERASED
+  * @retval hal_sbs_memory_erase_status_t Memory erase status.
+  */
+hal_sbs_memory_erase_status_t HAL_SBS_GetMemoryEraseStatus(uint32_t memory)
+{
+  ASSERT_DBG_PARAM(IS_SBS_GET_MEMORY_ERASE(memory));
+
+  return (hal_sbs_memory_erase_status_t)LL_SBS_IsActiveFlag(memory);
+}
+
+/**
+  * @brief Clear the SBS memories erase status pending flag(s).
+  * @param memory This parameter can be one or a combination of the following values:
+  *        @arg @ref HAL_SBS_ICACHE_ERASED
+  *        @arg @ref HAL_SBS_ICACHE_SRAM2_ERASED
+  *        @arg @ref HAL_SBS_ALL_MEMORIES_ERASED
+  */
+void HAL_SBS_CleanMemoryEraseStatus(uint32_t memory)
+{
+  ASSERT_DBG_PARAM(IS_SBS_CLEAN_MEMORY_ERASE(memory));
+
+  LL_SBS_ClearFlag(memory);
+}
 /**
   * @}
   */
@@ -887,6 +938,7 @@ hal_sbs_adc_channel_pin_remap_status_t HAL_SBS_IsEnabledADCChannelPinRemap(uint3
   * @}
   */
 #endif /* SBS_PMCR_ADC1_IN2_REMAP */
+
 
 /**
   * @}

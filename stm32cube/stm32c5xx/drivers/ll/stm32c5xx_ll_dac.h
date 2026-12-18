@@ -30,7 +30,7 @@ extern "C" {
   * @{
   */
 
-#if defined(DAC1)
+#if defined(DAC1) || defined(DAC2)
 /** @defgroup DAC_LL DAC
   * @{
   */
@@ -52,7 +52,7 @@ extern "C" {
 /* - channel register offset of sample-and-hold sample time register SHSRx    */
 #define DAC_CR_CH1_BITOFFSET           0UL   /* Position of channel bits into registers
                                                 CR, MCR, CCR, SHHR, SHRR of channel 1 */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define DAC_CR_CH2_BITOFFSET           16UL  /* Position of channel bits into registers
                                                 CR, MCR, CCR, SHHR, SHRR of channel 2 */
 #define DAC_CR_CHX_BITOFFSET_MASK      (DAC_CR_CH1_BITOFFSET | DAC_CR_CH2_BITOFFSET)
@@ -60,7 +60,7 @@ extern "C" {
 #define DAC_CR_CHX_BITOFFSET_MASK      (DAC_CR_CH1_BITOFFSET)
 #endif /* DAC_NB_OF_CHANNEL == 2 */
 #define DAC_SWTR_CH1                   (DAC_SWTRGR_SWTRIG1) /* Channel bit into register SWTRIGR of channel 1. */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define DAC_SWTR_CH2                   (DAC_SWTRGR_SWTRIG2) /* Channel bit into register SWTRIGR of channel 2. */
 #define DAC_SWTR_CHX_MASK              (DAC_SWTR_CH1 | DAC_SWTR_CH2)
 #else
@@ -89,7 +89,7 @@ extern "C" {
                                                                   DORx channel 2 (shifted left of 5 bits)    */
 #define DAC_REG_DORX_REGOFFSET_MASK    (DAC_REG_DOR1_REGOFFSET | DAC_REG_DOR2_REGOFFSET)
 #define DAC_REG_SHSR1_REGOFFSET        0x00000000UL            /* Register SHSRx channel 1 taken as reference */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define DAC_REG_SHSR2_REGOFFSET        0x00000040UL            /* Register offset of SHSRx channel 1 versus
                                                                   SHSRx channel 2 (shifted left of 6 bits)    */
 #define DAC_REG_SHSRX_REGOFFSET_MASK   (DAC_REG_SHSR1_REGOFFSET | DAC_REG_SHSR2_REGOFFSET)
@@ -180,7 +180,7 @@ extern "C" {
   * @{
   */
 #define LL_DAC_DMAEN1                (DAC_CR_DMAEN1) /*!< DAC channel 1 DMA enable*/
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define LL_DAC_DMAEN2                (DAC_CR_DMAEN2) /*!< DAC channel 2 DMA enable */
 #endif /* DAC_NB_OF_CHANNEL */
 /**
@@ -192,7 +192,7 @@ extern "C" {
   * @{
   */
 #define LL_DAC_IT_DMAUDRIE1                (DAC_CR_DMAUDRIE1) /*!< DAC channel 1 interruption DMA underrun */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define LL_DAC_IT_DMAUDRIE2                (DAC_CR_DMAUDRIE2) /*!< DAC channel 2 interruption DMA underrun */
 #endif /* DAC_NB_OF_CHANNEL */
 /**
@@ -205,7 +205,7 @@ extern "C" {
 #define LL_DAC_CHANNEL_1    (DAC_REG_SHSR1_REGOFFSET | DAC_REG_DOR1_REGOFFSET | DAC_REG_DHR12R1_REGOFFSET  \
                              | DAC_REG_DHR12L1_REGOFFSET | DAC_REG_DHR8R1_REGOFFSET  \
                              | DAC_CR_CH1_BITOFFSET | DAC_SWTR_CH1) /*!< DAC channel 1 */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define LL_DAC_CHANNEL_2    (DAC_REG_SHSR2_REGOFFSET | DAC_REG_DOR2_REGOFFSET | DAC_REG_DHR12R2_REGOFFSET  \
                              | DAC_REG_DHR12L2_REGOFFSET | DAC_REG_DHR8R2_REGOFFSET  \
                              | DAC_CR_CH2_BITOFFSET | DAC_SWTR_CH2) /*!< DAC channel 2 */
@@ -223,8 +223,6 @@ extern "C" {
 #define LL_DAC_HIGH_FREQ_MODE_DISABLED        0x00000000UL
 /*!< High frequency interface mode compatible to AHB>80MHz enabled */
 #define LL_DAC_HIGH_FREQ_MODE_ABOVE_80MHZ     (DAC_MCR_HFSEL_0)
-/*!< High frequency interface mode compatible to AHB>160MHz enabled */
-#define LL_DAC_HIGH_FREQ_MODE_ABOVE_160MHZ    (DAC_MCR_HFSEL_1)
 /**
   * @}
   */
@@ -242,41 +240,63 @@ extern "C" {
   * @{
   */
 /*!< DAC channel conversion software trigger (SW start) */
-#define LL_DAC_TRIGGER_SOFTWARE     0x00000000UL
-
-/*!< DAC channel conversion trigger from external peripheral: TIM1 TRGO. */
-#define LL_DAC_TRIGGER_TIM1_TRGO    (                                                    DAC_CR_TSEL1_0 )
-
-/*!< DAC channel conversion trigger from external peripheral: TIM2 TRGO. */
-#define LL_DAC_TRIGGER_TIM2_TRGO    (                                   DAC_CR_TSEL1_1                  )
-
-
-/*!< DAC channel conversion trigger from external peripheral: TIM5 TRGO. */
-#define LL_DAC_TRIGGER_TIM5_TRGO    (                  DAC_CR_TSEL1_2                  | DAC_CR_TSEL1_0 )
-
-/*!< DAC channel conversion trigger from external peripheral: TIM6 TRGO. */
-#define LL_DAC_TRIGGER_TIM6_TRGO    (                  DAC_CR_TSEL1_2 | DAC_CR_TSEL1_1                  )
-
-/*!< DAC channel conversion trigger from external peripheral: TIM7 TRGO. */
-#define LL_DAC_TRIGGER_TIM7_TRGO    (                  DAC_CR_TSEL1_2 | DAC_CR_TSEL1_1 | DAC_CR_TSEL1_0 )
-
-/*!< DAC channel conversion trigger from external peripheral: TIM8 TRGO. */
-#define LL_DAC_TRIGGER_TIM8_TRGO    ( DAC_CR_TSEL1_3                                                    )
-
-/*!< DAC channel conversion trigger from external peripheral: TIM12 TRGO. */
-#define LL_DAC_TRIGGER_TIM12_TRGO   ( DAC_CR_TSEL1_3 |                                   DAC_CR_TSEL1_0 )
-
-/*!< DAC channel conversion trigger from external peripheral: TIM15 TRGO. */
-#define LL_DAC_TRIGGER_TIM15_TRGO   ( DAC_CR_TSEL1_3 |                  DAC_CR_TSEL1_1                  )
-
+#define LL_DAC_TRIGGER_SOFTWARE   0x00000000UL
+#define LL_DAC_TRIGGER_TIM1_TRGO  (DAC_CR_TSEL1_0) /*!< DAC channel conversion trigger from external peripheral: TIM1
+                                                        TRGO. */
+#define LL_DAC_TRIGGER_TIM2_TRGO  (DAC_CR_TSEL1_1) /*!< DAC channel conversion trigger from external peripheral: TIM2
+                                                        TRGO. */
+#if defined(TIM3)
+#define LL_DAC_TRIGGER_TIM3_TRGO  (DAC_CR_TSEL1_1  \
+                                   | DAC_CR_TSEL1_0) /*!< DAC channel conversion trigger from external peripheral:
+                                                          TIM3 TRGO. */
+#endif /* TIM3 */
+#if defined(TIM4)
+#define LL_DAC_TRIGGER_TIM4_TRGO  (DAC_CR_TSEL1_2) /*!< DAC channel conversion trigger from external peripheral: TIM4
+                                                        TRGO. */
+#endif /* TIM4 */
+#if defined(TIM5)
+#define LL_DAC_TRIGGER_TIM5_TRGO  (DAC_CR_TSEL1_2  \
+                                   | DAC_CR_TSEL1_0) /*!< DAC channel conversion trigger from external peripheral:
+                                                          TIM5 TRGO. */
+#endif /* TIM5 */
+#define LL_DAC_TRIGGER_TIM6_TRGO  (DAC_CR_TSEL1_2  \
+                                   | DAC_CR_TSEL1_1) /*!< DAC channel conversion trigger from external peripheral:
+                                                          TIM6 TRGO. */
+#define LL_DAC_TRIGGER_TIM7_TRGO  (DAC_CR_TSEL1_2  \
+                                   | DAC_CR_TSEL1_1  \
+                                   | DAC_CR_TSEL1_0) /*!< DAC channel conversion trigger from external peripheral:
+                                                          TIM7 TRGO. */
+#define LL_DAC_TRIGGER_TIM8_TRGO  (DAC_CR_TSEL1_3) /*!< DAC channel conversion trigger from external peripheral: TIM8
+                                                        TRGO. */
+#define LL_DAC_TRIGGER_TIM12_TRGO (DAC_CR_TSEL1_3  \
+                                   | DAC_CR_TSEL1_0) /*!< DAC channel conversion trigger from external peripheral:
+                                                          TIM12 TRGO. */
+#define LL_DAC_TRIGGER_TIM15_TRGO (DAC_CR_TSEL1_3  \
+                                   | DAC_CR_TSEL1_1) /*!< DAC channel conversion trigger from external peripheral:
+                                                          TIM15 TRGO. */
 #if defined(LPTIM1)
-/*!< DAC channel conversion trigger from external peripheral: LPTIM1 CH1. */
-#define LL_DAC_TRIGGER_LPTIM1_OC1   ( DAC_CR_TSEL1_3 |                  DAC_CR_TSEL1_1 | DAC_CR_TSEL1_0 )
+#define LL_DAC_TRIGGER_LPTIM1_OC1 (DAC_CR_TSEL1_3  \
+                                   | DAC_CR_TSEL1_1  \
+                                   | DAC_CR_TSEL1_0) /*!< DAC channel conversion trigger from external peripheral:
+                                                          LPTIM1 OC1. */
 #endif /* LPTIM1 */
+#define LL_DAC_TRIGGER_EXTI9      (DAC_CR_TSEL1_3  \
+                                   | DAC_CR_TSEL1_2) /*!< DAC channel conversion trigger from external peripheral:
+                                                          EXTI9. */
+#if defined(TIM20)
+#define LL_DAC_TRIGGER_TIM20_TRGO (DAC_CR_TSEL1_3  \
+                                   | DAC_CR_TSEL1_2  \
+                                   | DAC_CR_TSEL1_0) /*!< DAC channel conversion trigger from external peripheral:
+                                                          TIM20 TRGO. */
+#endif /* TIM20 */
+#if defined(PLAY1)
+#define LL_DAC_TRIGGER_PLAY_OUT   (DAC_CR_TSEL1_3  \
+                                   | DAC_CR_TSEL1_2  \
+                                   | DAC_CR_TSEL1_1  \
+                                   | DAC_CR_TSEL1_0) /*!< DAC channel conversion trigger from external peripheral:
+                                                          PLAY OUT. */
 
-/*!< DAC channel conversion trigger from external peripheral: external interrupt line 9. */
-#define LL_DAC_TRIGGER_EXTI9        ( DAC_CR_TSEL1_3 | DAC_CR_TSEL1_2                                   )
-
+#endif /* PLAY1 */
 
 /**
   * @}
@@ -574,7 +594,7 @@ refer to the description of function @ref LL_DAC_ConfigOutput() or @ref LL_DAC_S
   *         @arg @ref LL_DAC_CHANNEL_2
   * @endif
   */
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 #define LL_DAC_DECIMAL_NB_TO_CHANNEL(decimal_nb) \
   (((decimal_nb) == 1UL) \
    ? ( \
@@ -618,25 +638,24 @@ refer to the description of function @ref LL_DAC_ConfigOutput() or @ref LL_DAC_S
 #define LL_DAC_DIGITAL_SCALE(dac_resolution)  ((0x00000FFFUL) >> ((dac_resolution) << 1UL))
 
 /**
-  * @brief  Helper macro to calculate the DAC conversion data (unit: digital
-  *         value) corresponding to a voltage (unit: mVolt).
-  * @param  vrefanalog_voltage Analog reference voltage (unit: mV)
-  * @param  dac_voltage Voltage to be generated by DAC channel
-  *                         (unit: mVolt).
+  * @brief  Helper macro to calculate the DAC conversion data (unit: digital value)
+  *         corresponding to a voltage (unit: mVolt).
+  * @param  vrefanalog_voltage Analog reference voltage (unit: mVolt)
+  * @param  dac_voltage Voltage to be generated by DAC channel (unit: mVolt)
   * @param  dac_resolution This parameter can be one of the following values:
   *         @arg @ref LL_DAC_RESOLUTION_12B
   *         @arg @ref LL_DAC_RESOLUTION_8B
   * @note   This helper macro is intended to provide input data in voltage
   *         rather than digital value,
   *         to be used with LL DAC functions such as
-  *         @ref LL_DAC_ConvertData12RightAligned().
+  *         @ref LL_DAC_ConvertData12RightAligned() and @ref LL_DAC_ConvertData8RightAligned().
   * @note   Analog reference voltage (Vref+) must be either known from
   *         user board environment or can be calculated using ADC measurement
   *         and ADC helper macro LL_ADC_CALC_VREFANALOG_VOLTAGE().
   * @retval DAC conversion data (unit: digital value)
   */
 #define LL_DAC_CALC_VOLTAGE_TO_DATA(vrefanalog_voltage, dac_voltage, dac_resolution)  \
-  ((dac_voltage) * LL_DAC_DIGITAL_SCALE(dac_resolution) / (vrefanalog_voltage))
+  (((dac_voltage) * LL_DAC_DIGITAL_SCALE(dac_resolution)) / (vrefanalog_voltage))
 
 /**
   * @}
@@ -656,12 +675,11 @@ refer to the description of function @ref LL_DAC_ConfigOutput() or @ref LL_DAC_S
 /**
   * @brief  Set the high frequency interface mode for the selected DAC instance.
   * @rmtoll
-  *  MCR      HFSEL          LL_DAC_SetHighFrequencyMode
+  *  CR       HFSEL          LL_DAC_SetHighFrequencyMode
   * @param  dacx DAC instance
   * @param  high_freq_mode This parameter can be one of the following values:
   *         @arg @ref LL_DAC_HIGH_FREQ_MODE_DISABLED
   *         @arg @ref LL_DAC_HIGH_FREQ_MODE_ABOVE_80MHZ
-  *         @arg @ref LL_DAC_HIGH_FREQ_MODE_ABOVE_160MHZ
   */
 __STATIC_INLINE void LL_DAC_SetHighFrequencyMode(DAC_TypeDef *dacx, uint32_t high_freq_mode)
 {
@@ -671,12 +689,11 @@ __STATIC_INLINE void LL_DAC_SetHighFrequencyMode(DAC_TypeDef *dacx, uint32_t hig
 /**
   * @brief  Get the high frequency interface mode for the selected DAC instance.
   * @rmtoll
-  *  MCR      HFSEL          LL_DAC_GetHighFrequencyMode
+  *  CR       HFSEL          LL_DAC_GetHighFrequencyMode
   * @param  dacx DAC instance
   * @retval Returned value can be one of the following values:
   *         @arg @ref LL_DAC_HIGH_FREQ_MODE_DISABLED
   *         @arg @ref LL_DAC_HIGH_FREQ_MODE_ABOVE_80MHZ
-  *         @arg @ref LL_DAC_HIGH_FREQ_MODE_ABOVE_160MHZ
   */
 __STATIC_INLINE uint32_t LL_DAC_GetHighFrequencyMode(const DAC_TypeDef *dacx)
 {
@@ -708,7 +725,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetHighFrequencyMode(const DAC_TypeDef *dacx)
   */
 __STATIC_INLINE void LL_DAC_SetMode(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t channel_mode)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->CR,
                    DAC_CR_CEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    channel_mode << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -740,7 +757,7 @@ __STATIC_INLINE void LL_DAC_SetMode(DAC_TypeDef *dacx, uint32_t dac_channel, uin
   */
 __STATIC_INLINE uint32_t LL_DAC_GetMode(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->CR, DAC_CR_CEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -768,7 +785,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetMode(const DAC_TypeDef *dacx, uint32_t dac_ch
   */
 __STATIC_INLINE void LL_DAC_SetTrimmingValue(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t trimming_value)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->CCR,
                    DAC_CCR_OTRIM1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    trimming_value << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -799,7 +816,7 @@ __STATIC_INLINE void LL_DAC_SetTrimmingValue(DAC_TypeDef *dacx, uint32_t dac_cha
   */
 __STATIC_INLINE uint32_t LL_DAC_GetTrimmingValue(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->CCR, DAC_CCR_OTRIM1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -825,20 +842,37 @@ __STATIC_INLINE uint32_t LL_DAC_GetTrimmingValue(const DAC_TypeDef *dacx, uint32
   *         @arg @ref LL_DAC_TRIGGER_SOFTWARE
   *         @arg @ref LL_DAC_TRIGGER_TIM1_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM2_TRGO
-  *         @arg LL_DAC_TRIGGER_TIM3_TRGO (1)
-  *         @arg @ref LL_DAC_TRIGGER_TIM5_TRGO
+  * @if TIM3
+  *         @arg @ref LL_DAC_TRIGGER_TIM3_TRGO (1)
+  * @endif
+  * @if TIM4
+  *         @arg @ref LL_DAC_TRIGGER_TIM4_TRGO (2)
+  * @endif
+  * @if TIM5
+  *         @arg @ref LL_DAC_TRIGGER_TIM5_TRGO (3)
+  * @endif
   *         @arg @ref LL_DAC_TRIGGER_TIM6_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM7_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM8_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM12_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM15_TRGO
-  *         @arg LL_DAC_TRIGGER_LPTIM1_OC1 (3)
+  * @if LPTIM1
+  *         @arg @ref LL_DAC_TRIGGER_LPTIM1_OC1 (4)
+  * @endif
   *         @arg @ref LL_DAC_TRIGGER_EXTI9
-  *         @arg LL_DAC_TRIGGER_TIM20_TRGO (2)
-  *         @arg LL_DAC_TRIGGER_PLAY_OUT (2)
-  *         - (1) Parameters only available on STM32C5P1xx/5Q1xx and STM32C5J1xx/5K1xx devices
-  *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
-  *         - (3) Parameters only available if LPTIMER1 instance is supported
+  * @if TIM20
+  *         @arg @ref LL_DAC_TRIGGER_TIM20_TRGO (5)
+  * @endif
+  * @if PLAY1
+  *         @arg @ref LL_DAC_TRIGGER_PLAY_OUT (6)
+  * @endif
+  *
+  *         (1) Parameters only available on devices featuring TIM3
+  *         (2) Parameters only available on devices featuring TIM4
+  *         (3) Parameters only available on devices featuring TIM5
+  *         (4) Parameters only available on devices featuring LPTIM1
+  *         (5) Parameters only available on devices featuring TIM20
+  *         (6) Parameters only available on devices featuring PLAY1
   * @note   For conversion trigger source to be effective, DAC trigger
   *         must be enabled using function @ref LL_DAC_EnableTrigger().
   * @note   To set conversion trigger source, DAC channel must be disabled.
@@ -848,7 +882,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetTrimmingValue(const DAC_TypeDef *dacx, uint32
   */
 __STATIC_INLINE void LL_DAC_SetTriggerSource(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t trigger_source)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->CR,
                    DAC_CR_TSEL1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    trigger_source << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -881,24 +915,41 @@ __STATIC_INLINE void LL_DAC_SetTriggerSource(DAC_TypeDef *dacx, uint32_t dac_cha
   *         @arg @ref LL_DAC_TRIGGER_SOFTWARE
   *         @arg @ref LL_DAC_TRIGGER_TIM1_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM2_TRGO
-  *         @arg LL_DAC_TRIGGER_TIM3_TRGO (1)
-  *         @arg @ref LL_DAC_TRIGGER_TIM5_TRGO
+  * @if TIM3
+  *         @arg @ref LL_DAC_TRIGGER_TIM3_TRGO (1)
+  * @endif
+  * @if TIM4
+  *         @arg @ref LL_DAC_TRIGGER_TIM4_TRGO (2)
+  * @endif
+  * @if TIM5
+  *         @arg @ref LL_DAC_TRIGGER_TIM5_TRGO (3)
+  * @endif
   *         @arg @ref LL_DAC_TRIGGER_TIM6_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM7_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM8_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM12_TRGO
   *         @arg @ref LL_DAC_TRIGGER_TIM15_TRGO
-  *         @arg LL_DAC_TRIGGER_LPTIM1_OC1 (3)
+  * @if LPTIM1
+  *         @arg @ref LL_DAC_TRIGGER_LPTIM1_OC1 (4)
+  * @endif
   *         @arg @ref LL_DAC_TRIGGER_EXTI9
-  *         @arg LL_DAC_TRIGGER_TIM20_TRGO (2)
-  *         @arg LL_DAC_TRIGGER_PLAY_OUT (2)
-  *         - (1) Parameters only available on STM32C5P1xx/5Q1xx and STM32C5J1xx/5K1xx devices
-  *         - (2) Parameters only available on STM32C5P1xx/5Q1xx devices
-  *         - (3) Parameters only available if LPTIMER1 instance is supported
+  * @if TIM20
+  *         @arg @ref LL_DAC_TRIGGER_TIM20_TRGO (5)
+  * @endif
+  * @if PLAY1
+  *         @arg @ref LL_DAC_TRIGGER_PLAY_OUT (6)
+  * @endif
+  *
+  *         (1) Parameters only available on devices featuring TIM3
+  *         (2) Parameters only available on devices featuring TIM4
+  *         (3) Parameters only available on devices featuring TIM5
+  *         (4) Parameters only available on devices featuring LPTIM1
+  *         (5) Parameters only available on devices featuring TIM20
+  *         (6) Parameters only available on devices featuring PLAY1
   */
 __STATIC_INLINE uint32_t LL_DAC_GetTriggerSource(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->CR, DAC_CR_TSEL1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -930,7 +981,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetTriggerSource(const DAC_TypeDef *dacx, uint32
 __STATIC_INLINE void LL_DAC_SetWaveAutoGeneration(DAC_TypeDef *dacx, uint32_t dac_channel,
                                                   uint32_t wave_auto_generation)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->CR,
                    DAC_CR_WAVE1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    wave_auto_generation << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -963,7 +1014,7 @@ __STATIC_INLINE void LL_DAC_SetWaveAutoGeneration(DAC_TypeDef *dacx, uint32_t da
   */
 __STATIC_INLINE uint32_t LL_DAC_GetWaveAutoGeneration(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->CR, DAC_CR_WAVE1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1007,7 +1058,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetWaveAutoGeneration(const DAC_TypeDef *dacx, u
   */
 __STATIC_INLINE void LL_DAC_SetWaveNoiseLFSR(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t noise_lfsr_mask)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->CR,
                    DAC_CR_MAMP1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    noise_lfsr_mask << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1049,7 +1100,7 @@ __STATIC_INLINE void LL_DAC_SetWaveNoiseLFSR(DAC_TypeDef *dacx, uint32_t dac_cha
   */
 __STATIC_INLINE uint32_t LL_DAC_GetWaveNoiseLFSR(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->CR, DAC_CR_MAMP1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1094,7 +1145,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetWaveNoiseLFSR(const DAC_TypeDef *dacx, uint32
 __STATIC_INLINE void LL_DAC_SetWaveTriangleAmplitude(DAC_TypeDef *dacx, uint32_t dac_channel,
                                                      uint32_t triangle_amplitude)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->CR,
                    DAC_CR_MAMP1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    triangle_amplitude << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1136,7 +1187,7 @@ __STATIC_INLINE void LL_DAC_SetWaveTriangleAmplitude(DAC_TypeDef *dacx, uint32_t
   */
 __STATIC_INLINE uint32_t LL_DAC_GetWaveTriangleAmplitude(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->CR, DAC_CR_MAMP1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1196,7 +1247,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetWaveTriangleAmplitude(const DAC_TypeDef *dacx
 __STATIC_INLINE void LL_DAC_ConfigOutput(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t output_mode,
                                          uint32_t output_buffer, uint32_t output_connection)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->MCR,
                    (DAC_MCR_MODE1_2 | DAC_MCR_MODE1_1 | DAC_MCR_MODE1_0) << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    (output_mode | output_buffer | output_connection) << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1234,7 +1285,7 @@ __STATIC_INLINE void LL_DAC_ConfigOutput(DAC_TypeDef *dacx, uint32_t dac_channel
   */
 __STATIC_INLINE void LL_DAC_SetOutputMode(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t output_mode)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->MCR,
                    DAC_MCR_MODE1_2 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    output_mode << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1265,7 +1316,7 @@ __STATIC_INLINE void LL_DAC_SetOutputMode(DAC_TypeDef *dacx, uint32_t dac_channe
   */
 __STATIC_INLINE uint32_t LL_DAC_GetOutputMode(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->MCR, (uint32_t)DAC_MCR_MODE1_2 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1297,7 +1348,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetOutputMode(const DAC_TypeDef *dacx, uint32_t 
   */
 __STATIC_INLINE void LL_DAC_SetOutputBuffer(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t output_buffer)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->MCR,
                    (uint32_t)DAC_MCR_MODE1_1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    output_buffer << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1328,7 +1379,7 @@ __STATIC_INLINE void LL_DAC_SetOutputBuffer(DAC_TypeDef *dacx, uint32_t dac_chan
   */
 __STATIC_INLINE uint32_t LL_DAC_GetOutputBuffer(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->MCR, (uint32_t)DAC_MCR_MODE1_1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1366,7 +1417,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetOutputBuffer(const DAC_TypeDef *dacx, uint32_
   */
 __STATIC_INLINE void LL_DAC_SetOutputConnection(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t output_connection)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->MCR,
                    (uint32_t)DAC_MCR_MODE1_0 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    output_connection << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1407,7 +1458,7 @@ __STATIC_INLINE void LL_DAC_SetOutputConnection(DAC_TypeDef *dacx, uint32_t dac_
   */
 __STATIC_INLINE uint32_t LL_DAC_GetOutputConnection(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->MCR, (uint32_t)DAC_MCR_MODE1_0 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1482,7 +1533,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetSampleAndHoldSampleTime(const DAC_TypeDef *da
   */
 __STATIC_INLINE void LL_DAC_SetSampleAndHoldHoldTime(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t hold_time)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->SHHR,
                    DAC_SHHR_THOLD1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    hold_time << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1512,7 +1563,7 @@ __STATIC_INLINE void LL_DAC_SetSampleAndHoldHoldTime(DAC_TypeDef *dacx, uint32_t
   */
 __STATIC_INLINE uint32_t LL_DAC_GetSampleAndHoldHoldTime(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->SHHR, DAC_SHHR_THOLD1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1539,7 +1590,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetSampleAndHoldHoldTime(const DAC_TypeDef *dacx
   */
 __STATIC_INLINE void LL_DAC_SetSampleAndHoldRefreshTime(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t refresh_time)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->SHRR,
                    DAC_SHRR_TREFRESH1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    refresh_time << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1569,7 +1620,7 @@ __STATIC_INLINE void LL_DAC_SetSampleAndHoldRefreshTime(DAC_TypeDef *dacx, uint3
   */
 __STATIC_INLINE uint32_t LL_DAC_GetSampleAndHoldRefreshTime(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->SHRR, DAC_SHRR_TREFRESH1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1606,7 +1657,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetSampleAndHoldRefreshTime(const DAC_TypeDef *d
   */
 __STATIC_INLINE void LL_DAC_SetSignedFormat(DAC_TypeDef *dacx, uint32_t dac_channel, uint32_t signed_format)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_MODIFY_REG(dacx->MCR,
                    DAC_MCR_SINFORMAT1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK),
                    signed_format << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
@@ -1637,7 +1688,7 @@ __STATIC_INLINE void LL_DAC_SetSignedFormat(DAC_TypeDef *dacx, uint32_t dac_chan
   */
 __STATIC_INLINE uint32_t LL_DAC_GetSignedFormat(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return (uint32_t)(STM32_READ_BIT(dacx->MCR, DAC_MCR_SINFORMAT1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
                     >> (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1673,7 +1724,7 @@ __STATIC_INLINE uint32_t LL_DAC_GetSignedFormat(const DAC_TypeDef *dacx, uint32_
   */
 __STATIC_INLINE void LL_DAC_EnableDMAReq(DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_SET_BIT(dacx->CR,
                 DAC_CR_DMAEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1701,7 +1752,7 @@ __STATIC_INLINE void LL_DAC_EnableDMAReq(DAC_TypeDef *dacx, uint32_t dac_channel
   */
 __STATIC_INLINE void LL_DAC_DisableDMAReq(DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_CLEAR_BIT(dacx->CR,
                   DAC_CR_DMAEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1729,7 +1780,7 @@ __STATIC_INLINE void LL_DAC_DisableDMAReq(DAC_TypeDef *dacx, uint32_t dac_channe
   */
 __STATIC_INLINE uint32_t LL_DAC_IsDMAReqEnabled(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return ((STM32_READ_BIT(dacx->CR,
                           DAC_CR_DMAEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
            == (DAC_CR_DMAEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))) ? 1UL : 0UL);
@@ -1757,7 +1808,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsDMAReqEnabled(const DAC_TypeDef *dacx, uint32_
   */
 __STATIC_INLINE void LL_DAC_EnableDMADoubleDataMode(DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_SET_BIT(dacx->MCR,
                 DAC_MCR_DMADOUBLE1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1783,7 +1834,7 @@ __STATIC_INLINE void LL_DAC_EnableDMADoubleDataMode(DAC_TypeDef *dacx, uint32_t 
   */
 __STATIC_INLINE void LL_DAC_DisableDMADoubleDataMode(DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_CLEAR_BIT(dacx->MCR,
                   DAC_MCR_DMADOUBLE1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -1811,7 +1862,7 @@ __STATIC_INLINE void LL_DAC_DisableDMADoubleDataMode(DAC_TypeDef *dacx, uint32_t
   */
 __STATIC_INLINE uint32_t LL_DAC_IsDMADoubleDataModeEnabled(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return ((STM32_READ_BIT(dacx->MCR,
                           DAC_MCR_DMADOUBLE1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
            == (DAC_MCR_DMADOUBLE1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))) ? 1UL : 0UL);
@@ -1892,7 +1943,7 @@ __STATIC_INLINE uint32_t LL_DAC_DMA_GetRegAddr(const DAC_TypeDef *dacx, uint32_t
   */
 __STATIC_INLINE void LL_DAC_Enable(DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_SET_BIT(dacx->CR, DAC_CR_EN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
   /* Prevent unused argument(s) compilation warning */
@@ -1916,7 +1967,7 @@ __STATIC_INLINE void LL_DAC_Enable(DAC_TypeDef *dacx, uint32_t dac_channel)
   */
 __STATIC_INLINE void LL_DAC_Disable(DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_CLEAR_BIT(dacx->CR, DAC_CR_EN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
   /* Prevent unused argument(s) compilation warning */
@@ -1942,7 +1993,7 @@ __STATIC_INLINE void LL_DAC_Disable(DAC_TypeDef *dacx, uint32_t dac_channel)
   */
 __STATIC_INLINE uint32_t LL_DAC_IsEnabled(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return ((STM32_READ_BIT(dacx->CR, DAC_CR_EN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
            == (DAC_CR_EN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))) ? 1UL : 0UL);
 #else
@@ -1954,7 +2005,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsEnabled(const DAC_TypeDef *dacx, uint32_t dac_
 #endif /* DAC_NB_OF_CHANNEL */
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Enable DAC dual channel.
   * @rmtoll
@@ -1999,7 +2050,7 @@ __STATIC_INLINE void LL_DAC_DualChannelDisable(DAC_TypeDef *dacx)
   */
 __STATIC_INLINE uint32_t LL_DAC_IsReady(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return ((STM32_READ_BIT(dacx->SR,
                           DAC_SR_DAC1RDY << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
            == (DAC_SR_DAC1RDY << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))) ? 1UL : 0UL);
@@ -2035,7 +2086,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsReady(const DAC_TypeDef *dacx, uint32_t dac_ch
   */
 __STATIC_INLINE void LL_DAC_EnableTrigger(DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_SET_BIT(dacx->CR,
                 DAC_CR_TEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -2061,7 +2112,7 @@ __STATIC_INLINE void LL_DAC_EnableTrigger(DAC_TypeDef *dacx, uint32_t dac_channe
   */
 __STATIC_INLINE void LL_DAC_DisableTrigger(DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   STM32_CLEAR_BIT(dacx->CR,
                   DAC_CR_TEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK));
 #else
@@ -2089,7 +2140,7 @@ __STATIC_INLINE void LL_DAC_DisableTrigger(DAC_TypeDef *dacx, uint32_t dac_chann
   */
 __STATIC_INLINE uint32_t LL_DAC_IsTriggerEnabled(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return ((STM32_READ_BIT(dacx->CR,
                           DAC_CR_TEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
            == (DAC_CR_TEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))) ? 1UL : 0UL);
@@ -2119,7 +2170,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsTriggerEnabled(const DAC_TypeDef *dacx, uint32
   */
 __STATIC_INLINE uint32_t LL_DAC_IsTriggerSWEnabled(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return ((((STM32_READ_REG(dacx->CR)) & ((DAC_CR_TEN1 | DAC_CR_TSEL1) << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK)))
            == (DAC_CR_TEN1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))) ? 1UL : 0UL);
 #else
@@ -2228,7 +2279,7 @@ __STATIC_INLINE void LL_DAC_ConvertData8RightAligned(DAC_TypeDef *dacx, uint32_t
   STM32_MODIFY_REG(*preg, DAC_DHR8R1_DACC1DHR, data);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Set the data to be loaded in the data holding register
   *         in format 12 bits left alignment (LSB aligned on bit 0),
@@ -2312,7 +2363,7 @@ __STATIC_INLINE uint32_t LL_DAC_RetrieveOutputData(const DAC_TypeDef *dacx, uint
   __IO uint32_t const *preg = DAC_PTR_REG_OFFSET(dacx->DOR1, (dac_channel >> DAC_REG_DORX_REGOFFSET_BITOFFSET_POS)
                                                  & DAC_REG_DORX_REGOFFSET_MASK_POSBIT0);
 
-  return (uint16_t) STM32_READ_BIT(*preg, DAC_DOR1_DACC1DOR);
+  return (uint32_t) STM32_READ_BIT(*preg, DAC_DOR1_DACC1DOR);
 }
 
 /**
@@ -2335,7 +2386,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_CAL1(const DAC_TypeDef *dacx)
   return ((STM32_READ_BIT(dacx->SR, LL_DAC_FLAG_CAL1) == (LL_DAC_FLAG_CAL1)) ? 1UL : 0UL);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Get DAC calibration offset flag for DAC channel 2.
   * @rmtoll
@@ -2363,7 +2414,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_CAL2(const DAC_TypeDef *dacx)
   */
 __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_CAL(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return ((STM32_READ_BIT(dacx->SR, LL_DAC_FLAG_CAL1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
            == (LL_DAC_FLAG_CAL1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))) ? 1UL : 0UL);
 #else
@@ -2387,7 +2438,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_BWST1(const DAC_TypeDef *dacx)
   return ((STM32_READ_BIT(dacx->SR, LL_DAC_FLAG_BWST1) == (LL_DAC_FLAG_BWST1)) ? 1UL : 0UL);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Get DAC busy writing sample time flag for DAC channel 2.
   * @rmtoll
@@ -2404,7 +2455,8 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_BWST2(const DAC_TypeDef *dacx)
 /**
   * @brief  Get DAC busy writing sample time flag for DAC channel.
   * @rmtoll
-  *  SR       BWST1       LL_DAC_IsActiveFlag_BWST
+  *  SR       BWST1     LL_DAC_IsActiveFlag_BWST \n
+  *  SR       BWST2     LL_DAC_IsActiveFlag_BWST
   * @param  dacx DAC instance
   * @param  dac_channel This parameter can be one of the following values:
   *         @arg @ref LL_DAC_CHANNEL_1
@@ -2415,7 +2467,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_BWST2(const DAC_TypeDef *dacx)
   */
 __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_BWST(const DAC_TypeDef *dacx, uint32_t dac_channel)
 {
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
   return ((STM32_READ_BIT(dacx->SR, LL_DAC_FLAG_BWST1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))
            == (LL_DAC_FLAG_BWST1 << (dac_channel & DAC_CR_CHX_BITOFFSET_MASK))) ? 1UL : 0UL);
 #else
@@ -2439,7 +2491,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_DAC1RDY(const DAC_TypeDef *dacx)
   return ((STM32_READ_BIT(dacx->SR, LL_DAC_FLAG_DAC1RDY) == (LL_DAC_FLAG_DAC1RDY)) ? 1UL : 0UL);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 
 /**
   * @brief  Get DAC ready status flag for DAC channel 2.
@@ -2466,7 +2518,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_DORSTAT1(const DAC_TypeDef *dacx)
   return ((STM32_READ_BIT(dacx->SR, LL_DAC_FLAG_DORSTAT1) == (LL_DAC_FLAG_DORSTAT1)) ? 1UL : 0UL);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Get DAC output register status flag for DAC channel 2.
   * @rmtoll
@@ -2483,7 +2535,8 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_DORSTAT2(const DAC_TypeDef *dacx)
 /**
   * @brief  Get DAC underrun flag for DAC channel x.
   * @rmtoll
-  *  SR       SR        LL_DAC_IsActiveFlag_DMAUDR
+  *  SR       DMAUDR1   LL_DAC_IsActiveFlag_DMAUDR \n
+  *  SR       DMAUDR2   LL_DAC_IsActiveFlag_DMAUDR
   * @param  dacx DAC instance
   * @param  flag  This parameter can be one of the following values:
   *         @arg @ref LL_DAC_FLAG_DMAUDR1
@@ -2507,7 +2560,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_DMAUDR1(const DAC_TypeDef *dacx)
   return ((STM32_READ_BIT(dacx->SR, LL_DAC_FLAG_DMAUDR1) == (LL_DAC_FLAG_DMAUDR1)) ? 1UL : 0UL);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Get DAC underrun flag for DAC channel 2.
   * @rmtoll
@@ -2524,10 +2577,10 @@ __STATIC_INLINE uint32_t LL_DAC_IsActiveFlag_DMAUDR2(const DAC_TypeDef *dacx)
 /**
   * @brief  Clear some bits in DAC status register.
   * @rmtoll
-  *  SR       DMAUDRx     LL_DAC_ClearFlag_DMAUDR
+  *  SR       DMAUDR1   LL_DAC_ClearFlag_DMAUDR \n
+  *  SR       DMAUDR2   LL_DAC_ClearFlag_DMAUDR
   * @param  dacx DAC instance
   * @param  flag  (bit at 1 to be reset) can be LL_DAC_FLAG_DMAUDR1 or LL_DAC_FLAG_DMAUDR2
-  * @note   DMAUDRx can be DMAUDR1 or DMAUDR2
   */
 __STATIC_INLINE void LL_DAC_ClearFlag_DMAUDR(DAC_TypeDef *dacx, uint32_t flag)
 {
@@ -2545,7 +2598,7 @@ __STATIC_INLINE void LL_DAC_ClearFlag_DMAUDR1(DAC_TypeDef *dacx)
   STM32_SET_BIT(dacx->SR, LL_DAC_FLAG_DMAUDR1);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Clear DAC underrun flag for DAC channel 2.
   * @rmtoll
@@ -2567,33 +2620,35 @@ __STATIC_INLINE void LL_DAC_ClearFlag_DMAUDR2(DAC_TypeDef *dacx)
   */
 
 /**
-  * @brief  Enable DMA "mask" interrupt (choice of channel is contained in mask).
+  * @brief  Enable DMA underrun interrupt.
   * @rmtoll
-  *  CR       mask      LL_DAC_EnableIT_DMAUDR
+  *  CR       DMAUDRIE1      LL_DAC_EnableIT_DMAUDR \n
+  *  CR       DMAUDRIE2      LL_DAC_EnableIT_DMAUDR
   * @param  dacx DAC instance
-  * @param  mask interrupt mask that specifies the DAC interrupt.
+  * @param  it_dmaudr DAC interrupt.
   *         This parameter can be any combination of the following values:
   *         LL_DAC_IT_DMAUDRIE1 :  DAC channel 1 DMA underrun interrupt
   *         LL_DAC_IT_DMAUDRIE2 :  DAC channel 2 DMA underrun interrupt
   */
-__STATIC_INLINE void LL_DAC_EnableIT_DMAUDR(DAC_TypeDef *dacx, uint32_t mask)
+__STATIC_INLINE void LL_DAC_EnableIT_DMAUDR(DAC_TypeDef *dacx, uint32_t it_dmaudr)
 {
-  STM32_SET_BIT(dacx->CR, mask);
+  STM32_SET_BIT(dacx->CR, it_dmaudr);
 }
 
 /**
-  * @brief  Disable DMA "mask"  interrupt (choice of channel is contained in mask).
+  * @brief  Disable DMA underrun interrupt.
   * @rmtoll
-  *  CR       mask      LL_DAC_DisableIT_DMAUDR
+  *  CR       DMAUDRIE1      LL_DAC_DisableIT_DMAUDR \n
+  *  CR       DMAUDRIE2      LL_DAC_DisableIT_DMAUDR
   * @param  dacx DAC instance
-  * @param  mask interrupt mask that specifies the DAC interrupt.
+  * @param  it_dmaudr DAC interrupt.
   *         This parameter can be any combination of the following values:
   *         LL_DAC_IT_DMAUDRIE1 :  DAC channel 1 DMA underrun interrupt
   *         LL_DAC_IT_DMAUDRIE2 :  DAC channel 2 DMA underrun interrupt
   */
-__STATIC_INLINE void LL_DAC_DisableIT_DMAUDR(DAC_TypeDef *dacx, uint32_t mask)
+__STATIC_INLINE void LL_DAC_DisableIT_DMAUDR(DAC_TypeDef *dacx, uint32_t it_dmaudr)
 {
-  STM32_CLEAR_BIT(dacx->CR, mask);
+  STM32_CLEAR_BIT(dacx->CR, it_dmaudr);
 }
 
 /**
@@ -2607,7 +2662,7 @@ __STATIC_INLINE void LL_DAC_EnableIT_DMAUDR1(DAC_TypeDef *dacx)
   STM32_SET_BIT(dacx->CR, LL_DAC_IT_DMAUDRIE1);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Enable DMA underrun interrupt for DAC channel 2.
   * @rmtoll
@@ -2631,7 +2686,7 @@ __STATIC_INLINE void LL_DAC_DisableIT_DMAUDR1(DAC_TypeDef *dacx)
   STM32_CLEAR_BIT(dacx->CR, LL_DAC_IT_DMAUDRIE1);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Disable DMA underrun interrupt for DAC channel 2.
   * @rmtoll
@@ -2645,19 +2700,20 @@ __STATIC_INLINE void LL_DAC_DisableIT_DMAUDR2(DAC_TypeDef *dacx)
 
 #endif /* DAC_NB_OF_CHANNEL */
 /**
-  * @brief  Get a specific peripheral interrupt status.
+  * @brief  Get DMA underrun interrupt status.
   * @rmtoll
-  *  CR       DMAUDRIEx      LL_DAC_IsEnabledIT_DMAUDR
+  *  CR       DMAUDRIE1      LL_DAC_IsEnabledIT_DMAUDR \n
+  *  CR       DMAUDRIE2      LL_DAC_IsEnabledIT_DMAUDR
   * @param  dacx DAC instance
-  * @param  mask interrupt mask that specifies the DAC interrupt.
+  * @param  it_dmaudr DAC interrupt.
   *         This parameter can be any combination of the following values:
   *         LL_DAC_IT_DMAUDRIE1 :  DAC channel 1 DMA underrun interrupt
   *         LL_DAC_IT_DMAUDRIE2 :  DAC channel 2 DMA underrun interrupt
-  * @retval State of mask (1 or 0).
+  * @retval State of it_dmaudr (1 or 0).
   */
-__STATIC_INLINE uint32_t LL_DAC_IsEnabledIT_DMAUDR(const DAC_TypeDef *dacx, uint32_t mask)
+__STATIC_INLINE uint32_t LL_DAC_IsEnabledIT_DMAUDR(const DAC_TypeDef *dacx, uint32_t it_dmaudr)
 {
-  return ((STM32_READ_BIT(dacx->CR, mask) == (mask)) ? 1UL : 0UL);
+  return ((STM32_READ_BIT(dacx->CR, it_dmaudr) == (it_dmaudr)) ? 1UL : 0UL);
 }
 
 /**
@@ -2672,7 +2728,7 @@ __STATIC_INLINE uint32_t LL_DAC_IsEnabledIT_DMAUDR1(const DAC_TypeDef *dacx)
   return ((STM32_READ_BIT(dacx->CR, LL_DAC_IT_DMAUDRIE1) == (LL_DAC_IT_DMAUDRIE1)) ? 1UL : 0UL);
 }
 
-#if defined (DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
+#if defined(DAC_NB_OF_CHANNEL) && (DAC_NB_OF_CHANNEL == 2)
 /**
   * @brief  Get DMA underrun interrupt for DAC channel 2.
   * @rmtoll

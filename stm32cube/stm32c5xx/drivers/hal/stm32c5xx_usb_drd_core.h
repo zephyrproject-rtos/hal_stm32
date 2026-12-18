@@ -40,10 +40,17 @@ extern "C" {
   * @{
   */
 /**
-  * @brief  USB DRD timeout value.
+  * @brief  Adjust if cycle-accurate timing matters.
+  */
+#ifndef USB_DRD_CYCLES_PER_POLL
+#define USB_DRD_CYCLES_PER_POLL                                            (4U)
+#endif /* USB_DRD_CYCLES_PER_POLL */
+
+/**
+  * @brief  USB DRD Timeout
   */
 #ifndef USB_DRD_TIMEOUT
-#define USB_DRD_TIMEOUT                                            (0xF000000U)
+#define USB_DRD_TIMEOUT                                                   (20U)
 #endif /* USB_DRD_TIMEOUT */
 
 #ifndef USB_EP_SETUP

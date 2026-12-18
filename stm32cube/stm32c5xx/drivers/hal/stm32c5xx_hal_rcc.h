@@ -181,8 +181,13 @@ typedef enum
 {
   HAL_RCC_PSI_SRC_HSE       = LL_RCC_PSISOURCE_HSE,       /*!< HSE clock selected as PSI oscillator entry clock source */
   HAL_RCC_PSI_SRC_LSE       = LL_RCC_PSISOURCE_LSE,       /*!< LSE clock selected as PSI oscillator entry clock source */
+#if defined(RCC_CR1_HSIDIV4ON)
+  HAL_RCC_PSI_SRC_HSI_8MHz  = LL_RCC_PSISOURCE_HSIDIV24,  /*!< HSI clock divided by 24 (192/24 = 8MHz) selected
+                                                                 as PSI oscillator entry clock source */
+#else
   HAL_RCC_PSI_SRC_HSI_8MHz  = LL_RCC_PSISOURCE_HSIDIV18,  /*!< HSI clock divided by 18 (144/18 = 8MHz) selected
                                                                  as PSI oscillator entry clock source */
+#endif /* RCC_CR1_HSIDIV4ON */
 } hal_rcc_psi_src_t;
 
 /**
@@ -203,12 +208,22 @@ typedef enum
 /**
   * @brief PSI Clock frequency selection.
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+typedef enum
+{
+  HAL_RCC_PSI_OUT_144MHZ      = LL_RCC_PSIFREQ_144MHZ,   /*!< PSI output frequency is 144 MHz */
+  HAL_RCC_PSI_OUT_160MHZ      = LL_RCC_PSIFREQ_160MHZ,   /*!< PSI output frequency is 160 MHz */
+  HAL_RCC_PSI_OUT_192MHZ      = LL_RCC_PSIFREQ_192MHZ,   /*!< PSI output frequency is 192 MHz */
+  HAL_RCC_PSI_OUT_200MHZ      = LL_RCC_PSIFREQ_200MHZ,   /*!< PSI output frequency is 200 MHz */
+} hal_rcc_psi_out_t;
+#else
 typedef enum
 {
   HAL_RCC_PSI_OUT_100MHZ      = LL_RCC_PSIFREQ_100MHZ,   /*!< PSI output frequency is 100 MHz */
   HAL_RCC_PSI_OUT_144MHZ      = LL_RCC_PSIFREQ_144MHZ,   /*!< PSI output frequency is 144 MHz */
   HAL_RCC_PSI_OUT_160MHZ      = LL_RCC_PSIFREQ_160MHZ,   /*!< PSI output frequency is 160 MHz */
 } hal_rcc_psi_out_t;
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /**
   * @brief System Clock Source.
@@ -216,7 +231,11 @@ typedef enum
 typedef enum
 {
   HAL_RCC_SYSCLK_SRC_HSIS           = LL_RCC_SYS_CLKSOURCE_HSIS,    /*!< HSIS selected as system clock      */
+#if defined(RCC_CR1_HSIDIV4ON)
+  HAL_RCC_SYSCLK_SRC_HSIDIV4        = LL_RCC_SYS_CLKSOURCE_HSIDIV4, /*!< HSIDIV4 selection as system clock  */
+#else
   HAL_RCC_SYSCLK_SRC_HSIDIV3        = LL_RCC_SYS_CLKSOURCE_HSIDIV3, /*!< HSIDIV3 selection as system clock  */
+#endif /* RCC_CR1_HSIDIV4ON */
   HAL_RCC_SYSCLK_SRC_HSE            = LL_RCC_SYS_CLKSOURCE_HSE,     /*!< HSE selection as system clock      */
   HAL_RCC_SYSCLK_SRC_PSIS           = LL_RCC_SYS_CLKSOURCE_PSIS,    /*!< PSIS selection as system clock     */
 } hal_rcc_sysclk_src_t;
@@ -268,8 +287,13 @@ typedef enum
   HAL_RCC_MCO2_SRC_LSI     = LL_RCC_MCO2SOURCE_LSI,     /*!< LSI selection as MCO2 source     */
   HAL_RCC_MCO2_SRC_PSIK    = LL_RCC_MCO2SOURCE_PSIK,    /*!< PSIK selection as MCO2 source    */
   HAL_RCC_MCO2_SRC_HSIK    = LL_RCC_MCO2SOURCE_HSIK,    /*!< HSIK  selection as MCO2 source   */
+#if defined(RCC_CR1_HSIDIV4ON)
+  HAL_RCC_MCO2_SRC_PSIDIV4 = LL_RCC_MCO2SOURCE_PSIDIV4, /*!< PSIDIV4 selection as MCO2 source */
+  HAL_RCC_MCO2_SRC_HSIDIV4 = LL_RCC_MCO2SOURCE_HSIDIV4  /*!< HSIDIV4 selection as MCO2 source */
+#else
   HAL_RCC_MCO2_SRC_PSIDIV3 = LL_RCC_MCO2SOURCE_PSIDIV3, /*!< PSIDIV3 selection as MCO2 source */
   HAL_RCC_MCO2_SRC_HSIDIV3 = LL_RCC_MCO2SOURCE_HSIDIV3  /*!< HSIDIV3 selection as MCO2 source */
+#endif /* RCC_CR1_HSIDIV4ON */
 } hal_rcc_mco_src_t;
 
 /**
@@ -323,18 +347,32 @@ typedef enum
   HAL_RCC_LSE_DRIVE_HIGH               = LL_RCC_LSEDRIVE_HIGH,       /*!< LSE high drive capability        */
 } hal_rcc_lse_drive_t;
 
+/**
+  * @brief HAL RCC LSE CSS failure detection status enumeration definition.
+  */
+typedef enum
+{
+  HAL_RCC_LSE_CSS_FAILURE_NOT_DETECTED  = 0U,  /*!< No Failure detected on LSE */
+  HAL_RCC_LSE_CSS_FAILURE_DETECTED      = 1U   /*!< Failure detected on LSE    */
+} hal_rcc_lse_css_failure_detection_status_t;
+
 #endif /* LSE_VALUE */
 
+#if defined(RCC_CFGR1_STOPWUCK)
 /**
   * @brief Wake-Up from STOP Clock.
   */
 typedef enum
 {
-  HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV3     = LL_RCC_STOP_WAKEUPCLOCK_HSIDIV3, /*!< HSIDIV3 selected after wake-up from STOP */
-  HAL_RCC_STOP_WAKEUPCLOCK_HSIS        = LL_RCC_STOP_WAKEUPCLOCK_HSIS,    /*!< HSIS selected after wake-up from STOP    */
+#if defined(RCC_CR1_HSIDIV4ON)
+  HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV4 = LL_RCC_STOP_WAKEUPCLOCK_HSIDIV4, /*!< HSIDIV4 selected after wake-up from STOP */
+#else
+  HAL_RCC_STOP_WAKEUPCLOCK_HSIDIV3 = LL_RCC_STOP_WAKEUPCLOCK_HSIDIV3, /*!< HSIDIV3 selected after wake-up from STOP */
+#endif /* RCC_CR1_HSIDIV4ON */
+  HAL_RCC_STOP_WAKEUPCLOCK_HSIS    = LL_RCC_STOP_WAKEUPCLOCK_HSIS,    /*!< HSIS selected after wake-up from STOP    */
 } hal_rcc_stop_wakeup_clk_t;
 
-
+#endif /* RCC_CFGR1_STOPWUCK */
 /**
   * @brief Low Speed Clock Source.
   */
@@ -344,6 +382,17 @@ typedef enum
   HAL_RCC_LSCO_SRC_LSE              = LL_RCC_LSCO_CLKSOURCE_LSE,      /*!< LSE selected for low speed clock output */
 } hal_rcc_lsco_src_t;
 
+#if defined(RCC_RTCCR_LSCOSEL2)
+/**
+  * @brief Low Speed Clock Output Pin.
+  */
+typedef enum
+{
+  HAL_RCC_LSCO_OUT_PB0              = LL_RCC_LSCO_OUTPUT_PB0,      /*!< Low speed clock output on PB0 (default pin) */
+  HAL_RCC_LSCO_OUT_PB2              = LL_RCC_LSCO_OUTPUT_PB2,      /*!< Low speed clock output on PB2               */
+} hal_rcc_lsco_out_pin_t;
+
+#endif /* RCC_RTCCR_LSCOSEL2 */
 /**
   * @brief RTC Clock Source.
   */
@@ -544,6 +593,9 @@ typedef enum
 /**
   * @brief Clock Prescaler for ADCDAC kernel clock.
   */
+#if defined(RCC_CR1_HSIDIV4ON)
+typedef uint32_t hal_rcc_adcdac_prescaler_t;
+#else
 typedef enum
 {
   HAL_RCC_ADCDAC_PRESCALER1   = LL_RCC_ADCDAC_PRESCALER_1,  /*!< Prescaler 1 for ADC and DAC kernel clock   */
@@ -555,6 +607,7 @@ typedef enum
   HAL_RCC_ADCDAC_PRESCALER64  = LL_RCC_ADCDAC_PRESCALER_64, /*!< Prescaler 64 for ADC and DAC kernel clock  */
   HAL_RCC_ADCDAC_PRESCALER128 = LL_RCC_ADCDAC_PRESCALER_128 /*!< Prescaler 128 for ADC and DAC kernel clock */
 } hal_rcc_adcdac_prescaler_t;
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @brief DAC1 sample-and-hold clock source.
   */
@@ -563,7 +616,16 @@ typedef enum
   HAL_RCC_DAC1_SH_CLK_SRC_LSE = LL_RCC_DAC1SH_CLKSOURCE_LSE, /*!< LSE selected as DAC1 SH clock source */
   HAL_RCC_DAC1_SH_CLK_SRC_LSI = LL_RCC_DAC1SH_CLKSOURCE_LSI  /*!< LSI selected as DAC1 SH clock source */
 } hal_rcc_dac1_sh_clk_src_t;
-
+#if defined(DAC2)
+/**
+  * @brief DAC12 sample-and-hold clock source.
+  */
+typedef enum
+{
+  HAL_RCC_DAC12_SH_CLK_SRC_LSE = LL_RCC_DAC12SH_CLKSOURCE_LSE, /*!< LSE selected as DAC12 SH clock source */
+  HAL_RCC_DAC12_SH_CLK_SRC_LSI = LL_RCC_DAC12SH_CLKSOURCE_LSI  /*!< LSI selected as DAC12 SH clock source */
+} hal_rcc_dac12_sh_clk_src_t;
+#endif /* DAC2 */
 #if defined(LPTIM1)
 /**
   * @brief LPTIM1 Clock Source.
@@ -582,12 +644,17 @@ typedef enum
   */
 typedef enum
 {
+#if defined(RCC_CR1_HSIDIV4ON)
+  HAL_RCC_CK48_CLK_SRC_PSIDIV4      = LL_RCC_CK48_CLKSOURCE_PSIDIV4, /*!< PSIDIV4 selected as CK48 clock source */
+  HAL_RCC_CK48_CLK_SRC_HSIDIV4      = LL_RCC_CK48_CLKSOURCE_HSIDIV4, /*!< HSIDIV4 selected as CK48 clock source */
+#else
   HAL_RCC_CK48_CLK_SRC_PSIDIV3      = LL_RCC_CK48_CLKSOURCE_PSIDIV3, /*!< PSIDIV3 selected as CK48 clock source */
   HAL_RCC_CK48_CLK_SRC_HSIDIV3      = LL_RCC_CK48_CLKSOURCE_HSIDIV3, /*!< HSIDIV3 selected as CK48 clock source */
+#endif /* RCC_CR1_HSIDIV4ON */
   HAL_RCC_CK48_CLK_SRC_HSE          = LL_RCC_CK48_CLKSOURCE_HSE,     /*!< HSE selected as CK48 clock source     */
 } hal_rcc_ck48_clk_src_t;
 
-#if defined(XSPI1)
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 /**
   * @brief XSPI1 Clock Source.
   */
@@ -598,7 +665,7 @@ typedef enum
   HAL_RCC_XSPI1_CLK_SRC_HSIK      = LL_RCC_XSPI1_CLKSOURCE_HSIK  /*!< HSIK selected as XSPI1 kernel clock */
 } hal_rcc_xspi1_clk_src_t;
 
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 /**
   * @brief ETH1 REF Clock Source.
@@ -642,6 +709,45 @@ typedef enum
 } hal_rcc_eth1_prescaler_t;
 
 #endif /* ETH1 */
+#if defined(PLAY1)
+/**
+  * @brief PLAY1 Clock Source.
+  */
+typedef enum
+{
+  HAL_RCC_PLAY1_CLK_SRC_LSE       = LL_RCC_PLAY1_CLKSOURCE_LSE,       /*!< LSE selected as PLAY1 kernel clock     */
+  HAL_RCC_PLAY1_CLK_SRC_LSI       = LL_RCC_PLAY1_CLKSOURCE_LSI,       /*!< LSI selected as PLAY1 kernel clock     */
+  HAL_RCC_PLAY1_CLK_SRC_PCLK2     = LL_RCC_PLAY1_CLKSOURCE_PCLK2,     /*!< PCLK2 selected as PLAY1 kernel clock   */
+  HAL_RCC_PLAY1_CLK_SRC_HSE       = LL_RCC_PLAY1_CLKSOURCE_HSE,       /*!< HSE selected as PLAY1 kernel clock     */
+  HAL_RCC_PLAY1_CLK_SRC_HSIK      = LL_RCC_PLAY1_CLKSOURCE_HSIK,      /*!< HSIK selected as PLAY1 kernel clock    */
+  HAL_RCC_PLAY1_CLK_SRC_HSIDIV4   = LL_RCC_PLAY1_CLKSOURCE_HSIDIV4,   /*!< HSIDIV4 selected as PLAY1 kernel clock */
+  HAL_RCC_PLAY1_CLK_SRC_PSIK      = LL_RCC_PLAY1_CLKSOURCE_PSIK,      /*!< PSIK selected as PLAY1 kernel clock    */
+} hal_rcc_play1_clk_src_t;
+
+/**
+  * @brief PLAY1 Clock Divider.
+  */
+typedef enum
+{
+  HAL_RCC_PLAY1_DIV1     = LL_RCC_PLAY1_DIV_1,     /*!< PLAY1 kernel clock source is not divided      */
+  HAL_RCC_PLAY1_DIV2     = LL_RCC_PLAY1_DIV_2,     /*!< PLAY1 kernel clock source is divided by 2     */
+  HAL_RCC_PLAY1_DIV4     = LL_RCC_PLAY1_DIV_4,     /*!< PLAY1 kernel clock source is divided by 4     */
+  HAL_RCC_PLAY1_DIV8     = LL_RCC_PLAY1_DIV_8,     /*!< PLAY1 kernel clock source is divided by 8     */
+  HAL_RCC_PLAY1_DIV16    = LL_RCC_PLAY1_DIV_16,    /*!< PLAY1 kernel clock source is divided by 16    */
+  HAL_RCC_PLAY1_DIV32    = LL_RCC_PLAY1_DIV_32,    /*!< PLAY1 kernel clock source is divided by 32    */
+  HAL_RCC_PLAY1_DIV64    = LL_RCC_PLAY1_DIV_64,    /*!< PLAY1 kernel clock source is divided by 64    */
+  HAL_RCC_PLAY1_DIV128   = LL_RCC_PLAY1_DIV_128,   /*!< PLAY1 kernel clock source is divided by 128   */
+  HAL_RCC_PLAY1_DIV256   = LL_RCC_PLAY1_DIV_256,   /*!< PLAY1 kernel clock source is divided by 256   */
+  HAL_RCC_PLAY1_DIV512   = LL_RCC_PLAY1_DIV_512,   /*!< PLAY1 kernel clock source is divided by 512   */
+  HAL_RCC_PLAY1_DIV1024  = LL_RCC_PLAY1_DIV_1024,  /*!< PLAY1 kernel clock source is divided by 1024  */
+  HAL_RCC_PLAY1_DIV2048  = LL_RCC_PLAY1_DIV_2048,  /*!< PLAY1 kernel clock source is divided by 2048  */
+  HAL_RCC_PLAY1_DIV4096  = LL_RCC_PLAY1_DIV_4096,  /*!< PLAY1 kernel clock source is divided by 4096  */
+  HAL_RCC_PLAY1_DIV8192  = LL_RCC_PLAY1_DIV_8192,  /*!< PLAY1 kernel clock source is divided by 8192  */
+  HAL_RCC_PLAY1_DIV16384 = LL_RCC_PLAY1_DIV_16384, /*!< PLAY1 kernel clock source is divided by 16384 */
+  HAL_RCC_PLAY1_DIV32768 = LL_RCC_PLAY1_DIV_32768  /*!< PLAY1 kernel clock source is divided by 32768 */
+} hal_rcc_play1_div_t;
+
+#endif /* PLAY1 */
 
 /**
   * @brief SYSTICK Clock Source.
@@ -666,9 +772,6 @@ typedef enum
   * @brief RCC attributes configuration items
   */
 #define HAL_RCC_PRIV_ITEM_ALL              LL_RCC_PRIV_ITEM_ALL           /*!< All RCC resources privilege configuration item  */
-/**
-  * @}
-  */
 
 /**
   * @brief  RCC System, AHB and APB buses clock configuration structure definition.
@@ -712,6 +815,90 @@ typedef struct
   *
   */
 
+#if defined(RCC_CR1_HSIDIV4ON)
+/** @defgroup RCC_Exported_Functions_Group1 Oscillators, PSI, bus configurations, RCC and system clock reset functions
+  This section provides functions allowing to configure the internal and external oscillators
+  (HSE, HSIS, LSE, LSI, HSIDIV4, HSIK, PSIS, PSIDIV4, PSIK, HSIDIV24), CSS, MCO and the System buses clocks
+  (SYSCLK, AHB, APB1, APB2 and APB3).
+
+  - Internal/external clock and PSI configuration:
+
+    - HSIS (High-Speed Internal System): 192 MHz factory-trimmed RC used as System clock source.
+
+    - HSIDIV4 (High-Speed Internal Divided by 4): HSI clock divided by 4 (48 MHz) used for USB, RNG
+      or as System clock source.
+
+    - HSIK (High-Speed Internal Kernel Clock): Used for peripherals as kernel clock.
+
+    - PSIS (Precise-Speed Internal System): PSIS configurable to several ranges used as System clock source.
+
+    - PSIDIV4 (Precise-Speed Internal Divided by 4): PSI clock divided by 4 can be used for USB or RNG.
+
+    - PSIK (Precise-Speed Internal Kernel Clock): Used for peripherals as kernel clock.
+
+    - LSI (Low-Speed Internal): 32 kHz low consumption RC used as IWDG
+    and/or RTC clock source. It can be selected by some peripherals as kernel clock.
+
+    - HSE (High-Speed External): crystal or clock, from 4 to 50 MHz, used directly or
+    through the PSI as System clock source. Can be used also optionally as RTC, USB, RNG or FDCAN clock source.
+
+    - LSE (low-speed external): 32.768 kHz oscillator used optionally as RTC clock source. Used
+    through the PSI as System clock source. Used for peripherals as kernel clock.
+
+    - HSIDIV24 (High-Speed Internal Divided by 24): HSI clock divided by 24 (8 MHz). Used through the
+    PSI as System clock source.
+
+
+  - System, AHB and APB buses clocks configuration:
+
+    - Several clock sources can be used to drive the System clock (SYSCLK): HSIS, HSIDIV4
+    HSE and PSIS.
+    The AHB clock (HCLK) is derived from System clock through configurable
+    prescaler and used to clock the CPU, memory and peripherals mapped
+    on AHB bus (DMA, GPIO...). APB1 (PCLK1), APB2 (PCLK2) and APB3 (PCLK3) clocks are derived
+    from AHB clock through configurable prescalers and used to clock
+    the peripherals mapped on these buses.
+
+    - All the peripheral bus clocks are derived from the System clock (SYSCLK) except:
+
+      - RTC: the RTC clock can be derived either from the LSI, LSE or HSE clock
+      divided by 2 to 511.
+      - USB Host and Device FS and RNG: USB Host and Device FS require a frequency equal to 48 MHz
+      to work correctly, while RNG peripherals require a frequency
+      equal or lower than to 48 MHz. This clock is derived of the PSIDIV4, HSIDIV4 or HSE
+      - IWDG clock which is always the LSI clock.
+      - DAC1 sample and hold clock. This clock is derived from LSI or LSE.
+
+    - The maximum frequency of the SYSCLK, HCLK, PCLK1, PCLK2 and PCLK3 is 144 MHz.
+    To correctly read data from Flash memory, the number of wait states (latency) must be
+    correctly programmed in the FLASH register according to the
+    frequency of the CPU clock (HCLK) and the internal voltage range of the device VCORE.
+
+    When changing the CPU frequency, a software sequence must be applied
+    in order to tune the number of wait states needed to access the flash memory:
+    - FLASH latency must be increased before increasing the HCLK frequency
+    - FLASH latency can be decreased only after decreasing the HCLK frequency
+
+    The table below shows the correspondence between wait states and CPU clock frequency.
+
+    Table 1. FLASH recommended number of wait states versus HCLK clock frequency (MHz).
+
+    | Number of wait states (latency) | HCLK frequency ranges (MHz)|
+    |:---------------------:|:---------------------:|
+    |  0WS (1 CPU cycle)    |    0 < HCLK <= 34     |
+    |  1WS (2 CPU cycles)   |   34 < HCLK <= 68     |
+    |  2WS (3 CPU cycles)   |   68 < HCLK <= 102    |
+    |  3WS (4 CPU cycles)   |  102 < HCLK <= 136    |
+    |  4WS (5 CPU cycles)   |  136 < HCLK <= 144    |
+    |  5WS (6 CPU cycles)   |  144 < HCLK <= 170    |
+    |  6WS (7 CPU cycles)   |  170 < HCLK <= 200    |
+
+  - Reset functions:
+
+    - Reset the RCC clock configuration to the default values (HSI at 48 MHz).
+  * @{
+  */
+#else
 /** @defgroup RCC_Exported_Functions_Group1 Oscillators, PSI, bus configurations, RCC and system clock reset functions
   This section provides functions allowing to configure the internal and external oscillators
   (HSE, HSIS, LSE, LSI, HSIDIV3, HSIK, PSIS, PSIDIV3, PSIK, HSIDIV18), CSS, MCO and the System buses clocks
@@ -777,34 +964,23 @@ typedef struct
 
     The table below shows the correspondence between wait states and CPU clock frequency.
 
-    Table 1. HCLK clock frequency for devices depending on FLASH latency and voltage range.
+    Table 1. FLASH recommended number of wait states versus HCLK clock frequency (MHz).
 
-    |   Latency       | range 1<br>1.1V-1.2V| range 2<br>1.0V-1.1V| range 3<br>0.9 V-1.0V| range 4<br>0.9V |
-    |-----------------|---------------------|---------------------|----------------------|-----------------|
-    |0WS(1 CPU cycle) |  0 < HCLK <= 32     |  0 < HCLK <= 30     |    0 < HCLK <= 24    |  0 < HCLK <= 12 |
-    |1WS(2 CPU cycles)| 32 < HCLK <= 64     | 30 < HCLK <= 60     |   24 < HCLK <= 48    | 12 < HCLK <= 25 |
-    |2WS(3 CPU cycles)| 64 < HCLK <= 96     | 60 < HCLK <= 90     |   48 < HCLK <= 55    |        -        |
-    |3WS(4 CPU cycles)| 96 < HCLK <= 128    | 90 < HCLK <= 110    |         -            |        -        |
-    |4WS(5 CPU cycles)|128 < HCLK <= 144    |         -           |         -            |        -        |
-
-    The table below shows the correspondence between wait states and CPU clock frequency.
-
-    Table 2. HCLK clock frequency for devices depending on FLASH latency and voltage range.
-
-    |   Latency         | range 1/2/3<br>0.9V-1.2V  | range 4<br>0.9V |
-    |-------------------|---------------------------|-----------------|
-    |0WS(1 CPU cycle)   |                           |  0 < HCLK <= 8  |
-    |1WS(2 CPU cycles)  | WS >= HCLK (MHz) / 10 -1  |  8 < HCLK <= 16 |
-    |2WS(3 CPU cycles)  |      Maximum HCLK         | 16 < HCLK <= 25 |
-    |3WS(4 CPU cycles)  |      frequency is         |        -        |
-    |       ...         |    given by Table 1       |        -        |
-    |15WS(16 CPU cycles)|                           |        -        |
+    | Number of wait states | HCLK frequency ranges |
+    |      (latency)        |         (MHz)         |
+    |:---------------------:|:---------------------:|
+    |  0WS (1 CPU cycle)    |    0 < HCLK <= 34     |
+    |  1WS (2 CPU cycles)   |   34 < HCLK <= 68     |
+    |  2WS (3 CPU cycles)   |   68 < HCLK <= 102    |
+    |  3WS (4 CPU cycles)   |  102 < HCLK <= 136    |
+    |  4WS (5 CPU cycles)   |  136 < HCLK <= 144    |
 
   - Reset functions:
 
     - Reset the RCC clock configuration to the default values (HSI at 48 MHz).
   * @{
   */
+#endif /* RCC_CR1_HSIDIV4ON */
 
 /** @defgroup RCC_Exported_Functions_Group1_0 Reset RCC and System clock to default values function
   * @brief    Functions to reset the RCC and system clock to default values.
@@ -839,39 +1015,60 @@ hal_status_t        HAL_RCC_HSI_EnableInStopMode(void);
 hal_status_t        HAL_RCC_HSI_DisableInStopMode(void);
 hal_rcc_osc_stop_mode_status_t HAL_RCC_HSI_IsEnabledInStopMode(void);
 hal_status_t        HAL_RCC_HSIS_Enable(void);
+hal_status_t        HAL_RCC_HSIS_Enable_IT(void);
 hal_status_t        HAL_RCC_HSIS_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_HSIS_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_HSIS_IsReady(void);
+void                HAL_RCC_HSIS_ReadyCallback(void);
+#if defined(RCC_CR1_HSIDIV4ON)
+hal_status_t        HAL_RCC_HSIDIV4_Enable(void);
+hal_status_t        HAL_RCC_HSIDIV4_Enable_IT(void);
+hal_status_t        HAL_RCC_HSIDIV4_Disable(void);
+hal_rcc_osc_enable_status_t HAL_RCC_HSIDIV4_IsEnabled(void);
+hal_rcc_osc_ready_status_t HAL_RCC_HSIDIV4_IsReady(void);
+void                HAL_RCC_HSIDIV4_ReadyCallback(void);
+#else
 hal_status_t        HAL_RCC_HSIDIV3_Enable(void);
+hal_status_t        HAL_RCC_HSIDIV3_Enable_IT(void);
 hal_status_t        HAL_RCC_HSIDIV3_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_HSIDIV3_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_HSIDIV3_IsReady(void);
+void                HAL_RCC_HSIDIV3_ReadyCallback(void);
+#endif /* RCC_CR1_HSIDIV4ON */
 hal_status_t        HAL_RCC_HSIK_Enable(hal_rcc_hsik_div_t divider);
+hal_status_t        HAL_RCC_HSIK_Enable_IT(hal_rcc_hsik_div_t divider);
 hal_status_t        HAL_RCC_HSIK_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_HSIK_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_HSIK_IsReady(void);
+void                HAL_RCC_HSIK_ReadyCallback(void);
 hal_rcc_hsik_div_t HAL_RCC_HSIK_GetDivider(void);
 
 /* LSI oscillator configuration and activation    ******************************/
 hal_status_t        HAL_RCC_LSI_Enable(void);
+hal_status_t        HAL_RCC_LSI_Enable_IT(void);
 hal_status_t        HAL_RCC_LSI_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_LSI_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_LSI_IsReady(void);
+void                HAL_RCC_LSI_ReadyCallback(void);
 
 #if defined(HSE_VALUE)
 /* HSE oscillator configuration and activation    ******************************/
 hal_status_t        HAL_RCC_HSE_Enable(hal_rcc_hse_t mode);
+hal_status_t        HAL_RCC_HSE_Enable_IT(hal_rcc_hse_t mode);
 hal_status_t        HAL_RCC_HSE_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_HSE_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_HSE_IsReady(void);
+void                HAL_RCC_HSE_ReadyCallback(void);
 
 #endif /* HSE_VALUE */
 #if defined(LSE_VALUE)
 /* LSE oscillator configuration and activation    ******************************/
 hal_status_t        HAL_RCC_LSE_Enable(hal_rcc_lse_t mode, hal_rcc_lse_drive_t drive);
+hal_status_t        HAL_RCC_LSE_Enable_IT(hal_rcc_lse_t mode, hal_rcc_lse_drive_t drive);
 hal_status_t        HAL_RCC_LSE_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_LSE_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_LSE_IsReady(void);
+void                HAL_RCC_LSE_ReadyCallback(void);
 
 #endif /* LSE_VALUE */
 /* PSI oscillator configuration and activation    ******************************/
@@ -879,20 +1076,38 @@ hal_status_t        HAL_RCC_PSI_EnableInStopMode(void);
 hal_status_t        HAL_RCC_PSI_DisableInStopMode(void);
 hal_rcc_osc_stop_mode_status_t HAL_RCC_PSI_IsEnabledInStopMode(void);
 hal_status_t        HAL_RCC_PSIS_Enable(void);
+hal_status_t        HAL_RCC_PSIS_Enable_IT(void);
 hal_status_t        HAL_RCC_PSIS_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_PSIS_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_PSIS_IsReady(void);
+void                HAL_RCC_PSIS_ReadyCallback(void);
+#if defined(RCC_CR1_HSIDIV4ON)
+hal_status_t        HAL_RCC_PSIDIV4_Enable(void);
+hal_status_t        HAL_RCC_PSIDIV4_Enable_IT(void);
+hal_status_t        HAL_RCC_PSIDIV4_Disable(void);
+hal_rcc_osc_enable_status_t HAL_RCC_PSIDIV4_IsEnabled(void);
+hal_rcc_osc_ready_status_t HAL_RCC_PSIDIV4_IsReady(void);
+void                HAL_RCC_PSIDIV4_ReadyCallback(void);
+#else
 hal_status_t        HAL_RCC_PSIDIV3_Enable(void);
+hal_status_t        HAL_RCC_PSIDIV3_Enable_IT(void);
 hal_status_t        HAL_RCC_PSIDIV3_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_PSIDIV3_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_PSIDIV3_IsReady(void);
+void                HAL_RCC_PSIDIV3_ReadyCallback(void);
+#endif /* RCC_CR1_HSIDIV4ON */
 hal_status_t        HAL_RCC_PSIK_Enable(hal_rcc_psik_div_t divider);
+hal_status_t        HAL_RCC_PSIK_Enable_IT(hal_rcc_psik_div_t divider);
 hal_status_t        HAL_RCC_PSIK_Disable(void);
 hal_rcc_osc_enable_status_t HAL_RCC_PSIK_IsEnabled(void);
 hal_rcc_osc_ready_status_t HAL_RCC_PSIK_IsReady(void);
+void                HAL_RCC_PSIK_ReadyCallback(void);
 hal_rcc_psik_div_t HAL_RCC_PSIK_GetDivider(void);
 hal_status_t        HAL_RCC_PSI_SetConfig(const hal_rcc_psi_config_t *p_config);
 void                HAL_RCC_PSI_GetConfig(hal_rcc_psi_config_t *p_config);
+
+/* RCC general interrupt request handler    ***********************************/
+void            HAL_RCC_IRQHandler(void);
 /**
   * @}
   */
@@ -1232,7 +1447,7 @@ __STATIC_FORCEINLINE void HAL_RCC_SRAM1_EnableClock(void)
 }
 
 /**
-  * @details This function enables the SRAM1 clock.
+  * @details This function enables the SRAM2 clock.
   */
 __STATIC_FORCEINLINE void HAL_RCC_SRAM2_EnableClock(void)
 {
@@ -1424,6 +1639,17 @@ __STATIC_INLINE void HAL_RCC_ADC12_EnableClock(void)
   LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_ADC12);
 }
 
+#if defined(DAC2) && !defined(GPIOF)
+/**
+  * @details This function enables the DAC1 clock.
+  * @warning The bus clock enable of DAC2 is controlled by the DAC1EN bit of the RCC_AHB2ENR register.
+  *          Both DAC1 and DAC2 are enabled together.
+  */
+__STATIC_INLINE void HAL_RCC_DAC1_EnableClock(void)
+{
+  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_DAC12);
+}
+#else
 /**
   * @details This function enables the DAC1 clock.
   */
@@ -1431,7 +1657,30 @@ __STATIC_INLINE void HAL_RCC_DAC1_EnableClock(void)
 {
   LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_DAC1);
 }
+#endif /* DAC2 & !GPIOF*/
 
+#if defined(DAC2)
+#if defined(GPIOF)
+/**
+  * @details This function enables the DAC2 clock.
+  */
+__STATIC_INLINE void HAL_RCC_DAC2_EnableClock(void)
+{
+  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_DAC2);
+}
+#else
+/**
+  * @details This function enables the DAC1 and DAC2 clocks.
+  * @warning The bus clock enable of DAC2 is controlled by the DAC1EN bit of the RCC_AHB2ENR register.
+  *          Both DAC1 and DAC2 are enabled together.
+  */
+__STATIC_INLINE void HAL_RCC_DAC2_EnableClock(void)
+{
+  LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_DAC12);
+}
+
+#endif /* GPIOF */
+#endif /* DAC2 */
 #if defined(AES)
 /**
   * @details This function enables the AES clock.
@@ -1573,6 +1822,18 @@ __STATIC_INLINE void HAL_RCC_ADC12_DisableClock(void)
   LL_AHB2_GRP1_DisableClock(LL_AHB2_GRP1_PERIPH_ADC12);
 }
 
+#if defined(DAC2) && !defined(GPIOF)
+/**
+  * @details This function disables the DAC1 and DAC2 clocks.
+  * @warning The bus clock enable of DAC2 is controlled by the DAC1EN bit of the RCC_AHB2ENR register.
+  *          Both DAC1 and DAC2 are disabled together.
+  */
+__STATIC_INLINE void HAL_RCC_DAC1_DisableClock(void)
+{
+  LL_AHB2_GRP1_DisableClock(LL_AHB2_GRP1_PERIPH_DAC12);
+}
+
+#else
 /**
   * @details This function disables the DAC1 clock.
   */
@@ -1581,6 +1842,30 @@ __STATIC_INLINE void HAL_RCC_DAC1_DisableClock(void)
   LL_AHB2_GRP1_DisableClock(LL_AHB2_GRP1_PERIPH_DAC1);
 }
 
+#endif /* DAC2 & !GPIOF */
+#if defined(DAC2)
+#if defined(GPIOF)
+/**
+  * @details This function disables the DAC2 clock.
+  */
+__STATIC_INLINE void HAL_RCC_DAC2_DisableClock(void)
+{
+  LL_AHB2_GRP1_DisableClock(LL_AHB2_GRP1_PERIPH_DAC2);
+}
+
+#else
+/**
+  * @details This function disables the DAC1 and DAC2 clocks.
+  * @warning The bus clock enable of DAC2 is controlled by the DAC1EN bit of the RCC_AHB2ENR register.
+  *          Both DAC1 and DAC2 are disabled together.
+  */
+__STATIC_INLINE void HAL_RCC_DAC2_DisableClock(void)
+{
+  LL_AHB2_GRP1_DisableClock(LL_AHB2_GRP1_PERIPH_DAC12);
+}
+
+#endif /* GPIOF */
+#endif /* DAC2 */
 #if defined(AES)
 /**
   * @details This function disables the AES clock.
@@ -1772,6 +2057,28 @@ __STATIC_INLINE void HAL_RCC_OPAMP1_EnableClock(void)
 }
 
 #endif /* OPAMP1 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(OPAMP2)
+/**
+  * @details This function enables the OPAMP2 clock.
+  */
+__STATIC_INLINE void HAL_RCC_OPAMP2_EnableClock(void)
+{
+  LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_OPAMP2);
+}
+
+#endif /* OPAMP2 */
+#if defined(OPAMP3)
+/**
+  * @details This function enables the OPAMP3 clock.
+  */
+__STATIC_INLINE void HAL_RCC_OPAMP3_EnableClock(void)
+{
+  LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_OPAMP3);
+}
+
+#endif /* OPAMP3 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @details This function enables the SPI2 clock.
   */
@@ -1878,6 +2185,26 @@ __STATIC_INLINE void HAL_RCC_UART7_EnableClock(void)
 }
 
 #endif /* UART7 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(COMP12_COMMON) || defined(COMP1)
+/**
+  * @details This function enables the COMP12 clock.
+  */
+__STATIC_INLINE void HAL_RCC_COMP12_EnableClock(void)
+{
+  LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_COMP12);
+}
+#endif /* COMP12_COMMON */
+#if defined(COMP34_COMMON)
+/**
+  * @details This function enables the COMP34 clock.
+  */
+__STATIC_INLINE void HAL_RCC_COMP34_EnableClock(void)
+{
+  LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_COMP34);
+}
+#endif /* COMP34_COMMON */
+#else
 /**
   * @details This function enables the COMP12 clock.
   * @note    COMP2 not defined in all devices.
@@ -1886,6 +2213,7 @@ __STATIC_INLINE void HAL_RCC_COMP12_EnableClock(void)
 {
   LL_APB1_GRP2_EnableClock(LL_APB1_GRP2_PERIPH_COMP12);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(FDCAN1)
 /**
@@ -1970,6 +2298,28 @@ __STATIC_INLINE void HAL_RCC_OPAMP1_DisableClock(void)
 }
 
 #endif /* OPAMP1 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(OPAMP2)
+/**
+  * @details This function disables the OPAMP2 clock.
+  */
+__STATIC_INLINE void HAL_RCC_OPAMP2_DisableClock(void)
+{
+  LL_APB1_GRP1_DisableClock(LL_APB1_GRP1_PERIPH_OPAMP2);
+}
+
+#endif /* OPAMP2 */
+#if defined(OPAMP3)
+/**
+  * @details This function disables the OPAMP3 clock.
+  */
+__STATIC_INLINE void HAL_RCC_OPAMP3_DisableClock(void)
+{
+  LL_APB1_GRP1_DisableClock(LL_APB1_GRP1_PERIPH_OPAMP3);
+}
+
+#endif /* OPAMP3 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @details This function disables the SPI2 clock.
   */
@@ -2076,6 +2426,26 @@ __STATIC_INLINE void HAL_RCC_UART7_DisableClock(void)
 }
 
 #endif /* UART7 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(COMP12_COMMON) || defined(COMP1)
+/**
+  * @details This function disables the COMP12 clock.
+  */
+__STATIC_INLINE void HAL_RCC_COMP12_DisableClock(void)
+{
+  LL_APB1_GRP2_DisableClock(LL_APB1_GRP2_PERIPH_COMP12);
+}
+#endif /* COMP12_COMMON */
+#if defined(COMP34_COMMON)
+/**
+  * @details This function disables the COMP34 clock.
+  */
+__STATIC_INLINE void HAL_RCC_COMP34_DisableClock(void)
+{
+  LL_APB1_GRP2_DisableClock(LL_APB1_GRP2_PERIPH_COMP34);
+}
+#endif /* COMP34_COMMON */
+#else
 /**
   * @details This function disables the COMP12 clock.
   * @note    COMP2 not defined in all devices.
@@ -2084,6 +2454,7 @@ __STATIC_INLINE void HAL_RCC_COMP12_DisableClock(void)
 {
   LL_APB1_GRP2_DisableClock(LL_APB1_GRP2_PERIPH_COMP12);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(FDCAN1)
 /**
@@ -2168,6 +2539,36 @@ __STATIC_INLINE void HAL_RCC_TIM17_EnableClock(void)
 }
 
 #endif /* TIM17 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(TIM20)
+/**
+  * @details This function enables the TIM20 clock.
+  */
+__STATIC_INLINE void HAL_RCC_TIM20_EnableClock(void)
+{
+  LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_TIM20);
+}
+
+#endif /* TIM20 */
+#if defined(PLAY1)
+/**
+  * @details This function enables the PLAY1 clock.
+  */
+__STATIC_INLINE void HAL_RCC_PLAY1_EnableClock(void)
+{
+  LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_PLAY1);
+}
+
+/**
+  * @details This function enables the PLAY1APB clock.
+  */
+__STATIC_INLINE void HAL_RCC_PLAY1APB_EnableClock(void)
+{
+  LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_PLAY1APB);
+}
+
+#endif /* PLAY1 */
+#endif /* RCC_CR1_HSIDIV4ON */
 #if defined(USB_DRD_FS_BASE)
 /**
   * @details This function enables the USB clock.
@@ -2238,6 +2639,34 @@ __STATIC_INLINE void HAL_RCC_TIM17_DisableClock(void)
 }
 
 #endif /* TIM17 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(TIM20)
+/**
+  * @details This function disables the TIM20 clock.
+  */
+__STATIC_INLINE void HAL_RCC_TIM20_DisableClock(void)
+{
+  LL_APB2_GRP1_DisableClock(LL_APB2_GRP1_PERIPH_TIM20);
+}
+#endif /* TIM20 */
+#if defined(PLAY1)
+/**
+  * @details This function disables the PLAY1 clock.
+  */
+__STATIC_INLINE void HAL_RCC_PLAY1_DisableClock(void)
+{
+  LL_APB2_GRP1_DisableClock(LL_APB2_GRP1_PERIPH_PLAY1);
+}
+
+/**
+  * @details This function disables the PLAY1APB clock.
+  */
+__STATIC_INLINE void HAL_RCC_PLAY1APB_DisableClock(void)
+{
+  LL_APB2_GRP1_DisableClock(LL_APB2_GRP1_PERIPH_PLAY1APB);
+}
+#endif /* PLAY1 */
+#endif /* RCC_CR1_HSIDIV4ON */
 #if defined(USB_DRD_FS_BASE)
 /**
   * @details This function disables the USB clock.
@@ -2573,6 +3002,18 @@ __STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_DAC1_IsEnabledClock(void)
   return (hal_rcc_clk_status_t)LL_AHB2_GRP1_IsEnabledClock(LL_AHB2_GRP1_PERIPH_DAC1);
 }
 
+#if defined(DAC2)
+/**
+  * @details This function checks if the DAC2 clock is enabled.
+  * @retval HAL_RCC_CLK_DISABLED DAC2 clock is disabled
+  * @retval HAL_RCC_CLK_ENABLED  DAC2 clock is enabled
+ */
+__STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_DAC2_IsEnabledClock(void)
+{
+  return (hal_rcc_clk_status_t)LL_AHB2_GRP1_IsEnabledClock(LL_AHB2_GRP1_PERIPH_DAC2);
+}
+
+#endif /* DAC2 */
 #if defined(AES)
 /**
   * @details This function checks if the AES clock is enabled.
@@ -2665,6 +3106,7 @@ __STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_ADC3_IsEnabledClock(void)
   *         using it.
   * @{
   */
+
 #if defined(XSPI1)
 /**
   * @details This function checks if the XSPI1 clock is enabled.
@@ -2675,11 +3117,11 @@ __STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_XSPI1_IsEnabledClock(void)
 {
   return (hal_rcc_clk_status_t)LL_AHB4_GRP1_IsEnabledClock(LL_AHB4_GRP1_PERIPH_XSPI1);
 }
+#endif /* XSPI1 */
+
 /**
   * @}
   */
-
-#endif /* XSPI1 */
 #endif /* XSPI1 || XSPI2 || FMC_BASE*/
 /** @defgroup RCC_APB1_Peripheral_Clock_Enable_Status APB1 Peripheral Clock Enabled Status
   * @brief  Check whether the APB1 peripheral clock is enabled or not.
@@ -2786,6 +3228,32 @@ __STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_OPAMP1_IsEnabledClock(void)
 }
 
 #endif /* OPAMP1 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(OPAMP2)
+/**
+  * @details This function checks if the 2PAMP1 clock is enabled.
+  * @retval HAL_RCC_CLK_DISABLED OPAMP2 clock is disabled
+  * @retval HAL_RCC_CLK_ENABLED  OPAMP2 clock is enabled
+ */
+__STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_OPAMP2_IsEnabledClock(void)
+{
+  return (hal_rcc_clk_status_t)LL_APB1_GRP1_IsEnabledClock(LL_APB1_GRP1_PERIPH_OPAMP2);
+}
+
+#endif /* OPAMP2 */
+#if defined(OPAMP3)
+/**
+  * @details This function checks if the OPAMP3 clock is enabled.
+  * @retval HAL_RCC_CLK_DISABLED OPAMP3 clock is disabled
+  * @retval HAL_RCC_CLK_ENABLED  OPAMP3 clock is enabled
+ */
+__STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_OPAMP3_IsEnabledClock(void)
+{
+  return (hal_rcc_clk_status_t)LL_APB1_GRP1_IsEnabledClock(LL_APB1_GRP1_PERIPH_OPAMP3);
+}
+
+#endif /* OPAMP3 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @details This function checks if the SPI2 clock is enabled.
   * @retval HAL_RCC_CLK_DISABLED SPI2 clock is disabled
@@ -2914,6 +3382,30 @@ __STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_UART7_IsEnabledClock(void)
 }
 
 #endif /* UART7 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(COMP12_COMMON) || defined(COMP1)
+/**
+  * @details This function checks if the COMP12 clock is enabled.
+  * @retval HAL_RCC_CLK_DISABLED COMP12 clock is disabled
+  * @retval HAL_RCC_CLK_ENABLED  COMP12 clock is enabled
+ */
+__STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_COMP12_IsEnabledClock(void)
+{
+  return (hal_rcc_clk_status_t)LL_APB1_GRP2_IsEnabledClock(LL_APB1_GRP2_PERIPH_COMP12);
+}
+#endif /* COMP12_COMMON */
+#if defined(COMP34_COMMON)
+/**
+  * @details This function checks if the COMP34 clock is enabled.
+  * @retval HAL_RCC_CLK_DISABLED COMP34 clock is disabled
+  * @retval HAL_RCC_CLK_ENABLED  COMP34 clock is enabled
+ */
+__STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_COMP34_IsEnabledClock(void)
+{
+  return (hal_rcc_clk_status_t)LL_APB1_GRP2_IsEnabledClock(LL_APB1_GRP2_PERIPH_COMP34);
+}
+#endif /* COMP34_COMMON */
+#else
 /**
   * @details This function checks if the COMP12 clock is enabled.
   * @retval HAL_RCC_CLK_DISABLED COMP12 clock is disabled
@@ -2924,6 +3416,7 @@ __STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_COMP12_IsEnabledClock(void)
 {
   return (hal_rcc_clk_status_t)LL_APB1_GRP2_IsEnabledClock(LL_APB1_GRP2_PERIPH_COMP12);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(FDCAN1)
 
@@ -3025,6 +3518,41 @@ __STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_TIM17_IsEnabledClock(void)
 }
 
 #endif /* TIM17 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(TIM20)
+/**
+  * @details This function checks if the TIM20 clock is enabled.
+  * @retval HAL_RCC_CLK_DISABLED TIM20 clock is disabled
+  * @retval HAL_RCC_CLK_ENABLED  TIM20 clock is enabled
+ */
+__STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_TIM20_IsEnabledClock(void)
+{
+  return (hal_rcc_clk_status_t)LL_APB2_GRP1_IsEnabledClock(LL_APB2_GRP1_PERIPH_TIM20);
+}
+#endif /* TIM20 */
+#if defined(PLAY1)
+/**
+  * @details This function checks if the PLAY1 clock is enabled.
+  * @retval HAL_RCC_CLK_DISABLED PLAY1 clock is disabled
+  * @retval HAL_RCC_CLK_ENABLED  PLAY1 clock is enabled
+ */
+__STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_PLAY1_IsEnabledClock(void)
+{
+  return (hal_rcc_clk_status_t)LL_APB2_GRP1_IsEnabledClock(LL_APB2_GRP1_PERIPH_PLAY1);
+}
+
+/**
+  * @details This function checks if the PLAY1APB clock is enabled.
+  * @retval HAL_RCC_CLK_DISABLED PLAY1APB clock is disabled
+  * @retval HAL_RCC_CLK_ENABLED  PLAY1APB clock is enabled
+ */
+__STATIC_INLINE hal_rcc_clk_status_t HAL_RCC_PLAY1APB_IsEnabledClock(void)
+{
+  return (hal_rcc_clk_status_t)LL_APB2_GRP1_IsEnabledClock(LL_APB2_GRP1_PERIPH_PLAY1APB);
+}
+
+#endif /* PLAY1 */
+#endif /* RCC_CR1_HSIDIV4ON */
 #if defined(USB_DRD_FS_BASE)
 /**
   * @details This function checks if the USB clock is enabled.
@@ -3256,6 +3784,17 @@ __STATIC_INLINE void HAL_RCC_DAC1_Reset(void)
   LL_AHB2_GRP1_ReleaseReset(LL_AHB2_GRP1_PERIPH_DAC1);
 }
 
+#if defined(DAC2)
+/**
+  * @details This function resets the DAC2 peripheral.
+  */
+__STATIC_INLINE void HAL_RCC_DAC2_Reset(void)
+{
+  LL_AHB2_GRP1_ForceReset(LL_AHB2_GRP1_PERIPH_DAC2);
+  LL_AHB2_GRP1_ReleaseReset(LL_AHB2_GRP1_PERIPH_DAC2);
+}
+
+#endif /* DAC2 */
 #if defined(AES)
 /**
   * @details This function resets the AES peripheral.
@@ -3348,11 +3887,11 @@ __STATIC_INLINE void HAL_RCC_XSPI1_Reset(void)
   LL_AHB4_GRP1_ForceReset(LL_AHB4_GRP1_PERIPH_XSPI1);
   LL_AHB4_GRP1_ReleaseReset(LL_AHB4_GRP1_PERIPH_XSPI1);
 }
+
+#endif /* XSPI1 */
 /**
   * @}
   */
-
-#endif /* XSPI1 */
 #endif /* XSPI1 || XSPI2 || FMC_BASE*/
 /** @defgroup RCC_APB1_Reset APB1 Peripheral Reset
   * @brief  APB1 peripheral reset.
@@ -3438,6 +3977,30 @@ __STATIC_INLINE void HAL_RCC_OPAMP1_Reset(void)
 }
 
 #endif /* OPAMP1 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(OPAMP2)
+/**
+  * @details This function resets the OPAMP2 peripheral.
+  */
+__STATIC_INLINE void HAL_RCC_OPAMP2_Reset(void)
+{
+  LL_APB1_GRP1_ForceReset(LL_APB1_GRP1_PERIPH_OPAMP2);
+  LL_APB1_GRP1_ReleaseReset(LL_APB1_GRP1_PERIPH_OPAMP2);
+}
+
+#endif /* OPAMP2 */
+#if defined(OPAMP3)
+/**
+  * @details This function resets the OPAMP3 peripheral.
+  */
+__STATIC_INLINE void HAL_RCC_OPAMP3_Reset(void)
+{
+  LL_APB1_GRP1_ForceReset(LL_APB1_GRP1_PERIPH_OPAMP3);
+  LL_APB1_GRP1_ReleaseReset(LL_APB1_GRP1_PERIPH_OPAMP3);
+}
+
+#endif /* OPAMP3 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @details This function resets the SPI2 peripheral.
   */
@@ -3554,6 +4117,28 @@ __STATIC_INLINE void HAL_RCC_UART7_Reset(void)
 }
 
 #endif /* UART7 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(COMP12_COMMON) || defined(COMP1)
+/**
+  * @details This function resets the COMP12 peripheral.
+  */
+__STATIC_INLINE void HAL_RCC_COMP12_Reset(void)
+{
+  LL_APB1_GRP2_ForceReset(LL_APB1_GRP2_PERIPH_COMP12);
+  LL_APB1_GRP2_ReleaseReset(LL_APB1_GRP2_PERIPH_COMP12);
+}
+#endif /* COMP12_COMMON */
+#if defined(COMP34_COMMON)
+/**
+  * @details This function resets the COMP34 peripheral.
+  */
+__STATIC_INLINE void HAL_RCC_COMP34_Reset(void)
+{
+  LL_APB1_GRP2_ForceReset(LL_APB1_GRP2_PERIPH_COMP34);
+  LL_APB1_GRP2_ReleaseReset(LL_APB1_GRP2_PERIPH_COMP34);
+}
+#endif /* COMP34_COMMON */
+#else
 /**
   * @details This function resets the COMP12 peripheral.
   * @note    COMP2 not defined in all devices.
@@ -3563,6 +4148,7 @@ __STATIC_INLINE void HAL_RCC_COMP12_Reset(void)
   LL_APB1_GRP2_ForceReset(LL_APB1_GRP2_PERIPH_COMP12);
   LL_APB1_GRP2_ReleaseReset(LL_APB1_GRP2_PERIPH_COMP12);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(FDCAN1)
 /**
@@ -3651,6 +4237,38 @@ __STATIC_INLINE void HAL_RCC_TIM17_Reset(void)
 }
 
 #endif /* TIM17 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(TIM20)
+/**
+  * @details This function resets the TIM20 peripheral.
+  */
+__STATIC_INLINE void HAL_RCC_TIM20_Reset(void)
+{
+  LL_APB2_GRP1_ForceReset(LL_APB2_GRP1_PERIPH_TIM20);
+  LL_APB2_GRP1_ReleaseReset(LL_APB2_GRP1_PERIPH_TIM20);
+}
+
+#endif /* TIM20 */
+#if defined(PLAY1)
+/**
+  * @details This function resets the PLAY1 peripheral.
+  */
+__STATIC_INLINE void HAL_RCC_PLAY1_Reset(void)
+{
+  LL_APB2_GRP1_ForceReset(LL_APB2_GRP1_PERIPH_PLAY1GLOBAL);
+  LL_APB2_GRP1_ReleaseReset(LL_APB2_GRP1_PERIPH_PLAY1GLOBAL);
+}
+
+/**
+  * @details This function resets the PLAY1 application block.
+  */
+__STATIC_INLINE void HAL_RCC_PLAY1APP_Reset(void)
+{
+  LL_APB2_GRP1_ForceReset(LL_APB2_GRP1_PERIPH_PLAY1APP);
+  LL_APB2_GRP1_ReleaseReset(LL_APB2_GRP1_PERIPH_PLAY1APP);
+}
+#endif /* PLAY1 */
+#endif /* RCC_CR1_HSIDIV4ON */
 #if defined(USB_DRD_FS_BASE)
 /**
   * @details This function resets the USB peripheral.
@@ -4126,6 +4744,24 @@ __STATIC_INLINE void HAL_RCC_LP_DAC1_EnableClockInStopMode(void)
   LL_AHB2_GRP1_EnableClockLowPower(LL_AHB2_GRP1_PERIPH_DAC1);
 }
 
+#if defined(DAC2)
+/**
+  * @details This function enables the DAC2 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_DAC2_EnableClockInSleepMode(void)
+{
+  LL_AHB2_GRP1_EnableClockLowPower(LL_AHB2_GRP1_PERIPH_DAC2);
+}
+
+/**
+  * @details This function enables the DAC2 clock in stop mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_DAC2_EnableClockInStopMode(void)
+{
+  LL_AHB2_GRP1_EnableClockLowPower(LL_AHB2_GRP1_PERIPH_DAC2);
+}
+
+#endif /* DAC2 */
 #if defined(AES)
 /**
   * @details This function enables the AES clock in sleep mode.
@@ -4284,6 +4920,24 @@ __STATIC_INLINE void HAL_RCC_LP_DAC1_DisableClockInStopMode(void)
   LL_AHB2_GRP1_DisableClockLowPower(LL_AHB2_GRP1_PERIPH_DAC1);
 }
 
+#if defined(DAC2)
+/**
+  * @details This function disables the DAC2 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_DAC2_DisableClockInSleepMode(void)
+{
+  LL_AHB2_GRP1_DisableClockLowPower(LL_AHB2_GRP1_PERIPH_DAC2);
+}
+
+/**
+  * @details This function disables the DAC2 clock in stop mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_DAC2_DisableClockInStopMode(void)
+{
+  LL_AHB2_GRP1_DisableClockLowPower(LL_AHB2_GRP1_PERIPH_DAC2);
+}
+
+#endif /* DAC2 */
 #if defined(AES)
 /**
   * @details This function disables the AES clock in sleep mode.
@@ -4381,11 +5035,11 @@ __STATIC_INLINE void HAL_RCC_LP_XSPI1_DisableClockInSleepMode(void)
 {
   LL_AHB4_GRP1_DisableClockLowPower(LL_AHB4_GRP1_PERIPH_XSPI1);
 }
+
+#endif /* XSPI1 */
 /**
   * @}
   */
-
-#endif /* XSPI1 */
 #endif /* XSPI1 || XSPI2 || FMC_BASE */
 /** @defgroup RCC_APB1_Peripheral_Clock_Sleep_Enable_Disable APB1 Peripheral Clock Sleep Enable Disable
   * @brief  Enable or disable the APB1 peripheral clock during Low Power Sleep mode.
@@ -4475,6 +5129,26 @@ __STATIC_INLINE void HAL_RCC_LP_OPAMP1_EnableClockInSleepMode(void)
 }
 
 #endif /* OPAMP1 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(OPAMP2)
+/**
+  * @details This function enables the OPAMP2 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_OPAMP2_EnableClockInSleepMode(void)
+{
+  LL_APB1_GRP1_EnableClockLowPower(LL_APB1_GRP1_PERIPH_OPAMP2);
+}
+#endif /* OPAMP2 */
+#if defined(OPAMP3)
+/**
+  * @details This function enables the OPAMP3 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_OPAMP3_EnableClockInSleepMode(void)
+{
+  LL_APB1_GRP1_EnableClockLowPower(LL_APB1_GRP1_PERIPH_OPAMP3);
+}
+#endif /* OPAMP3 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @details This function enables the SPI2 clock in sleep mode.
   */
@@ -4668,6 +5342,43 @@ __STATIC_INLINE void HAL_RCC_LP_UART7_EnableClockInStopMode(void)
 }
 
 #endif /* UART7 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(COMP12_COMMON) || defined(COMP1)
+/**
+  * @details This function enables the COMP12 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_COMP12_EnableClockInSleepMode(void)
+{
+  LL_APB1_GRP2_EnableClockLowPower(LL_APB1_GRP2_PERIPH_COMP12);
+}
+
+/**
+  * @details This function enables the COMP12 clock in stop mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_COMP12_EnableClockInStopMode(void)
+{
+  LL_APB1_GRP2_EnableClockLowPower(LL_APB1_GRP2_PERIPH_COMP12);
+}
+
+#endif /* COMP12_COMMON */
+#if defined(COMP34_COMMON)
+/**
+  * @details This function enables the COMP34 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_COMP34_EnableClockInSleepMode(void)
+{
+  LL_APB1_GRP2_EnableClockLowPower(LL_APB1_GRP2_PERIPH_COMP34);
+}
+
+/**
+  * @details This function enables the COMP34 clock in stop mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_COMP34_EnableClockInStopMode(void)
+{
+  LL_APB1_GRP2_EnableClockLowPower(LL_APB1_GRP2_PERIPH_COMP34);
+}
+#endif /* COMP34_COMMON */
+#else
 /**
   * @details This function enables the COMP12 clock in sleep mode.
   * @note    COMP2 not defined in all devices.
@@ -4685,6 +5396,7 @@ __STATIC_INLINE void HAL_RCC_LP_COMP12_EnableClockInStopMode(void)
 {
   LL_APB1_GRP2_EnableClockLowPower(LL_APB1_GRP2_PERIPH_COMP12);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(FDCAN1)
 /**
@@ -4776,6 +5488,26 @@ __STATIC_INLINE void HAL_RCC_LP_OPAMP1_DisableClockInSleepMode(void)
 }
 
 #endif /* OPAMP1 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(OPAMP2)
+/**
+  * @details This function disables the OPAMP2 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_OPAMP2_DisableClockInSleepMode(void)
+{
+  LL_APB1_GRP1_DisableClockLowPower(LL_APB1_GRP1_PERIPH_OPAMP2);
+}
+#endif /* OPAMP2 */
+#if defined(OPAMP3)
+/**
+  * @details This function disables the OPAMP3 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_OPAMP3_DisableClockInSleepMode(void)
+{
+  LL_APB1_GRP1_DisableClockLowPower(LL_APB1_GRP1_PERIPH_OPAMP3);
+}
+#endif /* OPAMP3 */
+#endif /* RCC_CR1_HSIDIV4ON */
 /**
   * @details This function disables the SPI2 clock in sleep mode.
   */
@@ -4967,6 +5699,42 @@ __STATIC_INLINE void HAL_RCC_LP_CRS_DisableClockInSleepMode(void)
 {
   LL_APB1_GRP1_DisableClockLowPower(LL_APB1_GRP1_PERIPH_CRS);
 }
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(COMP12_COMMON) || defined(COMP1)
+/**
+  * @details This function disables the COMP12 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_COMP12_DisableClockInSleepMode(void)
+{
+  LL_APB1_GRP2_DisableClockLowPower(LL_APB1_GRP2_PERIPH_COMP12);
+}
+
+/**
+  * @details This function disables the COMP12 clock in stop mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_COMP12_DisableClockInStopMode(void)
+{
+  LL_APB1_GRP2_DisableClockLowPower(LL_APB1_GRP2_PERIPH_COMP12);
+}
+#endif /* COMP12_COMMON */
+#if defined(COMP34_COMMON)
+/**
+  * @details This function disables the COMP34 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_COMP34_DisableClockInSleepMode(void)
+{
+  LL_APB1_GRP2_DisableClockLowPower(LL_APB1_GRP2_PERIPH_COMP34);
+}
+
+/**
+  * @details This function disables the COMP34 clock in stop mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_COMP34_DisableClockInStopMode(void)
+{
+  LL_APB1_GRP2_DisableClockLowPower(LL_APB1_GRP2_PERIPH_COMP34);
+}
+#endif /* COMP34_COMMON */
+#else
 /**
   * @details This function disables the COMP12 clock in sleep mode.
   * @note    COMP2 not defined in all devices.
@@ -4984,6 +5752,7 @@ __STATIC_INLINE void HAL_RCC_LP_COMP12_DisableClockInStopMode(void)
 {
   LL_APB1_GRP2_DisableClockLowPower(LL_APB1_GRP2_PERIPH_COMP12);
 }
+#endif /* RCC_CR1_HSIDIV4ON */
 
 #if defined(FDCAN1)
 
@@ -5085,6 +5854,28 @@ __STATIC_INLINE void HAL_RCC_LP_TIM17_EnableClockInSleepMode(void)
 }
 
 #endif /* TIM17 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(TIM20)
+/**
+  * @details This function enables the TIM20 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_TIM20_EnableClockInSleepMode(void)
+{
+  LL_APB2_GRP1_EnableClockLowPower(LL_APB2_GRP1_PERIPH_TIM20);
+}
+
+#endif /* TIM20 */
+#if defined(PLAY1)
+/**
+  * @details This function enables the PLAY1 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_PLAY1_EnableClockInSleepMode(void)
+{
+  LL_APB2_GRP1_EnableClockLowPower(LL_APB2_GRP1_PERIPH_PLAY1);
+}
+
+#endif /* PLAY1 */
+#endif /* RCC_CR1_HSIDIV4ON */
 #if defined(USB_DRD_FS_BASE)
 /**
   * @details This function enables the USB clock in sleep mode.
@@ -5179,6 +5970,28 @@ __STATIC_INLINE void HAL_RCC_LP_TIM17_DisableClockInSleepMode(void)
 }
 
 #endif /* TIM17 */
+#if defined(RCC_CR1_HSIDIV4ON)
+#if defined(TIM20)
+/**
+  * @details This function disables the TIM20 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_TIM20_DisableClockInSleepMode(void)
+{
+  LL_APB2_GRP1_DisableClockLowPower(LL_APB2_GRP1_PERIPH_TIM20);
+}
+
+#endif /* TIM20 */
+#if defined(PLAY1)
+/**
+  * @details This function disables the PLAY1 clock in sleep mode.
+  */
+__STATIC_INLINE void HAL_RCC_LP_PLAY1_DisableClockInSleepMode(void)
+{
+  LL_APB2_GRP1_DisableClockLowPower(LL_APB2_GRP1_PERIPH_PLAY1);
+}
+
+#endif /* PLAY1 */
+#endif /* RCC_CR1_HSIDIV4ON */
 #if defined(USB_DRD_FS_BASE)
 /**
   * @details This function disables the USB clock in sleep mode.
@@ -5398,14 +6211,21 @@ void                         HAL_RCC_RTC_SetHSEPrescaler(uint32_t prescaler);
 uint32_t                     HAL_RCC_RTC_GetHSEPrescaler(void);
 #endif /* HSE_VALUE */
 hal_status_t                 HAL_RCC_NMI_IRQHandler(void);
+#if defined(RCC_CFGR1_STOPWUCK)
 void                         HAL_RCC_SetClockAfterWakeFromStop(hal_rcc_stop_wakeup_clk_t wakeup_clk);
 hal_rcc_stop_wakeup_clk_t    HAL_RCC_GetClockAfterWakeFromStop(void);
+#endif /* RCC_CFGR1_STOPWUCK */
 #if defined(LSE_VALUE)
-void                         HAL_RCC_LSE_EnableCSS(void);
-void                         HAL_RCC_LSE_DisableCSS(void);
-hal_status_t                 HAL_RCC_LSE_CSSCallback(void);
+void                                       HAL_RCC_LSE_EnableCSS(void);
+void                                       HAL_RCC_LSE_DisableCSS(void);
+hal_rcc_lse_css_failure_detection_status_t HAL_RCC_LSE_IsCSSDetected(void);
+hal_status_t                               HAL_RCC_LSE_CSSCallback(void);
 #endif /* LSE_VALUE */
+#if defined(RCC_RTCCR_LSCOSEL2)
+hal_status_t                 HAL_RCC_EnableLSCO(hal_rcc_lsco_src_t source, hal_rcc_lsco_out_pin_t pin);
+#else
 hal_status_t                 HAL_RCC_EnableLSCO(hal_rcc_lsco_src_t source);
+#endif /* RCC_RTCCR_LSCOSEL2 */
 hal_status_t                 HAL_RCC_DisableLSCO(void);
 hal_status_t                 HAL_RCC_RTC_EnableKernelClock(void);
 hal_status_t                 HAL_RCC_RTC_DisableKernelClock(void);
@@ -5415,6 +6235,7 @@ hal_status_t                 HAL_RCC_RTC_DisableKernelClock(void);
 
 /** @defgroup RCC_Exported_Functions_Group4 Kernel clock source configuration for peripherals
   This subsection provides a set of functions:
+  - to disable all peripherals Kernel clocks
   - to control Kernel clock source configuration for peripherals
   - to control specific Kernel clock prescaler for peripherals if available
   - to get peripheral clock frequency
@@ -5460,6 +6281,7 @@ hal_status_t                 HAL_RCC_RTC_DisableKernelClock(void);
   * @{
   */
 
+hal_status_t             HAL_RCC_DisableAllKernelClocks(void);
 hal_status_t             HAL_RCC_USART1_SetKernelClkSource(hal_rcc_usart1_clk_src_t clk_src);
 hal_status_t             HAL_RCC_USART2_SetKernelClkSource(hal_rcc_usart2_clk_src_t clk_src);
 #if defined(USART3)
@@ -5489,19 +6311,25 @@ hal_status_t             HAL_RCC_I2C2_SetKernelClkSource(hal_rcc_i2c2_clk_src_t 
 hal_status_t             HAL_RCC_I3C1_SetKernelClkSource(hal_rcc_i3c1_clk_src_t clk_src);
 hal_status_t             HAL_RCC_ADCDAC_SetKernelClkSource(hal_rcc_adcdac_clk_src_t clk_src);
 hal_status_t             HAL_RCC_DAC1_SetSampleHoldClkSource(hal_rcc_dac1_sh_clk_src_t clk_src);
+#if defined(DAC2)
+hal_status_t             HAL_RCC_DAC12_SetSampleHoldClkSource(hal_rcc_dac12_sh_clk_src_t clk_src);
+#endif /* DAC2 */
 #if defined(LPTIM1)
 hal_status_t             HAL_RCC_LPTIM1_SetKernelClkSource(hal_rcc_lptim1_clk_src_t clk_src);
 #endif /* LPTIM1 */
 hal_status_t             HAL_RCC_CK48_SetKernelClkSource(hal_rcc_ck48_clk_src_t clk_src);
-#if defined(XSPI1)
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 hal_status_t             HAL_RCC_XSPI1_SetKernelClkSource(hal_rcc_xspi1_clk_src_t clk_src);
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 hal_status_t             HAL_RCC_ETH1REF_SetKernelClkSource(hal_rcc_eth1ref_clk_src_t clk_src);
 hal_status_t             HAL_RCC_ETH1PTP_SetKernelClkSource(hal_rcc_eth1ptp_clk_src_t clk_src);
 hal_status_t             HAL_RCC_ETH1_SetKernelClkSource(hal_rcc_eth1_clk_src_t clk_src);
 #endif /* ETH1 */
 hal_status_t             HAL_RCC_RTC_SetKernelClkSource(hal_rcc_rtc_clk_src_t clk_src);
+#if defined(PLAY1)
+hal_status_t             HAL_RCC_PLAY1_SetKernelClkSource(hal_rcc_play1_clk_src_t clk_src);
+#endif /* PLAY1 */
 
 hal_rcc_usart1_clk_src_t  HAL_RCC_USART1_GetKernelClkSource(void);
 hal_rcc_usart2_clk_src_t  HAL_RCC_USART2_GetKernelClkSource(void);
@@ -5532,19 +6360,25 @@ hal_rcc_i2c2_clk_src_t    HAL_RCC_I2C2_GetKernelClkSource(void);
 hal_rcc_i3c1_clk_src_t    HAL_RCC_I3C1_GetKernelClkSource(void);
 hal_rcc_adcdac_clk_src_t  HAL_RCC_ADCDAC_GetKernelClkSource(void);
 hal_rcc_dac1_sh_clk_src_t    HAL_RCC_DAC1_GetSampleHoldClkSource(void);
+#if defined(DAC2)
+hal_rcc_dac12_sh_clk_src_t   HAL_RCC_DAC12_GetSampleHoldClkSource(void);
+#endif /* DAC2 */
 #if defined(LPTIM1)
 hal_rcc_lptim1_clk_src_t  HAL_RCC_LPTIM1_GetKernelClkSource(void);
 #endif /* LPTIM1 */
 hal_rcc_ck48_clk_src_t HAL_RCC_CK48_GetKernelClkSource(void);
-#if defined(XSPI1)
+#if defined(XSPI1) && defined(RCC_CCIPR3_XSPI1SEL)
 hal_rcc_xspi1_clk_src_t   HAL_RCC_XSPI1_GetKernelClkSource(void);
-#endif /* XSPI1 */
+#endif /* XSPI1 && RCC_CCIPR3_XSPI1SEL */
 #if defined(ETH1)
 hal_rcc_eth1ref_clk_src_t  HAL_RCC_ETH1REF_GetKernelClkSource(void);
 hal_rcc_eth1ptp_clk_src_t  HAL_RCC_ETH1PTP_GetKernelClkSource(void);
 hal_rcc_eth1_clk_src_t     HAL_RCC_ETH1_GetKernelClkSource(void);
 #endif /* ETH1 */
 hal_rcc_rtc_clk_src_t     HAL_RCC_RTC_GetKernelClkSource(void);
+#if defined(PLAY1)
+hal_rcc_play1_clk_src_t   HAL_RCC_PLAY1_GetKernelClkSource(void);
+#endif /* PLAY1 */
 
 hal_status_t               HAL_RCC_ADCDAC_SetKernelClkPrescaler(hal_rcc_adcdac_prescaler_t prescaler);
 hal_rcc_adcdac_prescaler_t HAL_RCC_ADCDAC_GetKernelClkPrescaler(void);
@@ -5566,6 +6400,14 @@ hal_status_t                HAL_RCC_ETH1PTP_SetConfigKernelClk(hal_rcc_eth1ptp_c
 void                        HAL_RCC_ETH1PTP_GetConfigKernelClk(hal_rcc_eth1ptp_clk_src_t *p_clk_src,
                                                                uint32_t *p_prescaler);
 #endif /* ETH1 */
+#if defined(PLAY1)
+hal_status_t                    HAL_RCC_PLAY1_SetKernelClkDivider(hal_rcc_play1_div_t divider);
+hal_rcc_play1_div_t             HAL_RCC_PLAY1_GetKernelClkDivider(void);
+hal_status_t                    HAL_RCC_PLAY1_SetConfigKernelClk(hal_rcc_play1_clk_src_t clk_src,
+                                                                 hal_rcc_play1_div_t divider);
+void                            HAL_RCC_PLAY1_GetConfigKernelClk(hal_rcc_play1_clk_src_t *p_clk_src,
+                                                                 hal_rcc_play1_div_t *p_divider);
+#endif /* PLAY1 */
 
 uint32_t                  HAL_RCC_USART_GetKernelClkFreq(const USART_TypeDef *usartx);
 uint32_t                  HAL_RCC_UART_GetKernelClkFreq(const USART_TypeDef *uartx);
@@ -5615,15 +6457,22 @@ uint32_t                  HAL_RCC_XSPI1_GetKernelClkFreq(void);
 uint32_t                  HAL_RCC_ETH1PTP_GetKernelClkFreq(void);
 uint32_t                  HAL_RCC_ETH1_GetKernelClkFreq(void);
 #endif /* ETH1 */
-
 uint32_t                  HAL_RCC_DAC1_GetSampleHoldClkFreq(void);
+#if defined(DAC2)
+uint32_t                  HAL_RCC_DAC12_GetSampleHoldClkFreq(void);
+#endif /* DAC2 */
 uint32_t                  HAL_RCC_RTC_GetKernelClkFreq(void);
+#if defined(PLAY1)
+uint32_t                  HAL_RCC_PLAY_GetKernelClkFreq(const PLAY_TypeDef *playx);
+uint32_t                  HAL_RCC_PLAY1_GetKernelClkFreq(void);
+#endif /* PLAY1 */
 /**
   * @}
   */
 
 /** @defgroup RCC_Exported_Functions_Group5 RCC privileged access levels attributes management
-  * This subsection provides a set of functions:
+  This subsection provides a set of functions:
+  - to set and get the privileged access level attribute for item(s).
   * @{
   */
 hal_status_t  HAL_RCC_SetPrivAttr(uint32_t item, hal_rcc_priv_attr_t priv_attr);
@@ -5631,6 +6480,10 @@ hal_rcc_priv_attr_t HAL_RCC_GetPrivAttr(uint32_t item);
 /**
   * @}
   */ /* RCC_Exported_Functions_Group5 */
+
+/**
+  * @}
+  */
 
 /**
   * @}

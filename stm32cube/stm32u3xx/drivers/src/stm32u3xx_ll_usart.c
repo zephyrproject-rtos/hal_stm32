@@ -31,7 +31,7 @@
   * @{
   */
 
-#if defined(USART1) || defined(USART3) || defined(UART4) || defined(UART5)
+#if defined(USART1) || defined(USART2) || defined(USART3) || defined(UART4) || defined(UART5)
 
 /** @addtogroup USART_LL
   * @{
@@ -151,6 +151,16 @@ ErrorStatus LL_USART_DeInit(const USART_TypeDef *USARTx)
     /* Release reset of USART clock */
     LL_APB2_GRP1_ReleaseReset(LL_APB2_GRP1_PERIPH_USART1);
   }
+#if defined(USART2)
+  else if (USARTx == USART2)
+  {
+    /* Force reset of USART clock */
+    LL_APB1_GRP1_ForceReset(LL_APB1_GRP1_PERIPH_USART2);
+
+    /* Release reset of USART clock */
+    LL_APB1_GRP1_ReleaseReset(LL_APB1_GRP1_PERIPH_USART2);
+  }
+#endif /* USART2 */
   else if (USARTx == USART3)
   {
     /* Force reset of USART clock */
@@ -253,6 +263,12 @@ ErrorStatus LL_USART_Init(USART_TypeDef *USARTx, const LL_USART_InitTypeDef *USA
     {
       periphclk = LL_RCC_GetUSARTClockFreq(LL_RCC_USART1_CLKSOURCE);
     }
+#if defined(USART2)
+    else if (USARTx == USART2)
+    {
+      periphclk = LL_RCC_GetUSARTClockFreq(LL_RCC_USART2_CLKSOURCE);
+    }
+#endif /* USART2 */
     else if (USARTx == USART3)
     {
       periphclk = LL_RCC_GetUSARTClockFreq(LL_RCC_USART3_CLKSOURCE);
@@ -407,7 +423,7 @@ void LL_USART_ClockStructInit(LL_USART_ClockInitTypeDef *USART_ClockInitStruct)
   * @}
   */
 
-#endif /* USART1 || USART3 || UART4 || UART5 */
+#endif /* USART1 || USART2 || USART3 || UART4 || UART5 */
 
 /**
   * @}

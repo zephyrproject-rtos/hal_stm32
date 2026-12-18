@@ -130,8 +130,9 @@ typedef struct
                                                This parameter can be a value of
                                                @ref RCCEx_DAC1_Sample_Hold_Clock_Source */
 #if defined(OCTOSPI1)
-  uint32_t Octospi1ClockSelection;        /*!< Specifies OCTOSPI1 interface clock source.
-                                               This parameter can be a value of @ref RCCEx_OCTOSPI1_Clock_Source */
+  uint32_t OctospiClockSelection;        /*!< Specifies OCTOSPI interface clock source.
+                                               This parameter can be a value of @ref RCCEx_OCTOSPI_Clock_Source
+                                               STM32U3xxxx products which have OCTOSPI2 also have OCTOSPI1 */
 #endif /* OCTOSPI1 */
 
   uint32_t Lpuart1ClockSelection;         /*!< Specifies LPUART1 clock source
@@ -160,6 +161,11 @@ typedef struct
   uint32_t Spi4ClockSelection;            /*!< Specifies SPI4 clock source
                                                This parameter can be a value of @ref RCCEx_SPI4_Clock_Source */
 #endif /* SPI4 */
+
+#if defined(LCD)
+  uint32_t LcdClockSelection;             /*!< Specifies LCD kernel clock source.
+                                               This parameter can be a value of @ref RCC_LCD_Clock_Source */
+#endif /* LCD */
 
   uint32_t RTCClockSelection;             /*!< Specifies RTC clock source.
                                                This parameter can be a value of @ref RCC_RTC_Clock_Source */
@@ -286,9 +292,12 @@ typedef struct
 #define RCC_PERIPHCLK_RNG                   0x00080000U
 #define RCC_PERIPHCLK_ADCDAC                0x00100000U
 #define RCC_PERIPHCLK_DAC1SH                0x00200000U
+
+/* STM32U3xxxx products which have OCTOSPI2 also have OCTOSPI1 */
 #if defined(OCTOSPI1)
-#define RCC_PERIPHCLK_OCTOSPI1              0x00400000U
-#endif /* OCTOSPI1 */
+#define RCC_PERIPHCLK_OCTOSPI               0x00400000U
+#endif /* OCTOSPI1 and OCTOSPI2 (if available) */
+
 #define RCC_PERIPHCLK_LPUART1               0x00800000U
 #define RCC_PERIPHCLK_I2C3                  0x01000000U
 #define RCC_PERIPHCLK_LPTIM34               0x02000000U
@@ -302,6 +311,11 @@ typedef struct
 #if defined(SPI4)
 #define RCC_PERIPHCLK_SPI4                  0x20000000U
 #endif /* SPI4 */
+#if defined(LCD)
+#define RCC_PERIPHCLK_LCD                   0x40000000U
+#else
+#define RCC_PERIPHCLK_LCD                   0x00000000U
+#endif /* LCD */
 #define RCC_PERIPHCLK_RTC                   0x80000000U
 /**
   * @}
@@ -557,8 +571,9 @@ typedef struct
   * @}
   */
 
+/* STM32U3xxxx products which have OCTOSPI2 also have OCTOSPI1 */
 #if defined(OCTOSPI1)
-/** @defgroup RCCEx_OCTOSPI1_Clock_Source OCTOSPI1 Clock Source
+/** @defgroup RCCEx_OCTOSPI_Clock_Source OCTOSPI1 and OCTOSPI2(if available) Clock Source
   * @{
   */
 #define RCC_OCTOSPICLKSOURCE_SYSCLK         0x00000000U
@@ -1708,6 +1723,15 @@ void              HAL_RCCEx_CRS_ErrorCallback(uint32_t Error);
   * @}
   */
 
+/** @addtogroup RCCEx_Exported_Functions_Group4
+  * @{
+  */
+void              HAL_RCCEx_LSECSS_IRQHandler(void);
+void              HAL_RCCEx_LSECSS_Callback(void);
+/**
+  * @}
+  */
+
 /**
   * @}
   */
@@ -1716,6 +1740,7 @@ void              HAL_RCCEx_CRS_ErrorCallback(uint32_t Error);
 /** @addtogroup RCCEx_Private_Constants
   * @{
   */
+
 /* Define used for IS_RCC_* macros below */
 #if defined(STM32U335xx) || defined(STM32U345xx)
 #define RCC_PERIPHCLOCK_ALL                 (RCC_PERIPHCLK_USART1  | RCC_PERIPHCLK_USART3   | RCC_PERIPHCLK_UART4    | \
@@ -1725,16 +1750,16 @@ void              HAL_RCCEx_CRS_ErrorCallback(uint32_t Error);
                                              RCC_PERIPHCLK_TIMIC   | RCC_PERIPHCLK_RNG      | \
                                              RCC_PERIPHCLK_ADCDAC  | RCC_PERIPHCLK_DAC1SH   | \
                                              RCC_PERIPHCLK_LPUART1 | RCC_PERIPHCLK_I2C3     | RCC_PERIPHCLK_LPTIM34  | \
-                                             RCC_PERIPHCLK_LPTIM1  | RCC_PERIPHCLK_RTC)
+                                             RCC_PERIPHCLK_LPTIM1  | RCC_PERIPHCLK_LCD  | RCC_PERIPHCLK_RTC)
 #elif defined(STM32U356xx) || defined(STM32U366xx)
 #define RCC_PERIPHCLOCK_ALL                 (RCC_PERIPHCLK_USART1  | RCC_PERIPHCLK_USART3   | RCC_PERIPHCLK_UART4    | \
                                              RCC_PERIPHCLK_UART5   | RCC_PERIPHCLK_I3C1     | RCC_PERIPHCLK_I2C1     | \
                                              RCC_PERIPHCLK_SPI2    | RCC_PERIPHCLK_LPTIM2   | RCC_PERIPHCLK_SPI1     | \
                                              RCC_PERIPHCLK_SYSTICK | RCC_PERIPHCLK_ICLK     | RCC_PERIPHCLK_USB1     | \
                                              RCC_PERIPHCLK_TIMIC   | RCC_PERIPHCLK_SPI3     | RCC_PERIPHCLK_RNG      | \
-                                             RCC_PERIPHCLK_ADCDAC  | RCC_PERIPHCLK_DAC1SH   | RCC_PERIPHCLK_OCTOSPI1 | \
+                                             RCC_PERIPHCLK_ADCDAC  | RCC_PERIPHCLK_DAC1SH   | RCC_PERIPHCLK_OCTOSPI  | \
                                              RCC_PERIPHCLK_LPUART1 | RCC_PERIPHCLK_I2C3     | RCC_PERIPHCLK_LPTIM34  | \
-                                             RCC_PERIPHCLK_LPTIM1  | RCC_PERIPHCLK_RTC)
+                                             RCC_PERIPHCLK_LPTIM1  | RCC_PERIPHCLK_LCD  | RCC_PERIPHCLK_RTC)
 #elif defined(STM32U385xx) || defined(STM32U375xx)
 #define RCC_PERIPHCLOCK_ALL                 (RCC_PERIPHCLK_USART1  | RCC_PERIPHCLK_USART3   | RCC_PERIPHCLK_UART4   | \
                                              RCC_PERIPHCLK_UART5   | RCC_PERIPHCLK_I3C1     | RCC_PERIPHCLK_I2C1    | \
@@ -1743,9 +1768,9 @@ void              HAL_RCCEx_CRS_ErrorCallback(uint32_t Error);
                                              RCC_PERIPHCLK_FDCAN   | RCC_PERIPHCLK_ICLK     | RCC_PERIPHCLK_USB1    | \
                                              RCC_PERIPHCLK_TIMIC   | RCC_PERIPHCLK_ADF1     | RCC_PERIPHCLK_SPI3    | \
                                              RCC_PERIPHCLK_SAI1    | RCC_PERIPHCLK_RNG      | RCC_PERIPHCLK_ADCDAC  | \
-                                             RCC_PERIPHCLK_DAC1SH  | RCC_PERIPHCLK_OCTOSPI1 | RCC_PERIPHCLK_LPUART1 | \
+                                             RCC_PERIPHCLK_DAC1SH  | RCC_PERIPHCLK_OCTOSPI  | RCC_PERIPHCLK_LPUART1 | \
                                              RCC_PERIPHCLK_I2C3    | RCC_PERIPHCLK_LPTIM34  | RCC_PERIPHCLK_LPTIM1  | \
-                                             RCC_PERIPHCLK_RTC)
+                                             RCC_PERIPHCLK_LCD | RCC_PERIPHCLK_RTC)
 #elif defined(STM32U3B5xx) || defined(STM32U3C5xx)
 #define RCC_PERIPHCLOCK_ALL                 (RCC_PERIPHCLK_USART1  | RCC_PERIPHCLK_USART3   | RCC_PERIPHCLK_UART4   | \
                                              RCC_PERIPHCLK_UART5   | RCC_PERIPHCLK_I3C1     | RCC_PERIPHCLK_I2C1    | \
@@ -1754,19 +1779,19 @@ void              HAL_RCCEx_CRS_ErrorCallback(uint32_t Error);
                                              RCC_PERIPHCLK_FDCAN   | RCC_PERIPHCLK_ICLK     | RCC_PERIPHCLK_USB1    | \
                                              RCC_PERIPHCLK_TIMIC   | RCC_PERIPHCLK_ADF1     | RCC_PERIPHCLK_SPI3    | \
                                              RCC_PERIPHCLK_SAI1    | RCC_PERIPHCLK_RNG      | RCC_PERIPHCLK_ADCDAC  | \
-                                             RCC_PERIPHCLK_DAC1SH  | RCC_PERIPHCLK_OCTOSPI1 | RCC_PERIPHCLK_LPUART1 | \
+                                             RCC_PERIPHCLK_DAC1SH  | RCC_PERIPHCLK_OCTOSPI  | RCC_PERIPHCLK_LPUART1 | \
                                              RCC_PERIPHCLK_I2C3    | RCC_PERIPHCLK_LPTIM34  | RCC_PERIPHCLK_LPTIM1  | \
                                              RCC_PERIPHCLK_USART2  | RCC_PERIPHCLK_I2C4     | RCC_PERIPHCLK_SPI4    | \
-                                             RCC_PERIPHCLK_RTC)
+                                             RCC_PERIPHCLK_LCD | RCC_PERIPHCLK_RTC)
 #elif defined(STM32U396xx) || defined(STM32U3A6xx)
 #define RCC_PERIPHCLOCK_ALL                 (RCC_PERIPHCLK_USART1  | RCC_PERIPHCLK_USART3   | RCC_PERIPHCLK_UART4   | \
                                              RCC_PERIPHCLK_UART5   | RCC_PERIPHCLK_I3C1     | RCC_PERIPHCLK_I2C1    | \
                                              RCC_PERIPHCLK_SPI2    | RCC_PERIPHCLK_LPTIM2   | RCC_PERIPHCLK_SPI1    | \
                                              RCC_PERIPHCLK_SYSTICK | RCC_PERIPHCLK_ICLK     | RCC_PERIPHCLK_USB1    | \
                                              RCC_PERIPHCLK_TIMIC   | RCC_PERIPHCLK_SPI3     | RCC_PERIPHCLK_RNG     | \
-                                             RCC_PERIPHCLK_ADCDAC  | RCC_PERIPHCLK_DAC1SH   | RCC_PERIPHCLK_OCTOSPI1 | \
+                                             RCC_PERIPHCLK_ADCDAC  | RCC_PERIPHCLK_DAC1SH   | RCC_PERIPHCLK_OCTOSPI | \
                                              RCC_PERIPHCLK_LPUART1 | RCC_PERIPHCLK_I2C3     | RCC_PERIPHCLK_LPTIM34  | \
-                                             RCC_PERIPHCLK_LPTIM1  | RCC_PERIPHCLK_RTC)
+                                             RCC_PERIPHCLK_LPTIM1  | RCC_PERIPHCLK_LCD  | RCC_PERIPHCLK_RTC)
 #endif /* STM32U356xx || STM32U366xx */
 
 /**
@@ -1920,6 +1945,11 @@ void              HAL_RCCEx_CRS_ErrorCallback(uint32_t Error);
 #define IS_RCC_SPI4CLKSOURCE(__SOURCE__)          (((__SOURCE__) == RCC_SPI4CLKSOURCE_PCLK1)  || \
                                                    ((__SOURCE__) == RCC_SPI4CLKSOURCE_MSIK))
 #endif /* SPI4 */
+
+#if defined(LCD)
+#define IS_RCC_LCDCLKSOURCE(__SOURCE__)           (((__SOURCE__) == RCC_LCDKCLKSOURCE_LSE)  || \
+                                                   ((__SOURCE__) == RCC_LCDKCLKSOURCE_LSI))
+#endif /* LCD */
 
 #define IS_RCC_EPODBOOSTER_SOURCE(__SRCE__)       (((__SRCE__) == RCC_EPODBOOSTER_SOURCE_NONE) || \
                                                    ((__SRCE__) == RCC_EPODBOOSTER_SOURCE_MSIS) || \

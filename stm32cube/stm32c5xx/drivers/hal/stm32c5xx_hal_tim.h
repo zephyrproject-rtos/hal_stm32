@@ -65,7 +65,6 @@ extern "C" {
 #define HAL_TIM_CHANNELS  (11U)
 
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
-/*  */
 /**
   * @brief Number of DMA requests.
   * @note  Number of fields in the @ref hal_tim_dma_index_t.
@@ -232,6 +231,12 @@ extern "C" {
 /** TIM1 break input is connected to comp2_out */
 #define HAL_TIM_BRK_TIM1_COMP2_OUT    (LL_TIM_TIM1_BRK_COMP2_OUT)
 #endif /* COMP2 */
+#if defined(COMP3)
+/** TIM1 break input is connected to comp3_out */
+#define HAL_TIM_BRK_TIM1_COMP3_OUT    (LL_TIM_TIM1_BRK_COMP3_OUT)
+/** TIM1 break input is connected to comp4_out */
+#define HAL_TIM_BRK_TIM1_COMP4_OUT    (LL_TIM_TIM1_BRK_COMP4_OUT)
+#endif /* COMP3 */
 /** TIM1 break input is connected to TIM8_BKIN */
 #define HAL_TIM_BRK_TIM1_TIM8_BKIN    (LL_TIM_TIM1_BRK_TIM8_BKIN)
 /** TIM1 break input is connected to TIM15_BKIN */
@@ -242,6 +247,16 @@ extern "C" {
 /** TIM1 break input is connected to TIM17_BKIN */
 #define HAL_TIM_BRK_TIM1_TIM17_BKIN   (LL_TIM_TIM1_BRK_TIM17_BKIN)
 #endif /* TIM16 */
+#if defined(TIM20)
+/** TIM1 break input is connected to TIM20_BKIN */
+#define HAL_TIM_BRK_TIM1_TIM20_BKIN   (LL_TIM_TIM1_BRK_TIM20_BKIN)
+#endif /* TIM20 */
+#if defined(PLAY1)
+/** TIM1 break input is connected to play1_out0 */
+#define HAL_TIM_BRK_TIM1_PLAY1_OUT0   (LL_TIM_TIM1_BRK_PLAY1_OUT0)
+/** TIM1 break input is connected to play1_out1 */
+#define HAL_TIM_BRK_TIM1_PLAY1_OUT1   (LL_TIM_TIM1_BRK_PLAY1_OUT1)
+#endif /* PLAY1 */
 
 
 /** TIM8 break input is connected to TIM8_BKIN */
@@ -252,6 +267,12 @@ extern "C" {
 /** TIM8 break input is connected to comp2_out */
 #define HAL_TIM_BRK_TIM8_COMP2_OUT    (LL_TIM_TIM8_BRK_COMP2_OUT)
 #endif /* COMP2 */
+#if defined(COMP3)
+/** TIM8 break input is connected to comp3_out */
+#define HAL_TIM_BRK_TIM8_COMP3_OUT    (LL_TIM_TIM8_BRK_COMP3_OUT)
+/** TIM8 break input is connected to comp4_out */
+#define HAL_TIM_BRK_TIM8_COMP4_OUT    (LL_TIM_TIM8_BRK_COMP4_OUT)
+#endif /* COMP3 */
 /** TIM8 break input is connected to TIM1_BKIN */
 #define HAL_TIM_BRK_TIM8_TIM1_BKIN    (LL_TIM_TIM8_BRK_TIM1_BKIN)
 /** TIM8 break input is connected to TIM15_BKIN */
@@ -262,6 +283,16 @@ extern "C" {
 /** TIM8 break input is connected to TIM17_BKIN */
 #define HAL_TIM_BRK_TIM8_TIM17_BKIN   (LL_TIM_TIM8_BRK_TIM17_BKIN)
 #endif /* TIM16 */
+#if defined(TIM20)
+/** TIM8 break input is connected to TIM20_BKIN */
+#define HAL_TIM_BRK_TIM8_TIM20_BKIN   (LL_TIM_TIM8_BRK_TIM20_BKIN)
+#endif /* TIM20 */
+#if defined(PLAY1)
+/** TIM8 break input is connected to play1_out0 */
+#define HAL_TIM_BRK_TIM8_PLAY1_OUT0   (LL_TIM_TIM8_BRK_PLAY1_OUT0)
+/** TIM8 break input is connected to play1_out13 */
+#define HAL_TIM_BRK_TIM8_PLAY1_OUT13  (LL_TIM_TIM8_BRK_PLAY1_OUT13)
+#endif /* PLAY1 */
 
 
 /** TIM15 break input is connected to TIM15_BKIN */
@@ -272,6 +303,12 @@ extern "C" {
 /** TIM15 break input is connected to comp2_out */
 #define HAL_TIM_BRK_TIM15_COMP2_OUT    (LL_TIM_TIM15_BRK_COMP2_OUT)
 #endif /* COMP2 */
+#if defined(COMP3)
+/** TIM15 break input is connected to comp3_out */
+#define HAL_TIM_BRK_TIM15_COMP3_OUT    (LL_TIM_TIM15_BRK_COMP3_OUT)
+/** TIM15 break input is connected to comp4_out */
+#define HAL_TIM_BRK_TIM15_COMP4_OUT    (LL_TIM_TIM15_BRK_COMP4_OUT)
+#endif /* COMP3 */
 /** TIM15 break input is connected to TIM1_BKIN */
 #define HAL_TIM_BRK_TIM15_TIM1_BKIN    (LL_TIM_TIM15_BRK_TIM1_BKIN)
 /** TIM15 break input is connected to TIM8_BKIN */
@@ -282,6 +319,16 @@ extern "C" {
 /** TIM15 break input is connected to TIM17_BKIN */
 #define HAL_TIM_BRK_TIM15_TIM17_BKIN   (LL_TIM_TIM15_BRK_TIM17_BKIN)
 #endif /* TIM16 */
+#if defined(TIM20)
+/** TIM15 break input is connected to TIM20_BKIN */
+#define HAL_TIM_BRK_TIM15_TIM20_BKIN   (LL_TIM_TIM15_BRK_TIM20_BKIN)
+#endif /* TIM20 */
+#if defined(PLAY1)
+/** TIM15 break input is connected to play1_out4 */
+#define HAL_TIM_BRK_TIM15_PLAY1_OUT4   (LL_TIM_TIM15_BRK_PLAY1_OUT4)
+/** TIM15 break input is connected to play1_out5 */
+#define HAL_TIM_BRK_TIM15_PLAY1_OUT5   (LL_TIM_TIM15_BRK_PLAY1_OUT5)
+#endif /* PLAY1 */
 
 
 #if defined(TIM16)
@@ -289,6 +336,14 @@ extern "C" {
 #define HAL_TIM_BRK_TIM16_GPIO         (LL_TIM_TIM16_BRK_GPIO)
 /** TIM16 break input is connected to comp1_out */
 #define HAL_TIM_BRK_TIM16_COMP1_OUT    (LL_TIM_TIM16_BRK_COMP1_OUT)
+#if defined(COMP3)
+/** TIM16 break input is connected to comp2_out */
+#define HAL_TIM_BRK_TIM16_COMP2_OUT    (LL_TIM_TIM16_BRK_COMP2_OUT)
+/** TIM16 break input is connected to comp3_out */
+#define HAL_TIM_BRK_TIM16_COMP3_OUT    (LL_TIM_TIM16_BRK_COMP3_OUT)
+/** TIM16 break input is connected to comp4_out */
+#define HAL_TIM_BRK_TIM16_COMP4_OUT    (LL_TIM_TIM16_BRK_COMP4_OUT)
+#endif /* COMP3 */
 /** TIM16 break input is connected to TIM1_BKIN */
 #define HAL_TIM_BRK_TIM16_TIM1_BKIN    (LL_TIM_TIM16_BRK_TIM1_BKIN)
 /** TIM16 break input is connected to TIM8_BKIN */
@@ -297,6 +352,16 @@ extern "C" {
 #define HAL_TIM_BRK_TIM16_TIM15_BKIN   (LL_TIM_TIM16_BRK_TIM15_BKIN)
 /** TIM16 break input is connected to TIM17_BKIN */
 #define HAL_TIM_BRK_TIM16_TIM17_BKIN   (LL_TIM_TIM16_BRK_TIM17_BKIN)
+#if defined(TIM20)
+/** TIM16 break input is connected to TIM20_BKIN */
+#define HAL_TIM_BRK_TIM16_TIM20_BKIN   (LL_TIM_TIM16_BRK_TIM20_BKIN)
+#endif /* TIM20 */
+#if defined(PLAY1)
+/** TIM16 break input is connected to play1_out4 */
+#define HAL_TIM_BRK_TIM16_PLAY1_OUT4   (LL_TIM_TIM16_BRK_PLAY1_OUT4)
+/** TIM16 break input is connected to play1_out7 */
+#define HAL_TIM_BRK_TIM16_PLAY1_OUT7   (LL_TIM_TIM16_BRK_PLAY1_OUT7)
+#endif /* PLAY1 */
 #endif /* TIM16 */
 
 
@@ -305,6 +370,14 @@ extern "C" {
 #define HAL_TIM_BRK_TIM17_GPIO         (LL_TIM_TIM17_BRK_GPIO)
 /** TIM17 break input is connected to comp1_out */
 #define HAL_TIM_BRK_TIM17_COMP1_OUT    (LL_TIM_TIM17_BRK_COMP1_OUT)
+#if defined(COMP3)
+/** TIM17 break input is connected to comp2_out */
+#define HAL_TIM_BRK_TIM17_COMP2_OUT    (LL_TIM_TIM17_BRK_COMP2_OUT)
+/** TIM17 break input is connected to comp3_out */
+#define HAL_TIM_BRK_TIM17_COMP3_OUT    (LL_TIM_TIM17_BRK_COMP3_OUT)
+/** TIM17 break input is connected to comp4_out */
+#define HAL_TIM_BRK_TIM17_COMP4_OUT    (LL_TIM_TIM17_BRK_COMP4_OUT)
+#endif /* COMP3 */
 /** TIM17 break input is connected to TIM1_BKIN */
 #define HAL_TIM_BRK_TIM17_TIM1_BKIN    (LL_TIM_TIM17_BRK_TIM1_BKIN)
 /** TIM17 break input is connected to TIM8_BKIN */
@@ -313,7 +386,48 @@ extern "C" {
 #define HAL_TIM_BRK_TIM17_TIM15_BKIN   (LL_TIM_TIM17_BRK_TIM15_BKIN)
 /** TIM17 break input is connected to TIM16_BKIN */
 #define HAL_TIM_BRK_TIM17_TIM16_BKIN   (LL_TIM_TIM17_BRK_TIM16_BKIN)
+#if defined(TIM20)
+/** TIM17 break input is connected to TIM20_BKIN */
+#define HAL_TIM_BRK_TIM17_TIM20_BKIN   (LL_TIM_TIM17_BRK_TIM20_BKIN)
+#endif /* TIM20 */
+#if defined(PLAY1)
+/** TIM17 break input is connected to play1_out4 */
+#define HAL_TIM_BRK_TIM17_PLAY1_OUT4   (LL_TIM_TIM17_BRK_PLAY1_OUT4)
+/** TIM17 break input is connected to play1_out12 */
+#define HAL_TIM_BRK_TIM17_PLAY1_OUT12  (LL_TIM_TIM17_BRK_PLAY1_OUT12)
+#endif /* PLAY1 */
 #endif /* TIM17 */
+
+#if defined(TIM20)
+/** TIM20 break input is connected to TIM20_BKIN */
+#define HAL_TIM_BRK_TIM20_GPIO         (LL_TIM_TIM20_BRK_GPIO)
+/** TIM20 break input is connected to comp1_out */
+#define HAL_TIM_BRK_TIM20_COMP1_OUT    (LL_TIM_TIM20_BRK_COMP1_OUT)
+#if defined(COMP3)
+/** TIM20 break input is connected to comp2_out */
+#define HAL_TIM_BRK_TIM20_COMP2_OUT    (LL_TIM_TIM20_BRK_COMP2_OUT)
+/** TIM20 break input is connected to comp3_out */
+#define HAL_TIM_BRK_TIM20_COMP3_OUT    (LL_TIM_TIM20_BRK_COMP3_OUT)
+/** TIM20 break input is connected to comp4_out */
+#define HAL_TIM_BRK_TIM20_COMP4_OUT    (LL_TIM_TIM20_BRK_COMP4_OUT)
+#endif /* COMP3 */
+/** TIM20 break input is connected to TIM1_BKIN */
+#define HAL_TIM_BRK_TIM20_TIM1_BKIN    (LL_TIM_TIM20_BRK_TIM1_BKIN)
+/** TIM20 break input is connected to TIM8_BKIN */
+#define HAL_TIM_BRK_TIM20_TIM8_BKIN    (LL_TIM_TIM20_BRK_TIM8_BKIN)
+/** TIM20 break input is connected to TIM15_BKIN */
+#define HAL_TIM_BRK_TIM20_TIM15_BKIN   (LL_TIM_TIM20_BRK_TIM15_BKIN)
+/** TIM20 break input is connected to TIM16_BKIN */
+#define HAL_TIM_BRK_TIM20_TIM16_BKIN   (LL_TIM_TIM20_BRK_TIM16_BKIN)
+/** TIM20 break input is connected to TIM17_BKIN */
+#define HAL_TIM_BRK_TIM20_TIM17_BKIN   (LL_TIM_TIM20_BRK_TIM17_BKIN)
+#if defined(PLAY1)
+/** TIM20 break input is connected to play1_out0 */
+#define HAL_TIM_BRK_TIM20_PLAY1_OUT0   (LL_TIM_TIM20_BRK_PLAY1_OUT0)
+/** TIM20 break input is connected to play1_out9 */
+#define HAL_TIM_BRK_TIM20_PLAY1_OUT9   (LL_TIM_TIM20_BRK_PLAY1_OUT9)
+#endif /* PLAY1 */
+#endif /* TIM20 */
 
 /**
   * @brief  HAL TIM Break2 Input Sources.
@@ -327,8 +441,24 @@ extern "C" {
 /** TIM1 break2 input is connected to comp2_out */
 #define HAL_TIM_BRK2_TIM1_COMP2_OUT    (LL_TIM_TIM1_BRK2_COMP2_OUT)
 #endif /* COMP2 */
+#if defined(COMP3)
+/** TIM1 break2 input is connected to comp3_out */
+#define HAL_TIM_BRK2_TIM1_COMP3_OUT    (LL_TIM_TIM1_BRK2_COMP3_OUT)
+/** TIM1 break2 input is connected to comp4_out */
+#define HAL_TIM_BRK2_TIM1_COMP4_OUT    (LL_TIM_TIM1_BRK2_COMP4_OUT)
+#endif /* COMP3 */
 /** TIM1 break2 input is connected to TIM8_BKIN2 */
 #define HAL_TIM_BRK2_TIM1_TIM8_BKIN2   (LL_TIM_TIM1_BRK2_TIM8_BKIN2)
+#if defined(TIM20)
+/** TIM1 break2 input is connected to TIM20_BKIN2 */
+#define HAL_TIM_BRK2_TIM1_TIM20_BKIN2  (LL_TIM_TIM1_BRK2_TIM20_BKIN2)
+#endif /* TIM20 */
+#if defined(PLAY1)
+/** TIM1 break2 input is connected to play1_out2 */
+#define HAL_TIM_BRK2_TIM1_PLAY1_OUT2   (LL_TIM_TIM1_BRK2_PLAY1_OUT2)
+/** TIM1 break2 input is connected to play1_out3 */
+#define HAL_TIM_BRK2_TIM1_PLAY1_OUT3   (LL_TIM_TIM1_BRK2_PLAY1_OUT3)
+#endif /* PLAY1 */
 
 
 /** TIM8 break2 input is connected to TIM8_BKIN2 */
@@ -339,8 +469,50 @@ extern "C" {
 /** TIM8 break2 input is connected to comp2_out */
 #define HAL_TIM_BRK2_TIM8_COMP2_OUT    (LL_TIM_TIM8_BRK2_COMP2_OUT)
 #endif /* COMP2 */
+#if defined(COMP3)
+/** TIM8 break2 input is connected to comp3_out */
+#define HAL_TIM_BRK2_TIM8_COMP3_OUT    (LL_TIM_TIM8_BRK2_COMP3_OUT)
+/** TIM8 break2 input is connected to comp4_out */
+#define HAL_TIM_BRK2_TIM8_COMP4_OUT    (LL_TIM_TIM8_BRK2_COMP4_OUT)
+#endif /* COMP3 */
 /** TIM8 break2 input is connected to TIM1_BKIN2 */
 #define HAL_TIM_BRK2_TIM8_TIM1_BKIN2   (LL_TIM_TIM8_BRK2_TIM1_BKIN2)
+#if defined(TIM20)
+/** TIM8 break2 input is connected to TIM20_BKIN2 */
+#define HAL_TIM_BRK2_TIM8_TIM20_BKIN2  (LL_TIM_TIM8_BRK2_TIM20_BKIN2)
+#endif /* TIM20 */
+#if defined(PLAY1)
+/** TIM8 break2 input is connected to play1_out2 */
+#define HAL_TIM_BRK2_TIM8_PLAY1_OUT2   (LL_TIM_TIM8_BRK2_PLAY1_OUT2)
+/** TIM8 break2 input is connected to play1_out15 */
+#define HAL_TIM_BRK2_TIM8_PLAY1_OUT15  (LL_TIM_TIM8_BRK2_PLAY1_OUT15)
+#endif /* PLAY1 */
+
+
+#if defined(TIM20)
+/** TIM20 break2 input is connected to TIM20_BKIN2 */
+#define HAL_TIM_BRK2_TIM20_GPIO        (LL_TIM_TIM20_BRK2_GPIO)
+/** TIM20 break2 input is connected to comp1_out */
+#define HAL_TIM_BRK2_TIM20_COMP1_OUT   (LL_TIM_TIM20_BRK2_COMP1_OUT)
+#if defined(COMP3)
+/** TIM20 break2 input is connected to comp2_out */
+#define HAL_TIM_BRK2_TIM20_COMP2_OUT   (LL_TIM_TIM20_BRK2_COMP2_OUT)
+/** TIM20 break2 input is connected to comp3_out */
+#define HAL_TIM_BRK2_TIM20_COMP3_OUT   (LL_TIM_TIM20_BRK2_COMP3_OUT)
+/** TIM20 break2 input is connected to comp4_out */
+#define HAL_TIM_BRK2_TIM20_COMP4_OUT   (LL_TIM_TIM20_BRK2_COMP4_OUT)
+#endif /* COMP3 */
+/** TIM20 break2 input is connected to TIM1_BKIN2 */
+#define HAL_TIM_BRK2_TIM20_TIM1_BKIN2  (LL_TIM_TIM20_BRK2_TIM1_BKIN2)
+/** TIM20 break2 input is connected to TIM8_BKIN2 */
+#define HAL_TIM_BRK2_TIM20_TIM8_BKIN2  (LL_TIM_TIM20_BRK2_TIM8_BKIN2)
+#if defined(PLAY1)
+/** TIM20 break2 input is connected to play1_out2 */
+#define HAL_TIM_BRK2_TIM20_PLAY1_OUT2  (LL_TIM_TIM20_BRK2_PLAY1_OUT2)
+/** TIM20 break2 input is connected to play1_out11 */
+#define HAL_TIM_BRK2_TIM20_PLAY1_OUT11 (LL_TIM_TIM20_BRK2_PLAY1_OUT11)
+#endif /* PLAY1 */
+#endif /* TIM20 */
 
 /**
   * @}
@@ -391,6 +563,9 @@ typedef enum
   HAL_TIM17 = TIM17_BASE,
 #endif /* TIM16 */
 
+#if defined(TIM20)
+  HAL_TIM20 = TIM20_BASE,
+#endif /* TIM20 */
 
 } hal_tim_t;
 
@@ -518,9 +693,21 @@ typedef enum
 
 } hal_tim_counter_mode_t;
 
+/**
+  * @brief HAL TIM Counter Direction.
+  */
+typedef enum
+{
+  /** Counter counts up                                         */
+  HAL_TIM_COUNTER_DIRECTION_UP   = LL_TIM_COUNTERDIRECTION_UP,
+
+  /** Counter counts down                                       */
+  HAL_TIM_COUNTER_DIRECTION_DOWN = LL_TIM_COUNTERDIRECTION_DOWN,
+
+} hal_tim_counter_direction_t;
 
 /**
-  * @brief TIM DTS Clock Prescaler.
+  * @brief TIM DTS (Dead-Time and Sampling) Clock Prescaler.
   */
 typedef enum
 {
@@ -540,7 +727,7 @@ typedef enum
 
 
 /**
-  * @brief TIM DTS2 Clock Prescaler.
+  * @brief TIM DTS2 (Sampling) Clock Prescaler.
   */
 typedef enum
 {
@@ -582,7 +769,7 @@ typedef enum
   */
 typedef enum
 {
-  /** Internal clock source (timer kernel clock)                                   */
+  /** Internal clock source: timer kernel clock (tim_ker_ck)                       */
   HAL_TIM_CLK_INTERNAL = LL_TIM_CLK_INTERNAL,
 
   /** External clock source mode 1                                                 */
@@ -685,6 +872,13 @@ typedef enum
   HAL_TIM_TRIG_ITR11   = LL_TIM_TS_ITR11,
 #endif /* TIM16 */
 
+#if defined(TIM20)
+  /** Internal Trigger 12 (ITR12) */
+  HAL_TIM_TRIG_ITR12   = LL_TIM_TS_ITR12,
+
+  /** Internal Trigger 13 (ITR13) */
+  HAL_TIM_TRIG_ITR13   = LL_TIM_TS_ITR13,
+#endif /* TIM20 */
 
   /** Timer Input 1 Edge Detector (TI1F_ED)  */
   HAL_TIM_TRIG_TI1F_ED = LL_TIM_TS_TI1F_ED,
@@ -1507,6 +1701,13 @@ typedef enum
   HAL_TIM_EXT_TRIG_TIM1_COMP2_OUT = LL_TIM_TIM1_ETR_IN_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM1 external trigger is connected to comp3_out */
+  HAL_TIM_EXT_TRIG_TIM1_COMP3_OUT = LL_TIM_TIM1_ETR_IN_COMP3_OUT,
+
+  /** TIM1 external trigger is connected to comp4_out */
+  HAL_TIM_EXT_TRIG_TIM1_COMP4_OUT = LL_TIM_TIM1_ETR_IN_COMP4_OUT,
+#endif /* COMP3 */
 
   /** TIM1 external trigger is connected to adc1_awd1 */
   HAL_TIM_EXT_TRIG_TIM1_ADC1_AWD1 = LL_TIM_TIM1_ETR_IN_ADC1_AWD1,
@@ -1516,6 +1717,14 @@ typedef enum
 
   /** TIM1 external trigger is connected to adc1_awd3 */
   HAL_TIM_EXT_TRIG_TIM1_ADC1_AWD3 = LL_TIM_TIM1_ETR_IN_ADC1_AWD3,
+
+#if defined(PLAY1)
+  /** TIM1 external trigger is connected to play1_out6 */
+  HAL_TIM_EXT_TRIG_TIM1_PLAY1_OUT6 = LL_TIM_TIM1_ETR_IN_PLAY1_OUT6,
+
+  /** TIM1 external trigger is connected to play1_out8 */
+  HAL_TIM_EXT_TRIG_TIM1_PLAY1_OUT8 = LL_TIM_TIM1_ETR_IN_PLAY1_OUT8,
+#endif /* PLAY1 */
 
 
   /** TIM2 external trigger is connected to TIM2_ETR */
@@ -1529,6 +1738,13 @@ typedef enum
   HAL_TIM_EXT_TRIG_TIM2_COMP2_OUT = LL_TIM_TIM2_ETR_IN_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM2 external trigger is connected to comp3_out */
+  HAL_TIM_EXT_TRIG_TIM2_COMP3_OUT = LL_TIM_TIM2_ETR_IN_COMP3_OUT,
+
+  /** TIM2 external trigger is connected to comp4_out */
+  HAL_TIM_EXT_TRIG_TIM2_COMP4_OUT = LL_TIM_TIM2_ETR_IN_COMP4_OUT,
+#endif /* COMP3 */
 
   /** TIM2 external trigger is connected to adc1_awd1 */
   HAL_TIM_EXT_TRIG_TIM2_ADC1_AWD1 = LL_TIM_TIM2_ETR_IN_ADC1_AWD1,
@@ -1566,6 +1782,15 @@ typedef enum
 #endif /* ETH1 */
 
 
+#if defined(PLAY1)
+  /** TIM2 external trigger is connected to play1_out4 */
+  HAL_TIM_EXT_TRIG_TIM2_PLAY1_OUT4 = LL_TIM_TIM2_ETR_IN_PLAY1_OUT4,
+
+  /** TIM2 external trigger is connected to play1_out2 */
+  HAL_TIM_EXT_TRIG_TIM2_PLAY1_OUT2 = LL_TIM_TIM2_ETR_IN_PLAY1_OUT2,
+#endif /* PLAY1 */
+
+
 #if defined(TIM3)
   /** TIM3 external trigger is connected to TIM3_ETR */
   HAL_TIM_EXT_TRIG_TIM3_GPIO  = LL_TIM_TIM3_ETR_IN_GPIO,
@@ -1584,11 +1809,40 @@ typedef enum
   /** TIM3 external trigger is connected to TIM5_ETR */
   HAL_TIM_EXT_TRIG_TIM3_TIM5_ETR = LL_TIM_TIM3_ETR_IN_TIM5_ETR,
 
+#if defined(TIM_ADC2_EXT_TRIGGER_SUPPORT)
+  /** TIM3 external trigger is connected to adc2_awd1 */
+  HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD1 = LL_TIM_TIM3_ETR_IN_ADC2_AWD1,
+
+  /** TIM3 external trigger is connected to adc2_awd2 */
+  HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD2 = LL_TIM_TIM3_ETR_IN_ADC2_AWD2,
+
+  /** TIM3 external trigger is connected to adc2_awd3 */
+  HAL_TIM_EXT_TRIG_TIM3_ADC2_AWD3 = LL_TIM_TIM3_ETR_IN_ADC2_AWD3,
+#endif /* TIM_ADC2_EXT_TRIGGER_SUPPORT */
 
 #if defined(ETH1)
   /** TIM3 external trigger is connected to eth1_ptp_pps_out */
   HAL_TIM_EXT_TRIG_TIM3_ETH1_PTP_PPS_OUT = LL_TIM_TIM3_ETR_IN_ETH1_PTP_PPS_OUT,
 #endif /* ETH1 */
+
+#if defined(COMP3)
+  /** TIM3 external trigger is connected to comp2_out */
+  HAL_TIM_EXT_TRIG_TIM3_COMP2_OUT = LL_TIM_TIM3_ETR_IN_COMP2_OUT,
+
+  /** TIM3 external trigger is connected to comp3_out */
+  HAL_TIM_EXT_TRIG_TIM3_COMP3_OUT = LL_TIM_TIM3_ETR_IN_COMP3_OUT,
+
+  /** TIM3 external trigger is connected to comp4_out */
+  HAL_TIM_EXT_TRIG_TIM3_COMP4_OUT = LL_TIM_TIM3_ETR_IN_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM3 external trigger is connected to play1_out4 */
+  HAL_TIM_EXT_TRIG_TIM3_PLAY1_OUT4 = LL_TIM_TIM3_ETR_IN_PLAY1_OUT4,
+
+  /** TIM3 external trigger is connected to play1_out13 */
+  HAL_TIM_EXT_TRIG_TIM3_PLAY1_OUT13 = LL_TIM_TIM3_ETR_IN_PLAY1_OUT13,
+#endif /* PLAY1 */
 #endif /* TIM3 */
 
 
@@ -1639,7 +1893,27 @@ typedef enum
   HAL_TIM_EXT_TRIG_TIM5_TIM4_ETR = LL_TIM_TIM5_ETR_IN_TIM4_ETR,
 #endif /* TIM4 */
 
+#if defined(TIM_ADC3_EXT_TRIGGER_SUPPORT)
+  /** TIM5 external trigger is connected to adc3_awd1 */
+  HAL_TIM_EXT_TRIG_TIM5_ADC3_AWD1 = LL_TIM_TIM5_ETR_IN_ADC3_AWD1,
 
+  /** TIM5 external trigger is connected to adc3_awd2 */
+  HAL_TIM_EXT_TRIG_TIM5_ADC3_AWD2 = LL_TIM_TIM5_ETR_IN_ADC3_AWD2,
+
+  /** TIM5 external trigger is connected to adc3_awd3 */
+  HAL_TIM_EXT_TRIG_TIM5_ADC3_AWD3 = LL_TIM_TIM5_ETR_IN_ADC3_AWD3,
+#endif /* TIM_ADC3_EXT_TRIGGER_SUPPORT */
+
+#if defined(COMP3)
+  /** TIM5 external trigger is connected to comp2_out */
+  HAL_TIM_EXT_TRIG_TIM5_COMP2_OUT = LL_TIM_TIM5_ETR_IN_COMP2_OUT,
+
+  /** TIM5 external trigger is connected to comp3_out */
+  HAL_TIM_EXT_TRIG_TIM5_COMP3_OUT = LL_TIM_TIM5_ETR_IN_COMP3_OUT,
+
+  /** TIM5 external trigger is connected to comp4_out */
+  HAL_TIM_EXT_TRIG_TIM5_COMP4_OUT = LL_TIM_TIM5_ETR_IN_COMP4_OUT,
+#endif /* COMP3 */
 #endif /* TIM5 */
 
 
@@ -1654,6 +1928,13 @@ typedef enum
   HAL_TIM_EXT_TRIG_TIM8_COMP2_OUT = LL_TIM_TIM8_ETR_IN_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM8 external trigger is connected to comp3_out */
+  HAL_TIM_EXT_TRIG_TIM8_COMP3_OUT = LL_TIM_TIM8_ETR_IN_COMP3_OUT,
+
+  /** TIM8 external trigger is connected to comp4_out */
+  HAL_TIM_EXT_TRIG_TIM8_COMP4_OUT = LL_TIM_TIM8_ETR_IN_COMP4_OUT,
+#endif /* COMP3 */
 
 #if defined(ADC1) && defined(ADC2)
   /** TIM8 external trigger is connected to adc2_awd1 */
@@ -1687,6 +1968,54 @@ typedef enum
   HAL_TIM_EXT_TRIG_TIM8_ADC3_AWD3 = LL_TIM_TIM8_ETR_IN_ADC3_AWD3,
 #endif /* ADC3 */
 
+
+#if defined(PLAY1)
+  /** TIM8 external trigger is connected to play1_out6 */
+  HAL_TIM_EXT_TRIG_TIM8_PLAY1_OUT6 = LL_TIM_TIM8_ETR_IN_PLAY1_OUT6,
+
+  /** TIM8 external trigger is connected to play1_out10 */
+  HAL_TIM_EXT_TRIG_TIM8_PLAY1_OUT10 = LL_TIM_TIM8_ETR_IN_PLAY1_OUT10,
+#endif /* PLAY1 */
+
+
+#if defined(TIM20)
+  /** TIM20 external trigger is connected to TIM20_ETR */
+  HAL_TIM_EXT_TRIG_TIM20_GPIO  = LL_TIM_TIM20_ETR_IN_GPIO,
+
+  /** TIM20 external trigger is connected to comp1_out */
+  HAL_TIM_EXT_TRIG_TIM20_COMP1_OUT = LL_TIM_TIM20_ETR_IN_COMP1_OUT,
+
+#if defined(TIM_ADC3_EXT_TRIGGER_SUPPORT)
+  /** TIM20 external trigger is connected to adc3_awd1 */
+  HAL_TIM_EXT_TRIG_TIM20_ADC3_AWD1 = LL_TIM_TIM20_ETR_IN_ADC3_AWD1,
+
+  /** TIM20 external trigger is connected to adc3_awd2 */
+  HAL_TIM_EXT_TRIG_TIM20_ADC3_AWD2 = LL_TIM_TIM20_ETR_IN_ADC3_AWD2,
+
+  /** TIM20 external trigger is connected to adc3_awd3 */
+  HAL_TIM_EXT_TRIG_TIM20_ADC3_AWD3 = LL_TIM_TIM20_ETR_IN_ADC3_AWD3,
+#endif /* TIM_ADC3_EXT_TRIGGER_SUPPORT */
+
+#if defined(COMP3)
+  /** TIM20 external trigger is connected to comp2_out */
+  HAL_TIM_EXT_TRIG_TIM20_COMP2_OUT = LL_TIM_TIM20_ETR_IN_COMP2_OUT,
+
+  /** TIM20 external trigger is connected to comp3_out */
+  HAL_TIM_EXT_TRIG_TIM20_COMP3_OUT = LL_TIM_TIM20_ETR_IN_COMP3_OUT,
+
+  /** TIM20 external trigger is connected to comp4_out */
+  HAL_TIM_EXT_TRIG_TIM20_COMP4_OUT = LL_TIM_TIM20_ETR_IN_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM20 external trigger is connected to play1_out6 */
+  HAL_TIM_EXT_TRIG_TIM20_PLAY1_OUT6 = LL_TIM_TIM20_ETR_IN_PLAY1_OUT6,
+
+  /** TIM20 external trigger is connected to play1_out14 */
+  HAL_TIM_EXT_TRIG_TIM20_PLAY1_OUT14 = LL_TIM_TIM20_ETR_IN_PLAY1_OUT14,
+#endif /* PLAY1 */
+#endif /* TIM20 */
+
 } hal_tim_ext_trig_src_t;
 
 
@@ -1708,14 +2037,42 @@ typedef enum
   HAL_TIM_INPUT_TIM1_TI1_COMP2_OUT = LL_TIM_TIM1_TI1_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM1 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM1_TI1_COMP3_OUT = LL_TIM_TIM1_TI1_COMP3_OUT,
+
+  /** TIM1 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM1_TI1_COMP4_OUT = LL_TIM_TIM1_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM1 TI1 is connected to play1_out0 */
+  HAL_TIM_INPUT_TIM1_TI1_PLAY1_OUT0 = LL_TIM_TIM1_TI1_PLAY1_OUT0,
+#endif /* PLAY1 */
+
   /** TIM1 TI2 is connected to TIM1_CH2 */
   HAL_TIM_INPUT_TIM1_TI2_GPIO = LL_TIM_TIM1_TI2_GPIO,
+
+#if defined(PLAY1)
+  /** TIM1 TI2 is connected to play1_out2 */
+  HAL_TIM_INPUT_TIM1_TI2_PLAY1_OUT2 = LL_TIM_TIM1_TI2_PLAY1_OUT2,
+#endif /* PLAY1 */
 
   /** TIM1 TI3 is connected to TIM1_CH3 */
   HAL_TIM_INPUT_TIM1_TI3_GPIO = LL_TIM_TIM1_TI3_GPIO,
 
+#if defined(PLAY1)
+  /** TIM1 TI3 is connected to play1_out1 */
+  HAL_TIM_INPUT_TIM1_TI3_PLAY1_OUT1 = LL_TIM_TIM1_TI3_PLAY1_OUT1,
+#endif /* PLAY1 */
+
   /** TIM1 TI4 is connected to TIM1_CH4 */
   HAL_TIM_INPUT_TIM1_TI4_GPIO = LL_TIM_TIM1_TI4_GPIO,
+
+#if defined(PLAY1)
+  /** TIM1 TI4 is connected to play1_out8 */
+  HAL_TIM_INPUT_TIM1_TI4_PLAY1_OUT8 = LL_TIM_TIM1_TI4_PLAY1_OUT8,
+#endif /* PLAY1 */
 
   /* TIM2 */
   /** TIM2 TI1 is connected to TIM2_CH1 */
@@ -1753,6 +2110,19 @@ typedef enum
   HAL_TIM_INPUT_TIM2_TI1_FDCAN1_RXEOF_EVT = LL_TIM_TIM2_TI1_FDCAN1_RXEOF_EVT,
 #endif /* FDCAN1 */
 
+#if defined(COMP3)
+  /** TIM2 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM2_TI1_COMP3_OUT = LL_TIM_TIM2_TI1_COMP3_OUT,
+
+  /** TIM2 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM2_TI1_COMP4_OUT = LL_TIM_TIM2_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM2 TI1 is connected to play1_out15 */
+  HAL_TIM_INPUT_TIM2_TI1_PLAY1_OUT15 = LL_TIM_TIM2_TI1_PLAY1_OUT15,
+#endif /* PLAY1 */
+
   /** TIM2 TI2 is connected to TIM2_CH2 */
   HAL_TIM_INPUT_TIM2_TI2_GPIO = LL_TIM_TIM2_TI2_GPIO,
 
@@ -1770,8 +2140,18 @@ typedef enum
   HAL_TIM_INPUT_TIM2_TI2_FDCAN1_TXEOF_EVT = LL_TIM_TIM2_TI2_FDCAN1_TXEOF_EVT,
 #endif /* FDCAN1 */
 
+#if defined(PLAY1)
+  /** TIM2 TI2 is connected to play1_out15 */
+  HAL_TIM_INPUT_TIM2_TI2_PLAY1_OUT15 = LL_TIM_TIM2_TI2_PLAY1_OUT15,
+#endif /* PLAY1 */
+
   /** TIM2 TI3 is connected to TIM2_CH3 */
   HAL_TIM_INPUT_TIM2_TI3_GPIO = LL_TIM_TIM2_TI3_GPIO,
+
+#if defined(PLAY1)
+  /** TIM2 TI3 is connected to play1_out3 */
+  HAL_TIM_INPUT_TIM2_TI3_PLAY1_OUT3 = LL_TIM_TIM2_TI3_PLAY1_OUT3,
+#endif /* PLAY1 */
 
 #if defined(FDCAN2)
   /** TIM2 TI3 is connected to fdcan2_rxeof_evt */
@@ -1788,6 +2168,11 @@ typedef enum
   /** TIM2 TI4 is connected to comp2_out */
   HAL_TIM_INPUT_TIM2_TI4_COMP2_OUT = LL_TIM_TIM2_TI4_COMP2_OUT,
 #endif /* COMP2 */
+
+#if defined(PLAY1)
+  /** TIM2 TI4 is connected to play1_out0 */
+  HAL_TIM_INPUT_TIM2_TI4_PLAY1_OUT0 = LL_TIM_TIM2_TI4_PLAY1_OUT0,
+#endif /* PLAY1 */
 
 #if defined(FDCAN2)
   /** TIM2 TI4 is connected to fdcan2_txeof_evt */
@@ -1810,6 +2195,22 @@ typedef enum
   HAL_TIM_INPUT_TIM3_TI1_FDCAN2_RXEOF_EVT = LL_TIM_TIM3_TI1_FDCAN2_RXEOF_EVT,
 #endif /* FDCAN2 */
 
+#if defined(COMP3)
+  /** TIM3 TI1 is connected to comp2_out */
+  HAL_TIM_INPUT_TIM3_TI1_COMP2_OUT = LL_TIM_TIM3_TI1_COMP2_OUT,
+
+  /** TIM3 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM3_TI1_COMP3_OUT = LL_TIM_TIM3_TI1_COMP3_OUT,
+
+  /** TIM3 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM3_TI1_COMP4_OUT = LL_TIM_TIM3_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM3 TI1 is connected to play1_out8 */
+  HAL_TIM_INPUT_TIM3_TI1_PLAY1_OUT8 = LL_TIM_TIM3_TI1_PLAY1_OUT8,
+#endif /* PLAY1 */
+
   /** TIM3 TI2 is connected to TIM3_CH2 */
   HAL_TIM_INPUT_TIM3_TI2_GPIO = LL_TIM_TIM3_TI2_GPIO,
 
@@ -1818,11 +2219,26 @@ typedef enum
   HAL_TIM_INPUT_TIM3_TI2_FDCAN2_TXEOF_EVT = LL_TIM_TIM3_TI2_FDCAN2_TXEOF_EVT,
 #endif /* FDCAN2 */
 
+#if defined(PLAY1)
+  /** TIM3 TI2 is connected to play1_out9 */
+  HAL_TIM_INPUT_TIM3_TI2_PLAY1_OUT9 = LL_TIM_TIM3_TI2_PLAY1_OUT9,
+#endif /* PLAY1 */
+
   /** TIM3 TI3 is connected to TIM3_CH3 */
   HAL_TIM_INPUT_TIM3_TI3_GPIO = LL_TIM_TIM3_TI3_GPIO,
 
+#if defined(PLAY1)
+  /** TIM3 TI3 is connected to play1_out10 */
+  HAL_TIM_INPUT_TIM3_TI3_PLAY1_OUT10 = LL_TIM_TIM3_TI3_PLAY1_OUT10,
+#endif /* PLAY1 */
+
   /** TIM3 TI4 is connected to TIM3_CH4 */
   HAL_TIM_INPUT_TIM3_TI4_GPIO = LL_TIM_TIM3_TI4_GPIO,
+
+#if defined(PLAY1)
+  /** TIM3 TI4 is connected to play1_out11 */
+  HAL_TIM_INPUT_TIM3_TI4_PLAY1_OUT11 = LL_TIM_TIM3_TI4_PLAY1_OUT11,
+#endif /* PLAY1 */
 #endif /* TIM3 */
 
 #if defined(TIM4)
@@ -1851,6 +2267,17 @@ typedef enum
   /** TIM5 TI1 is connected to comp1_out */
   HAL_TIM_INPUT_TIM5_TI1_COMP1_OUT = LL_TIM_TIM5_TI1_COMP1_OUT,
 
+#if defined(COMP3)
+  /** TIM5 TI1 is connected to comp2_out */
+  HAL_TIM_INPUT_TIM5_TI1_COMP2_OUT = LL_TIM_TIM5_TI1_COMP2_OUT,
+
+  /** TIM5 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM5_TI1_COMP3_OUT = LL_TIM_TIM5_TI1_COMP3_OUT,
+
+  /** TIM5 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM5_TI1_COMP4_OUT = LL_TIM_TIM5_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
   /** TIM5 TI2 is connected to TIM5_CH2 */
   HAL_TIM_INPUT_TIM5_TI2_GPIO = LL_TIM_TIM5_TI2_GPIO,
 
@@ -1873,14 +2300,42 @@ typedef enum
   HAL_TIM_INPUT_TIM8_TI1_COMP2_OUT = LL_TIM_TIM8_TI1_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM8 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM8_TI1_COMP3_OUT = LL_TIM_TIM8_TI1_COMP3_OUT,
+
+  /** TIM8 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM8_TI1_COMP4_OUT = LL_TIM_TIM8_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM8 TI1 is connected to play1_out14 */
+  HAL_TIM_INPUT_TIM8_TI1_PLAY1_OUT14 = LL_TIM_TIM8_TI1_PLAY1_OUT14,
+#endif /* PLAY1 */
+
   /** TIM8 TI2 is connected to TIM8_CH2 */
   HAL_TIM_INPUT_TIM8_TI2_GPIO = LL_TIM_TIM8_TI2_GPIO,
+
+#if defined(PLAY1)
+  /** TIM8 TI2 is connected to play1_out10 */
+  HAL_TIM_INPUT_TIM8_TI2_PLAY1_OUT10 = LL_TIM_TIM8_TI2_PLAY1_OUT10,
+#endif /* PLAY1 */
 
   /** TIM8 TI3 is connected to TIM8_CH3 */
   HAL_TIM_INPUT_TIM8_TI3_GPIO = LL_TIM_TIM8_TI3_GPIO,
 
+#if defined(PLAY1)
+  /** TIM8 TI3 is connected to play1_out12 */
+  HAL_TIM_INPUT_TIM8_TI3_PLAY1_OUT12 = LL_TIM_TIM8_TI3_PLAY1_OUT12,
+#endif /* PLAY1 */
+
   /** TIM8 TI4 is connected to TIM8_CH4 */
   HAL_TIM_INPUT_TIM8_TI4_GPIO = LL_TIM_TIM8_TI4_GPIO,
+
+#if defined(PLAY1)
+  /** TIM8 TI4 is connected to play1_out5 */
+  HAL_TIM_INPUT_TIM8_TI4_PLAY1_OUT5 = LL_TIM_TIM8_TI4_PLAY1_OUT5,
+#endif /* PLAY1 */
 
   /* TIM12 */
   /** TIM12 TI1 is connected to TIM12_CH1 */
@@ -1906,8 +2361,26 @@ typedef enum
   /** TIM12 TI1 is connected to i3c1_ibi_ack */
   HAL_TIM_INPUT_TIM12_TI1_I3C1_IBI_ACK = LL_TIM_TIM12_TI1_I3C1_IBI_ACK,
 
+#if defined(COMP3)
+  /** TIM12 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM12_TI1_COMP3_OUT = LL_TIM_TIM12_TI1_COMP3_OUT,
+
+  /** TIM12 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM12_TI1_COMP4_OUT = LL_TIM_TIM12_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM12 TI1 is connected to play1_out7 */
+  HAL_TIM_INPUT_TIM12_TI1_PLAY1_OUT7 = LL_TIM_TIM12_TI1_PLAY1_OUT7,
+#endif /* PLAY1 */
+
   /** TIM12 TI2 is connected to TIM12_CH2 */
   HAL_TIM_INPUT_TIM12_TI2_GPIO = LL_TIM_TIM12_TI2_GPIO,
+
+#if defined(PLAY1)
+  /** TIM12 TI2 is connected to play1_out14 */
+  HAL_TIM_INPUT_TIM12_TI2_PLAY1_OUT14 = LL_TIM_TIM12_TI2_PLAY1_OUT14,
+#endif /* PLAY1 */
 
   /* TIM15 */
   /** TIM15 TI1 is connected to TIM15_CH1 */
@@ -1929,6 +2402,19 @@ typedef enum
   HAL_TIM_INPUT_TIM15_TI1_FDCAN2_RXEOF_EVT = LL_TIM_TIM15_TI1_FDCAN2_RXEOF_EVT,
 #endif /* FDCAN2 */
 
+#if defined(COMP3)
+  /** TIM15 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM15_TI1_COMP3_OUT = LL_TIM_TIM15_TI1_COMP3_OUT,
+
+  /** TIM15 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM15_TI1_COMP4_OUT = LL_TIM_TIM15_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM15 TI1 is connected to play1_out4 */
+  HAL_TIM_INPUT_TIM15_TI1_PLAY1_OUT4 = LL_TIM_TIM15_TI1_PLAY1_OUT4,
+#endif /* PLAY1 */
+
   /** TIM15 TI2 is connected to TIM15_CH2 */
   HAL_TIM_INPUT_TIM15_TI2_GPIO = LL_TIM_TIM15_TI2_GPIO,
 
@@ -1936,6 +2422,11 @@ typedef enum
   /** TIM15 TI2 is connected to fdcan2_txeof_evt */
   HAL_TIM_INPUT_TIM15_TI2_FDCAN2_TXEOF_EVT = LL_TIM_TIM15_TI2_FDCAN2_TXEOF_EVT,
 #endif /* FDCAN2 */
+
+#if defined(PLAY1)
+  /** TIM15 TI2 is connected to play1_out5 */
+  HAL_TIM_INPUT_TIM15_TI2_PLAY1_OUT5 = LL_TIM_TIM15_TI2_PLAY1_OUT5,
+#endif /* PLAY1 */
 
 #if defined(TIM16)
   /* TIM16 */
@@ -1960,6 +2451,21 @@ typedef enum
   /** TIM16 TI1 is connected to MCO2 */
   HAL_TIM_INPUT_TIM16_TI1_MCO2 = LL_TIM_TIM16_TI1_MCO2,
 
+#if defined(COMP3)
+  /** TIM16 TI1 is connected to comp2_out */
+  HAL_TIM_INPUT_TIM16_TI1_COMP2_OUT = LL_TIM_TIM16_TI1_COMP2_OUT,
+
+  /** TIM16 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM16_TI1_COMP3_OUT = LL_TIM_TIM16_TI1_COMP3_OUT,
+
+  /** TIM16 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM16_TI1_COMP4_OUT = LL_TIM_TIM16_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM16 TI1 is connected to play1_out5 */
+  HAL_TIM_INPUT_TIM16_TI1_PLAY1_OUT5 = LL_TIM_TIM16_TI1_PLAY1_OUT5,
+#endif /* PLAY1 */
 
   /* TIM17 */
   /** TIM17 TI1 is connected to TIM17_CH1 */
@@ -1979,7 +2485,72 @@ typedef enum
 
   /** TIM17 TI1 is connected to i3c1_ibi_ack */
   HAL_TIM_INPUT_TIM17_TI1_I3C1_IBI_ACK = LL_TIM_TIM17_TI1_I3C1_IBI_ACK,
+
+#if defined(COMP3)
+  /** TIM17 TI1 is connected to comp2_out */
+  HAL_TIM_INPUT_TIM17_TI1_COMP2_OUT = LL_TIM_TIM17_TI1_COMP2_OUT,
+
+  /** TIM17 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM17_TI1_COMP3_OUT = LL_TIM_TIM17_TI1_COMP3_OUT,
+
+  /** TIM17 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM17_TI1_COMP4_OUT = LL_TIM_TIM17_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM17 TI1 is connected to play1_out9 */
+  HAL_TIM_INPUT_TIM17_TI1_PLAY1_OUT9 = LL_TIM_TIM17_TI1_PLAY1_OUT9,
+#endif /* PLAY1 */
 #endif /* TIM16 */
+
+#if defined(TIM20)
+  /* TIM20 */
+  /** TIM20 TI1 is connected to TIM20_CH1 */
+  HAL_TIM_INPUT_TIM20_TI1_GPIO = LL_TIM_TIM20_TI1_GPIO,
+
+  /** TIM20 TI1 is connected to comp1_out */
+  HAL_TIM_INPUT_TIM20_TI1_COMP1_OUT = LL_TIM_TIM20_TI1_COMP1_OUT,
+
+#if defined(COMP3)
+  /** TIM20 TI1 is connected to comp2_out */
+  HAL_TIM_INPUT_TIM20_TI1_COMP2_OUT = LL_TIM_TIM20_TI1_COMP2_OUT,
+
+  /** TIM20 TI1 is connected to comp3_out */
+  HAL_TIM_INPUT_TIM20_TI1_COMP3_OUT = LL_TIM_TIM20_TI1_COMP3_OUT,
+
+  /** TIM20 TI1 is connected to comp4_out */
+  HAL_TIM_INPUT_TIM20_TI1_COMP4_OUT = LL_TIM_TIM20_TI1_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM20 TI1 is connected to play1_out3 */
+  HAL_TIM_INPUT_TIM20_TI1_PLAY1_OUT3 = LL_TIM_TIM20_TI1_PLAY1_OUT3,
+#endif /* PLAY1 */
+
+  /** TIM20 TI2 is connected to TIM20_CH2 */
+  HAL_TIM_INPUT_TIM20_TI2_GPIO = LL_TIM_TIM20_TI2_GPIO,
+
+#if defined(PLAY1)
+  /** TIM20 TI2 is connected to play1_out7 */
+  HAL_TIM_INPUT_TIM20_TI2_PLAY1_OUT7 = LL_TIM_TIM20_TI2_PLAY1_OUT7,
+#endif /* PLAY1 */
+
+  /** TIM20 TI3 is connected to TIM20_CH3 */
+  HAL_TIM_INPUT_TIM20_TI3_GPIO = LL_TIM_TIM20_TI3_GPIO,
+
+#if defined(PLAY1)
+  /** TIM20 TI3 is connected to play1_out8 */
+  HAL_TIM_INPUT_TIM20_TI3_PLAY1_OUT8 = LL_TIM_TIM20_TI3_PLAY1_OUT8,
+#endif /* PLAY1 */
+
+  /** TIM20 TI4 is connected to TIM20_CH4 */
+  HAL_TIM_INPUT_TIM20_TI4_GPIO = LL_TIM_TIM20_TI4_GPIO,
+
+#if defined(PLAY1)
+  /** TIM20 TI4 is connected to play1_out9 */
+  HAL_TIM_INPUT_TIM20_TI4_PLAY1_OUT9 = LL_TIM_TIM20_TI4_PLAY1_OUT9,
+#endif /* PLAY1 */
+#endif /* TIM20 */
 
 } hal_tim_channel_src_t;
 
@@ -2219,6 +2790,22 @@ typedef enum
   HAL_TIM_OCREF_CLR_TIM1_COMP2_OUT = LL_TIM_TIM1_OCREF_CLR_INT_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM1 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM1_COMP3_OUT = LL_TIM_TIM1_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM1 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM1_COMP4_OUT = LL_TIM_TIM1_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM1 OCREF clear input is connected to play1_out0 */
+  HAL_TIM_OCREF_CLR_TIM1_PLAY1_OUT0 = LL_TIM_TIM1_OCREF_CLR_INT_PLAY1_OUT0,
+
+  /** TIM1 OCREF clear input is connected to play1_out6 */
+  HAL_TIM_OCREF_CLR_TIM1_PLAY1_OUT6 = LL_TIM_TIM1_OCREF_CLR_INT_PLAY1_OUT6,
+#endif /* PLAY1 */
+
 
   /** TIM2 OCREF clear input is connected to tim2_etrf */
   HAL_TIM_OCREF_CLR_TIM2_ETR = LL_TIM_TIM2_OCREF_CLR_INT_ETR,
@@ -2231,6 +2818,22 @@ typedef enum
   HAL_TIM_OCREF_CLR_TIM2_COMP2_OUT = LL_TIM_TIM2_OCREF_CLR_INT_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM2 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM2_COMP3_OUT = LL_TIM_TIM2_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM2 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM2_COMP4_OUT = LL_TIM_TIM2_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM2 OCREF clear input is connected to play1_out15 */
+  HAL_TIM_OCREF_CLR_TIM2_PLAY1_OUT15 = LL_TIM_TIM2_OCREF_CLR_INT_PLAY1_OUT15,
+
+  /** TIM2 OCREF clear input is connected to play1_out7 */
+  HAL_TIM_OCREF_CLR_TIM2_PLAY1_OUT7 = LL_TIM_TIM2_OCREF_CLR_INT_PLAY1_OUT7,
+#endif /* PLAY1 */
+
 
 #if defined(TIM3)
   /** TIM3 OCREF clear input is connected to tim3_etrf */
@@ -2238,6 +2841,25 @@ typedef enum
 
   /** TIM3 OCREF clear input is connected to comp1_out */
   HAL_TIM_OCREF_CLR_TIM3_COMP1_OUT = LL_TIM_TIM3_OCREF_CLR_INT_COMP1_OUT,
+
+#if defined(COMP3)
+  /** TIM3 OCREF clear input is connected to comp2_out */
+  HAL_TIM_OCREF_CLR_TIM3_COMP2_OUT = LL_TIM_TIM3_OCREF_CLR_INT_COMP2_OUT,
+
+  /** TIM3 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM3_COMP3_OUT = LL_TIM_TIM3_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM3 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM3_COMP4_OUT = LL_TIM_TIM3_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM3 OCREF clear input is connected to play1_out3 */
+  HAL_TIM_OCREF_CLR_TIM3_PLAY1_OUT3 = LL_TIM_TIM3_OCREF_CLR_INT_PLAY1_OUT3,
+
+  /** TIM3 OCREF clear input is connected to play1_out2 */
+  HAL_TIM_OCREF_CLR_TIM3_PLAY1_OUT2 = LL_TIM_TIM3_OCREF_CLR_INT_PLAY1_OUT2,
+#endif /* PLAY1 */
 #endif /* TIM3 */
 
 
@@ -2256,6 +2878,17 @@ typedef enum
 
   /** TIM5 OCREF clear input is connected to comp1_out */
   HAL_TIM_OCREF_CLR_TIM5_COMP1_OUT = LL_TIM_TIM5_OCREF_CLR_INT_COMP1_OUT,
+
+#if defined(COMP3)
+  /** TIM5 OCREF clear input is connected to comp2_out */
+  HAL_TIM_OCREF_CLR_TIM5_COMP2_OUT = LL_TIM_TIM5_OCREF_CLR_INT_COMP2_OUT,
+
+  /** TIM5 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM5_COMP3_OUT = LL_TIM_TIM5_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM5 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM5_COMP4_OUT = LL_TIM_TIM5_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
 #endif /* TIM5 */
 
 
@@ -2270,6 +2903,22 @@ typedef enum
   HAL_TIM_OCREF_CLR_TIM8_COMP2_OUT = LL_TIM_TIM8_OCREF_CLR_INT_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM8 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM8_COMP3_OUT = LL_TIM_TIM8_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM8 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM8_COMP4_OUT = LL_TIM_TIM8_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM8 OCREF clear input is connected to play1_out5 */
+  HAL_TIM_OCREF_CLR_TIM8_PLAY1_OUT5 = LL_TIM_TIM8_OCREF_CLR_INT_PLAY1_OUT5,
+
+  /** TIM8 OCREF clear input is connected to play1_out14 */
+  HAL_TIM_OCREF_CLR_TIM8_PLAY1_OUT14 = LL_TIM_TIM8_OCREF_CLR_INT_PLAY1_OUT14,
+#endif /* PLAY1 */
+
 
   /** TIM15 OCREF clear input is connected to comp1_out */
   HAL_TIM_OCREF_CLR_TIM15_COMP1_OUT = LL_TIM_TIM15_OCREF_CLR_INT_COMP1_OUT,
@@ -2279,15 +2928,94 @@ typedef enum
   HAL_TIM_OCREF_CLR_TIM15_COMP2_OUT = LL_TIM_TIM15_OCREF_CLR_INT_COMP2_OUT,
 #endif /* COMP2 */
 
+#if defined(COMP3)
+  /** TIM15 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM15_COMP3_OUT = LL_TIM_TIM15_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM15 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM15_COMP4_OUT = LL_TIM_TIM15_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM15 OCREF clear input is connected to play1_out7 */
+  HAL_TIM_OCREF_CLR_TIM15_PLAY1_OUT7 = LL_TIM_TIM15_OCREF_CLR_INT_PLAY1_OUT7,
+
+  /** TIM15 OCREF clear input is connected to play1_out8 */
+  HAL_TIM_OCREF_CLR_TIM15_PLAY1_OUT8 = LL_TIM_TIM15_OCREF_CLR_INT_PLAY1_OUT8,
+#endif /* PLAY1 */
+
 
 #if defined(TIM16)
   /** TIM16 OCREF clear input is connected to comp1_out */
   HAL_TIM_OCREF_CLR_TIM16_COMP1_OUT = LL_TIM_TIM16_OCREF_CLR_INT_COMP1_OUT,
 
+#if defined(COMP3)
+  /** TIM16 OCREF clear input is connected to comp2_out */
+  HAL_TIM_OCREF_CLR_TIM16_COMP2_OUT = LL_TIM_TIM16_OCREF_CLR_INT_COMP2_OUT,
+
+  /** TIM16 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM16_COMP3_OUT = LL_TIM_TIM16_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM16 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM16_COMP4_OUT = LL_TIM_TIM16_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM16 OCREF clear input is connected to play1_out9 */
+  HAL_TIM_OCREF_CLR_TIM16_PLAY1_OUT9 = LL_TIM_TIM16_OCREF_CLR_INT_PLAY1_OUT9,
+
+  /** TIM16 OCREF clear input is connected to play1_out10 */
+  HAL_TIM_OCREF_CLR_TIM16_PLAY1_OUT10 = LL_TIM_TIM16_OCREF_CLR_INT_PLAY1_OUT10,
+#endif /* PLAY1 */
+
 
   /** TIM17 OCREF clear input is connected to comp1_out */
   HAL_TIM_OCREF_CLR_TIM17_COMP1_OUT = LL_TIM_TIM17_OCREF_CLR_INT_COMP1_OUT,
+
+#if defined(COMP3)
+  /** TIM17 OCREF clear input is connected to comp2_out */
+  HAL_TIM_OCREF_CLR_TIM17_COMP2_OUT = LL_TIM_TIM17_OCREF_CLR_INT_COMP2_OUT,
+
+  /** TIM17 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM17_COMP3_OUT = LL_TIM_TIM17_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM17 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM17_COMP4_OUT = LL_TIM_TIM17_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM17 OCREF clear input is connected to play1_out11 */
+  HAL_TIM_OCREF_CLR_TIM17_PLAY1_OUT11 = LL_TIM_TIM17_OCREF_CLR_INT_PLAY1_OUT11,
+
+  /** TIM17 OCREF clear input is connected to play1_out13 */
+  HAL_TIM_OCREF_CLR_TIM17_PLAY1_OUT13 = LL_TIM_TIM17_OCREF_CLR_INT_PLAY1_OUT13,
+#endif /* PLAY1 */
 #endif /* TIM16 */
+
+
+#if defined(TIM20)
+  /** TIM20 OCREF clear input is connected to comp1_out */
+  HAL_TIM_OCREF_CLR_TIM20_COMP1_OUT = LL_TIM_TIM20_OCREF_CLR_INT_COMP1_OUT,
+
+#if defined(COMP3)
+  /** TIM20 OCREF clear input is connected to comp2_out */
+  HAL_TIM_OCREF_CLR_TIM20_COMP2_OUT = LL_TIM_TIM20_OCREF_CLR_INT_COMP2_OUT,
+
+  /** TIM20 OCREF clear input is connected to comp3_out */
+  HAL_TIM_OCREF_CLR_TIM20_COMP3_OUT = LL_TIM_TIM20_OCREF_CLR_INT_COMP3_OUT,
+
+  /** TIM20 OCREF clear input is connected to comp4_out */
+  HAL_TIM_OCREF_CLR_TIM20_COMP4_OUT = LL_TIM_TIM20_OCREF_CLR_INT_COMP4_OUT,
+#endif /* COMP3 */
+
+#if defined(PLAY1)
+  /** TIM20 OCREF clear input is connected to play1_out12 */
+  HAL_TIM_OCREF_CLR_TIM20_PLAY1_OUT12 = LL_TIM_TIM20_OCREF_CLR_INT_PLAY1_OUT12,
+
+  /** TIM20 OCREF clear input is connected to play1_out1 */
+  HAL_TIM_OCREF_CLR_TIM20_PLAY1_OUT1 = LL_TIM_TIM20_OCREF_CLR_INT_PLAY1_OUT1,
+#endif /* PLAY1 */
+#endif /* TIM20 */
 
 } hal_tim_ocref_clr_src_t;
 
@@ -2900,22 +3628,26 @@ typedef enum
 
 /**
   * @brief HAL TIM Time Base Configuration Structure definition.
-  * @note :
-  *        The update event period is calculated as follows:
-  *        update_event = TIM_CLK/((prescaler + 1)*(period + 1)*(repetition + 1))
+  * @note  The update event period is calculated as follows:
+  *        Update event (UEV) = tim_ker_ck / ((prescaler + 1)*(period + 1)*(repetition + 1))
   */
 typedef struct
 {
-  /** Specifies the prescaler value used to divide the timer kernel clock. \n
-      This parameter can be a number between Min_Data = 0x0000
-      and Max_Data = 0xFFFF. */
+  /** TIM clock selection. \n
+      Specifies the source of the clock feeding the timer's prescaler (tim_psc_ck).
+      Also specifies the trigger input to be used to synchronize the counter
+      in case the clock source is external mode 1. */
+  hal_tim_clock_sel_t clock_sel;
+
+  /** Specifies the prescaler value used to divide the source clock selected above (tim_psc_ck).
+      The resulted clock (tim_cnt_ck) is used by the counter. \n
+      This parameter can be a number between Min_Data = 0x0000 and Max_Data = 0xFFFF. */
   uint32_t prescaler;
 
   /** Specifies the counter mode */
   hal_tim_counter_mode_t counter_mode;
 
-  /** Specifies the period value to be loaded into the active
-      Auto-Reload Register. \n
+  /** Specifies the period value to be loaded into the active Auto-Reload Register. \n
       For a counter with a 16-bit resolution, this parameter can be a number
       between Min_Data = 0x0001 and Max_Data = 0xFFFF (or 0xFFFEF if dithering
       is activated). In non-dithering mode, only bits 15:0 hold the period
@@ -2936,12 +3668,6 @@ typedef struct
       The value is encoded on 8 or 16 bits depending on the instance. */
   uint32_t repetition_counter;
 
-  /** TIM clock selection. \n
-      Specifies the source of the clock feeding the timer's prescaler.
-      Also specifies the trigger input to be used to synchronize the counter
-      in case the clock source is external mode 1. */
-  hal_tim_clock_sel_t clock_sel;
-
 } hal_tim_config_t;
 
 
@@ -2957,8 +3683,8 @@ typedef struct
       For a 16 bits counter,this parameter can be a number between
       Min_Data = 0x0000 and Max_Data = 0xFFFF (or 0xFFFEF if dithering is
       activated in which case bits[3:0] represent the dithered part and
-      bits[19:4] the integer part).
-      For a 32 bits counter,this parameter can be a number between
+      bits[19:4] the integer part). \n
+      For a 32 bits counter, this parameter can be a number between
       Min_Data = 0x00000000 and Max_Data = 0xFFFFFFFF (or 0xFFFFFFEF if
       dithering is activated in which case bits[3:0] represent the dithered part
       and bits[31:4] the integer part). */
@@ -3313,11 +4039,13 @@ struct hal_tim_handle_s
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group1 Timer Initialization/Deinitialization function
+/** @defgroup TIM_Exported_Functions_Group1  Timer Initialization/Deinitialization function
   * @{
   */
 hal_status_t HAL_TIM_Init(hal_tim_handle_t *htim, hal_tim_t instance);
 void HAL_TIM_DeInit(hal_tim_handle_t *htim);
+hal_tim_t HAL_TIM_GetInstance(const hal_tim_handle_t *htim);
+TIM_TypeDef *HAL_TIM_GetLLInstance(const hal_tim_handle_t *htim);
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
 hal_status_t HAL_TIM_SetDMA(hal_tim_handle_t *htim,
                             hal_tim_dma_index_t dma_idx,
@@ -3328,8 +4056,7 @@ hal_status_t HAL_TIM_SetDMA(hal_tim_handle_t *htim,
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group2 Timer Peripheral State, Error functions, Kernel Clock Frequency.
-  *           This group gathers the functions for state, error and kernel clock management.
+/** @defgroup TIM_Exported_Functions_Group2  Timer Peripheral State, Error functions, Kernel Clock Frequency.
   * @{
   */
 hal_tim_state_t HAL_TIM_GetState(const hal_tim_handle_t *htim);
@@ -3349,54 +4076,7 @@ uint32_t HAL_TIM_GetClockFreq(const hal_tim_handle_t *htim);
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group3 Timer Timebase configuration and control
-  *            This group contains the functions used to configure and control the
-  *            time base unit.
-  *
-  *            The configuration includes:
-  *             - Clock source selection
-  *               - internal
-  *               - external mode 1
-  *               - external mode 2
-  *               - encoder mode
-  *             - Autoreload setting
-  *             - Prescaler setting
-  *             - Repetition counter setting
-  *             - Dithering management
-  *
-  *            Control functions start or stop the timer's counter. \n
-  *            Three execution modes are proposed:
-  *             - polling: \n
-  *               Neither update interrupt nor update DMA request are enabled. \n
-  *               It is up to the application to read/clear the update flag if
-  *               needed.
-  *             - interrupt mode: \n
-  *               Update interrupt is enabled.
-  *             - DMA mode (commutation disabled): \n
-  *               A DMA transfer is started in interrupt mode and Update DMA request
-  *               is enabled. \n
-  *               At every update event, the DMA transfers one word from the memory
-  *               to the autoreload register.
-  *
-  *            @note
-  *             - When the slave mode controller is configured in trigger mode
-  *               the timer's counter isn't started by the software.
-  *               (the timer's counter starts in response to an event on a selected trigger input)
-  *
-  *             - When commutation is enabled
-  *                  - interrupt mode: \n
-  *                    Commutation interrupt is enabled
-  *                  - DMA mode: \n
-  *                    Commutation DMA request is enabled. \n
-  *                    At every commutation event, the DMA transfer takes place as
-  *                    per DMA transfer configuration. \n
-  *                    Note that in that case the start of the DMA transfer is under
-  *                    application's responsibility. \n
-  *
-  *             - When the slave node is enabled
-  *                  - interrupt mode: \n
-  *                    Trigger interrupt is enabled. \n
-  *
+/** @defgroup TIM_Exported_Functions_Group3  Timer Timebase configuration and control
   * @{
   */
 hal_status_t HAL_TIM_SetConfig(hal_tim_handle_t *htim,
@@ -3404,69 +4084,71 @@ hal_status_t HAL_TIM_SetConfig(hal_tim_handle_t *htim,
 void HAL_TIM_GetConfig(const hal_tim_handle_t *htim,
                        hal_tim_config_t *p_config);
 
-hal_status_t HAL_TIM_SetPeriod(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetPeriod(const hal_tim_handle_t *htim,
                                uint32_t period);
 uint32_t HAL_TIM_GetPeriod(const hal_tim_handle_t *htim);
 
 hal_status_t
-HAL_TIM_SetDitheredPeriod(hal_tim_handle_t *htim,
+HAL_TIM_SetDitheredPeriod(const hal_tim_handle_t *htim,
                           uint32_t period,
                           hal_tim_dithering_pattern_t period_dithering_pattern);
 void HAL_TIM_GetDitheredPeriod(const hal_tim_handle_t *htim,
                                uint32_t *p_period,
                                hal_tim_dithering_pattern_t *p_period_dithering_pattern);
 
-hal_status_t HAL_TIM_SetPrescaler(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetPrescaler(const hal_tim_handle_t *htim,
                                   uint32_t prescaler);
 uint32_t HAL_TIM_GetPrescaler(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_SetCounterMode(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetCounterMode(const hal_tim_handle_t *htim,
                                     hal_tim_counter_mode_t counter_mode);
 hal_tim_counter_mode_t HAL_TIM_GetCounterMode(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_SetDTSPrescaler(hal_tim_handle_t *htim,
+hal_tim_counter_direction_t HAL_TIM_GetCounterDirection(const hal_tim_handle_t *htim);
+
+hal_status_t HAL_TIM_SetDTSPrescaler(const hal_tim_handle_t *htim,
                                      hal_tim_dts_prescaler_t dts_prescaler);
 hal_tim_dts_prescaler_t HAL_TIM_GetDTSPrescaler(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_SetDTS2Prescaler(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetDTS2Prescaler(const hal_tim_handle_t *htim,
                                       hal_tim_dts2_prescaler_t dts2_prescaler);
 hal_tim_dts2_prescaler_t HAL_TIM_GetDTS2Prescaler(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_SetRepetitionCounter(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetRepetitionCounter(const hal_tim_handle_t *htim,
                                           uint32_t repetition_counter);
 uint32_t HAL_TIM_GetRepetitionCounter(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_SetClockSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetClockSource(const hal_tim_handle_t *htim,
                                     const hal_tim_clock_sel_t *p_clk_sel);
 void HAL_TIM_GetClockSource(const hal_tim_handle_t *htim,
                             hal_tim_clock_sel_t *p_clk_sel);
 
-hal_status_t HAL_TIM_SetCounter(hal_tim_handle_t *htim, uint32_t counter_value);
+hal_status_t HAL_TIM_SetCounter(const hal_tim_handle_t *htim, uint32_t counter_value);
 
 uint32_t HAL_TIM_GetCounter(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_EnableUpdateGeneration(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableUpdateGeneration(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableUpdateGeneration(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableUpdateGeneration(const hal_tim_handle_t *htim);
 hal_tim_update_generation_status_t HAL_TIM_IsEnabledUpdateGeneration(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_SetUpdateSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetUpdateSource(const hal_tim_handle_t *htim,
                                      hal_tim_update_src_t update_source);
 hal_tim_update_src_t HAL_TIM_GetUpdateSource(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_EnableUpdateFlagRemap(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableUpdateFlagRemap(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableUpdateFlagRemap(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableUpdateFlagRemap(const hal_tim_handle_t *htim);
 hal_tim_update_flag_remap_status_t HAL_TIM_IsEnabledUpdateFlagRemap(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_EnableAutoReloadPreload(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableAutoReloadPreload(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableAutoReloadPreload(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableAutoReloadPreload(const hal_tim_handle_t *htim);
 hal_tim_auto_reload_preload_status_t HAL_TIM_IsEnabledAutoReloadPreload(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_EnableDithering(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableDithering(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableDithering(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableDithering(const hal_tim_handle_t *htim);
 hal_tim_dithering_status_t HAL_TIM_IsEnabledDithering(const hal_tim_handle_t *htim);
 
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
-hal_status_t HAL_TIM_SetCaptureCompareDMAReqSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetCaptureCompareDMAReqSource(const hal_tim_handle_t *htim,
                                                    hal_tim_cc_dmareq_src_t cc_dmareq_source);
 hal_tim_cc_dmareq_src_t HAL_TIM_GetCaptureCompareDMAReqSource(const hal_tim_handle_t *htim);
 #endif /* USE_HAL_TIM_DMA */
@@ -3493,51 +4175,23 @@ hal_status_t HAL_TIM_Stop_DMA(hal_tim_handle_t *htim);
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group4 Timer Output Channel functions
-  *            This group contains the functions used to configure and control
-  *            the output stage of the timer's capture/compare channels.
-  *
-  *            The output stage of a timer can be used to
-  *             - control an output waveform
-  *             - generate complementary PWM signals with deadtime insertion
-  *             - indicate when a period has elapsed
-  *
-  *            The configuration of an output channel includes:
-  *             - selection of the output mode (e.g. output compare, PWM, ...)
-  *             - selection of the channel polarity
-  *             - setting of the compare value
-  *
-  *            Control functions enable or disable the timer's output channel. \n
-  *            Three execution modes are available:
-  *             - polling \n
-  *               Neither compare match interrupt nor compare match DMA request
-  *               are enabled. \n
-  *               Read/clear the compare match flag if needed.
-  *             - interrupt mode \n
-  *               Compare match interrupt is enabled for the concerned channel.
-  *             - DMA \n
-  *               A DMA transfer is started in interrupt mode and compare match
-  *               DMA request is enabled. \n
-  *               At every compare match event, the DMA transfers one word from
-  *               the memory to the capture/compare register.
-  *
-  *
+/** @defgroup TIM_Exported_Functions_Group4  Timer Output Channel functions
   * @{
   */
-hal_status_t HAL_TIM_OC_SetConfigCompareUnit(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetConfigCompareUnit(const hal_tim_handle_t *htim,
                                              hal_tim_oc_compare_unit_t compare_unit,
                                              const hal_tim_oc_compare_unit_config_t *p_config);
 void HAL_TIM_OC_GetConfigCompareUnit(const hal_tim_handle_t *htim,
                                      hal_tim_oc_compare_unit_t compare_unit,
                                      hal_tim_oc_compare_unit_config_t *p_config);
 
-hal_status_t HAL_TIM_OC_SetCompareUnitPulse(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetCompareUnitPulse(const hal_tim_handle_t *htim,
                                             hal_tim_oc_compare_unit_t compare_unit,
                                             uint32_t pulse);
 uint32_t HAL_TIM_OC_GetCompareUnitPulse(const hal_tim_handle_t *htim,
                                         hal_tim_oc_compare_unit_t compare_unit);
 
-hal_status_t HAL_TIM_OC_SetCompareUnitDitheredPulse(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetCompareUnitDitheredPulse(const hal_tim_handle_t *htim,
                                                     hal_tim_oc_compare_unit_t compare_unit,
                                                     uint32_t pulse,
                                                     hal_tim_dithering_pattern_t pulse_dithering_pattern);
@@ -3546,16 +4200,16 @@ void HAL_TIM_OC_GetCompareUnitDitheredPulse(const hal_tim_handle_t *htim,
                                             uint32_t *p_pulse,
                                             hal_tim_dithering_pattern_t *p_pulse_dithering_pattern);
 
-hal_status_t HAL_TIM_OC_EnableComparePreload(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_EnableComparePreload(const hal_tim_handle_t *htim,
                                              hal_tim_oc_compare_unit_t compare_unit);
-hal_status_t HAL_TIM_OC_DisableComparePreload(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_DisableComparePreload(const hal_tim_handle_t *htim,
                                               hal_tim_oc_compare_unit_t compare_unit);
 hal_tim_oc_compare_preload_status_t HAL_TIM_OC_IsEnabledComparePreload(const hal_tim_handle_t *htim,
                                                                        hal_tim_oc_compare_unit_t compare_unit);
 
-hal_status_t HAL_TIM_OC_EnableCompareFastMode(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_EnableCompareFastMode(const hal_tim_handle_t *htim,
                                               hal_tim_oc_compare_unit_t compare_unit);
-hal_status_t HAL_TIM_OC_DisableCompareFastMode(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_DisableCompareFastMode(const hal_tim_handle_t *htim,
                                                hal_tim_oc_compare_unit_t compare_unit);
 hal_tim_oc_compare_fast_mode_status_t HAL_TIM_OC_IsEnabledCompareFastMode(const hal_tim_handle_t *htim,
                                                                           hal_tim_oc_compare_unit_t compare_unit);
@@ -3567,16 +4221,16 @@ void HAL_TIM_OC_GetConfigChannel(const hal_tim_handle_t *htim,
                                  hal_tim_channel_t channel,
                                  hal_tim_oc_channel_config_t *p_config);
 
-hal_status_t HAL_TIM_OC_EnableOutputOverride(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_OC_DisableOutputOverride(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_OC_EnableOutputOverride(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_OC_DisableOutputOverride(const hal_tim_handle_t *htim);
 hal_tim_oc_output_override_status_t HAL_TIM_OC_IsEnabledOutputOverride(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_OC_SetPulseGenerator(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetPulseGenerator(const hal_tim_handle_t *htim,
                                           const hal_tim_pulse_generator_config_t *p_config);
 void HAL_TIM_OC_GetPulseGenerator(const hal_tim_handle_t *htim,
                                   hal_tim_pulse_generator_config_t *p_config);
 
-hal_status_t HAL_TIM_OC_SetGroupChannel(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_OC_SetGroupChannel(const hal_tim_handle_t *htim,
                                         uint32_t group);
 uint32_t HAL_TIM_OC_GetGroupChannel(const hal_tim_handle_t *htim);
 
@@ -3648,45 +4302,7 @@ hal_tim_oc_channel_to_compare_unit(hal_tim_channel_t channel)
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group5 Timer Input Channel functions
-  *            This group contains the functions used to configure and control
-  *            the input stage of the timer's capture/compare channels.
-  *
-  *            The input stage of a timer can be used to
-  *             - inject an external clock
-  *             - detect a trigger
-  *             - measure the period and duty cycle of a PWM signal
-  *             - interface with an incremental (quadrature) decoder
-  *             - interface with a hall sensor
-  *
-  *            The configuration of an input stage includes:
-  *             - selection of a channel input source
-  *             - selection of the input polarity
-  *             - selection of the filter
-  *             - configuration of the capture unit
-  *               - input capture source selection
-  *               - capture prescaler
-  *
-  *            The configuration of the XOR gate (if available) includes:
-  *             - position (global)
-  *             - per-input inversion (typically TI1, TI2 and TI3)
-  *             - enable/disable
-  *
-  *            Control functions enable or disable the timer's input channel. \n
-  *            Three execution modes are proposed:
-  *             - polling \n
-  *               Neither capture interrupt nor capture DMA request are enabled. \n
-  *               It is up to the application to read/clear the capture flag if
-  *               needed.
-  *             - interrupt mode \n
-  *               Capture interrupt is enabled for the concerned channel.
-  *             - DMA \n
-  *               A DMA transfer is started in interrupt mode and capture DMA
-  *               request is enabled. \n
-  *               At every capture event, the DMA transfers one word from the
-  *               capture/compare register to the memory.
-  *
-  *
+/** @defgroup TIM_Exported_Functions_Group5  Timer Input Channel functions
   * @{
   */
 hal_status_t HAL_TIM_IC_SetConfigChannel(hal_tim_handle_t *htim,
@@ -3696,30 +4312,30 @@ void HAL_TIM_IC_GetConfigChannel(const hal_tim_handle_t *htim,
                                  hal_tim_channel_t channel,
                                  hal_tim_ic_channel_config_t *p_config);
 
-hal_status_t HAL_TIM_IC_SetChannelSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_IC_SetChannelSource(const hal_tim_handle_t *htim,
                                          hal_tim_channel_t channel,
                                          hal_tim_channel_src_t channel_src);
 hal_tim_channel_src_t HAL_TIM_IC_GetChannelSource(const hal_tim_handle_t *htim,
                                                   hal_tim_channel_t channel);
 
-hal_status_t HAL_TIM_IC_SetConfigCaptureUnit(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_IC_SetConfigCaptureUnit(const hal_tim_handle_t *htim,
                                              hal_tim_ic_capture_unit_t capture_unit,
                                              const hal_tim_ic_capture_unit_config_t *p_config);
 void HAL_TIM_IC_GetConfigCaptureUnit(const hal_tim_handle_t *htim,
                                      hal_tim_ic_capture_unit_t capture_unit,
                                      hal_tim_ic_capture_unit_config_t *p_config);
 
-hal_status_t HAL_TIM_IC_SetXORGatePosition(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_IC_SetXORGatePosition(const hal_tim_handle_t *htim,
                                            hal_tim_ic_xor_gate_position_t xor_position);
 hal_tim_ic_xor_gate_position_t HAL_TIM_IC_GetXORGatePosition(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_IC_EnableXORGateInputInversion(hal_tim_handle_t *htim, hal_tim_channel_t channel);
-hal_status_t HAL_TIM_IC_DisableXORGateInputInversion(hal_tim_handle_t *htim, hal_tim_channel_t channel);
+hal_status_t HAL_TIM_IC_EnableXORGateInputInversion(const hal_tim_handle_t *htim, hal_tim_channel_t channel);
+hal_status_t HAL_TIM_IC_DisableXORGateInputInversion(const hal_tim_handle_t *htim, hal_tim_channel_t channel);
 hal_tim_ic_xor_gate_input_inversion_status_t HAL_TIM_IC_IsEnabledXORGateInputInversion(const hal_tim_handle_t *htim,
     hal_tim_channel_t channel);
 
-hal_status_t HAL_TIM_IC_EnableXORGate(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_IC_DisableXORGate(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_IC_EnableXORGate(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_IC_DisableXORGate(const hal_tim_handle_t *htim);
 hal_tim_ic_xor_gate_status_t HAL_TIM_IC_IsEnabledXORGate(const hal_tim_handle_t *htim);
 
 uint32_t HAL_TIM_IC_ReadChannelCapturedValue(const hal_tim_handle_t *htim,
@@ -3810,59 +4426,27 @@ hal_tim_ic_channel_to_indirect_capture_unit(hal_tim_channel_t channel)
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group6 Timer One-Pulse functions
+/** @defgroup TIM_Exported_Functions_Group6  Timer One-Pulse functions
   * @{
-  *            Functions in this group form the API for the control
-  *            of the one-pulse mode (single pulse or repetitive).
-  *
-  *            The one-pulse mode of a timer can be used to generate a pulse
-  *            with a programmable length after a programmable delay on trigger
-  *            detection \n(hence, an input channel and an output channel have to
-  *            be configured.)
-  *
-  *            The control functions to enable/disable the one-pulse mode.
-  *
-  *
   */
-hal_status_t HAL_TIM_EnableOnePulseMode(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableOnePulseMode(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableOnePulseMode(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableOnePulseMode(const hal_tim_handle_t *htim);
 hal_tim_one_pulse_mode_status_t HAL_TIM_IsEnabledOnePulseMode(const hal_tim_handle_t *htim);
 /**
   *  @}
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group7 Timer Encoder Index functions
+/** @defgroup TIM_Exported_Functions_Group7  Timer Encoder Index functions
   * @{
-  *            Functions in this group form the API for the configuration
-  *            and control of the encoder index.
-  *
-  *            Basically, the timer is used to determine a rotor speed/position
-  *            when a quadrature encoder, connected to the timer's input channels 1
-  *            and 2, is used as an external clock. \n
-  *            The counter can be reset by an index signal coming from the encoder
-  *            connected to the timer external trigger input (ETR).
-  *
-  *            The configuration of the encoder index:
-  *             - specifies in which counter direction the index event resets the counter
-  *             - specifies in which AB input configuration the index event resets the counter
-  *               - gated with A and B (i.e. channel 1 and 2)
-  *               - gated with A (or with B)
-  *               - ungated
-  *             - index blanking (the Index event can be blanked using TI3 or TI4 input) \n
-  *               During the blanking window, the index events are no longer resetting the counter)
-  *             - specifies if this index is active only the first time or always
-  *
-  *            The control functions to enable/disable the encoder index.
-  *
   */
-hal_status_t HAL_TIM_SetConfigEncoderIndex(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetConfigEncoderIndex(const hal_tim_handle_t *htim,
                                            const hal_tim_encoder_index_config_t *p_config);
 void HAL_TIM_GetConfigEncoderIndex(const hal_tim_handle_t *htim,
                                    hal_tim_encoder_index_config_t *p_config);
 
-hal_status_t HAL_TIM_EnableEncoderIndex(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableEncoderIndex(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableEncoderIndex(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableEncoderIndex(const hal_tim_handle_t *htim);
 hal_tim_encoder_index_status_t HAL_TIM_IsEnabledEncoderIndex(const hal_tim_handle_t *htim);
 
 /**
@@ -3870,19 +4454,10 @@ hal_tim_encoder_index_status_t HAL_TIM_IsEnabledEncoderIndex(const hal_tim_handl
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group8 Timer External Trigger configuration
+/** @defgroup TIM_Exported_Functions_Group8  Timer External Trigger configuration
   * @{
-  *            Functions in this group can be used to configure the external trigger input.
-  *
-  *            The configuration of the external trigger (ETR) input implies:
-  *             -  selection the input source for the ETR
-  *             -  selection the input polarity
-  *             -  setting of the prescaler
-  *             -  setting of the filter
-  *
-  *
   */
-hal_status_t HAL_TIM_SetExternalTriggerInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetExternalTriggerInput(const hal_tim_handle_t *htim,
                                              const hal_tim_ext_trig_config_t *p_config);
 void HAL_TIM_GetExternalTriggerInput(const hal_tim_handle_t *htim,
                                      hal_tim_ext_trig_config_t *p_config);
@@ -3891,101 +4466,61 @@ void HAL_TIM_GetExternalTriggerInput(const hal_tim_handle_t *htim,
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group9 Timer Master/Slave functions
+/** @defgroup TIM_Exported_Functions_Group9  Timer Master/Slave functions
   * @{
-  *            Functions in this group form the API for the configuration
-  *            and control of a timer in master or/and slave mode
-  *            (a timer instance can act as both a master and a slave).
-  *
-  *            This interface is typically used when one wants to cascade timer
-  *            instances or to synchronize a timer with the DAC or the ADC.
-  *
-  *            The slave configuration sets:
-  *             - the slave mode
-  *             - the trigger input to be used to synchronize the counter
-  *
-  *            The master configuration sets:
-  *             - the trigger output (TRGO and if supported TRGO2)
-  *
-  *            The control enables/disables:
-  *             - the master/slave mode \n
-  *               When enabled, the effect of an event on the trigger input (trgi)
-  *               is delayed to allow a perfect synchronization between the
-  *               current timer and its slaves (through trgo). \n It is useful if
-  *               we want to synchronize several timers on a single external event.
-  *             - the slave mode preload \n
-  *               When enabled, the transfer from SMS[3:0] preload to active
-  *               value is triggered either by the timer's Update event or
-  *               Index event.
-  *
-  *
   */
-hal_status_t HAL_TIM_SetSynchroSlave(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetSynchroSlave(const hal_tim_handle_t *htim,
                                      const hal_tim_slave_config_t *p_config);
 void HAL_TIM_GetSynchroSlave(const hal_tim_handle_t *htim,
                              hal_tim_slave_config_t *p_config);
 
-hal_status_t HAL_TIM_SetTriggerOutput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetTriggerOutput(const hal_tim_handle_t *htim,
                                       hal_tim_trigger_output_source_t trgo_src);
 hal_tim_trigger_output_source_t
 HAL_TIM_GetTriggerOutput(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_SetConfigTriggerOutput2(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetConfigTriggerOutput2(const hal_tim_handle_t *htim,
                                              hal_tim_trigger_output2_config_t *p_config);
 void HAL_TIM_GetConfigTriggerOutput2(const hal_tim_handle_t *htim,
                                      hal_tim_trigger_output2_config_t *p_config);
 
-hal_status_t HAL_TIM_SetTriggerOutput2(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetTriggerOutput2(const hal_tim_handle_t *htim,
                                        hal_tim_trigger_output2_source_t trgo2_src);
 hal_tim_trigger_output2_source_t
 HAL_TIM_GetTriggerOutput2(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_SetTriggerOutput2Postscaler(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetTriggerOutput2Postscaler(const hal_tim_handle_t *htim,
                                                  uint32_t postscaler);
 uint32_t HAL_TIM_GetTriggerOutput2Postscaler(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_EnableSlaveModePreload(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_EnableSlaveModePreload(const hal_tim_handle_t *htim,
                                             const hal_tim_slave_mode_preload_src_t preload_src);
-hal_status_t HAL_TIM_DisableSlaveModePreload(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableSlaveModePreload(const hal_tim_handle_t *htim);
 hal_tim_slave_mode_preload_status_t HAL_TIM_IsEnabledSlaveModePreload(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_EnableMasterSlaveMode(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableMasterSlaveMode(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableMasterSlaveMode(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableMasterSlaveMode(const hal_tim_handle_t *htim);
 hal_tim_master_slave_mode_status_t HAL_TIM_IsEnabledMasterSlaveMode(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_EnableADCSynchronization(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableADCSynchronization(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableADCSynchronization(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableADCSynchronization(const hal_tim_handle_t *htim);
 hal_tim_adc_synchronization_status_t HAL_TIM_IsEnabledADCSynchronization(const hal_tim_handle_t *htim);
 /**
   *  @}
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group10 Timer OCRef Clear functions
+/** @defgroup TIM_Exported_Functions_Group10  Timer OCRef Clear functions
   * @{
-  *            Functions in this group configure and control a timer's feature
-  *            known as "OCRef Clear". \n
-  *            This feature is used to force output compare signals to active
-  *            or inactive level independently of any comparison between the
-  *            output compare register and the counter. \n
-  *            The source of the OCRef clear can be external trigger
-  *            or an internal signal (e.g. comparator output).
-  *            The configuration consist of:
-  *             - selection of the source:
-  *               - external (ETR)
-  *               - internal (COMP1 or COMP2)
-  *            The control enables/disables the "clear" function for a given
-  *            channel.
-  *
   */
-hal_status_t HAL_TIM_SetOCRefClearSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetOCRefClearSource(const hal_tim_handle_t *htim,
                                          hal_tim_ocref_clr_src_t source);
 hal_tim_ocref_clr_src_t HAL_TIM_GetOCRefClearSource(const hal_tim_handle_t *htim);
 
 
-hal_status_t HAL_TIM_EnableCompareUnitOCRefClear(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_EnableCompareUnitOCRefClear(const hal_tim_handle_t *htim,
                                                  hal_tim_oc_compare_unit_t compare_unit);
-hal_status_t HAL_TIM_DisableCompareUnitOCRefClear(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_DisableCompareUnitOCRefClear(const hal_tim_handle_t *htim,
                                                   hal_tim_oc_compare_unit_t compare_unit);
 hal_tim_ocref_clr_status_t HAL_TIM_IsEnabledCompareUnitOCRefClear(const hal_tim_handle_t *htim,
                                                                   hal_tim_oc_compare_unit_t compare_unit);
@@ -3994,33 +4529,8 @@ hal_tim_ocref_clr_status_t HAL_TIM_IsEnabledCompareUnitOCRefClear(const hal_tim_
   */
 
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
-/** @defgroup TIM_Exported_Functions_Group11 Timer DMA Burst functions
+/** @defgroup TIM_Exported_Functions_Group11  Timer DMA Burst functions
   * @{
-  *            Functions in this group configure and control a timer's feature
-  *            known as "DMA burst".
-  *
-  *            The two main usages of this feature are:
-  *            - DMA burst write:
-  *              re-program part of the timer peripheral each time a given
-  *              timer's event is triggered (e.g. modification on the fly of an
-  *              output waveform).
-  *            - DMA burts read:
-  *              read several registers in a row, at regular intervals.
-  *
-  *            When a DMA burst operation is configured, the application must
-  *            provide the DMA burst configuration which consist of:
-  *            - Selection of the DMA burst start address
-  *            - Length of the DMA burst
-  *            - Selection of the DMA burst source (triggering event )
-  *
-  *            When a DMA burst operation is started, the application must
-  *            provide:
-  *            - Direction of the DMA burst (read or write)
-  *            - Pointer to the data buffer
-  *            - Size (in bytes) of the DMA transfer
-  *
-  *            The control consist of starting/stopping a DMA burst read/write.
-  *
   */
 hal_status_t HAL_TIM_SetConfigDMABurst(hal_tim_handle_t *htim,
                                        hal_tim_dmaburst_config_t *p_config);
@@ -4031,7 +4541,7 @@ hal_status_t HAL_TIM_StartDMABurst(hal_tim_handle_t *htim,
                                    hal_tim_dmaburst_direction_t dmaburst_direction,
                                    const uint8_t *p_data,
                                    uint32_t size_byte);
-hal_status_t HAL_TIM_StopDMABurst(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_StopDMABurst(const hal_tim_handle_t *htim);
 
 /**
   * @brief  Helper function to get the DMA burst base address register for a given channel.
@@ -4077,77 +4587,45 @@ hal_tim_channel_to_dmaburst_base_address(hal_tim_channel_t channel)
   */
 #endif /* USE_HAL_TIM_DMA */
 
-/** @defgroup TIM_Exported_Functions_Group12 Timer Break functions
+/** @defgroup TIM_Exported_Functions_Group12  Timer Break functions
   * @{
-  *            Functions in this group configure and control the "break"
-  *            feature that is present on certain timers that feature
-  *            complementary outputs. \n
-  *
-  *            The Break utility acts on the output stage of timer channels
-  *            configured in output mode. \n
-  *            As soon as an active edge is detected on the break input,
-  *            the outputs of timer channels configured in output mode are
-  *            either turned off or forced to a predefined safe state.
-  *
-  *            Use the configuration API to:
-  *             - for a break input (BKIN or BKIN2)
-  *               - set the polarity
-  *               - set the filter
-  *               - set the alternate function
-  *             - for a break input source
-  *               - set the polarity
-  *             - set the off state selection in idle and in run mode
-  *
-  *            Use the control API to:
-  *             - enable/disable a break input (BKIN or BKIN2)
-  *             - rearm a break input (BKIN or BKIN2) when it is configured
-  *               in bi-directional mode
-  *             - enable/disable a break input source
-  *             - enable/disable the main output \n
-  *               Control all outputs
-  *             - enable/disable the automatic output \n
-  *               Specify whether the main output can only be enabled by software
-  *               or if it can be automatically re-enabled by hardware at next
-  *               update event following the break condition disappearance
-  *
-  *
   */
-hal_status_t HAL_TIM_BREAK_SetConfigInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetConfigInput(const hal_tim_handle_t *htim,
                                           hal_tim_break_input_id_t brkin,
                                           const hal_tim_break_input_config_t *p_config);
 void HAL_TIM_BREAK_GetConfigInput(const hal_tim_handle_t *htim,
                                   hal_tim_break_input_id_t brkin,
                                   hal_tim_break_input_config_t *p_config);
 
-hal_status_t HAL_TIM_BREAK_SetInputPolarity(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetInputPolarity(const hal_tim_handle_t *htim,
                                             hal_tim_break_input_id_t brkin,
                                             hal_tim_break_input_polarity_t polarity);
 hal_tim_break_input_polarity_t HAL_TIM_BREAK_GetInputPolarity(const hal_tim_handle_t *htim,
                                                               hal_tim_break_input_id_t brkin);
 
-hal_status_t HAL_TIM_BREAK_SetInputFilter(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetInputFilter(const hal_tim_handle_t *htim,
                                           hal_tim_break_input_id_t brkin,
                                           hal_tim_filter_t filter);
 hal_tim_filter_t HAL_TIM_BREAK_GetInputFilter(const hal_tim_handle_t *htim,
                                               hal_tim_break_input_id_t brkin);
 
-hal_status_t HAL_TIM_BREAK_SetInputMode(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetInputMode(const hal_tim_handle_t *htim,
                                         hal_tim_break_input_id_t brkin,
                                         hal_tim_break_input_mode_t mode);
 hal_tim_break_input_mode_t HAL_TIM_BREAK_GetInputMode(const hal_tim_handle_t *htim,
                                                       hal_tim_break_input_id_t brkin);
 
-hal_status_t HAL_TIM_BREAK_EnableInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_EnableInput(const hal_tim_handle_t *htim,
                                        hal_tim_break_input_id_t brkin);
-hal_status_t HAL_TIM_BREAK_DisableInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_DisableInput(const hal_tim_handle_t *htim,
                                         hal_tim_break_input_id_t brkin);
 hal_tim_break_input_status_t HAL_TIM_BREAK_IsEnabledInput(const hal_tim_handle_t *htim,
                                                           hal_tim_break_input_id_t brkin);
 
-hal_status_t HAL_TIM_BREAK_RearmInput(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_RearmInput(const hal_tim_handle_t *htim,
                                       hal_tim_break_input_id_t brkin);
 
-hal_status_t HAL_TIM_BREAK_SetInputSourcePolarity(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetInputSourcePolarity(const hal_tim_handle_t *htim,
                                                   hal_tim_break_input_id_t brkin,
                                                   uint32_t brkinsrc,
                                                   hal_tim_break_input_src_polarity_t polarity);
@@ -4155,31 +4633,31 @@ hal_tim_break_input_src_polarity_t HAL_TIM_BREAK_GetInputSourcePolarity(const ha
                                                                         hal_tim_break_input_id_t brkin,
                                                                         uint32_t brkinsrc);
 
-hal_status_t HAL_TIM_BREAK_EnableInputSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_EnableInputSource(const hal_tim_handle_t *htim,
                                              hal_tim_break_input_id_t brkin,
                                              uint32_t brkinsrc);
-hal_status_t HAL_TIM_BREAK_DisableInputSource(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_DisableInputSource(const hal_tim_handle_t *htim,
                                               hal_tim_break_input_id_t brkin,
                                               uint32_t brkinsrc);
 hal_tim_break_input_src_status_t HAL_TIM_BREAK_IsEnabledInputSource(const hal_tim_handle_t *htim,
                                                                     hal_tim_break_input_id_t brkin,
                                                                     uint32_t brkinsrc);
 
-hal_status_t HAL_TIM_BREAK_EnableMainOutput(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_BREAK_DisableMainOutput(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_BREAK_EnableMainOutput(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_BREAK_DisableMainOutput(const hal_tim_handle_t *htim);
 hal_tim_break_main_output_status_t HAL_TIM_BREAK_IsEnabledMainOutput(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_BREAK_EnableAutomaticOutput(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_BREAK_DisableAutomaticOutput(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_BREAK_EnableAutomaticOutput(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_BREAK_DisableAutomaticOutput(const hal_tim_handle_t *htim);
 hal_tim_break_automatic_output_status_t HAL_TIM_BREAK_IsEnabledAutomaticOutput(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_BREAK_SetBreakDelay(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetBreakDelay(const hal_tim_handle_t *htim,
                                          hal_tim_break_delay_t break_delay,
                                          uint32_t delay);
 uint32_t HAL_TIM_BREAK_GetBreakDelay(const hal_tim_handle_t *htim,
                                      hal_tim_break_delay_t break_delay);
 
-hal_status_t HAL_TIM_BREAK_SetOutputOffStates(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_BREAK_SetOutputOffStates(const hal_tim_handle_t *htim,
                                               const hal_tim_off_states_config_t *p_config);
 void HAL_TIM_BREAK_GetOutputOffStates(const hal_tim_handle_t *htim,
                                       hal_tim_off_states_config_t *p_config);
@@ -4191,79 +4669,44 @@ hal_tim_output_disable_status_t HAL_TIM_BREAK_GetOutputDisableStatus(const hal_t
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group13 Timer Deadtime functions
+/** @defgroup TIM_Exported_Functions_Group13  Timer Deadtime functions
   * @{
-  *            Functions in this group configure and control the "deadtime"
-  *            feature.
-  *
-  *            Dead-time manages the switching-off and the switching-on instants
-  *            of the outputs of two complementary signals.
-  *
-  *            Configuration:
-  *            - set the deadtime for the rising edge
-  *            - set the deadtime for the falling edge
-  *
-  *            Control:
-  *            - When enabled, the transfer from DTG(F) preload to active value is
-  *              triggered  by the timer's Update event.
-  *
-  *
   */
-hal_status_t HAL_TIM_SetDeadtime(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetDeadtime(const hal_tim_handle_t *htim,
                                  uint32_t rising_edge_deadtime,
                                  uint32_t falling_edge_deadtime);
 void HAL_TIM_GetDeadtime(const hal_tim_handle_t *htim,
                          uint32_t *p_rising_edge_deadtime,
                          uint32_t *p_falling_edge_deadtime);
 
-hal_status_t HAL_TIM_EnableDeadtimePreload(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableDeadtimePreload(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableDeadtimePreload(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableDeadtimePreload(const hal_tim_handle_t *htim);
 hal_tim_deadtime_preload_status_t HAL_TIM_IsEnabledDeadtimePreload(const hal_tim_handle_t *htim);
 
-hal_status_t HAL_TIM_EnableAsymmetricalDeadtime(hal_tim_handle_t *htim);
-hal_status_t HAL_TIM_DisableAsymmetricalDeadtime(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_EnableAsymmetricalDeadtime(const hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableAsymmetricalDeadtime(const hal_tim_handle_t *htim);
 hal_tim_asymmetrical_deadtime_status_t HAL_TIM_IsEnabledAsymmetricalDeadtime(const hal_tim_handle_t *htim);
 /**
   *  @}
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group14 Timer Protection
+/** @defgroup TIM_Exported_Functions_Group14  Timer Protection
   * @{
-  *            This group contains only two functions that are the setter and
-  *            getter of the lock level.
-  *
-  *            The lock feature is a write protection that freezes the
-  *            configuration of safety critical parameters (e.g. break inputs
-  *            and deadtime configuration).
-  *
   */
-hal_status_t HAL_TIM_SetLockLevel(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_SetLockLevel(const hal_tim_handle_t *htim,
                                   hal_tim_lock_level_t lock_level);
 hal_tim_lock_level_t HAL_TIM_GetLockLevel(const hal_tim_handle_t *htim);
 /**
   *  @}
   */
 
-/** @defgroup TIM_Exported_Functions_Group15 Timer Commutation control
+/** @defgroup TIM_Exported_Functions_Group15  Timer Commutation control
   * @{
-  *            This group contains functions required to manage the commutation
-  *            feature. \n
-  *            The commutation feature is used in combination with the preload
-  *            mechanism to change the timer channel configuration (e.g. output
-  *            mode, channel enabled/disabled) \n in perfect synchronization with
-  *            timer external events generated by software or through a trigger
-  *            input (internal (ITRx) or external (ETR, TI1, or TI2)). \n
-  *            \n
-  *            When the commutation feature is enabled, capture/compare control
-  *            bits (CCxE, CCxNE and OCxM) are preloaded and \n the commutation
-  *            event trigger is set as per application's choice (software and/or
-  *            trigger input).
-  *
   */
-hal_status_t HAL_TIM_EnableCommutation(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_EnableCommutation(const hal_tim_handle_t *htim,
                                        hal_tim_commutation_src_t commutation_source);
-hal_status_t HAL_TIM_DisableCommutation(hal_tim_handle_t *htim);
+hal_status_t HAL_TIM_DisableCommutation(const hal_tim_handle_t *htim);
 hal_tim_commutation_status_t HAL_TIM_IsEnabledCommutation(const hal_tim_handle_t *htim);
 
 hal_tim_commutation_src_t HAL_TIM_GetCommutationSource(const hal_tim_handle_t *htim);
@@ -4272,20 +4715,17 @@ hal_tim_commutation_src_t HAL_TIM_GetCommutationSource(const hal_tim_handle_t *h
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group16 Timer SW Event Generation
+/** @defgroup TIM_Exported_Functions_Group16  Timer SW Event Generation
   * @{
-  *            This group contains only one function that is used to control,
-  *            by software, the generation of a timer's event.
-  *
   */
-hal_status_t HAL_TIM_GenerateEvent(hal_tim_handle_t *htim,
+hal_status_t HAL_TIM_GenerateEvent(const hal_tim_handle_t *htim,
                                    hal_tim_sw_event_id_t sw_event_id);
 /**
   *  @}
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group17 Timer IRQ Handler and Callbacks functions
+/** @defgroup TIM_Exported_Functions_Group17  Timer IRQ Handler and Callbacks functions
   * @{
   */
 
@@ -4353,67 +4793,67 @@ void HAL_TIM_TransitionErrorCallback(hal_tim_handle_t *htim);
 #if defined(USE_HAL_TIM_REGISTER_CALLBACKS) && (USE_HAL_TIM_REGISTER_CALLBACKS == 1)
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
 hal_status_t HAL_TIM_RegisterErrorCallback(hal_tim_handle_t *htim,
-                                           hal_tim_cb_t fct);
+                                           hal_tim_cb_t p_callback);
 hal_status_t HAL_TIM_RegisterStopCallback(hal_tim_handle_t *htim,
-                                          hal_tim_cb_t fct);
+                                          hal_tim_cb_t p_callback);
 hal_status_t HAL_TIM_RegisterChannelStopCallback(hal_tim_handle_t *htim,
-                                                 hal_tim_channel_cb_t fct);
+                                                 hal_tim_channel_cb_t p_callback);
 #endif /* USE_HAL_TIM_DMA */
 
 hal_status_t HAL_TIM_RegisterUpdateCallback(hal_tim_handle_t *htim,
-                                            hal_tim_cb_t fct);
+                                            hal_tim_cb_t p_callback);
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
 hal_status_t HAL_TIM_RegisterUpdateHalfCpltCallback(hal_tim_handle_t *htim,
-                                                    hal_tim_cb_t fct);
+                                                    hal_tim_cb_t p_callback);
 #endif /* USE_HAL_TIM_DMA */
 hal_status_t HAL_TIM_RegisterTriggerCallback(hal_tim_handle_t *htim,
-                                             hal_tim_cb_t fct);
+                                             hal_tim_cb_t p_callback);
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
 hal_status_t HAL_TIM_RegisterTriggerHalfCpltCallback(hal_tim_handle_t *htim,
-                                                     hal_tim_cb_t fct);
+                                                     hal_tim_cb_t p_callback);
 #endif /* USE_HAL_TIM_DMA */
 hal_status_t HAL_TIM_RegisterInputCaptureCallback(hal_tim_handle_t *htim,
-                                                  hal_tim_channel_cb_t fct);
+                                                  hal_tim_channel_cb_t p_callback);
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
 hal_status_t HAL_TIM_RegisterInputCaptureHalfCpltCallback(hal_tim_handle_t *htim,
-                                                          hal_tim_channel_cb_t fct);
+                                                          hal_tim_channel_cb_t p_callback);
 #endif /* USE_HAL_TIM_DMA */
 hal_status_t HAL_TIM_RegisterCompareMatchCallback(hal_tim_handle_t *htim,
-                                                  hal_tim_channel_cb_t fct);
+                                                  hal_tim_channel_cb_t p_callback);
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
 hal_status_t HAL_TIM_RegisterCompareMatchHalfCpltCallback(hal_tim_handle_t *htim,
-                                                          hal_tim_channel_cb_t fct);
+                                                          hal_tim_channel_cb_t p_callback);
 #endif /* USE_HAL_TIM_DMA */
 hal_status_t HAL_TIM_RegisterCommutationCallback(hal_tim_handle_t *htim,
-                                                 hal_tim_cb_t fct);
+                                                 hal_tim_cb_t p_callback);
 #if defined(USE_HAL_TIM_DMA) && (USE_HAL_TIM_DMA == 1)
 hal_status_t HAL_TIM_RegisterCommutationHalfCpltCallback(hal_tim_handle_t *htim,
-                                                         hal_tim_cb_t fct);
+                                                         hal_tim_cb_t p_callback);
 #endif /* USE_HAL_TIM_DMA */
 hal_status_t HAL_TIM_RegisterBreakCallback(hal_tim_handle_t *htim,
-                                           hal_tim_cb_t fct);
+                                           hal_tim_cb_t p_callback);
 hal_status_t HAL_TIM_RegisterBreak2Callback(hal_tim_handle_t *htim,
-                                            hal_tim_cb_t fct);
+                                            hal_tim_cb_t p_callback);
 hal_status_t HAL_TIM_RegisterSystemBreakCallback(hal_tim_handle_t *htim,
-                                                 hal_tim_cb_t fct);
+                                                 hal_tim_cb_t p_callback);
 hal_status_t HAL_TIM_RegisterSoftwareBreakCallback(hal_tim_handle_t *htim,
-                                                   hal_tim_break_cb_t fct);
+                                                   hal_tim_break_cb_t p_callback);
 
 hal_status_t HAL_TIM_RegisterEncoderIndexCallback(hal_tim_handle_t *htim,
-                                                  hal_tim_cb_t fct);
+                                                  hal_tim_cb_t p_callback);
 hal_status_t HAL_TIM_RegisterDirectionChangeCallback(hal_tim_handle_t *htim,
-                                                     hal_tim_cb_t fct);
+                                                     hal_tim_cb_t p_callback);
 hal_status_t HAL_TIM_RegisterIndexErrorCallback(hal_tim_handle_t *htim,
-                                                hal_tim_cb_t fct);
+                                                hal_tim_cb_t p_callback);
 hal_status_t HAL_TIM_RegisterTransitionErrorCallback(hal_tim_handle_t *htim,
-                                                     hal_tim_cb_t fct);
+                                                     hal_tim_cb_t p_callback);
 #endif /* USE_HAL_TIM_REGISTER_CALLBACKS */
 /**
   *  @}
   */
 
 
-/** @defgroup TIM_Exported_Functions_Group18 Timer Setter and Getter of the user data
+/** @defgroup TIM_Exported_Functions_Group18  Timer Setter and Getter of the user data
   * @{
   */
 #if defined (USE_HAL_TIM_USER_DATA) && (USE_HAL_TIM_USER_DATA == 1)

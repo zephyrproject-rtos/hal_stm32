@@ -294,6 +294,8 @@ USE_HAL_AES_CTR_ALGO           | from hal_conf.h | 1                 | Allows to
 USE_HAL_AES_GCM_GMAC_ALGO      | from hal_conf.h | 1                 | Allows to use GCM and GMAC algorithms
 USE_HAL_AES_CCM_ALGO           | from hal_conf.h | 1                 | Allows to use CCM algorithm
 USE_HAL_AES_SUSPEND_RESUME     | from hal_conf.h | 1                 | Allows to use Suspend features
+USE_HAL_AES_RNG_RECOVERY       | from hal_conf.h | 1                 | Allows the use of an internal recovery attempt
+                               |                 |                   | when a RNG seed error occurs, for SAES only.
 USE_HAL_AES_REGISTER_CALLBACKS | from hal_conf h | 0                 | Allows to use register callbacks
 USE_HAL_AES_GET_LAST_ERRORS    | from hal_conf.h | 0                 | Allows to use error code mechanism
 USE_HAL_AES_USER_DATA          | from hal_conf.h | 0                 | Allows to use user data
@@ -311,8 +313,8 @@ USE_HAL_AES_USER_DATA          | from hal_conf.h | 0                 | Allows to
 /** @defgroup AES_Private_Constants AES Private Constants
   * @{
   */
-#define AES_BLOCK_SIZE_BYTES       16U   /* AES block size in bytes */
-#define AES_BLOCK_WORDS            4U    /* AES block size in words */
+#define AES_BLOCK_SIZE_BYTES       16U   /*!< AES block size in bytes */
+#define AES_BLOCK_WORDS            4U    /*!< AES block size in words */
 
 /*! AES Algorithm Modes */
 #define AES_ALGORITHM_ECB      0x00000000U                       /*!< Electronic codebook chaining algorithm */
@@ -321,7 +323,6 @@ USE_HAL_AES_USER_DATA          | from hal_conf.h | 0                 | Allows to
 #define AES_ALGORITHM_GCM_GMAC (AES_CR_CHMOD_0 | AES_CR_CHMOD_1) /*!< Galois counter mode - Galois message
                                                                       authentication code */
 #define AES_ALGORITHM_CCM      AES_CR_CHMOD_2                    /*!< Counter with Cipher Mode */
-
 #if defined(USE_HAL_AES_SUSPEND_RESUME) && (USE_HAL_AES_SUSPEND_RESUME == 1)
 /*! AES suspend request enumeration definition */
 #define AES_SUSPEND_NONE 0x00U /*!< AES processing suspension is not requested */
@@ -403,6 +404,7 @@ USE_HAL_AES_USER_DATA          | from hal_conf.h | 0                 | Allows to
 #endif /* USE_HAL_AES_ECB_CBC_ALGO or USE_HAL_AES_CTR_ALGO */
 #endif /* SAES */
 
+/*! Macro to check the allowed algorithms for suspend and resume operations */
 #define IS_AES_SUSPEND_RESUME(instance, algorithm) \
   (((algorithm) == AES_ALGORITHM_ECB) \
    || ((algorithm) == AES_ALGORITHM_CBC) \
@@ -430,23 +432,15 @@ USE_HAL_AES_USER_DATA          | from hal_conf.h | 0                 | Allows to
   */
 static void AES_SetNormalKey(hal_aes_handle_t *haes, hal_aes_key_size_t key_size, const uint32_t *p_key);
 static hal_status_t AES_WaitForSetKey(hal_aes_handle_t *haes);
-static void AES_SetIV(hal_aes_handle_t *haes, const uint32_t *p_init_vect);
+static void AES_SetIV(const hal_aes_handle_t *haes, const uint32_t *p_init_vect);
 static hal_status_t AES_ProcessOneblock(hal_aes_handle_t *haes, uint32_t timeout_ms);
 static hal_status_t AES_WaitOnCCFlag(hal_aes_handle_t *haes, uint32_t timeout_ms);
-#if defined(SAES_BASE)
 #if (defined(USE_HAL_AES_ECB_CBC_ALGO) && (USE_HAL_AES_ECB_CBC_ALGO == 1)) \
     || (defined(USE_HAL_AES_CTR_ALGO) && (USE_HAL_AES_CTR_ALGO == 1)) \
     || (defined(USE_HAL_AES_GCM_GMAC_ALGO) && (USE_HAL_AES_GCM_GMAC_ALGO == 1)) \
     || (defined(USE_HAL_AES_CCM_ALGO) && (USE_HAL_AES_CCM_ALGO == 1))
 static hal_status_t AES_WaitOnCCFlag_NonBlocking(hal_aes_handle_t *haes, uint32_t latency_clock_cycle);
 #endif /* USE_HAL_AES_ECB_CBC_ALGO or USE_HAL_AES_CTR_ALGO or USE_HAL_AES_GCM_GMAC_ALGO or USE_HAL_AES_CCM_ALGO */
-#else
-#if (defined(USE_HAL_AES_ECB_CBC_ALGO) && (USE_HAL_AES_ECB_CBC_ALGO == 1)) \
-    || (defined(USE_HAL_AES_GCM_GMAC_ALGO) && (USE_HAL_AES_GCM_GMAC_ALGO == 1)) \
-    || (defined(USE_HAL_AES_CCM_ALGO) && (USE_HAL_AES_CCM_ALGO == 1))
-static hal_status_t AES_WaitOnCCFlag_NonBlocking(hal_aes_handle_t *haes, uint32_t latency_clock_cycle);
-#endif /* USE_HAL_AES_ECB_CBC_ALGO or USE_HAL_AES_GCM_GMAC_ALGO or USE_HAL_AES_CCM_ALGO */
-#endif /* SAES_BASE */
 #if defined(USE_HAL_AES_DMA) && (USE_HAL_AES_DMA == 1)
 static void AES_DMAError(hal_dma_handle_t *hdma);
 #endif /* USE_HAL_AES_DMA */
@@ -483,7 +477,7 @@ static hal_status_t AES_SetInitPhase_NonBlocking(hal_aes_handle_t *haes);
 static void AES_SetHeaderPhase_IT(hal_aes_handle_t *haes);
 static void AES_StartPayloadPhase_IT(hal_aes_handle_t *haes);
 static void AES_SetPayloadPhase_IT(hal_aes_handle_t *haes);
-static void AES_PaddingData_IT(hal_aes_handle_t *haes, const uint32_t *p_tmp_in_buff, uint32_t remaining_bytes);
+static void AES_PaddingData_IT(const hal_aes_handle_t *haes, const uint32_t *p_tmp_in_buff, uint32_t remaining_bytes);
 #if defined(USE_HAL_AES_DMA) && (USE_HAL_AES_DMA == 1)
 static hal_status_t AES_GCM_GMAC_CCM_Process_DMA(hal_aes_handle_t *haes);
 static hal_status_t AES_SetPayloadPhase_DMA(hal_aes_handle_t *haes);
@@ -2327,7 +2321,7 @@ hal_status_t HAL_AES_SaveContext(hal_aes_handle_t *haes, hal_aes_save_context_t 
     return HAL_INVALID_PARAM;
   }
 #endif /* USE_HAL_SECURE_CHECK_PARAM */
-  AES_TypeDef *aes_instance = AES_GET_INSTANCE(haes);
+  const AES_TypeDef *aes_instance = AES_GET_INSTANCE(haes);
 
 #if (defined(USE_HAL_AES_GCM_GMAC_ALGO) && (USE_HAL_AES_GCM_GMAC_ALGO == 1)) \
     || (defined(USE_HAL_AES_CCM_ALGO) && (USE_HAL_AES_CCM_ALGO == 1))
@@ -2336,7 +2330,7 @@ hal_status_t HAL_AES_SaveContext(hal_aes_handle_t *haes, hal_aes_save_context_t 
   {
     for (uint32_t i = 0U; i < 8U; i++)
     {
-      p_context->SUSPRx[i] = ((volatile uint32_t *) & (aes_instance->SUSPR0))[7U - i];
+      p_context->SUSPRx[i] = ((const volatile uint32_t *) & (aes_instance->SUSPR0))[7U - i];
     }
   }
 #endif /* USE_HAL_AES_GCM_GMAC_ALGO or USE_HAL_AES_CCM_ALGO */
@@ -2446,6 +2440,10 @@ hal_status_t HAL_AES_RestoreContext(hal_aes_handle_t *haes, const hal_aes_save_c
   if (STM32_READ_BIT(aes_instance->CR, AES_CR_KEYSEL) == 0U)
   {
     AES_SetNormalKey(haes, (hal_aes_key_size_t)key_size, haes->p_key);
+    if (AES_WaitForSetKey(haes) != HAL_OK)
+    {
+      return HAL_ERROR;
+    }
   }
 #else
   AES_SetNormalKey(haes, (hal_aes_key_size_t)key_size, haes->p_key);
@@ -2591,51 +2589,52 @@ void HAL_AES_IRQHandler(hal_aes_handle_t *haes)
   if (STM32_READ_BIT((flags_isr & its), HAL_AES_FLAG_CC) != 0U)
   {
     HAL_AES_ClearFlagCC(haes);
-
+    {
 #if (defined(USE_HAL_AES_ECB_CBC_ALGO) && (USE_HAL_AES_ECB_CBC_ALGO == 1)) \
-     || (defined(USE_HAL_AES_CTR_ALGO) && (USE_HAL_AES_CTR_ALGO == 1))
-    if ((haes->algorithm == AES_ALGORITHM_ECB) || (haes->algorithm == AES_ALGORITHM_CBC)
-        || (haes->algorithm == AES_ALGORITHM_CTR))
-    {
-      /* Process data in IT mode: Each block write to DINR generates a computation complete interrupt */
-      AES_ECB_CBC_CTR_Process_IT(haes);
-    }
-    else
+      || (defined(USE_HAL_AES_CTR_ALGO) && (USE_HAL_AES_CTR_ALGO == 1))
+      if ((haes->algorithm == AES_ALGORITHM_ECB) || (haes->algorithm == AES_ALGORITHM_CBC)
+          || (haes->algorithm == AES_ALGORITHM_CTR))
+      {
+        /* Process data in IT mode: Each block write to DINR generates a computation complete interrupt */
+        AES_ECB_CBC_CTR_Process_IT(haes);
+      }
+      else
 #endif /* USE_HAL_AES_ECB_CBC_ALGO OR USE_HAL_AES_CTR_ALGO */
-    {
+      {
 #if (defined(USE_HAL_AES_GCM_GMAC_ALGO) && (USE_HAL_AES_GCM_GMAC_ALGO == 1)) \
      || (defined(USE_HAL_AES_CCM_ALGO) && (USE_HAL_AES_CCM_ALGO == 1))
-      /* A computation complete interrupt generated via INIT phase */
-      if (STM32_READ_BIT(AES_GET_INSTANCE(haes)->CR, AES_CR_CPHASE) == AES_PHASE_INIT)
-      {
-        /* Set header phase */
-        if (haes->header_size_byte != 0U)
+        /* A computation complete interrupt generated via INIT phase */
+        if (STM32_READ_BIT(AES_GET_INSTANCE(haes)->CR, AES_CR_CPHASE) == AES_PHASE_INIT)
         {
-          STM32_MODIFY_REG(AES_GET_INSTANCE(haes)->CR, AES_CR_CPHASE, AES_PHASE_HEADER);
-          AES_ENABLE(haes);
+          /* Set header phase */
+          if (haes->header_size_byte != 0U)
+          {
+            STM32_MODIFY_REG(AES_GET_INSTANCE(haes)->CR, AES_CR_CPHASE, AES_PHASE_HEADER);
+            AES_ENABLE(haes);
+            AES_SetHeaderPhase_IT(haes);
+          }
+          /* Skip header phase (header null) and start payload phase */
+          else
+          {
+            STM32_MODIFY_REG(AES_GET_INSTANCE(haes)->CR, AES_CR_CPHASE, AES_PHASE_PAYLOAD);
+            AES_ENABLE(haes);
+            AES_StartPayloadPhase_IT(haes);
+          }
+        }
+        /* A computation complete interrupt generated via HEADER phase */
+        else if (STM32_READ_BIT(AES_GET_INSTANCE(haes)->CR, AES_CR_CPHASE) == AES_PHASE_HEADER)
+        {
+          /* Set header phase */
           AES_SetHeaderPhase_IT(haes);
         }
-        /* Skip header phase (header null) and start payload phase */
+        /* A computation complete interrupt generated via PAYLOAD phase */
         else
         {
-          STM32_MODIFY_REG(AES_GET_INSTANCE(haes)->CR, AES_CR_CPHASE, AES_PHASE_PAYLOAD);
-          AES_ENABLE(haes);
-          AES_StartPayloadPhase_IT(haes);
+          /* Set payload phase */
+          AES_SetPayloadPhase_IT(haes);
         }
-      }
-      /* A computation complete interrupt generated via HEADER phase */
-      else if (STM32_READ_BIT(AES_GET_INSTANCE(haes)->CR, AES_CR_CPHASE) == AES_PHASE_HEADER)
-      {
-        /* Set header phase */
-        AES_SetHeaderPhase_IT(haes);
-      }
-      /* A computation complete interrupt generated via PAYLOAD phase */
-      else
-      {
-        /* Set payload phase */
-        AES_SetPayloadPhase_IT(haes);
-      }
 #endif /* USE_HAL_AES_GCM_GMAC_ALGO or USE_HAL_AES_CCM_ALGO */
+      }
     }
   }
 }
@@ -3333,7 +3332,7 @@ hal_status_t HAL_AES_WrapKey(hal_aes_handle_t *haes, const uint32_t *p_key_in, h
     || (defined(USE_HAL_AES_CTR_ALGO) && (USE_HAL_AES_CTR_ALGO == 1))
 /**
   * @brief  Decrypt an application key with the same SAES HW key(wrapper key) used by the HAL_AES_WrapKey() API.
-  *         This API is only available with SAES instance,
+  *         This API is only available with SAES instance.
   * @param  haes              Pointer to a @ref hal_aes_handle_t structure
   * @param  p_key_in          Pointer to **uint32_t** key already encrypted with HAL_AES_WrapKey() API
   * @param  key_size          AES key size with a **hal_aes_key_size_t** type
@@ -3741,7 +3740,7 @@ static hal_status_t AES_WaitForSetKey(hal_aes_handle_t *haes)
   * @param  p_init_vect Pointer to **const uint32_t** four words buffer provided by the user. For the CTR algorithm, the
   *                     init vector is used to process each data block
   */
-static void AES_SetIV(hal_aes_handle_t *haes, const uint32_t *p_init_vect)
+static void AES_SetIV(const hal_aes_handle_t *haes, const uint32_t *p_init_vect)
 {
   /* Store the instance in a local variable */
   AES_TypeDef *aes_instance = AES_GET_INSTANCE(haes);
@@ -3836,7 +3835,6 @@ static hal_status_t AES_WaitOnCCFlag(hal_aes_handle_t *haes, uint32_t timeout_ms
 #endif /* USE_HAL_AES_ECB_CBC_ALGO or USE_HAL_AES_CTR_ALGO or USE_HAL_AES_GCM_GMAC_ALGO
           or USE_HAL_AES_CCM_ALGO */
 
-#if defined(SAES_BASE)
 #if (defined(USE_HAL_AES_ECB_CBC_ALGO) && (USE_HAL_AES_ECB_CBC_ALGO == 1)) \
     || (defined(USE_HAL_AES_CTR_ALGO) && (USE_HAL_AES_CTR_ALGO == 1)) \
     || (defined(USE_HAL_AES_GCM_GMAC_ALGO) && (USE_HAL_AES_GCM_GMAC_ALGO == 1)) \
@@ -3864,34 +3862,6 @@ static hal_status_t AES_WaitOnCCFlag_NonBlocking(hal_aes_handle_t *haes, uint32_
   return HAL_ERROR;
 }
 #endif /* USE_HAL_AES_ECB_CBC_ALGO or USE_HAL_AES_CTR_ALGO or USE_HAL_AES_GCM_GMAC_ALGO or USE_HAL_AES_CCM_ALGO */
-#else
-#if (defined(USE_HAL_AES_ECB_CBC_ALGO) && (USE_HAL_AES_ECB_CBC_ALGO == 1)) \
-    || (defined(USE_HAL_AES_GCM_GMAC_ALGO) && (USE_HAL_AES_GCM_GMAC_ALGO == 1)) \
-    || (defined(USE_HAL_AES_CCM_ALGO) && (USE_HAL_AES_CCM_ALGO == 1))
-/**
-  * @brief  Handle AES hardware block timeout when waiting for the computation complete flag to be raised in
-  *         non blocking mode.
-  * @param  haes                 Pointer to a @ref hal_aes_handle_t structure
-  * @param  latency_clock_cycle  Specify Latency value in clock cycles
-  * @retval HAL_ERROR            AES block computation exceeds timeout
-  * @retval HAL_OK               AES block computation is completed
-  */
-static hal_status_t AES_WaitOnCCFlag_NonBlocking(hal_aes_handle_t *haes, uint32_t latency_clock_cycle)
-{
-  uint32_t count = latency_clock_cycle;
-  while (count > 0U)
-  {
-    count--;
-    if (HAL_AES_GetFlag(haes, HAL_AES_FLAG_CC) != 0U)
-    {
-      return HAL_OK;
-    }
-  }
-  AES_DISABLE(haes);
-  return HAL_ERROR;
-}
-#endif /* USE_HAL_AES_ECB_CBC_ALGO or USE_HAL_AES_GCM_GMAC_ALGO or USE_HAL_AES_CCM_ALGO */
-#endif /* SAES_BASE */
 
 #if defined(USE_HAL_AES_DMA) && (USE_HAL_AES_DMA == 1)
 /**
@@ -3998,7 +3968,7 @@ static hal_status_t AES_KeyDerivation(hal_aes_handle_t *haes)
 #endif /* USE_HAL_AES_ECB_CBC_ALGO */
 
 #if (defined(USE_HAL_AES_ECB_CBC_ALGO) && (USE_HAL_AES_ECB_CBC_ALGO == 1)) \
- || (defined(USE_HAL_AES_CTR_ALGO) && (USE_HAL_AES_CTR_ALGO == 1))
+    || (defined(USE_HAL_AES_CTR_ALGO) && (USE_HAL_AES_CTR_ALGO == 1))
 /**
   * @brief  Process all user data by blocks from the user input buffer to the input data register and from the output
   *         data register to the output data buffer.
@@ -4017,7 +3987,7 @@ static hal_status_t AES_ECB_CBC_CTR_Process(hal_aes_handle_t *haes, uint32_t tim
 #if defined(SAES)
   /* Check the CCF flag after deriving the key from the CTR IV */
 #if (defined(USE_HAL_AES_CTR_ALGO) && (USE_HAL_AES_CTR_ALGO == 1))
-  AES_TypeDef *aes_instance = AES_GET_INSTANCE(haes);
+  const AES_TypeDef *aes_instance = AES_GET_INSTANCE(haes);
   if (STM32_READ_BIT(aes_instance->CR,
                      (AES_CR_KMOD | AES_CR_CHMOD)) == (AES_CR_KMOD_0 | AES_CR_CHMOD_1))
   {
@@ -4108,8 +4078,8 @@ static void AES_ECB_CBC_CTR_Process_IT(hal_aes_handle_t *haes)
 #if defined(SAES)
     /* The wrapped SAES application key can be used(encrypt/decrypt messages) only when it is decrypted but it must
        stay secret and can't be read after decryption */
-    if (STM32_READ_BIT(aes_instance->CR,
-                       AES_CR_MODE | AES_CR_KMOD) != (AES_OPERATING_MODE_DECRYPT | (uint32_t)HAL_AES_KEY_MODE_WRAPPED))
+    if (STM32_READ_BIT(aes_instance->CR, AES_CR_MODE | AES_CR_KMOD)
+        != (AES_OPERATING_MODE_DECRYPT | (uint32_t)HAL_AES_KEY_MODE_WRAPPED))
       /* Read from DOUTR after each computation complete interrupt: Start to read the first block processed
          via AES_ECB_CBC_CTR_Start_Process_IT */
 #endif /* SAES */
@@ -4331,7 +4301,7 @@ static void AES_ECB_CBC_CTR_DMAOutCplt(hal_dma_handle_t *hdma)
 #endif /* USE_HAL_AES_ECB_CBC_ALGO or USE_HAL_AES_CTR_ALGO */
 
 #if (defined(USE_HAL_AES_GCM_GMAC_ALGO) && (USE_HAL_AES_GCM_GMAC_ALGO == 1)) \
- || (defined(USE_HAL_AES_CCM_ALGO) && (USE_HAL_AES_CCM_ALGO == 1))
+    || (defined(USE_HAL_AES_CCM_ALGO) && (USE_HAL_AES_CCM_ALGO == 1))
 /**
   * @brief Process the user data through three phases.
   *      - Initial phase: A mandatory phase which consists of:
@@ -4938,7 +4908,7 @@ static void AES_SetPayloadPhase_IT(hal_aes_handle_t *haes)
   * @param  p_tmp_in_buff   Input buffer (Plaintext, ciphertext or header)
   * @param  remaining_bytes The number of bytes within the last block
   */
-static void AES_PaddingData_IT(hal_aes_handle_t *haes, const uint32_t *p_tmp_in_buff, uint32_t remaining_bytes)
+static void AES_PaddingData_IT(const hal_aes_handle_t *haes, const uint32_t *p_tmp_in_buff, uint32_t remaining_bytes)
 {
   AES_TypeDef *aes_instance = AES_GET_INSTANCE(haes);
   uint32_t last_block_valid_words_numbers;

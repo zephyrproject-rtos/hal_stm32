@@ -27,7 +27,7 @@
 /** @addtogroup STM32C5xx_HAL_Driver
   * @{
   */
-#if defined(COMP1) || defined(COMP2)
+#if defined(COMP1) || defined(COMP2) || defined(COMP3) || defined(COMP4)
 #if defined(USE_HAL_COMP_MODULE) && (USE_HAL_COMP_MODULE == 1)
 
 /** @addtogroup COMP
@@ -77,9 +77,9 @@
   - HAL COMP configuration steps:
     1. Configure system.
     2. Initialize HAL COMP handle using HAL_COMP_Init().
-    3. Case of multiple COMP instances used: Link HAL COMP handles using HAL_COMP_WINDOW_SetHandle().
-       (for more details, refer to function description).
-    4. Configure comparator using functions HAL_COMP_[WINDOW]_SetConfig{Features}()
+      2.1. Case of multiple COMP instances used: Link HAL COMP handles using @ref HAL_COMP_WINDOW_SetHandle().
+           (for more details, refer to function description).
+    3. Configure comparator using functions HAL_COMP_[WINDOW]_SetConfig{Features}()
        and optional features with unitary functions HAL_COMP_[WINDOW]_Set{Features}()
 
 - COMP operation
@@ -97,7 +97,7 @@
     1. Activate and start COMP comparison using functions HAL_COMP_[WINDOW]_Start...().
        Optionally, lock comparator using function HAL_COMP_[WINDOW]_Lock(): for safety purpose, comparator
        configuration frozen until system reset.
-    2. Process comparison using HAL_COMP_[WINDOW]_GetOutputLevel(), IRQ handler and callback functions
+    2. Process comparison using HAL_COMP_[WINDOW]_GetOutputLevel(), IRQ handler and callback functions.
     3. Deactivate and stop COMP comparison using functions HAL_COMP_[WINDOW]_Stop...() (if not locked).
 
 ## Callback registration
@@ -114,15 +114,16 @@ the callback registration feature is not available and all callbacks are set to 
 
 /** @defgroup COMP_Configuration_Table COMP Configuration Table
   * @{
-## Configuration inside the COMP driver
+
+# Configuration inside the COMP driver
 
 Config defines                  | Description           | Default value | Note
 ------------------------------- | --------------------- | ------------- | --------------------------------------------
 USE_HAL_COMP_MODULE             | from hal_conf.h       | 1  | When set, HAL COMP module is enabled.
-USE_HAL_COMP_EXTI               | from hal_conf.h       | 1  | When set, HAL COMP can be used with EXTI.
-.                               |                       |    | (needed for event and IT operation).
+USE_HAL_COMP_EXTI               | from hal_conf.h       | 1  | When set, HAL COMP can be used with EXTI
+(cont.)                         |                       |    | (needed for event and IT operation).
 USE_HAL_COMP_WINDOW_MODE        | from hal_conf.h       | 0  | When set, HAL COMP common features are available (under
-.                               |                       |    | condition of feature supported: COMP_WINDOW_MODE_SUPPORT)
+(cont.)                         |                       |    | condition of feature supported: COMP_WINDOW_MODE_SUPPORT)
 USE_HAL_COMP_REGISTER_CALLBACKS | from hal_conf.h       | 0  | When defined, enable the register callbacks assert.
 USE_HAL_COMP_CLK_ENABLE_MODEL   | from hal_conf.h       | HAL_CLK_ENABLE_NO | Enable gating of the peripheral clock.
 USE_HAL_CHECK_PARAM             | from hal_conf.h       | 0  | Parameters (pointers or sizes) are checked in runtime.
@@ -146,6 +147,12 @@ COMP_WINDOW_MODE_SUPPORT        | from DFP | None  | When defined, COMP window m
 #if defined(COMP2)
 #define EXTI_COMP2                      (LL_EXTI_LINE_36)  /*!< EXTI line connected to comparator output: COMP2 */
 #endif /* COMP2 */
+#if defined(COMP3)
+#define EXTI_COMP3                      (LL_EXTI_LINE_38)  /*!< EXTI line connected to comparator output: COMP3 */
+#endif /* COMP3 */
+#if defined(COMP4)
+#define EXTI_COMP4                      (LL_EXTI_LINE_40)  /*!< EXTI line connected to comparator output: COMP4 */
+#endif /* COMP4 */
 #endif /* USE_HAL_COMP_EXTI */
 
 /**
@@ -162,7 +169,16 @@ COMP_WINDOW_MODE_SUPPORT        | from DFP | None  | When defined, COMP window m
 
 #if defined(USE_HAL_COMP_EXTI) && (USE_HAL_COMP_EXTI == 1)
 /*! Get the EXTI line associated to a comparator instance */
-#if defined(COMP2)
+#if defined(COMP3) && defined(COMP4)
+#define COMP_GET_EXTI_LINE(instance)                                           \
+  (((instance) == HAL_COMP1) ? (EXTI_COMP1) :                                  \
+   (((instance) == HAL_COMP2) ? (EXTI_COMP2) :                                 \
+    (((instance) == HAL_COMP3) ? (EXTI_COMP3) :                                \
+     (EXTI_COMP4)                                                              \
+    )                                                                          \
+   )                                                                           \
+  )
+#elif defined(COMP2)
 #define COMP_GET_EXTI_LINE(instance)    (((instance) == HAL_COMP1) ? EXTI_COMP1 : EXTI_COMP2)
 #else
 #define COMP_GET_EXTI_LINE(instance)    EXTI_COMP1
@@ -196,6 +212,24 @@ COMP_WINDOW_MODE_SUPPORT        | from DFP | None  | When defined, COMP window m
                                         || ((power_mode) == HAL_COMP_POWER_MODE_ULTRA_LOW_POWER))
 
 /*! Assert definitions of comparator input plus */
+#if defined(COMP_CSR_CVAL) && defined(LL_COMP_INPUT_PLUS_DAC2_CH2)
+#define IS_COMP_INPUT_PLUS(instance, input_plus) (((input_plus) == HAL_COMP_INPUT_PLUS_IO1) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_IO2) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_IO3) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_OPAMP1_OUT) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_OPAMP2_OUT) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_OPAMP3_OUT) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_DAC2_CH1) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_DAC2_CH2))
+#elif defined(COMP_CSR_CVAL)
+#define IS_COMP_INPUT_PLUS(instance, input_plus) (((input_plus) == HAL_COMP_INPUT_PLUS_IO1) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_IO2) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_IO3) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_OPAMP1_OUT) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_OPAMP2_OUT) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_OPAMP3_OUT) \
+                                                  || ((input_plus) == HAL_COMP_INPUT_PLUS_DAC2_CH1))
+#else
 #if defined(COMP2)
 #define IS_COMP_INPUT_PLUS(instance, input_plus) (((input_plus) == HAL_COMP_INPUT_PLUS_IO1) \
                                                   || ((input_plus) == HAL_COMP_INPUT_PLUS_IO2) \
@@ -208,8 +242,32 @@ COMP_WINDOW_MODE_SUPPORT        | from DFP | None  | When defined, COMP window m
                                                   || ((input_plus) == HAL_COMP_INPUT_PLUS_IO3) \
                                                   || ((input_plus) == HAL_COMP_INPUT_PLUS_DAC1_CH1))
 #endif /* COMP2 */
+#endif /* COMP_CSR_CVAL */
 
 /*! Assert definitions of comparator input minus */
+#if defined(COMP_CSR_CVAL) && defined(LL_COMP_INPUT_MINUS_DAC2_CH2)
+#define IS_COMP_INPUT_MINUS(instance, input_minus) (((input_minus) == HAL_COMP_INPUT_MINUS_VREFINT) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_1_2VREFINT) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_1_4VREFINT) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_3_4VREFINT) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_IO1) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_IO2) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_IO3) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_DAC1_CH1) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_DAC2_CH1) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_DAC2_CH2) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_TEMPSENSOR))
+#elif defined(COMP_CSR_CVAL)
+#define IS_COMP_INPUT_MINUS(instance, input_minus) (((input_minus) == HAL_COMP_INPUT_MINUS_VREFINT) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_1_2VREFINT) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_1_4VREFINT) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_3_4VREFINT) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_IO1) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_IO2) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_IO3) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_DAC1_CH1) \
+                                                    || ((input_minus) == HAL_COMP_INPUT_MINUS_TEMPSENSOR))
+#else
 #if defined(COMP2)
 #define IS_COMP_INPUT_MINUS(instance, input_minus) (((input_minus) == HAL_COMP_INPUT_MINUS_VREFINT) \
                                                     || ((input_minus) == HAL_COMP_INPUT_MINUS_1_2VREFINT) \
@@ -233,6 +291,7 @@ COMP_WINDOW_MODE_SUPPORT        | from DFP | None  | When defined, COMP window m
                                                     || ((input_minus) == HAL_COMP_INPUT_MINUS_DAC1_CH1) \
                                                     || ((input_minus) == HAL_COMP_INPUT_MINUS_TEMPSENSOR))
 #endif /* COMP2 */
+#endif /* STM32C5P1xx || STM32C5Q1xx */
 
 /*! Assert definitions of comparator input hysteresis */
 #define IS_COMP_INPUT_HYSTERESIS(input_hysteresis) (((input_hysteresis) == HAL_COMP_INPUT_HYSTERESIS_NONE) \
@@ -244,6 +303,51 @@ COMP_WINDOW_MODE_SUPPORT        | from DFP | None  | When defined, COMP window m
 #define IS_COMP_OUTPUT_POLARITY(output_polarity) (((output_polarity) == HAL_COMP_OUTPUT_POLARITY_NONINVERTED) \
                                                   || ((output_polarity) == HAL_COMP_OUTPUT_POLARITY_INVERTED))
 
+#if defined(COMP_CSR_CVAL) && defined(PLAY1)
+/*! Assert definitions for comparator output blanking (specific to COMP1 and COMP2). */
+#define IS_COMP_OUTPUT_BLANK_COMP12(output_blank) (((output_blank) == HAL_COMP_OUTPUT_BLANK_NONE) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM1_OC5) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM2_OC3) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM5_OC3) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM5_OC4) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM8_OC5) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_PLAY1_OUT6))
+
+/*! Assert definitions for comparator output blanking (specific to COMP3 and COMP4). */
+#define IS_COMP_OUTPUT_BLANK_COMP34(output_blank) (((output_blank) == HAL_COMP_OUTPUT_BLANK_NONE) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM1_OC6) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM2_OC4) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM3_OC3) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM3_OC4) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM8_OC6) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_PLAY1_OUT7))
+
+/*! Assert definitions for comparator output blanking. */
+#define IS_COMP_OUTPUT_BLANK(instance, output_blank) (((instance) == HAL_COMP1 || (instance) == HAL_COMP2) ? \
+                                                      IS_COMP_OUTPUT_BLANK_COMP12(output_blank) :\
+                                                      IS_COMP_OUTPUT_BLANK_COMP34(output_blank))
+#elif defined(COMP_CSR_CVAL)
+/*! Assert definitions for comparator output blanking (specific to COMP1 and COMP2). */
+#define IS_COMP_OUTPUT_BLANK_COMP12(output_blank) (((output_blank) == HAL_COMP_OUTPUT_BLANK_NONE) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM1_OC5) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM2_OC3) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM5_OC3) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM5_OC4) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM8_OC5))
+
+/*! Assert definitions for comparator output blanking (specific to  COMP2 and COMP3). */
+#define IS_COMP_OUTPUT_BLANK_COMP34(output_blank) (((output_blank) == HAL_COMP_OUTPUT_BLANK_NONE) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM1_OC6) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM2_OC4) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM3_OC3) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM3_OC4) \
+                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM8_OC6))
+
+/*! Assert definitions for comparator output blanking. */
+#define IS_COMP_OUTPUT_BLANK(instance, output_blank) (((instance) == HAL_COMP1 || (instance) == HAL_COMP2) ? \
+                                                      IS_COMP_OUTPUT_BLANK_COMP12(output_blank) :\
+                                                      IS_COMP_OUTPUT_BLANK_COMP34(output_blank))
+#else
 /*! Assert definitions for comparator output blanking (specific to COMP1). */
 #define IS_COMP_OUTPUT_BLANK_COMP1(output_blank) (((output_blank) == HAL_COMP_OUTPUT_BLANK_NONE) \
                                                   || ((output_blank) == HAL_COMP_OUTPUT_BLANK_TIM1_OC5) \
@@ -267,6 +371,7 @@ COMP_WINDOW_MODE_SUPPORT        | from DFP | None  | When defined, COMP window m
 #define IS_COMP_OUTPUT_BLANK(instance, output_blank) (((instance) == HAL_COMP1) ? \
                                                       IS_COMP_OUTPUT_BLANK_COMP1(output_blank) :\
                                                       IS_COMP_OUTPUT_BLANK_COMP2(output_blank))
+#endif /* COMP_CSR_CVAL */
 
 #if defined(USE_HAL_COMP_EXTI) && (USE_HAL_COMP_EXTI == 1)
 /*! Assert definitions of comparator output trigger */
@@ -378,6 +483,12 @@ hal_status_t HAL_COMP_Init(hal_comp_handle_t *hcomp, hal_comp_t instance)
 #else
   HAL_RCC_COMP12_EnableClock();
 #endif /* COMP1 && COMP2 */
+#if defined(COMP3) && defined(COMP4)
+  else /* ((instance == HAL_COMP3) || (instance == HAL_COMP4)) */
+  {
+    HAL_RCC_COMP34_EnableClock();
+  }
+#endif /* COMP3 && COMP4 */
 #endif /* USE_HAL_COMP_CLK_ENABLE_MODEL */
 
   /* Initialize HAL COMP state machine */
@@ -441,6 +552,32 @@ void HAL_COMP_DeInit(hal_comp_handle_t *hcomp)
 #endif /* COMP_WINDOW_MODE_SUPPORT */
 
   hcomp->global_state = HAL_COMP_STATE_RESET;
+}
+
+/**
+  * @brief  Return the HAL COMP instance from the handle.
+  * @param  hcomp Pointer to a hal_comp_handle_t structure.
+  * @return HAL COMP instance (pointer to a @ref hal_comp_t)
+  */
+hal_comp_t HAL_COMP_GetInstance(const hal_comp_handle_t *hcomp)
+{
+  ASSERT_DBG_PARAM((hcomp != NULL));
+  ASSERT_DBG_PARAM(IS_COMP_ALL_INSTANCE(COMP_GET_INSTANCE(hcomp)));
+
+  return hcomp->instance;
+}
+
+/**
+  * @brief  Return the CMSIS/LL COMP instance from the handle.
+  * @param  hcomp Pointer to a hal_comp_handle_t structure.
+  * @return CMSIS/LL COMP instance (pointer to a COMP_TypeDef)
+  */
+COMP_TypeDef *HAL_COMP_GetLLInstance(const hal_comp_handle_t *hcomp)
+{
+  ASSERT_DBG_PARAM((hcomp != NULL));
+  ASSERT_DBG_PARAM(IS_COMP_ALL_INSTANCE(COMP_GET_INSTANCE(hcomp)));
+
+  return COMP_GET_INSTANCE(hcomp);
 }
 
 #if defined(COMP_WINDOW_MODE_SUPPORT)
@@ -581,7 +718,11 @@ hal_status_t HAL_COMP_SetConfig(hal_comp_handle_t *hcomp, const hal_comp_config_
   {
     /* Set COMP configuration in a single register write access
        (equivalent to successive calls of configuration functions LL_COMP_Set...()) */
+#if defined(COMP_CSR_CVAL)
+    reg_config = LL_COMP_READ_REG(p_instance, CSR);
+#else
     reg_config = LL_COMP_READ_REG(p_instance, CFGR1);
+#endif /* STM32C5P1xx || STM32C5Q1xx || STM32C5J1xx || STM32C5K1xx */
     reg_config &= ~(COMP_CFGR1_PWRMODE
                     | COMP_CFGR1_INPSEL
                     | COMP_CFGR1_INMSEL
@@ -594,7 +735,11 @@ hal_status_t HAL_COMP_SetConfig(hal_comp_handle_t *hcomp, const hal_comp_config_
                    | (uint32_t)p_config->input_minus
                    | (uint32_t)p_config->input_hysteresis
                    | (uint32_t)p_config->output_polarity);
+#if defined(COMP_CSR_CVAL)
+    LL_COMP_WRITE_REG(p_instance, CSR, reg_config);
+#else
     LL_COMP_WRITE_REG(p_instance, CFGR1, reg_config);
+#endif /* STM32C5P1xx || STM32C5Q1xx || STM32C5J1xx || STM32C5K1xx */
 
     if (p_config->input_minus == HAL_COMP_INPUT_MINUS_TEMPSENSOR)
     {
@@ -655,7 +800,11 @@ void HAL_COMP_GetConfig(const hal_comp_handle_t *hcomp, hal_comp_config_t *p_con
 
   /* For optimization purpose, get comparator configuration with one register access.
      (equivalent to calls of unitary LL functions LL_COMP_Getx()) */
+#if defined(COMP_CSR_CVAL)
+  reg_config = LL_COMP_READ_REG(p_instance, CSR);
+#else
   reg_config = LL_COMP_READ_REG(p_instance, CFGR1);
+#endif /* STM32C5P1xx || STM32C5Q1xx || STM32C5J1xx || STM32C5K1xx */
   p_config->power_mode = (hal_comp_power_mode_t)((uint32_t)(reg_config & COMP_CFGR1_PWRMODE));
   p_config->input_hysteresis = (hal_comp_input_hysteresis_t)((uint32_t)(reg_config & COMP_CFGR1_HYST));
   p_config->output_polarity = (hal_comp_output_polarity_t)((uint32_t)(reg_config & COMP_CFGR1_POLARITY));
@@ -768,6 +917,8 @@ hal_comp_input_minus_t HAL_COMP_GetInputMinus(const hal_comp_handle_t *hcomp)
   * @brief  Set comparator output blanking.
   * @param  hcomp Pointer to a @ref hal_comp_handle_t structure.
   * @param  output_blank Value of @ref hal_comp_output_blank_t.
+  * @note   For window mode: dedicated function is available (@ref HAL_COMP_WINDOW_SetOutputBlanking()),
+  *         but this function can be used in case of blanking source different on both comparators.
   * @retval HAL_ERROR         Operation completed with error.
   * @retval HAL_OK            Operation completed successfully.
   */
@@ -779,7 +930,14 @@ hal_status_t HAL_COMP_SetOutputBlanking(hal_comp_handle_t *hcomp, hal_comp_outpu
   ASSERT_DBG_PARAM(hcomp != NULL);
   ASSERT_DBG_PARAM(IS_COMP_OUTPUT_BLANK(hcomp->instance, output_blank));
 
-  ASSERT_DBG_STATE(hcomp->global_state, HAL_COMP_STATE_IDLE);
+#if defined(COMP_WINDOW_MODE_SUPPORT) && defined(USE_HAL_COMP_WINDOW_MODE) && (USE_HAL_COMP_WINDOW_MODE == 1)
+  ASSERT_DBG_STATE(hcomp->global_state,
+                   (uint32_t)HAL_COMP_STATE_IDLE |
+                   (uint32_t)HAL_COMP_STATE_WINDOW_IDLE);
+#else
+  ASSERT_DBG_STATE(hcomp->global_state,
+                   (uint32_t)HAL_COMP_STATE_IDLE);
+#endif /* COMP_WINDOW_MODE_SUPPORT & USE_HAL_COMP_WINDOW_MODE */
 
   p_instance = COMP_GET_INSTANCE(hcomp);
   LL_COMP_SetOutputBlankingSource(p_instance, (uint32_t)output_blank);
@@ -790,6 +948,8 @@ hal_status_t HAL_COMP_SetOutputBlanking(hal_comp_handle_t *hcomp, hal_comp_outpu
 /**
   * @brief  Get comparator output blanking.
   * @param  hcomp Pointer to a @ref hal_comp_handle_t structure.
+  * @note   For window mode: dedicated function is available (@ref HAL_COMP_WINDOW_GetOutputBlanking()),
+  *         but this function can be used in case of blanking source different on both comparators.
   * @retval hal_comp_output_blank_t Comparator output blanking value.
   */
 hal_comp_output_blank_t HAL_COMP_GetOutputBlanking(hal_comp_handle_t *hcomp)
@@ -799,10 +959,19 @@ hal_comp_output_blank_t HAL_COMP_GetOutputBlanking(hal_comp_handle_t *hcomp)
 
   ASSERT_DBG_PARAM(hcomp != NULL);
 
+#if defined(COMP_WINDOW_MODE_SUPPORT) && defined(USE_HAL_COMP_WINDOW_MODE) && (USE_HAL_COMP_WINDOW_MODE == 1)
   ASSERT_DBG_STATE(hcomp->global_state,
-                   (uint32_t)HAL_COMP_STATE_LINKED |
                    (uint32_t)HAL_COMP_STATE_IDLE |
-                   (uint32_t)HAL_COMP_STATE_ACTIVE);
+                   (uint32_t)HAL_COMP_STATE_ACTIVE |
+                   (uint32_t)HAL_COMP_STATE_WINDOW_IDLE |
+                   (uint32_t)HAL_COMP_STATE_WINDOW_ACTIVE |
+                   (uint32_t)HAL_COMP_STATE_LINKED);
+#else
+  ASSERT_DBG_STATE(hcomp->global_state,
+                   (uint32_t)HAL_COMP_STATE_IDLE |
+                   (uint32_t)HAL_COMP_STATE_ACTIVE |
+                   (uint32_t)HAL_COMP_STATE_LINKED);
+#endif /* COMP_WINDOW_MODE_SUPPORT & USE_HAL_COMP_WINDOW_MODE */
 
   p_instance = COMP_GET_INSTANCE(hcomp);
   output_blank = (hal_comp_output_blank_t) LL_COMP_GetOutputBlankingSource(p_instance);
@@ -877,7 +1046,11 @@ hal_status_t HAL_COMP_WINDOW_SetConfig(hal_comp_handle_t *hcomp, const hal_comp_
   {
     /* Set COMP configuration in a single register write access
        (equivalent to successive calls of configuration functions LL_COMP_Set...()) */
+#if defined(COMP_CSR_CVAL)
+    reg_config = LL_COMP_READ_REG(p_instance_upper, CSR);
+#else
     reg_config = LL_COMP_READ_REG(p_instance_upper, CFGR1);
+#endif /* STM32C5P1xx || STM32C5Q1xx || STM32C5J1xx || STM32C5K1xx */
     reg_config &= ~(COMP_CFGR1_PWRMODE
                     | COMP_CFGR1_INPSEL
                     | COMP_CFGR1_INMSEL
@@ -890,12 +1063,20 @@ hal_status_t HAL_COMP_WINDOW_SetConfig(hal_comp_handle_t *hcomp, const hal_comp_
                    | (uint32_t)p_config->upper_threshold
                    | (uint32_t)p_config->input_hysteresis
                    | (uint32_t)p_config->output_polarity);
+#if defined(COMP_CSR_CVAL)
+    LL_COMP_WRITE_REG(p_instance_upper, CSR, reg_config);
+#else
     LL_COMP_WRITE_REG(p_instance_upper, CFGR1, reg_config);
+#endif /* STM32C5P1xx || STM32C5Q1xx || STM32C5J1xx || STM32C5K1xx */
 
     reg_config &= ~(COMP_CFGR1_INPSEL
                     | COMP_CFGR1_INMSEL);
     reg_config |= (uint32_t)p_config->lower_threshold;
+#if defined(COMP_CSR_CVAL)
+    LL_COMP_WRITE_REG(p_instance_lower, CSR, reg_config);
+#else
     LL_COMP_WRITE_REG(p_instance_lower, CFGR1, reg_config);
+#endif /* STM32C5P1xx || STM32C5Q1xx || STM32C5J1xx || STM32C5K1xx */
 
     /* Configuration specific to comparators instances upper and lower */
     LL_COMP_SetCommonWindowMode(p_instance_common, LL_COMP_WINDOW_INST_TO_INPUT_PLUS(p_instance_upper));
@@ -975,7 +1156,11 @@ void HAL_COMP_WINDOW_GetConfig(const hal_comp_handle_t *hcomp, hal_comp_window_c
   /* Configuration common to both comparators */
   /* For optimization purpose, get comparator configuration with one register access.
      (equivalent to calls of unitary LL functions LL_COMP_Getx()) */
+#if defined(COMP_CSR_CVAL)
+  reg_config = LL_COMP_READ_REG(p_instance_upper, CSR);
+#else
   reg_config = LL_COMP_READ_REG(p_instance_upper, CFGR1);
+#endif /* STM32C5P1xx || STM32C5Q1xx || STM32C5J1xx || STM32C5K1xx */
   p_config->power_mode = (hal_comp_power_mode_t)((uint32_t)(reg_config & COMP_CFGR1_PWRMODE));
   p_config->input_hysteresis = (hal_comp_input_hysteresis_t)((uint32_t)(reg_config & COMP_CFGR1_HYST));
   p_config->output_polarity = (hal_comp_output_polarity_t)((uint32_t)(reg_config & COMP_CFGR1_POLARITY));
@@ -1178,6 +1363,9 @@ hal_comp_input_minus_t HAL_COMP_WINDOW_GetLowerThreshold(const hal_comp_handle_t
   * @brief  Set window comparators output blanking.
   * @param  hcomp Pointer to a @ref hal_comp_handle_t structure.
   * @param  output_blank Value of @ref hal_comp_output_blank_t.
+  * @note   This function set the same blanking source for both comparators.
+  *         In specific case of blanking source different on both instances, call @ref HAL_COMP_SetOutputBlanking()
+  *         for each comparator.
   * @retval HAL_ERROR         Operation completed with error.
   * @retval HAL_OK            Operation completed successfully.
   */
@@ -1187,6 +1375,7 @@ hal_status_t HAL_COMP_WINDOW_SetOutputBlanking(hal_comp_handle_t *hcomp, hal_com
 
   ASSERT_DBG_PARAM(hcomp != NULL);
   ASSERT_DBG_PARAM(IS_COMP_OUTPUT_BLANK(hcomp->instance, output_blank));
+  ASSERT_DBG_PARAM(IS_COMP_OUTPUT_BLANK(hcomp->p_link_next_handle->instance, output_blank));
 
   ASSERT_DBG_STATE(hcomp->global_state, HAL_COMP_STATE_WINDOW_IDLE);
 
@@ -1199,6 +1388,9 @@ hal_status_t HAL_COMP_WINDOW_SetOutputBlanking(hal_comp_handle_t *hcomp, hal_com
 /**
   * @brief  Get window comparators output blanking.
   * @param  hcomp Pointer to a @ref hal_comp_handle_t structure.
+  * @note   This function get blanking source of comparator window main instance (input plus used as common input).
+  *         In specific case of blanking source different on both instances, call @ref HAL_COMP_GetOutputBlanking()
+  *         for each comparator.
   * @retval hal_comp_output_blank_t Window comparators output blanking value.
   */
 hal_comp_output_blank_t HAL_COMP_WINDOW_GetOutputBlanking(const hal_comp_handle_t *hcomp)
@@ -1410,7 +1602,6 @@ hal_status_t HAL_COMP_Start(hal_comp_handle_t *hcomp)
   hal_status_t status;
 
   ASSERT_DBG_PARAM(hcomp != NULL);
-
   ASSERT_DBG_STATE(hcomp->global_state, HAL_COMP_STATE_IDLE);
 
   HAL_CHECK_UPDATE_STATE(hcomp, global_state, HAL_COMP_STATE_IDLE, HAL_COMP_STATE_ACTIVE);
@@ -1422,17 +1613,17 @@ hal_status_t HAL_COMP_Start(hal_comp_handle_t *hcomp)
   {
     hcomp->global_state = HAL_COMP_STATE_IDLE;
   }
-#if defined(USE_HAL_COMP_EXTI) && (USE_HAL_COMP_EXTI == 1)
   else
   {
+#if defined(USE_HAL_COMP_EXTI) && (USE_HAL_COMP_EXTI == 1)
     if (hcomp->output_trigger != HAL_COMP_OUTPUT_TRIG_NONE)
     {
       LL_EXTI_ClearRisingFlag_32_63(hcomp->exti_line);
       LL_EXTI_ClearFallingFlag_32_63(hcomp->exti_line);
       LL_EXTI_EnableEvent_32_63(hcomp->exti_line);
     }
-  }
 #endif /* USE_HAL_COMP_EXTI */
+  }
 
   return status;
 }
@@ -1493,7 +1684,6 @@ hal_status_t HAL_COMP_Start_IT(hal_comp_handle_t *hcomp)
 #endif /* USE_ASSERT_DBG_PARAM */
 
   ASSERT_DBG_STATE(hcomp->global_state, HAL_COMP_STATE_IDLE);
-
   HAL_CHECK_UPDATE_STATE(hcomp, global_state, HAL_COMP_STATE_IDLE, HAL_COMP_STATE_ACTIVE);
 
   /* Activate comparator */
@@ -1629,7 +1819,6 @@ hal_status_t HAL_COMP_WINDOW_Start(hal_comp_handle_t *hcomp)
   ASSERT_DBG_PARAM(hcomp != NULL);
 
   ASSERT_DBG_STATE(hcomp->global_state, HAL_COMP_STATE_WINDOW_IDLE);
-
   HAL_CHECK_UPDATE_STATE(hcomp, global_state, HAL_COMP_STATE_WINDOW_IDLE, HAL_COMP_STATE_WINDOW_ACTIVE);
   HAL_CHECK_UPDATE_STATE(hcomp->p_link_next_handle, global_state,
                          HAL_COMP_STATE_WINDOW_IDLE, HAL_COMP_STATE_WINDOW_ACTIVE);
@@ -1714,7 +1903,6 @@ hal_status_t HAL_COMP_WINDOW_Start_IT(hal_comp_handle_t *hcomp)
 #endif /* USE_ASSERT_DBG_PARAM */
 
   ASSERT_DBG_STATE(hcomp->global_state, HAL_COMP_STATE_WINDOW_IDLE);
-
   HAL_CHECK_UPDATE_STATE(hcomp, global_state, HAL_COMP_STATE_WINDOW_IDLE, HAL_COMP_STATE_WINDOW_ACTIVE);
   HAL_CHECK_UPDATE_STATE(hcomp->p_link_next_handle, global_state,
                          HAL_COMP_STATE_WINDOW_IDLE,

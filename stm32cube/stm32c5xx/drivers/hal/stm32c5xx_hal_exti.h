@@ -99,14 +99,10 @@ typedef enum
   HAL_EXTI_LINE_34                       = (LL_EXTI_CONFIG   | LL_EXTI_REG2 | 0x02U), /*!< EXTI Line 34 */
   HAL_EXTI_LINE_35                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x03U), /*!< EXTI Line 35 */
   HAL_EXTI_LINE_36                       = (LL_EXTI_CONFIG   | LL_EXTI_REG2 | 0x04U), /*!< EXTI Line 36 */
-#if defined(EXTI_IMR2_IM43)
+#if (EXTI_IMR2_IM40)
   HAL_EXTI_LINE_37                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x05U), /*!< EXTI Line 37 */
-  HAL_EXTI_LINE_38                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x06U), /*!< EXTI Line 38 */
-  HAL_EXTI_LINE_39                       = (LL_EXTI_CONFIG   | LL_EXTI_REG2 | 0x07U), /*!< EXTI Line 39 */
-  HAL_EXTI_LINE_40                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x08U), /*!< EXTI Line 40 */
-  HAL_EXTI_LINE_41                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x09U), /*!< EXTI Line 41 */
-  HAL_EXTI_LINE_42                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x0AU), /*!< EXTI Line 42 */
-  HAL_EXTI_LINE_43                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x0BU), /*!< EXTI Line 43 */
+  HAL_EXTI_LINE_38                       = (LL_EXTI_CONFIG   | LL_EXTI_REG2 | 0x06U), /*!< EXTI Line 38 */
+  HAL_EXTI_LINE_40                       = (LL_EXTI_CONFIG   | LL_EXTI_REG2 | 0x08U), /*!< EXTI Line 40 */
 #else
   HAL_EXTI_LINE_37                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x05U), /*!< EXTI Line 37 */
   HAL_EXTI_LINE_38                       = (LL_EXTI_DIRECT   | LL_EXTI_REG2 | 0x06U), /*!< EXTI Line 38 */
@@ -243,14 +239,12 @@ typedef enum
 #define HAL_EXTI_COMP1                   HAL_EXTI_LINE_34 /*!< EXTI COMP1 Line */
 #define HAL_EXTI_IWDG                    HAL_EXTI_LINE_35 /*!< EXTI IWDG Line */
 #define HAL_EXTI_COMP2                   HAL_EXTI_LINE_36 /*!< EXTI COMP2 Line */
-#if defined(EXTI_IMR2_IM43)
-#define HAL_EXTI_USART6                  HAL_EXTI_LINE_37 /*!< EXTI USART6 Line */
-#define HAL_EXTI_UART7                   HAL_EXTI_LINE_38 /*!< EXTI UART7 Line */
-#define HAL_EXTI_ETH                     HAL_EXTI_LINE_39 /*!< EXTI ETH Line */
-#define HAL_EXTI_I2C3                    HAL_EXTI_LINE_40 /*!< EXTI I2C3 Line */
-#define HAL_EXTI_SPI4                    HAL_EXTI_LINE_41 /*!< EXTI SPI4 Line */
-#define HAL_EXTI_SPI5                    HAL_EXTI_LINE_42 /*!< EXTI SPI5 Line */
-#define HAL_EXTI_OT_HS                   HAL_EXTI_LINE_43 /*!< EXTI OT_HS Line */
+#if defined(EXTI_IMR2_IM40)
+#if defined(EXTI_IMR2_IM37)
+#define HAL_EXTI_PLAY1_OUT14             HAL_EXTI_LINE_37 /*!< EXTI Play1 out14 Line*/
+#endif /* EXTI_IMR2_IM37 */
+#define HAL_EXTI_COMP3                   HAL_EXTI_LINE_38 /*!< EXTI COMP3 Line */
+#define HAL_EXTI_COMP4                   HAL_EXTI_LINE_40 /*!< EXTI COMP4 Line */
 #else
 #define HAL_EXTI_USART6                  HAL_EXTI_LINE_37 /*!< EXTI USART6 Line */
 #define HAL_EXTI_UART7                   HAL_EXTI_LINE_38 /*!< EXTI UART7 Line */

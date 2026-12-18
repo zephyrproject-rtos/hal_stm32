@@ -241,38 +241,40 @@ typedef void (*hal_cordic_cb_t)(hal_cordic_handle_t *hcordic); /*!< Pointer to C
   */
 struct hal_cordic_handle_s
 {
-  hal_cordic_t                instance;             /*!< CORDIC instance                                     */
-  const int32_t               *p_input_buffer;      /*!< Pointer to CORDIC input data buffer                 */
-  int32_t                     *p_output_buffer;     /*!< Pointer to CORDIC output data buffer                */
-  uint32_t                    computation_nb;       /*!< Remaining number of computation to do               */
-  uint32_t                    result_nb;            /*!< Remaining number of result to get                   */
-  void(*p_wr_arg)(const hal_cordic_handle_t *hcordic, const int32_t **pp_input_buffer);
-  void(*p_rd_result)(const hal_cordic_handle_t *hcordic, int32_t **pp_output_buffer);
+  hal_cordic_t                instance;                  /*!< CORDIC instance                                     */
+  const int32_t               *p_input_buffer;           /*!< Pointer to CORDIC input data buffer                 */
+  int32_t                     *p_output_buffer;          /*!< Pointer to CORDIC output data buffer                */
+  uint32_t                    computation_nb;            /*!< Remaining number of computation to do               */
+  uint32_t                    result_nb;                 /*!< Remaining number of result to get                   */
+  void(*p_wr_arg)(hal_cordic_handle_t *hcordic,
+                  const int32_t **pp_input_buffer);      /*!< Pointer to CORDIC argument write function           */
+  void(*p_rd_result)(const hal_cordic_handle_t *hcordic,
+                     int32_t **pp_output_buffer);        /*!< Pointer to CORDIC result read function              */
 
 #if defined (USE_HAL_CORDIC_DMA) && (USE_HAL_CORDIC_DMA == 1)
-  hal_dma_handle_t            *p_dma_in;            /*!< CORDIC peripheral input data DMA handle parameters  */
-  hal_dma_handle_t            *p_dma_out;           /*!< CORDIC peripheral output data DMA handle parameters */
+  hal_dma_handle_t            *p_dma_in;                 /*!< CORDIC peripheral input data DMA handle parameters  */
+  hal_dma_handle_t            *p_dma_out;                /*!< CORDIC peripheral output data DMA handle parameters */
 #endif /* USE_HAL_CORDIC_DMA */
 
-  volatile hal_cordic_state_t global_state;         /*!< CORDIC state                                        */
+  volatile hal_cordic_state_t global_state;              /*!< CORDIC state                                        */
 
 #if defined (USE_HAL_CORDIC_REGISTER_CALLBACKS) && (USE_HAL_CORDIC_REGISTER_CALLBACKS == 1)
-  hal_cordic_cb_t             p_calculate_cplt_cb;  /*!< CORDIC calculate complete callback                  */
-  hal_cordic_cb_t             p_write_cplt_cb;      /*!< CORDIC write complete callback                      */
-  hal_cordic_cb_t             p_abort_cplt_cb;      /*!< CORDIC abort complete callback                      */
+  hal_cordic_cb_t             p_calculate_cplt_cb;       /*!< CORDIC calculate complete callback                  */
+  hal_cordic_cb_t             p_write_cplt_cb;           /*!< CORDIC write complete callback                      */
+  hal_cordic_cb_t             p_abort_cplt_cb;           /*!< CORDIC abort complete callback                      */
 #if defined (USE_HAL_CORDIC_DMA) && (USE_HAL_CORDIC_DMA == 1)
-  hal_cordic_cb_t             p_write_half_cplt_cb; /*!< DMA write half complete callback                    */
-  hal_cordic_cb_t             p_read_half_cplt_cb;  /*!< DMA read half complete callback                     */
+  hal_cordic_cb_t             p_write_half_cplt_cb;      /*!< DMA write half complete callback                    */
+  hal_cordic_cb_t             p_read_half_cplt_cb;       /*!< DMA read half complete callback                     */
 #endif /* USE_HAL_CORDIC_DMA */
-  hal_cordic_cb_t             p_error_cb;           /*!< CORDIC error callback                               */
+  hal_cordic_cb_t             p_error_cb;                /*!< CORDIC error callback                               */
 #endif /* (USE_HAL_CORDIC_REGISTER_CALLBACKS) */
 
 #if defined(USE_HAL_CORDIC_GET_LAST_ERRORS) && (USE_HAL_CORDIC_GET_LAST_ERRORS == 1)
-  volatile uint32_t           last_error_codes;     /*!< CORDIC peripheral error code                        */
+  volatile uint32_t           last_error_codes;          /*!< CORDIC peripheral error code                        */
 #endif /* USE_HAL_CORDIC_GET_LAST_ERRORS */
 
 #if defined (USE_HAL_CORDIC_USER_DATA) && (USE_HAL_CORDIC_USER_DATA == 1)
-  const void                  *p_user_data;         /*!< User data pointer                                   */
+  const void                  *p_user_data;              /*!< User data pointer                                   */
 #endif /* USE_HAL_CORDIC_USER_DATA */
 };
 /**

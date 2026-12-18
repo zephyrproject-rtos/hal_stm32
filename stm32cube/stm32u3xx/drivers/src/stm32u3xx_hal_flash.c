@@ -54,6 +54,10 @@
                 HAL_FLASH_Lock() functions
            (++) Program functions: double-words and burst program (16 double-words)
            (++) There are two modes of programming:
+           (++) Lock and unlock the non-secure FLASH control registers using
+                HAL_FLASH_Unlock_NS() and HAL_FLASH_Lock_NS() functions in secure context
+           (++) Lock and unlock the secure FLASH control registers using
+                HAL_FLASH_Unlock_S() and HAL_FLASH_Lock_S() functions in secure context
             (+++) Polling mode using HAL_FLASH_Program() function
             (+++) Interrupt mode using HAL_FLASH_Program_IT() function
 
@@ -291,6 +295,7 @@ void HAL_FLASH_IRQHandler(void)
   uint32_t error;
   __IO uint32_t *reg_cr;
   __IO uint32_t *reg_sr;
+  uint32_t status_reg;
   uint32_t type;
 
   type = (pFlash.ProcedureOnGoing & ~(FLASH_NON_SECURE_MASK));
@@ -298,8 +303,12 @@ void HAL_FLASH_IRQHandler(void)
   reg_cr = (IS_FLASH_SECURE_OPERATION() != 0U) ? &(FLASH->SCR) : &(FLASH_NS->CR);
   reg_sr = (IS_FLASH_SECURE_OPERATION() != 0U) ? &(FLASH->SSR) : &(FLASH_NS->SR);
 
+  /* Read the status register once before clearing any pending flag */
+  status_reg = (*reg_sr);
+
   /* Save Flash errors */
-  error = (*reg_sr) & FLASH_FLAG_SR_ERRORS;
+  error = status_reg & FLASH_FLAG_SR_ERRORS;
+
 #if defined (CPU_IN_SECURE_STATE)
   error |= (FLASH->SR & FLASH_FLAG_OPTWERR);
 #endif /* CPU_IN_SECURE_STATE */
@@ -346,44 +355,41 @@ void HAL_FLASH_IRQHandler(void)
 
     /* Stop the procedure ongoing */
     pFlash.ProcedureOnGoing = 0U;
-
-    /* FLASH error interrupt user callback */
-    HAL_FLASH_OperationErrorCallback(param);
   }
 
-  /* Check FLASH End of Operation flag  */
-  if (((*reg_sr) & FLASH_FLAG_EOP) != 0U)
+  /* Check FLASH End of Operation flag */
+  if ((status_reg & FLASH_FLAG_EOP) != 0U)
   {
     /* Clear FLASH End of Operation pending bit */
     (*reg_sr) = FLASH_FLAG_EOP;
 
-    if (type == FLASH_TYPEERASE_PAGES)
+    if (error == 0U)
     {
-      /* Nb of pages to erase can be decreased */
-      pFlash.NbPagesToErase--;
-
-      /* Check if there are still pages to erase */
-      if (pFlash.NbPagesToErase != 0U)
+      if (type == FLASH_TYPEERASE_PAGES)
       {
-        /* Increment page number */
-        pFlash.Page++;
-        FLASH_PageErase(pFlash.Page, pFlash.Bank);
+        /* Nb of pages to erase can be decreased */
+        pFlash.NbPagesToErase--;
+
+        /* Check if there are still pages to erase */
+        if (pFlash.NbPagesToErase != 0U)
+        {
+          /* Increment page number */
+          pFlash.Page++;
+          FLASH_PageErase(pFlash.Page, pFlash.Bank);
+        }
+        else
+        {
+          /* No more pages to Erase */
+          pFlash.ProcedureOnGoing = 0U;
+          param = 0xFFFFFFFFU;
+        }
       }
       else
       {
-        /* No more pages to Erase */
+        /* Clear the procedure ongoing */
         pFlash.ProcedureOnGoing = 0U;
-        param = 0xFFFFFFFFU;
       }
     }
-    else
-    {
-      /*Clear the procedure ongoing*/
-      pFlash.ProcedureOnGoing = 0U;
-    }
-
-    /* FLASH EOP interrupt user callback */
-    HAL_FLASH_EndOfOperationCallback(param);
   }
 
   if (pFlash.ProcedureOnGoing == 0U)
@@ -393,6 +399,22 @@ void HAL_FLASH_IRQHandler(void)
 
     /* Process Unlocked */
     __HAL_UNLOCK(&pFlash);
+  }
+
+  /* Run user callbacks after updating the on-going procedure */
+  if (error != 0U)
+  {
+    /* FLASH error interrupt user callback */
+    HAL_FLASH_OperationErrorCallback(param);
+  }
+  else if ((status_reg & FLASH_FLAG_EOP) != 0U)
+  {
+    /* FLASH EOP interrupt user callback */
+    HAL_FLASH_EndOfOperationCallback(param);
+  }
+  else
+  {
+    /* No FLASH operation callback is required */
   }
 
   /* Check ECC Correction Error */
@@ -542,6 +564,96 @@ HAL_StatusTypeDef HAL_FLASH_Lock(void)
 
   return status;
 }
+
+#if defined (__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE == 3U)
+/**
+  * @brief  Unlock the non-secure FLASH control register access in secure context.
+  * @retval HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASH_Unlock_NS(void)
+{
+  HAL_StatusTypeDef status = HAL_OK;
+
+  if (READ_BIT(FLASH->CR, FLASH_CR_LOCK) != 0U)
+  {
+    /* Authorize the FLASH Registers access */
+    WRITE_REG(FLASH->KEYR, FLASH_KEY1);
+    WRITE_REG(FLASH->KEYR, FLASH_KEY2);
+
+    /* verify Flash is unlocked */
+    if (READ_BIT(FLASH->CR, FLASH_CR_LOCK) != 0U)
+    {
+      status = HAL_ERROR;
+    }
+  }
+
+  return status;
+}
+
+/**
+  * @brief  Lock the non-secure FLASH control register access in secure context.
+  * @retval HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASH_Lock_NS(void)
+{
+  HAL_StatusTypeDef status = HAL_ERROR;
+
+  /* Set the LOCK Bit to lock the FLASH Registers access */
+  SET_BIT(FLASH->CR, FLASH_CR_LOCK);
+
+  /* verify Flash is locked */
+  if (READ_BIT(FLASH->CR, FLASH_CR_LOCK) != 0U)
+  {
+    status = HAL_OK;
+  }
+
+  return status;
+}
+
+/**
+  * @brief  Unlock the secure FLASH control register access in secure context.
+  * @retval HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASH_Unlock_S(void)
+{
+  HAL_StatusTypeDef status = HAL_OK;
+
+  if (READ_BIT(FLASH->SCR, FLASH_SCR_LOCK) != 0U)
+  {
+    /* Authorize the FLASH Registers access */
+    WRITE_REG(FLASH->SKEYR, FLASH_KEY1);
+    WRITE_REG(FLASH->SKEYR, FLASH_KEY2);
+
+    /* verify Flash is unlocked */
+    if (READ_BIT(FLASH->SCR, FLASH_SCR_LOCK) != 0U)
+    {
+      status = HAL_ERROR;
+    }
+  }
+
+  return status;
+}
+
+/**
+  * @brief  Lock the secure FLASH control register access in secure context.
+  * @retval HAL Status
+  */
+HAL_StatusTypeDef HAL_FLASH_Lock_S(void)
+{
+  HAL_StatusTypeDef status = HAL_ERROR;
+
+  /* Set the LOCK Bit to lock the FLASH Registers access */
+  SET_BIT(FLASH->SCR, FLASH_SCR_LOCK);
+
+  /* verify Flash is locked */
+  if (READ_BIT(FLASH->SCR, FLASH_SCR_LOCK) != 0U)
+  {
+    status = HAL_OK;
+  }
+
+  return status;
+}
+#endif /* __ARM_FEATURE_CMSE */
 
 /**
   * @brief  Unlock the FLASH Option Bytes Registers access.
