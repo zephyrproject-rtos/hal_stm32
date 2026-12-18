@@ -300,6 +300,14 @@ static STM32_HalStatusTypeDef stm32_cipher_register_context(stm32_hal_aes_ctx_t 
 {
   STM32_HalStatusTypeDef status;
 
+#if defined(STM32U3) && defined(STM32_USES_SAES_INSTANCE)
+  /* STM32U3 HAL drivers do not implement CTR key loading for SAES decryption operations */
+  if (!ctx->encrypt && (alg == STM32_HAL_ALG_AES_CTR))
+  {
+    return STM32_HAL_ERROR_NOT_SUPPORTED;
+  }
+#endif
+
   status = stm32_hal_cipher_set_algo_id(ctx, alg);
   if (status != STM32_HAL_SUCCESS)
   {
