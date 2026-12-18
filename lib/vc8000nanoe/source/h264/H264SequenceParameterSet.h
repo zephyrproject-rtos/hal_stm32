@@ -67,6 +67,10 @@ typedef struct
     u32 numUnitsInTick;
     u32 bitStreamRestrictionFlag;
     u32 videoFullRange;
+    u32 colourDescriptionPresent;
+    u32 colourPrimaries;
+    u32 transferCharacteristics;
+    u32 matrixCoefficients;
     u32 sarWidth;
     u32 sarHeight;
     u32 nalHrdParametersPresentFlag;
@@ -134,6 +138,9 @@ bool_e H264CheckLevel(sps_s * sps, i32 bitRate, i32 frameRateNum,
 
 void H264SpsSetVuiTimigInfo(sps_s * sps, u32 timeScale, u32 numUnitsInTick);
 void H264SpsSetVuiVideoInfo(sps_s * sps, u32 videoFullRange);
+void H264SpsSetVuiColourDescription(sps_s * sps, u32 present, u32 colourPrimaries,
+                                    u32 transferCharacteristics,
+                                    u32 matrixCoefficients);
 void H264SpsSetVuiAspectRatio(sps_s * sps, u32 sampleAspectRatioWidth,
                               u32 sampleAspectRatioHeight);
 void H264SpsSetVuiPictStructPresentFlag(sps_s * sps, u32 flag);

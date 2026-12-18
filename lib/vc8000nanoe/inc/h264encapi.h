@@ -77,6 +77,18 @@ extern "C"
     2. Enumerations for API parameters
 ------------------------------------------------------------------------------*/
 
+/** Sample range, H264EncCodingCtrl videoFullRange */
+#define H264ENC_VIDEO_RANGE_LIMITED                   0
+#define H264ENC_VIDEO_RANGE_FULL                      1
+/** The range of a stream without video_full_range_flag */
+#define H264ENC_VIDEO_RANGE_DEFAULT                   H264ENC_VIDEO_RANGE_LIMITED
+
+/** "Unspecified" in ITU-T H.264 Tables E-3 to E-5, the defaults of the VUI
+ * colour description */
+#define H264ENC_COLOUR_PRIMARIES_UNSPECIFIED          2
+#define H264ENC_TRANSFER_CHARACTERISTICS_UNSPECIFIED  2
+#define H264ENC_MATRIX_COEFFICIENTS_UNSPECIFIED       2
+
 /** Function return values */
     typedef enum
     {
@@ -281,10 +293,22 @@ extern "C"
                               * [0,1]
                               */
         u32 videoFullRange;  /**< Input video signal sample range, [0,1]
-                              * 0 = Y range in [16..235],
+                              * H264ENC_VIDEO_RANGE_LIMITED (0) =
+                              * Y range in [16..235],
                               * Cb&Cr range in [16..240]
-                              * 1 = Y, Cb and Cr range in [0..255]
+                              * H264ENC_VIDEO_RANGE_FULL (1) =
+                              * Y, Cb and Cr range in [0..255]
                               */
+        u32 colourDescription;       /**< Write colour_primaries,
+                                      * transfer_characteristics and
+                                      * matrix_coefficients in the VUI, [0,1]
+                                      */
+        u32 colourPrimaries;         /**< VUI colour_primaries, [0..255],
+                                      * ITU-T H.264 Table E-3 */
+        u32 transferCharacteristics; /**< VUI transfer_characteristics,
+                                      * [0..255], ITU-T H.264 Table E-4 */
+        u32 matrixCoefficients;      /**< VUI matrix_coefficients, [0..255],
+                                      * ITU-T H.264 Table E-5 */
         u32 constrainedIntraPrediction; /**< 0 = No constrains,
                                          * 1 = Only use intra neighbours */
         u32 disableDeblockingFilter;    /**< 0 = Filter enabled,

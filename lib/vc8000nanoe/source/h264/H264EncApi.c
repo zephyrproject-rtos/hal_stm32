@@ -311,6 +311,10 @@ H264EncRet H264EncSetCodingCtrl(H264EncInst inst,
     APITRACEPARAM("seiMessages", pCodeParams->seiMessages);
     APITRACEPARAM("idrHeader", pCodeParams->idrHeader);
     APITRACEPARAM("videoFullRange", pCodeParams->videoFullRange);
+    APITRACEPARAM("colourDescription", pCodeParams->colourDescription);
+    APITRACEPARAM("colourPrimaries", pCodeParams->colourPrimaries);
+    APITRACEPARAM("transferCharacteristics", pCodeParams->transferCharacteristics);
+    APITRACEPARAM("matrixCoefficients", pCodeParams->matrixCoefficients);
     APITRACEPARAM("constrainedIntraPrediction", pCodeParams->constrainedIntraPrediction);
     APITRACEPARAM("disableDeblockingFilter", pCodeParams->disableDeblockingFilter);
     APITRACEPARAM("sampleAspectRatioWidth", pCodeParams->sampleAspectRatioWidth);
@@ -442,10 +446,18 @@ H264EncRet H264EncSetCodingCtrl(H264EncInst inst,
        pCodeParams->transform8x8Mode > 2 ||
        pCodeParams->quarterPixelMv > 2 ||
        pCodeParams->seiMessages > 1 ||
-       pCodeParams->idrHeader > 1 ||
-       pCodeParams->videoFullRange > 1)
+       pCodeParams->idrHeader > 1)
     {
         APITRACE("H264EncSetCodingCtrl: ERROR Invalid enable/disable");
+        return H264ENC_INVALID_ARGUMENT;
+    }
+
+    if(pCodeParams->videoFullRange > 1 ||
+       pCodeParams->colourPrimaries > 255 ||
+       pCodeParams->transferCharacteristics > 255 ||
+       pCodeParams->matrixCoefficients > 255)
+    {
+        APITRACE("H264EncSetCodingCtrl: ERROR Invalid video signal type");
         return H264ENC_INVALID_ARGUMENT;
     }
 
@@ -539,6 +551,12 @@ H264EncRet H264EncSetCodingCtrl(H264EncInst inst,
 
     H264SpsSetVuiVideoInfo(&pEncInst->seqParameterSet,
                            pCodeParams->videoFullRange);
+
+    H264SpsSetVuiColourDescription(&pEncInst->seqParameterSet,
+                                   pCodeParams->colourDescription,
+                                   pCodeParams->colourPrimaries,
+                                   pCodeParams->transferCharacteristics,
+                                   pCodeParams->matrixCoefficients);
 
     /* SEI messages are written in the beginning of each frame */
     if(pCodeParams->seiMessages)
@@ -721,6 +739,13 @@ H264EncRet H264EncGetCodingCtrl(H264EncInst inst,
         (pEncInst->idrHdr == ENCHW_YES) ? 1 : 0;
     pCodeParams->videoFullRange =
         (pEncInst->seqParameterSet.vui.videoFullRange == ENCHW_YES) ? 1 : 0;
+    pCodeParams->colourDescription =
+        pEncInst->seqParameterSet.vui.colourDescriptionPresent;
+    pCodeParams->colourPrimaries = pEncInst->seqParameterSet.vui.colourPrimaries;
+    pCodeParams->transferCharacteristics =
+        pEncInst->seqParameterSet.vui.transferCharacteristics;
+    pCodeParams->matrixCoefficients =
+        pEncInst->seqParameterSet.vui.matrixCoefficients;
     pCodeParams->sampleAspectRatioWidth =
         pEncInst->seqParameterSet.vui.sarWidth;
     pCodeParams->sampleAspectRatioHeight =

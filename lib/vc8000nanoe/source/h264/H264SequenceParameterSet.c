@@ -47,6 +47,7 @@
 ------------------------------------------------------------------------------*/
 #include "H264SequenceParameterSet.h"
 #include "H264NalUnit.h"
+#include "h264encapi.h"
 
 /*------------------------------------------------------------------------------
     2. External compiler flags
@@ -129,7 +130,11 @@ void H264SeqParameterSetInit(sps_s * sps)
     sps->vuiParametersPresent = ENCHW_YES;
     sps->vui.bitStreamRestrictionFlag = 1;
 
-    sps->vui.videoFullRange = 0;
+    sps->vui.videoFullRange = H264ENC_VIDEO_RANGE_DEFAULT;
+    sps->vui.colourDescriptionPresent = 0;
+    sps->vui.colourPrimaries = H264ENC_COLOUR_PRIMARIES_UNSPECIFIED;
+    sps->vui.transferCharacteristics = H264ENC_TRANSFER_CHARACTERISTICS_UNSPECIFIED;
+    sps->vui.matrixCoefficients = H264ENC_MATRIX_COEFFICIENTS_UNSPECIFIED;
     sps->vui.sarWidth = 0;
     sps->vui.sarHeight = 0;
 
@@ -273,7 +278,9 @@ void UpdateVuiPresence(sps_s * sps)
     if(sps->vui.nalHrdParametersPresentFlag == 0 &&
        sps->vui.timeScale == 0 &&
        sps->vui.pictStructPresentFlag == 0 &&
-       sps->vui.sarWidth == 0 && sps->vui.videoFullRange == 0 &&
+       sps->vui.sarWidth == 0 &&
+       sps->vui.videoFullRange == H264ENC_VIDEO_RANGE_DEFAULT &&
+       sps->vui.colourDescriptionPresent == 0 &&
        sps->vui.bitStreamRestrictionFlag == 0)
     {
         sps->vuiParametersPresent = ENCHW_NO;
@@ -409,16 +416,26 @@ static void WriteVui(stream_s * strm, vui_t * vui, i32 numRefFrames)
     H264NalBits(strm, 0, 1);
     COMMENT("overscan_info_present_flag");
 
-    if(vui->videoFullRange != 0)
+    if(vui->videoFullRange == H264ENC_VIDEO_RANGE_FULL ||
+       vui->colourDescriptionPresent != 0)
     {
         H264NalBits(strm, 1, 1);
         COMMENT("video_signal_type_present_flag");
         H264NalBits(strm, 5, 3);
         COMMENT("unspecified video_format");
-        H264NalBits(strm, 1, 1);
+        H264NalBits(strm, vui->videoFullRange == H264ENC_VIDEO_RANGE_FULL ? 1 : 0, 1);
         COMMENT("video_full_range_flag");
-        H264NalBits(strm, 0, 1);
+        H264NalBits(strm, vui->colourDescriptionPresent != 0 ? 1 : 0, 1);
         COMMENT("colour_description_present_flag");
+        if(vui->colourDescriptionPresent != 0)
+        {
+            H264NalBits(strm, vui->colourPrimaries, 8);
+            COMMENT("colour_primaries");
+            H264NalBits(strm, vui->transferCharacteristics, 8);
+            COMMENT("transfer_characteristics");
+            H264NalBits(strm, vui->matrixCoefficients, 8);
+            COMMENT("matrix_coefficients");
+        }
     }
     else
     {
@@ -730,7 +747,24 @@ void H264SpsSetVuiVideoInfo(sps_s * sps, u32 videoFullRange)
     if(videoFullRange)
         sps->vuiParametersPresent = ENCHW_YES;
 
-    sps->vui.videoFullRange = videoFullRange;   /* used as video_signal_type_present_flag */
+    sps->vui.videoFullRange = videoFullRange;   /* written as video_full_range_flag */
+}
+
+void H264SpsSetVuiColourDescription(sps_s * sps, u32 present, u32 colourPrimaries,
+                                    u32 transferCharacteristics,
+                                    u32 matrixCoefficients)
+{
+    ASSERT(colourPrimaries < (1 << 8));
+    ASSERT(transferCharacteristics < (1 << 8));
+    ASSERT(matrixCoefficients < (1 << 8));
+
+    if(present)
+        sps->vuiParametersPresent = ENCHW_YES;
+
+    sps->vui.colourDescriptionPresent = present;
+    sps->vui.colourPrimaries = colourPrimaries;
+    sps->vui.transferCharacteristics = transferCharacteristics;
+    sps->vui.matrixCoefficients = matrixCoefficients;
 }
 
 void H264SpsSetVuiAspectRatio(sps_s * sps, u32 sampleAspectRatioWidth,
